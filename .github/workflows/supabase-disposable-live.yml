@@ -1,0 +1,76 @@
+name: ORVANIA Disposable Supabase Live Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_disposable_project:
+        description: "Confirm this is a newly created disposable Supabase project, never production."
+        required: true
+        type: choice
+        options:
+          - I_CONFIRM_DISPOSABLE_ONLY
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orvania-disposable-supabase-live
+  cancel-in-progress: false
+
+jobs:
+  live-validation:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: orvania-disposable-supabase
+    steps:
+      - name: Require explicit disposable-project confirmation
+        shell: bash
+        env:
+          CONFIRMATION: ${{ inputs.confirm_disposable_project }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRMATION" = "I_CONFIRM_DISPOSABLE_ONLY"
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate required secrets are present without printing values
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.ORVANIA_TEST_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.ORVANIA_TEST_SUPABASE_ANON_KEY }}
+          AUTHOR_A_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_A_EMAIL }}
+          AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
+          AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
+          AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
+          ORVANIA_LEGACY_OBJECT_PATH: ${{ secrets.ORVANIA_TEST_LEGACY_OBJECT_PATH }}
+        run: |
+          set -euo pipefail
+          for name in SUPABASE_URL SUPABASE_ANON_KEY AUTHOR_A_EMAIL AUTHOR_A_PASSWORD AUTHOR_B_EMAIL AUTHOR_B_PASSWORD ORVANIA_LEGACY_OBJECT_PATH; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing required GitHub Environment secret: $name" >&2
+              exit 1
+            fi
+          done
+
+      - name: Run live Auth, RLS, and legacy Storage isolation tests
+        env:
+          ORVANIA_DISPOSABLE_SUPABASE: "true"
+          SUPABASE_URL: ${{ secrets.ORVANIA_TEST_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.ORVANIA_TEST_SUPABASE_ANON_KEY }}
+          AUTHOR_A_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_A_EMAIL }}
+          AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
+          AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
+          AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
+          ORVANIA_LEGACY_OBJECT_PATH: ${{ secrets.ORVANIA_TEST_LEGACY_OBJECT_PATH }}
+        run: npm run test:supabase-live
