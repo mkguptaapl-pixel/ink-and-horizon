@@ -31,6 +31,8 @@ jobs:
         run: npm run test:manuscript-pipeline
       - name: Run manuscript parser security tests
         run: python3 -m unittest discover -s tests -p 'test_manuscript_parser.py' -v
+      - name: Build and smoke-test isolated manuscript containers
+        run: bash scripts/test-manuscript-containers.sh
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
