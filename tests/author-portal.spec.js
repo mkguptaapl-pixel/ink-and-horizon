@@ -35,6 +35,7 @@ const MOCK_SUPABASE = `(function(){
   };
  }};
  window.__ORVANIA_FORCE_SIGN_OUT__=()=>{if(authListener)authListener('SIGNED_OUT',null);};
+ window.__ORVANIA_SWITCH_USER__=()=>{if(authListener)authListener('SIGNED_IN',{user:{id:'author-user-2',email:'other@example.test'}});};
 })();`;
 
 async function openAuthorPortal(page, account, lookupError = false, delayLookup = false, books = []) {
@@ -119,6 +120,28 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
   await page.evaluate(()=>window.__ORVANIA_RESOLVE_LOOKUP__());
   await expect(page.locator('#workspace')).toBeHidden();
   await expect(page.locator('#loginPanel')).toBeVisible();
+ });
+
+ test('previous author workspace is hidden immediately when the signed-in identity changes',async({page})=>{
+  await openAuthorPortal(page,{author_id:'author-1',account_status:'active'},false,false,[
+   {id:'book-a',author_id:'author-1',title:'Author A private title',genre:'Fiction',status:'draft',created_at:'2026-01-01T00:00:00Z'}
+  ]);
+  await page.getByLabel('Email address').fill('author@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await expect(page.locator('#workspace')).toBeVisible();
+  await expect(page.locator('#booksList')).toContainText('Author A private title');
+
+  await page.evaluate(()=>{
+   window.__ORVANIA_DELAY_LOOKUP__=true;
+   window.__ORVANIA_SWITCH_USER__();
+  });
+  await expect(page.locator('#workspace')).toBeHidden();
+  await expect(page.locator('#booksList')).toBeEmpty();
+  await page.waitForFunction(()=>typeof window.__ORVANIA_RESOLVE_LOOKUP__==='function');
+  await page.evaluate(()=>window.__ORVANIA_RESOLVE_LOOKUP__());
+  await expect(page.locator('#workspace')).toBeVisible();
+  await expect(page.locator('#accountLabel')).toContainText('other@example.test');
  });
 
  test('author can sign out of the workspace',async({page})=>{
