@@ -91,14 +91,14 @@ insert into public.books(id,title,author_id,status) values
 ('21000000-0000-4000-8000-000000000001','Author A private title','20000000-0000-4000-8000-000000000001','draft'),
 ('21000000-0000-4000-8000-000000000002','Author B private title','20000000-0000-4000-8000-000000000002','draft');
 
-\ir ../../supabase/migrations/20261215_author_accounts_foundation.sql
+\ir ../../supabase/migrations/20261215000000_author_accounts_foundation.sql
 
 insert into public.author_accounts(id,auth_user_id,author_id,account_status) values
 ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','active'),
 ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','active'),
 ('10000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000003','suspended');
 
-\ir ../../supabase/migrations/20261215_manuscript_storage_foundation.sql
+\ir ../../supabase/migrations/20261215000100_manuscript_storage_foundation.sql
 \ir ../../supabase/migrations/20261216000000_disable_legacy_manuscript_client_storage.sql
 \ir ../../supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql
 \ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
