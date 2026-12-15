@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "test:manuscript-isolation": "node scripts/test-manuscript-isolation.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0"
+    "@playwright/test": "^1.57.0",
+    "@supabase/supabase-js": "^2.90.0"
   }
 }
