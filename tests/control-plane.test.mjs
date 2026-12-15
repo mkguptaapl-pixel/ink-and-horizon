@@ -47,7 +47,7 @@ function setup(overrides = {}) {
   };
   const control = createManuscriptControlPlane({
     verifyUser: async (req) => req.verifiedTestUser ? { userId: req.verifiedTestUser } : null,
-    resolveActiveAuthor: async (userId) => userId === "user-00000001" ? "author-0001" : null,
+    resolveActiveAuthor: async (userId) => ({ "user-00000001": "author-0001", "user-00000002": "author-0002" })[userId] ?? null,
     repository,
     storage: {
       async inspectObject() { return { exists: true, byteSize: 128, mediaType: "text/plain" }; },
