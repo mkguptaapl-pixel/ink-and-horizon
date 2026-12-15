@@ -28,6 +28,7 @@ button:disabled{opacity:.6;cursor:wait}.secondary{background:#edf0ef;color:var(-
 .notice.error{background:#fbefed;color:var(--red);border-color:var(--red)}.notice.success{background:#edf6f0;color:var(--green);border-color:var(--green)}
 .hidden{display:none!important}.bar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:25px 0 16px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.tile{padding:20px;background:#fff;border:1px solid var(--line)}.tile strong{display:block;font:500 21px 'Playfair Display',Georgia,serif;margin-bottom:5px}.tile p{font-size:13px;color:var(--muted);margin:0}
+.books-panel{margin-top:18px}.book-list{display:grid;gap:10px;margin-top:15px}.book-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.book-row:last-child{border-bottom:0}.book-title{font-weight:700}.book-meta{font-size:12px;color:var(--muted)}.status-pill{font-size:11px;text-transform:uppercase;letter-spacing:.7px;padding:4px 8px;background:#edf0ef;border-radius:20px;white-space:nowrap}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
 @media(max-width:680px){.top{padding:12px 4%}.brand strong{font-size:15px}.panel{padding:19px}.tiles{grid-template-columns:1fr}main{margin-top:28px}}
 </style>
@@ -56,10 +57,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
 <div class="bar"><div><div class="eyebrow">Authenticated workspace</div><strong id="accountLabel"></strong></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div id="workspaceMessage" class="notice" role="status"></div>
 <div class="tiles">
-<article class="tile"><strong>My Books</strong><p>Your published titles linked to your author profile.</p></article>
-<article class="tile"><strong>Manuscripts</strong><p>Private manuscript uploads and version history will appear here after secure storage is enabled.</p></article>
-<article class="tile"><strong>Submissions</strong><p>Track submission status and author-visible feedback.</p></article>
+<article class="tile"><strong>My Books</strong><p>Your titles and publication status, linked to your author profile.</p></article>
+<article class="tile"><strong>Manuscripts</strong><p>Private manuscript uploads and version history are coming after secure storage is enabled.</p></article>
+<article class="tile"><strong>Submissions</strong><p>Track submission status and author-visible feedback as the module is released.</p></article>
 </div>
+<section class="panel books-panel" aria-labelledby="booksHeading">
+ <div class="bar"><div><div class="eyebrow">Your publishing catalogue</div><h2 id="booksHeading">My Books</h2></div><button id="refreshBooksBtn" class="secondary" type="button">Refresh</button></div>
+ <div id="booksStatus" class="notice" role="status" aria-live="polite">Loading your books…</div>
+ <div id="booksList" class="book-list"></div>
+</section>
 </section>
 <footer>ORVANIA PUBLISHING · Your manuscripts and private records are not public.</footer>
 </main>
@@ -75,6 +81,31 @@ let client=null,authGeneration=0;
 function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className='notice'+(type?' '+type:'');}
 function showLogin(){ $('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden'); }
 function showWorkspace(user){ $('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('accountLabel').textContent=user.email||'Authenticated author'; }
+let activeAuthorId=null;
+function renderBooks(rows){
+ const list=$('booksList');list.replaceChildren();
+ if(!rows||rows.length===0){showMessage('booksStatus','No books are currently linked to your author account. If you expected to see a title, please contact ORVANIA support.','');return;}
+ showMessage('booksStatus',rows.length+' title'+(rows.length===1?'':'s')+' linked to your author account.','success');
+ rows.forEach(book=>{
+  const row=document.createElement('article');row.className='book-row';
+  const details=document.createElement('div');
+  const title=document.createElement('div');title.className='book-title';title.textContent=book.title||'Untitled book';
+  const meta=document.createElement('div');meta.className='book-meta';meta.textContent=[book.genre||'Genre not specified',book.created_at?new Date(book.created_at).toLocaleDateString():''].filter(Boolean).join(' · ');
+  details.append(title,meta);
+  const status=document.createElement('span');status.className='status-pill';status.textContent=book.status||'Draft';
+  row.append(details,status);list.append(row);
+ });
+}
+async function loadAuthorBooks(generation){
+ if(!activeAuthorId){return;}
+ showMessage('booksStatus','Loading your books…','');
+ try{
+  const {data,error}=await client.from('books').select('id,title,genre,status,created_at').eq('author_id',activeAuthorId).order('created_at',{ascending:false});
+  if(generation!==authGeneration)return;
+  if(error){showMessage('booksStatus','Your book list is temporarily unavailable. Please try again later.','error');return;}
+  renderBooks(data||[]);
+ }catch(_){if(generation===authGeneration)showMessage('booksStatus','Your book list is temporarily unavailable. Please try again later.','error');}
+}
 async function verifyAuthorAccount(session,generation){
  try{
   const {data,error}=await client.from('author_accounts').select('author_id,account_status').eq('auth_user_id',session.user.id).maybeSingle();
@@ -93,8 +124,10 @@ async function verifyAuthorAccount(session,generation){
    return;
   }
   if(generation!==authGeneration)return;
+  activeAuthorId=data.author_id;
   showWorkspace(session.user);
-  showMessage('workspaceMessage','Your author identity is verified. The secure dashboard modules will become available as they are released. No sales, royalties, or manuscript records are displayed until verified records are connected.','success');
+  showMessage('workspaceMessage','Your author identity is verified. Your book list is loaded from records linked to your author profile. Manuscript uploads, submissions, sales, and royalties will appear only when their secure modules are released.','success');
+  await loadAuthorBooks(generation);
  }catch(_){
   if(generation!==authGeneration)return;
   showLogin();
@@ -119,7 +152,7 @@ if(!configured||!window.supabase){
  client.auth.onAuthStateChange((event,session)=>{
   if(!session){
    authGeneration++;
-   if(event==='SIGNED_OUT')showLogin();
+   if(event==='SIGNED_OUT'){activeAuthorId=null;$('booksList').replaceChildren();showLogin();}
    return;
   }
   if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'){
@@ -138,6 +171,7 @@ $('loginForm').addEventListener('submit',async event=>{
  }catch(_){showMessage('loginMessage','Sign-in is temporarily unavailable. Please try again.','error');}
  finally{button.disabled=false;button.textContent='Sign in securely';$('password').value='';}
 });
+$('refreshBooksBtn').addEventListener('click',()=>loadAuthorBooks(authGeneration));
 $('logoutBtn').addEventListener('click',async()=>{
  if(!client)return;
  const {error}=await client.auth.signOut();
