@@ -131,7 +131,8 @@ Must:
 - Never expose scanner details or internal infrastructure errors to authors beyond a safe reason code.
 
 ### Parser worker
-- Consume only a version already marked ready.
+- Consume only a server-authorized extraction job for a version in the extracting state, after the scanner has returned a clean verdict and the trusted validator has verified the source. A version is not ready until parsing and derived-artifact commit both succeed.
+- Read the immutable, scanner-approved private object through a worker-only identity; do not expose it to the author while extraction is pending.
 - Run in a separate isolated sandbox from the web app and scanner.
 - Use non-root identity, read-only base filesystem, ephemeral bounded temp directory, no network, no shell or macro execution.
 - Enforce format-specific page/entry/expansion/nesting/text limits, CPU, memory and wall-clock deadlines.
