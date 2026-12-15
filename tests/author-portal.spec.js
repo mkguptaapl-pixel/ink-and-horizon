@@ -19,8 +19,11 @@ const MOCK_SUPABASE = `(function(){
      },
      maybeSingle(){
       if(table==='author_accounts'){
-       if(window.__ORVANIA_DELAY_LOOKUP__)return new Promise(resolve=>{window.__ORVANIA_RESOLVE_LOOKUP__=()=>resolve({data:account,error:null});});
-       return Promise.resolve({data:account,error:window.__ORVANIA_AUTHOR_LOOKUP_ERROR__?{message:'missing table'}:null});
+       const mappedAccount=query.filters.auth_user_id==='author-user-2'
+        ? (window.__ORVANIA_SECOND_AUTHOR_ACCOUNT__??account)
+        : account;
+       if(window.__ORVANIA_DELAY_LOOKUP__)return new Promise(resolve=>{window.__ORVANIA_RESOLVE_LOOKUP__=()=>resolve({data:mappedAccount,error:null});});
+       return Promise.resolve({data:mappedAccount,error:window.__ORVANIA_AUTHOR_LOOKUP_ERROR__?{message:'missing table'}:null});
       }
       return Promise.resolve({data:null,error:{message:'unexpected table'}});
      }
@@ -124,8 +127,10 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
 
  test('previous author workspace is hidden immediately when the signed-in identity changes',async({page})=>{
   await openAuthorPortal(page,{author_id:'author-1',account_status:'active'},false,false,[
-   {id:'book-a',author_id:'author-1',title:'Author A private title',genre:'Fiction',status:'draft',created_at:'2026-01-01T00:00:00Z'}
+   {id:'book-a',author_id:'author-1',title:'Author A private title',genre:'Fiction',status:'draft',created_at:'2026-01-01T00:00:00Z'},
+   {id:'book-b',author_id:'author-2',title:'Author B private title',genre:'Poetry',status:'draft',created_at:'2026-01-02T00:00:00Z'}
   ]);
+  await page.evaluate(()=>{window.__ORVANIA_SECOND_AUTHOR_ACCOUNT__={author_id:'author-2',account_status:'active'};});
   await page.getByLabel('Email address').fill('author@example.test');
   await page.getByLabel('Password').fill('not-a-real-password');
   await page.getByRole('button',{name:'Sign in securely'}).click();
@@ -142,6 +147,8 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
   await page.evaluate(()=>window.__ORVANIA_RESOLVE_LOOKUP__());
   await expect(page.locator('#workspace')).toBeVisible();
   await expect(page.locator('#accountLabel')).toContainText('other@example.test');
+  await expect(page.locator('#booksList')).toContainText('Author B private title');
+  await expect(page.locator('#booksList')).not.toContainText('Author A private title');
  });
 
  test('author can sign out of the workspace',async({page})=>{
