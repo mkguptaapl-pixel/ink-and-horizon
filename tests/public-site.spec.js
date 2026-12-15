@@ -125,7 +125,7 @@ test('pricing page explains quote-based packages and transparent cost factors', 
  await expect(page).toHaveTitle(/Packages & Pricing/);
  await expect(page.getByRole('heading', { level: 1 })).toContainText('A clear scope before a clear quote');
  await expect(page.getByRole('heading', { name: 'What shapes your quote?' })).toBeVisible();
- await expect(page.getByRole('link', { name: 'Start a project enquiry' })).toHaveAttribute('href', 'index.html#publishing');
+ await expect(page.getByRole('link', { name: 'Start a project enquiry' }).first()).toHaveAttribute('href', 'index.html#publishing');
  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
 });
 
