@@ -2,8 +2,8 @@ name: ORVANIA Website Tests
 on:
   push:
     branches: [main]
+  # Run for stacked feature-branch PRs as well as PRs targeting main.
   pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
