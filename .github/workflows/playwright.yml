@@ -29,6 +29,10 @@ jobs:
         run: npm run test:manuscript-worker
       - name: Run manuscript pipeline integration tests
         run: npm run test:manuscript-pipeline
+      - name: Check manuscript job ledger syntax
+        run: node --check scripts/manuscript-job-ledger.mjs
+      - name: Run manuscript job ledger tests
+        run: npm run test:manuscript-job-ledger
       - name: Run manuscript parser security tests
         run: python3 -m unittest discover -s tests -p 'test_manuscript_parser.py' -v
       - name: Build and smoke-test isolated manuscript containers
