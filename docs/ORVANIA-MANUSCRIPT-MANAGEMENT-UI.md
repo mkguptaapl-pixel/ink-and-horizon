@@ -6,7 +6,9 @@ This slice adds the first authenticated Manuscript Management surface to the aut
 
 ## Included
 
-- An authenticated-only Manuscript Management panel.\n- A disabled project setup form with title, language, and genre fields.\n- Empty states for the private project list and per-project version history.
+- An authenticated-only Manuscript Management panel.
+- A disabled project setup form with title, language, and genre fields.
+- Empty states for the private project list and per-project version history.
 - Clear preparation status and explanation of why uploads are not enabled.
 - Product expectations for project organisation, immutable version history, and author-approved AI review.
 - Disabled project creation and upload controls; no project database query, file input, upload request, download link, or Storage client call.
