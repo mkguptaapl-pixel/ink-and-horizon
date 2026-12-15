@@ -24,7 +24,7 @@ The repository now contains a basic admin portal at `/admin.html`. It supports S
    - `https://YOUR-PROJECT.supabase.co` with your Project URL
    - `YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY` with the anon/publishable key
    Save the commit.
-8. Open `https://mkguptaapl-pixel.github.io/ink-and-horizon/admin.html`, sign in with the admin email/password, and test adding a draft book and author.
+8. Open `https://orvaniaglobal.com/admin.html`, sign in with the admin email/password, and test adding a draft book and author.
 
 ## What the current portal does
 - Admin login/logout via Supabase Auth.
