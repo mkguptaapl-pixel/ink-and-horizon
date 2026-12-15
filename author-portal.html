@@ -106,7 +106,7 @@ if(!configured||!window.supabase){
  }).catch(()=>showMessage('loginMessage','Unable to check your session. Please refresh and try again.','error'));
  client.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'){showLogin();return;}
-  if(session&&event==='SIGNED_IN')verifyAuthorAccount(session);
+  if(session&&event==='SIGNED_IN')queueMicrotask(()=>verifyAuthorAccount(session));
  });
 }
 $('loginForm').addEventListener('submit',async event=>{
