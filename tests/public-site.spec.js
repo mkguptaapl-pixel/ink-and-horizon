@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
 
 test.describe('ORVANIA public website - safe read-only checks', () => {
  test('homepage loads and key sections exist', async ({ page }) => {
@@ -91,4 +93,12 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   const skipLink = page.getByRole('link', { name: 'Skip to content' });
   await expect(skipLink).toHaveAttribute('href', '#main-content');
  });
+});
+
+
+test('repository presentation uses the current ORVANIA PUBLISHING brand', async () => {
+ const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+ expect(readme).toContain('# ORVANIA PUBLISHING');
+ expect(readme).toContain('**ORVANIA PUBLISHING**');
+ expect(readme).not.toMatch(/INK\\s*&\\s*HORIZON/i);
 });
