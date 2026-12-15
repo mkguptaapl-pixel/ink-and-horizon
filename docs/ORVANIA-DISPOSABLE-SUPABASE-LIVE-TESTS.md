@@ -53,8 +53,9 @@ Use real, provisioned test accounts instead of the example.invalid placeholders.
 - Author A can create and read its own manuscript project.
 - Author B and anonymous clients cannot read Author A's project.
 - Author B cannot create a project under Author A's author profile.
-- Authenticated and anonymous browser clients cannot upload to the disabled legacy manuscript bucket.
-- A known, pre-seeded legacy object cannot be downloaded by either browser role.
+- Authenticated and anonymous browser clients cannot upload to the disabled legacy manuscript bucket; the response must be an HTTP 400 or 403 policy-denial response.
+- A known, pre-seeded legacy object cannot be downloaded by either browser role; the response must be an HTTP 400, 403, or 404 access-denial/hidden-object response.
+- Storage denial assertions reject missing HTTP status (for example, DNS/TLS/timeouts), unexpected success, and server errors; these cannot be mistaken for a security pass.
 
 ## Limits and release gates
 
@@ -74,7 +75,7 @@ Before adding any secrets:
 6. The key must be a publishable key or legacy anon JWT with role `anon`. Never add a service-role or secret key.
 7. After the prerequisite pull requests are reviewed and merged in dependency order, open **Actions → ORVANIA Disposable Supabase Live Validation → Run workflow**, select `main`, and choose `I_CONFIRM_DISPOSABLE_ONLY`. Review the environment deployment approval prompt before approving.
 
-The workflow does not apply migrations, provision users, seed objects, or clean up test data. It only runs the live integration harness. The harness intentionally retains the test project row for audit. Remove test accounts and the disposable project only through the operator's separately reviewed cleanup procedure after preserving the test evidence.
+The workflow does not apply migrations, provision users, seed objects, or clean up test data. It only runs the live integration harness. The harness intentionally retains the test project row for audit. Storage denial checks require an HTTP response in the expected denial range; transport failures and HTTP 5xx responses fail the run rather than counting as access denial. Remove test accounts and the disposable project only through the operator's separately reviewed cleanup procedure after preserving the test evidence.
 
 Do not configure secrets or dispatch this workflow until the dedicated disposable project and protected GitHub Environment are ready. No production migration or rollout is implied by a successful disposable test.
 
