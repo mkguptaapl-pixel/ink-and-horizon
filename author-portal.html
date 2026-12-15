@@ -77,7 +77,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
 const $=id=>document.getElementById(id);
 const cfg=window.ORVANIA_SUPABASE_CONFIG||{};
 const configured=Boolean(cfg.url&&cfg.anonKey&&!String(cfg.url).includes('YOUR-PROJECT')&&!String(cfg.anonKey).includes('YOUR_SUPABASE'));
-let client=null,authGeneration=0;
+let client=null,authGeneration=0,activeAuthUserId=null;
 function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className='notice'+(type?' '+type:'');}
 function showLogin(){ $('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden'); }
 function showWorkspace(user){ $('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('accountLabel').textContent=user.email||'Authenticated author'; }
@@ -125,6 +125,7 @@ async function verifyAuthorAccount(session,generation){
   }
   if(generation!==authGeneration)return;
   activeAuthorId=data.author_id;
+  activeAuthUserId=session.user.id;
   showWorkspace(session.user);
   showMessage('workspaceMessage','Your author identity is verified. Your book list is loaded from records linked to your author profile. Manuscript uploads, submissions, sales, and royalties will appear only when their secure modules are released.','success');
   await loadAuthorBooks(generation);
@@ -152,10 +153,19 @@ if(!configured||!window.supabase){
  client.auth.onAuthStateChange((event,session)=>{
   if(!session){
    authGeneration++;
-   if(event==='SIGNED_OUT'){activeAuthorId=null;$('booksList').replaceChildren();showLogin();}
+   activeAuthorId=null;
+   activeAuthUserId=null;
+   $('booksList').replaceChildren();
+   showLogin();
    return;
   }
   if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'){
+   // Never leave the previous author's workspace visible while a new identity is checked.
+   if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session.user.id!==activeAuthUserId){
+    activeAuthorId=null;
+    $('booksList').replaceChildren();
+    showLogin();
+   }
    const generation=++authGeneration;
    queueMicrotask(()=>verifyAuthorAccount(session,generation));
   }
