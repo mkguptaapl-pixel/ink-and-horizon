@@ -59,6 +59,7 @@ function setup(overrides = {}) {
         return { uploadUrl: "https://test.invalid/one-time-upload", expiresAt: value.expiresAt - 1000 };
       },
     },
+    createOpaqueId: () => "opaque-unique-identifier-0001",
     downloadAuthorizer: {
       async issue(value) {
         calls.download.push(value);
