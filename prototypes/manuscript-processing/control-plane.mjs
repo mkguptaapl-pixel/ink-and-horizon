@@ -110,9 +110,17 @@ export function createManuscriptControlPlane({
         expiresAt: now + SESSION_TTL_MS,
         state: "upload_authorized",
       });
-      if (!session || !safeId(session.id) || session.bucket !== "orvania-manuscript-quarantine" ||
-          typeof session.objectKey !== "string" || !session.objectKey.startsWith(`quarantine/${projectId}/`)) {
-        deny("Upload session creation failed");
+      const objectParts = typeof session?.objectKey === "string" ? session.objectKey.split("/") : [];
+      if (!session || !safeId(session.id) || session.authorId !== authorId ||
+          session.projectId !== projectId || session.filename !== filename ||
+          session.mediaType !== mediaType || session.declaredByteSize !== input.byteSize ||
+          !Number.isFinite(session.expiresAt) || session.expiresAt <= now ||
+          session.expiresAt > now + SESSION_TTL_MS ||
+          session.bucket !== "orvania-manuscript-quarantine" ||
+          objectParts.length !== 4 || objectParts[0] !== "quarantine" ||
+          objectParts[1] !== projectId || !safeId(objectParts[2]) ||
+          objectParts[3] !== `source.${extension}`) {
+        deny("Upload session creation failed or returned an inconsistent binding");
       }
 
       try {
@@ -166,6 +174,10 @@ export function createManuscriptControlPlane({
           object.byteSize < 1 || object.byteSize > MAX_BYTES ||
           object.byteSize !== session.declaredByteSize) {
         deny("Uploaded object is missing or does not match the authorized size");
+      }
+      if (object.mediaType !== undefined && object.mediaType !== null &&
+          object.mediaType !== session.mediaType) {
+        deny("Uploaded object media type does not match the authorized session");
       }
 
       // This repository operation MUST atomically insert version metadata, enqueue one
