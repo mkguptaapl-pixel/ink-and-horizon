@@ -23,8 +23,8 @@ Required:
 - `AUTHOR_A_EMAIL`, `AUTHOR_A_PASSWORD`
 - `AUTHOR_B_EMAIL`, `AUTHOR_B_PASSWORD`
 
-Optional:
-- `ORVANIA_LEGACY_OBJECT_PATH`: a known object path pre-seeded by trusted SQL in the disposable legacy bucket. This is required so a missing-object response cannot be mistaken for an access-denial success.
+Required:
+- `ORVANIA_LEGACY_OBJECT_PATH`: a known object path pre-seeded by trusted SQL in the disposable legacy bucket. A known existing object is required so a missing-object response cannot be mistaken for an access-denial success.
 
 ## Run on Windows PowerShell
 
