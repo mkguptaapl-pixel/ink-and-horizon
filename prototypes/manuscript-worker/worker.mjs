@@ -79,15 +79,20 @@ async function main() {
   }
 
   await validateUtf8Text(file);
+  const sourceHashBeforeScan = await sha256(file);
   const verdict = await runClamScan(file);
   if (verdict !== 'clean') {
     console.log(JSON.stringify({ outcome: 'rejected', reason: 'malware_detected' }));
     process.exitCode = 2;
     return;
   }
+  const sourceHashAfterScan = await sha256(file);
+  if (sourceHashAfterScan !== sourceHashBeforeScan) {
+    throw new Error('Input changed during scanning; refusing a clean result');
+  }
   console.log(JSON.stringify({
     outcome: 'scan_clean_prototype_only',
-    sha256: await sha256(file),
+    sha256: sourceHashBeforeScan,
     bytes: info.size,
     scanner: 'ClamAV clamscan',
     note: 'No promotion, database state change, parsing, or author download is performed by this prototype.'
