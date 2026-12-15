@@ -177,3 +177,40 @@ test('public pages fit common mobile, tablet and desktop viewport widths', async
   }
  }
 });
+
+
+test('public pages expose canonical URLs and social metadata', async ({ page }) => {
+ const canonicalPages = [
+  ['index.html', 'https://orvaniaglobal.com/'],
+  ['publishing-services.html', 'https://orvaniaglobal.com/publishing-services.html'],
+  ['about.html', 'https://orvaniaglobal.com/about.html'],
+  ['pricing.html', 'https://orvaniaglobal.com/pricing.html'],
+  ['privacy-policy.html', 'https://orvaniaglobal.com/privacy-policy.html'],
+  ['terms-of-use.html', 'https://orvaniaglobal.com/terms-of-use.html'],
+  ['publishing-agreement.html', 'https://orvaniaglobal.com/publishing-agreement.html']
+ ];
+ for (const [path, canonical] of canonicalPages) {
+  await page.goto(path);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /.+/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
+ }
+ const sitemap = await page.request.get('sitemap.xml');
+ expect(sitemap.status()).toBe(200);
+ const sitemapText = await sitemap.text();
+ expect(sitemapText).toContain('https://orvaniaglobal.com/');
+ expect(sitemapText).not.toContain('admin.html');
+ expect(sitemapText).not.toContain('author-portal.html');
+ const robots = await page.request.get('robots.txt');
+ expect(robots.status()).toBe(200);
+ expect(await robots.text()).toContain('Sitemap: https://orvaniaglobal.com/sitemap.xml');
+});
+
+test('custom not-found page provides a clear route home', async ({ page }) => {
+ const response = await page.goto('404.html');
+ expect(response.status()).toBe(200);
+ await expect(page).toHaveTitle(/Page Not Found/);
+ await expect(page.getByRole('heading', { level: 1 })).toContainText('This page seems to have wandered off');
+ await expect(page.getByRole('link', { name: 'Return to homepage' })).toHaveAttribute('href', 'index.html');
+ await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+});
