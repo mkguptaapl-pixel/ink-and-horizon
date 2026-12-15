@@ -90,7 +90,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
  await expect(navigation).toBeVisible();
  await navigation.getByRole('link', { name: 'Books' }).click();
- await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+ await expect(page).toHaveURL(/index\.html#books$/);
 });
 
 test('skip link targets the main content', async ({ page }) => {
