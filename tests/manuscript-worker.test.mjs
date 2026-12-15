@@ -66,7 +66,7 @@ test('rejects unsupported extensions', t => {
   const root = fixture(t);
   const file = path.join(root, 'payload.pdf');
   writeFileSync(file, 'not a PDF');
-  rejected(run(root, file), 'plain .txt files only');
+  rejected(run(root, file), 'accepts .txt, .docx and .odt');
 });
 
 test('rejects empty files', t => {
@@ -105,4 +105,17 @@ test('fails closed when the malware scanner executable is unavailable', t => {
   const result = run(root, file, { env: { PATH: '' } });
   rejected(result);
   assert.doesNotMatch(result.stdout, /scan_clean_prototype_only/);
+});
+
+test('accepts DOCX and ODT extensions for malware scanning', t => {
+  const root = fixture(t);
+  for (const extension of ['docx', 'odt']) {
+    const file = path.join(root, 'fixture.' + extension);
+    writeFileSync(file, Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0x01]));
+    const result = run(root, file, { env: { PATH: process.env.PATH || '' } });
+    // The worker reaches the ClamAV boundary; without a scanner it must fail closed.
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /"outcome":"rejected"/);
+    assert.doesNotMatch(result.stderr, /accepts .txt, .docx and .odt/);
+  }
 });
