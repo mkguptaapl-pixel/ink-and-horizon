@@ -68,6 +68,8 @@ async function loadAuthorOptions(){
 function renderRecords(){
  if(!records.length){$('records').textContent='No records yet. Add your first '+(tab==='books'?'book':'author')+'.';return;}
  $('records').innerHTML=records.map(r=>{const title=tab==='books'?r.title:r.name;const detail=tab==='books'?(r.genre||'No genre'):(r.is_public?'Public profile':'Hidden profile');const state=tab==='books'?r.status:detail;return '<div class="item"><div><strong>'+escapeHtml(title)+'</strong><span class="muted">'+escapeHtml(detail)+' · '+escapeHtml(state)+'</span></div><div class="actions"><button type="button" class="btn secondary" data-edit="'+escapeHtml(r.id)+'">Edit</button><button type="button" class="btn danger" data-delete="'+escapeHtml(r.id)+'">Delete</button></div></div>';}).join('');
+ $('records').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editRecord(b.getAttribute('data-edit'))));
+ $('records').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteRecord(b.getAttribute('data-delete'))));
 }
 function editRecord(id){
  const r=records.find(x=>String(x.id)===String(id));if(!r){message('formMessage','Record not found. Please press Refresh and try again.','error');return;}editing=id;
