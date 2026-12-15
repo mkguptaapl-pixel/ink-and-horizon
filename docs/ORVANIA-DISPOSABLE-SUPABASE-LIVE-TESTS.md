@@ -12,7 +12,7 @@ This harness exercises real Supabase Auth, PostgREST RLS, and Storage API behavi
 - The project must contain the reviewed draft migration chain and two distinct active `author_accounts` mappings to two distinct author profiles.
 - Apply migrations manually only in the disposable project, after review. The script does not apply migrations, create Auth users, seed mappings, or change Storage policies.
 - The script creates one manuscript project under Author A and intentionally retains it for audit. It does not delete project data.
-- The old `orvania-manuscripts` browser upload path must be disabled by the legacy-lockdown migration.
+- The old `orvania-manuscripts` browser upload path must be disabled by the legacy-lockdown migration. Before running, seed one harmless test object in that bucket through trusted SQL and set its exact object path in `ORVANIA_LEGACY_OBJECT_PATH`.
 
 ## Environment variables
 
@@ -24,7 +24,7 @@ Required:
 - `AUTHOR_B_EMAIL`, `AUTHOR_B_PASSWORD`
 
 Optional:
-- `ORVANIA_LEGACY_OBJECT_PATH`: an object path pre-seeded by trusted SQL in the disposable project. If provided, the test verifies that neither author nor anonymous client can download it.
+- `ORVANIA_LEGACY_OBJECT_PATH`: a known object path pre-seeded by trusted SQL in the disposable legacy bucket. This is required so a missing-object response cannot be mistaken for an access-denial success.
 
 ## Run on Windows PowerShell
 
@@ -38,6 +38,7 @@ $env:AUTHOR_A_EMAIL = "author-a-test@example.invalid"
 $env:AUTHOR_A_PASSWORD = "<test-account-password>"
 $env:AUTHOR_B_EMAIL = "author-b-test@example.invalid"
 $env:AUTHOR_B_PASSWORD = "<test-account-password>"
+$env:ORVANIA_LEGACY_OBJECT_PATH = "test-fixtures/legacy-existing-object.txt"
 npm run test:supabase-live
 ```
 
@@ -51,7 +52,7 @@ Use real, provisioned test accounts instead of the example.invalid placeholders.
 - Author B and anonymous clients cannot read Author A's project.
 - Author B cannot create a project under Author A's author profile.
 - Authenticated and anonymous browser clients cannot upload to the disabled legacy manuscript bucket.
-- Optional pre-seeded legacy object cannot be downloaded by either browser role.
+- A known, pre-seeded legacy object cannot be downloaded by either browser role.
 
 ## Limits and release gates
 
