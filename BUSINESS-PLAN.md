@@ -1,6 +1,6 @@
-# INK & HORIZON
+# ORVANIA PUBLISHING
 
-**Stories Without Borders.**
+**Where Every Story Begins.**
 
 A bilingual (English/Hindi) publishing-house and bookstore website for India and international readers.
 
