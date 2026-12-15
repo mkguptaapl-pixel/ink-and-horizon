@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { assertStorageAccessDenied } from './assert-storage-access-denied.mjs';
 
 const script = fileURLToPath(new URL('./test-supabase-live-integration.mjs', import.meta.url));
 const common = {
@@ -54,4 +55,21 @@ const noOptIn = run({
 assert.notEqual(noOptIn.status, 0, 'Harness ran without disposable-environment opt-in');
 assert.match(noOptIn.stderr, /set ORVANIA_DISPOSABLE_SUPABASE=true/);
 
-console.log('Live Supabase safety gates passed: production project reference and missing disposable opt-in are rejected before network access.');
+// Storage denial assertions must reject transport failures and server errors.
+assert.equal(assertStorageAccessDenied({ statusCode: '400' }, 'Upload policy denial', [400, 403]), 400);
+assert.equal(assertStorageAccessDenied({ status: 403 }, 'Upload forbidden', [400, 403]), 403);
+assert.equal(assertStorageAccessDenied({ statusCode: '404' }, 'Hidden legacy object', [400, 403, 404]), 404);
+assert.throws(
+  () => assertStorageAccessDenied({ message: 'fetch failed' }, 'Network failure', [400, 403, 404]),
+  /no HTTP status/
+);
+assert.throws(
+  () => assertStorageAccessDenied({ status: 500 }, 'Server failure', [400, 403, 404]),
+  /expected access-denial HTTP status/
+);
+assert.throws(
+  () => assertStorageAccessDenied(null, 'Unexpected success', [400, 403]),
+  /unexpectedly succeeded/
+);
+
+console.log('Live Supabase safety gates passed: production project, missing opt-in, network failures, unexpected success, and non-policy HTTP errors are rejected.');
