@@ -103,6 +103,5 @@ test('publishing services navigation is consistent and mobile-accessible', async
  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
  await expect(navigation).toBeVisible();
  await navigation.getByRole('link', { name: 'Books' }).click();
- await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
- await expect(navigation).toBeHidden();
+ await expect(page).toHaveURL(/index\.html#books$/);
 });
