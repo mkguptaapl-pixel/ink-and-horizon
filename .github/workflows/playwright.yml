@@ -27,6 +27,8 @@ jobs:
         run: node --check prototypes/manuscript-worker/worker.mjs
       - name: Run manuscript worker security tests
         run: npm run test:manuscript-worker
+      - name: Run manuscript parser security tests
+        run: python3 -m unittest discover -s tests -p 'test_manuscript_parser.py' -v
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
