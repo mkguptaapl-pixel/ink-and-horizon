@@ -85,6 +85,19 @@ class ParserSecurityTests(unittest.TestCase):
         self.make_docx(file, extra={"word/vbaProject.bin": b"dummy"})
         self.assertNotEqual(self.run_parser(file).returncode, 0)
 
+    def test_rejects_embedded_docx_objects(self):
+        file = self.root / "embedded.docx"
+        self.make_docx(file, extra={"word/embeddings/oleObject1.bin": b"dummy"})
+        self.assertNotEqual(self.run_parser(file).returncode, 0)
+
+    def test_rejects_odt_scripts(self):
+        file = self.root / "script.odt"
+        with zipfile.ZipFile(file, "w") as archive:
+            archive.writestr("mimetype", "application/vnd.oasis.opendocument.text", compress_type=zipfile.ZIP_STORED)
+            archive.writestr("content.xml", "<document/>")
+            archive.writestr("Scripts/script.py", "print('unsafe')")
+        self.assertNotEqual(self.run_parser(file).returncode, 0)
+
     def test_rejects_zip_path_traversal(self):
         file = self.root / "traversal.docx"
         self.make_docx(file, extra={"../escape.txt": b"bad"})
