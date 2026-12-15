@@ -57,7 +57,7 @@ docker run --rm --network bridge --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,size=32m \
   -v "$CLAMAV_DB:/var/lib/clamav:rw" \
   --entrypoint freshclam "$SCANNER_IMAGE" \
-  --datadir=/var/lib/clamav --user=node --stdout --verbose
+  --config-file=/dev/null --datadir=/var/lib/clamav --user=node --stdout --verbose
 
 # EICAR is the standard harmless antivirus test file, not live malware.
 printf '%s' 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$FIXTURES/eicar.txt"
