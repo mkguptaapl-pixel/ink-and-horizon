@@ -40,6 +40,7 @@ export function createManuscriptControlPlane({
   storage,
   uploadAuthorizer,
   downloadAuthorizer,
+  createOpaqueId,
   clock = () => Date.now(),
 }) {
   requiredAdapter(verifyUser, "verifyUser");
@@ -55,6 +56,7 @@ export function createManuscriptControlPlane({
   requiredAdapter(storage?.inspectObject, "storage.inspectObject");
   requiredAdapter(uploadAuthorizer?.issue, "uploadAuthorizer.issue");
   requiredAdapter(downloadAuthorizer?.issue, "downloadAuthorizer.issue");
+  requiredAdapter(createOpaqueId, "createOpaqueId");
 
   async function ownerFor(request) {
     const verified = await verifyUser(request);
@@ -102,7 +104,7 @@ export function createManuscriptControlPlane({
       const session = await repository.createUploadSession({
         authorId, projectId, filename, mediaType, declaredByteSize: input.byteSize,
         bucket: "orvania-manuscript-quarantine",
-        objectKey: `quarantine/${projectId}/${cryptoSafeId()}/source.${extension}`,
+        objectKey: `quarantine/${projectId}/${createOpaqueId()}/source.${extension}`,
         expiresAt: now + SESSION_TTL_MS,
         state: "upload_authorized",
       });
@@ -216,10 +218,3 @@ export function createManuscriptControlPlane({
   });
 }
 
-// Opaque path component helper. Production adapter must replace this with a CSPRNG UUID.
-function cryptoSafeId() {
-  const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
-  let value = "";
-  for (let i = 0; i < 24; i += 1) value += alphabet[Math.floor(Math.random() * alphabet.length)];
-  return value;
-}
