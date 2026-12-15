@@ -17,6 +17,23 @@ create table if not exists public.author_accounts (
 create index if not exists author_accounts_author_id_idx
   on public.author_accounts(author_id);
 
+create or replace function public.is_orvania_account_manager()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.admin_users
+    where user_id = (select auth.uid())
+      and role = 'admin'
+  );
+$;
+
+revoke all on function public.is_orvania_account_manager() from public;
+grant execute on function public.is_orvania_account_manager() to authenticated;
+
 alter table public.author_accounts enable row level security;
 
 drop policy if exists "Authors can read own account mapping" on public.author_accounts;
@@ -26,7 +43,7 @@ for select
 to authenticated
 using (
   auth_user_id = (select auth.uid())
-  or public.is_orvania_admin()
+  or public.is_orvania_account_manager()
 );
 
 drop policy if exists "Admins can insert author account mappings" on public.author_accounts;
@@ -34,28 +51,28 @@ create policy "Admins can insert author account mappings"
 on public.author_accounts
 for insert
 to authenticated
-with check (public.is_orvania_admin());
+with check (public.is_orvania_account_manager());
 
 drop policy if exists "Admins can update author account mappings" on public.author_accounts;
 create policy "Admins can update author account mappings"
 on public.author_accounts
 for update
 to authenticated
-using (public.is_orvania_admin())
-with check (public.is_orvania_admin());
+using (public.is_orvania_account_manager())
+with check (public.is_orvania_account_manager());
 
 drop policy if exists "Admins can delete author account mappings" on public.author_accounts;
 create policy "Admins can delete author account mappings"
 on public.author_accounts
 for delete
 to authenticated
-using (public.is_orvania_admin());
+using (public.is_orvania_account_manager());
 
 grant select on public.author_accounts to authenticated;
 grant insert, update, delete on public.author_accounts to authenticated;
 
 comment on table public.author_accounts is
-  'Private mapping between one Supabase Auth user and one ORVANIA author profile. Mapping writes are admin-only under RLS.';
+  'Private mapping between one Supabase Auth user and one ORVANIA author profile. Mapping reads and writes are restricted to the mapped author and admin account managers under RLS; editors cannot enumerate or provision author accounts.';
 comment on column public.author_accounts.account_status is
   'Only active mappings may enter the author workspace. invited and suspended accounts are denied.';
 
