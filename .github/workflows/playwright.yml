@@ -47,11 +47,18 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: psql -v ON_ERROR_STOP=1 -f tests/manuscript-integrity/run.sql
+      - name: Create isolated database for Supabase migration-chain tests
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: createdb orvania_chain_test
       - name: Test full Supabase migration chain and RLS isolation
         env:
           PGHOST: 127.0.0.1
           PGPORT: 5432
-          PGDATABASE: orvania_test
+          PGDATABASE: orvania_chain_test
           PGUSER: postgres
           PGPASSWORD: postgres
         run: psql -v ON_ERROR_STOP=1 -f tests/supabase-migration-chain/run.sql
