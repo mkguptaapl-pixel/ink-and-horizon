@@ -22,8 +22,11 @@ const MOCK_SUPABASE = `(function(){
  }};
 })();`;
 
-async function openAuthorPortal(page, account) {
- await page.addInitScript(value=>{window.__ORVANIA_AUTHOR_ACCOUNT__=value;},account);
+async function openAuthorPortal(page, account, lookupError = false) {
+ await page.addInitScript(({accountValue, hasLookupError})=>{
+  window.__ORVANIA_AUTHOR_ACCOUNT__=accountValue;
+  window.__ORVANIA_AUTHOR_LOOKUP_ERROR__=hasLookupError;
+ },{accountValue:account,hasLookupError:lookupError});
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',route=>route.fulfill({
   status:200,contentType:'application/javascript',body:MOCK_SUPABASE
  }));
@@ -66,5 +69,24 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
   await page.getByRole('button',{name:'Sign in securely'}).click();
   await expect(page.locator('#workspace')).toBeHidden();
   await expect(page.locator('#loginMessage')).toContainText('not linked to an active ORVANIA author account');
+ });
+ test('author mapping lookup failure fails closed',async({page})=>{
+  await openAuthorPortal(page,{author_id:'author-1',account_status:'active'},true);
+  await page.getByLabel('Email address').fill('author@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await expect(page.locator('#workspace')).toBeHidden();
+  await expect(page.locator('#loginMessage')).toContainText('verification is not available yet');
+ });
+
+ test('author can sign out of the workspace',async({page})=>{
+  await openAuthorPortal(page,{author_id:'author-1',account_status:'active'});
+  await page.getByLabel('Email address').fill('author@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await expect(page.locator('#workspace')).toBeVisible();
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await expect(page.locator('#workspace')).toBeHidden();
+  await expect(page.locator('#loginPanel')).toBeVisible();
  });
 });
