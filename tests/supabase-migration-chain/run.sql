@@ -1,6 +1,14 @@
 \set ON_ERROR_STOP on
 \ir setup.sql
 
+-- Existing public bucket must be forced private even when its row pre-existed.
+do $
+begin
+  if (select public from storage.buckets where id='orvania-manuscripts') is distinct from false then
+    raise exception 'Legacy manuscript bucket remains public';
+  end if;
+end $;
+
 -- Author A: own rows visible, Author B's private rows hidden.
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
@@ -40,17 +48,19 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
--- IMPORTANT known limitation: the earlier draft Storage policy still permits a
--- direct insert into the legacy bucket before any version metadata exists.
--- This test records that behavior explicitly; it is NOT an acceptable release state.
-insert into storage.objects(bucket_id,name) values
-('orvania-manuscripts','00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000011/49999999-0000-4000-8000-000000000011/original.txt');
-do $$
+-- A pre-existing legacy object remains stored, but restrictive policy hides it.
+-- Even the broad permissive fixture policy cannot bypass the restrictive deny.
+do $
 begin
   if (select count(*) from storage.objects where bucket_id='orvania-manuscripts') <> 0 then
-    raise exception 'Unregistered legacy Storage object unexpectedly visible for download';
+    raise exception 'Legacy manuscript object visible to an authenticated client';
   end if;
-end $$;
+  begin
+    insert into storage.objects(bucket_id,name) values
+    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000011/49999999-0000-4000-8000-000000000011/original.txt');
+    raise exception 'Legacy direct upload unexpectedly succeeded';
+  exception when insufficient_privilege then null; end;
+end $;
 reset role;
 
 -- Author B cannot see A's records or upload under A's project path.
@@ -104,4 +114,4 @@ begin
 end $$;
 reset role;
 
-select 'Supabase migration-chain and RLS integration tests passed; legacy direct-upload limitation reproduced.' as result;
+select 'Supabase migration-chain and RLS integration tests passed; legacy client Storage access blocked.' as result;
