@@ -73,6 +73,18 @@ assert.ifError(ownReadError);
 assert.equal(ownRows.length, 1, 'Author A should read their own project');
 report('author A can read their own project');
 
+const { error: descriptiveUpdateError } = await authorA
+  .from('manuscript_projects')
+  .update({ genre: 'Updated test genre' })
+  .eq('id', project.id);
+assert.ifError(descriptiveUpdateError, 'Author A descriptive project update failed');
+const { error: statusUpdateError } = await authorA
+  .from('manuscript_projects')
+  .update({ status: 'submitted' })
+  .eq('id', project.id);
+assert.ok(statusUpdateError, 'Author A must not change workflow status directly');
+report('author A can edit descriptive fields but cannot change workflow status');
+
 const { data: foreignRows, error: foreignReadError } = await authorB
   .from('manuscript_projects').select('id').eq('id', project.id);
 assert.ifError(foreignReadError);
@@ -112,6 +124,18 @@ const { data: version, error: versionError } = await authorA
 assert.ifError(versionError, 'Author A version metadata insert failed');
 assert.equal(version.id, versionId);
 report('author A can append version metadata for own project');
+
+const { error: versionUpdateError } = await authorA
+  .from('manuscript_versions')
+  .update({ original_filename: 'changed.txt' })
+  .eq('id', versionId);
+assert.ok(versionUpdateError, 'Author A must not update an existing version');
+const { error: versionDeleteError } = await authorA
+  .from('manuscript_versions')
+  .delete()
+  .eq('id', versionId);
+assert.ok(versionDeleteError, 'Author A must not delete an existing version');
+report('manuscript version metadata is append-only for authors');
 
 const { data: foreignDownload, error: foreignDownloadError } = await authorB.storage
   .from('orvania-manuscripts')
