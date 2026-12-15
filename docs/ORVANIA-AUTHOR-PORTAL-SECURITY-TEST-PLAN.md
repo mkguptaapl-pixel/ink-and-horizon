@@ -34,10 +34,10 @@ Never use production customer data or copy real passwords into test fixtures.
 | Anonymous | Denied | Denied | Denied |
 | Author A | Allowed | Denied | Denied |
 | Author B | Allowed | Denied | Denied |
-| Editor | Allowed by current admin policy | Allowed by current admin policy | Allowed by current admin policy |
+| Editor | Denied | Denied | Denied |
 | Admin | Allowed | Allowed | Allowed |
 
-Note: the current schema intentionally treats both admin and editor as administrative users through is_orvania_admin(). If ORVANIA later requires editors to be unable to provision accounts, change that function/policy design before launch.
+The author-account migration uses a dedicated is_orvania_account_manager() check that permits only role = admin to enumerate or provision mappings. This is intentionally stricter than the existing book/author catalogue permissions, where editors have management access.
 
 ## Manual SQL test procedure
 
