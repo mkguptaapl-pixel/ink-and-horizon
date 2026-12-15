@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP on
 \ir setup.sql
-\ir ../../supabase/migrations/20261216_manuscript_cross_row_integrity_draft.sql
+\ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
 
 -- The migration must derive author_id from the project for existing sessions.
 do $$
