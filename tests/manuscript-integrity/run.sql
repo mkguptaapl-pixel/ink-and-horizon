@@ -23,14 +23,14 @@ begin
   begin
     insert into public.manuscript_upload_sessions
     (id,project_id,version_id,owner_user_id,author_id,quarantine_object_key,original_filename,declared_media_type,expected_byte_size,expires_at)
-    values ('50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','quarantine/a/wrong-user/source.txt','draft.txt','text/plain',10,now()+interval '5 minutes');
+    values ('50000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','quarantine/a/wrong-user/source.txt','draft.txt','text/plain',10,now()+interval '5 minutes');
     raise exception 'owner-user mismatch unexpectedly accepted';
   exception when foreign_key_violation then null; end;
 
   begin
     insert into public.manuscript_upload_sessions
     (id,project_id,version_id,owner_user_id,author_id,quarantine_object_key,original_filename,declared_media_type,expected_byte_size,expires_at)
-    values ('50000000-0000-4000-8000-000000000004','30000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','quarantine/a/wrong-version/source.txt','draft.txt','text/plain',10,now()+interval '5 minutes');
+    values ('50000000-0000-4000-8000-000000000004','30000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','quarantine/a/wrong-version/source.txt','draft.txt','text/plain',10,now()+interval '5 minutes');
     raise exception 'project/version mismatch unexpectedly accepted';
   exception when foreign_key_violation then null; end;
 
