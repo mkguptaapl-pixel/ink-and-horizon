@@ -29,6 +29,16 @@ function createFixture(t, verdict = 'clean') {
   return { base, quarantine, file, env };
 }
 
+
+function fakeParser(fixture, payload, exitCode = 0) {
+  const executable = path.join(fixture.base, 'fake-parser');
+  writeFileSync(executable,
+    '#!/bin/sh\nprintf \\'%s\\\\n\\' \\' ' + JSON.stringify(payload) + '\\'\\nexit ' + exitCode + '\\n',
+    'utf8');
+  chmodSync(executable, 0o755);
+  fixture.env.PYTHON_EXECUTABLE = executable;
+}
+
 function requireMkdir(directory) {
   mkdirSync(directory, { recursive: true });
 }
@@ -67,6 +77,29 @@ test('scanner error fails closed', t => {
   const result = run(fixture);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /pipeline_stopped/);
+});
+
+
+test('parser rejection stops the local pipeline', t => {
+  const fixture = createFixture(t, 'clean');
+  fakeParser(fixture, { outcome: 'rejected', reason: 'unsafe_package' }, 1);
+  const result = run(fixture);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Parser did not complete; pipeline stopped/);
+});
+
+test('scanner/parser source digest mismatch stops the local pipeline', t => {
+  const fixture = createFixture(t, 'clean');
+  fakeParser(fixture, {
+    outcome: 'extracted_prototype_only',
+    format: 'txt',
+    sha256: '0'.repeat(64),
+    bytes: Buffer.byteLength('Synthetic ORVANIA pipeline fixture'),
+    characters: 0
+  });
+  const result = run(fixture);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Scanner\\/parser source hash or byte count mismatch/);
 });
 
 test('outside-quarantine file is rejected before scanner execution', t => {
