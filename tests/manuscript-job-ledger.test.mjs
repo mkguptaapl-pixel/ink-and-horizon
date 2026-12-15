@@ -29,6 +29,16 @@ test('duplicate delivery is idempotent and queue envelope contains only opaque j
   assert.deepEqual(Object.keys(first.message).sort(), ['job_id', 'schema_version']);
   assert.equal(JSON.stringify(first.message).includes('server-author-A'), false);
   assert.equal('leaseToken' in first.job, false);
+  assert.equal('authorId' in first.job, false);
+});
+
+
+test('idempotency keys are scoped to each author', () => {
+  const { ledger } = setup();
+  const authorA = enqueue(ledger);
+  const authorB = enqueue(ledger, { authorId: 'server-author-B' });
+  assert.notEqual(authorA.job.id, authorB.job.id);
+  assert.equal(authorB.created, true);
 });
 
 test('only one worker can claim a queued job', () => {
