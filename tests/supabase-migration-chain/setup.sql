@@ -99,6 +99,25 @@ insert into public.author_accounts(id,auth_user_id,author_id,account_status) val
 ('10000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000003','suspended');
 
 \ir ../../supabase/migrations/20261215000100_manuscript_storage_foundation.sql
+
+-- The foundation migration must already close legacy browser access atomically.
+do $
+begin
+  if (select public from storage.buckets where id = 'orvania-manuscripts') then
+    raise exception 'Legacy manuscript bucket must be private immediately after foundation migration';
+  end if;
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'ORVANIA block legacy manuscript client access'
+      and permissive = 'RESTRICTIVE'
+      and roles @> array['anon','authenticated']::name[]
+  ) then
+    raise exception 'Restrictive legacy manuscript Storage lockdown must exist immediately after foundation migration';
+  end if;
+end;
+$;
 \ir ../../supabase/migrations/20261216000000_disable_legacy_manuscript_client_storage.sql
 \ir ../../supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql
 \ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
