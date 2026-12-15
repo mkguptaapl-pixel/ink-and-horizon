@@ -39,6 +39,8 @@ jobs:
         run: npm install
       - name: Check manuscript isolation harness syntax
         run: node --check scripts/test-manuscript-isolation.mjs
+      - name: Check Storage denial assertion syntax
+        run: node --check scripts/assert-storage-access-denied.mjs
       - name: Check disposable Supabase live test harness syntax
         run: node --check scripts/test-supabase-live-integration.mjs
       - name: Test disposable Supabase safety gates
