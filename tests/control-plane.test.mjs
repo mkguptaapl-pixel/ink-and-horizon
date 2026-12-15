@@ -128,3 +128,64 @@ test("status response exposes only safe status fields", async () => {
   const status = await control.getVersionStatus(request(), "version-0001");
   assert.deepEqual(status, { versionId: "version-0001", status: "scanning", updatedAt: 123, errorCode: null });
 });
+
+
+test("expired upload session cannot be finalized", async () => {
+  const { control, sessions, setNow } = setup();
+  const project = await control.createProject(request(), { title: "My Book", language: "English", genre: "Fiction" });
+  await control.createUploadSession(request(), project.projectId, { filename: "draft.txt", mediaType: "text/plain", byteSize: 128 });
+  setNow(sessions.get("session-0001").expiresAt);
+  await assert.rejects(control.finalizeUpload(request(), "session-0001"), /expired or not finalizable/);
+});
+
+test("repeated finalize returns the same quarantined version without creating a second job", async () => {
+  const { control, calls } = setup();
+  const project = await control.createProject(request(), { title: "My Book", language: "English", genre: "Fiction" });
+  await control.createUploadSession(request(), project.projectId, { filename: "draft.txt", mediaType: "text/plain", byteSize: 128 });
+  const first = await control.finalizeUpload(request(), "session-0001");
+  const second = await control.finalizeUpload(request(), "session-0001");
+  assert.equal(first.versionId, second.versionId);
+  assert.equal(second.alreadyFinalized, true);
+  assert.equal(calls.finalized.length, 1);
+});
+
+test("ready clean artifact receives a read-only short-lived download capability", async () => {
+  const { control, calls } = setup({
+    repository: {
+      async getReadyArtifact({ authorId, versionId }) {
+        if (authorId !== "author-0001" || versionId !== "version-0001") return null;
+        return {
+          processingStatus: "ready",
+          bucket: "orvania-manuscript-clean",
+          objectKey: "clean/project-0001/version-0001/clean.txt",
+        };
+      },
+    },
+  });
+  const result = await control.authorizeDownload(request(), "version-0001");
+  assert.match(result.downloadUrl, /^https:\/\/test\.invalid\//);
+  assert.equal(calls.download[0].operation, "read");
+  assert.equal(calls.download[0].bucket, "orvania-manuscript-clean");
+  assert.equal(calls.download[0].expiresAt - 1_800_000_000_000, 60_000);
+});
+
+test("download refuses a ready record that points outside the clean bucket namespace", async () => {
+  const { control } = setup({
+    repository: {
+      async getReadyArtifact() {
+        return {
+          processingStatus: "ready",
+          bucket: "orvania-manuscript-quarantine",
+          objectKey: "quarantine/project-0001/version-0001/source.txt",
+        };
+      },
+    },
+  });
+  await assert.rejects(control.authorizeDownload(request(), "version-0001"), /not available for download/);
+});
+
+test("another active author cannot read a version status", async () => {
+  const { control, versions } = setup();
+  versions.set("version-0001", { processingStatus: "scanning", updatedAt: 123 });
+  await assert.rejects(control.getVersionStatus(request("user-00000002"), "version-0001"));
+});
