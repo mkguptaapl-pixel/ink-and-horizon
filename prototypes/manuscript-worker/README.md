@@ -53,3 +53,10 @@ For a local EICAR test, obtain the standard harmless antivirus test string only 
 7. Perform security review before any real manuscript is accepted.
 
 Do not mount the Docker socket, host directories other than the disposable fixture directory, credentials, or production data into this container.
+
+
+### Automated container smoke test
+
+From the repository root, run `bash scripts/test-manuscript-containers.sh`. This builds both prototype images, runs the parser with no network and restrictive container settings, proves the scanner fails closed with no database, then starts a separate temporary ClamAV definition updater container with network access and a dedicated writable database directory. The scanner itself remains network-disabled and mounts that database read-only. The script scans only the standard harmless EICAR antivirus test string (never live malware) and expects the scanner's malware-detected result. Temporary fixtures and database files are removed on exit.
+
+The definition updater is a CI smoke-test mechanism, not a production definition-management service. Production use still requires an approved update source, freshness monitoring, signature/version auditing, pinned image/package versions, and operational alerting.
