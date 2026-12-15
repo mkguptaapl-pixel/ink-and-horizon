@@ -107,13 +107,22 @@ if(!configured||!window.supabase){
  showMessage('configNotice','The author portal is not connected yet. Please try again later.','error');
 }else{
  client=window.supabase.createClient(cfg.url,cfg.anonKey);
+ const initialSessionGeneration=authGeneration;
  client.auth.getSession().then(({data,error})=>{
+  // Ignore a delayed initial session response if an auth event already changed state.
+  if(initialSessionGeneration!==authGeneration)return;
   if(error){showMessage('loginMessage','Unable to check your session. Please refresh and try again.','error');return;}
   if(data.session){const generation=++authGeneration;verifyAuthorAccount(data.session,generation);}
- }).catch(()=>showMessage('loginMessage','Unable to check your session. Please refresh and try again.','error'));
+ }).catch(()=>{
+  if(initialSessionGeneration===authGeneration)showMessage('loginMessage','Unable to check your session. Please refresh and try again.','error');
+ });
  client.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'){authGeneration++;showLogin();return;}
-  if(session&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION')){
+  if(!session){
+   authGeneration++;
+   if(event==='SIGNED_OUT')showLogin();
+   return;
+  }
+  if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'){
    const generation=++authGeneration;
    queueMicrotask(()=>verifyAuthorAccount(session,generation));
   }
