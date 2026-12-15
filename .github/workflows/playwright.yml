@@ -23,19 +23,6 @@ jobs:
         run: npm install
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
-      - name: Start local website server
-        run: |
-          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/orvania-http.log 2>&1 &
-          echo $! > /tmp/orvania-http.pid
-          for attempt in {1..20}; do
-            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then
-              echo "Local website server is ready."
-              exit 0
-            fi
-            sleep 1
-          done
-          cat /tmp/orvania-http.log
-          exit 1
       - name: Run website tests
         run: BASE_URL=http://127.0.0.1:4173/ npm run test:e2e
       - name: Upload test report
