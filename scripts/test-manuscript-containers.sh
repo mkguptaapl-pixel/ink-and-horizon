@@ -8,6 +8,7 @@ FIXTURES="$TMP/quarantine"
 CLAMAV_DB="$TMP/clamav-db"
 mkdir -p "$FIXTURES" "$CLAMAV_DB"
 chmod 777 "$CLAMAV_DB"
+printf 'DatabaseMirror database.clamav.net\nDatabaseDirectory /var/lib/clamav\nChecks 1\nForeground yes\n' > "$TMP/freshclam.conf"
 printf 'Synthetic ORVANIA container smoke fixture.\n' > "$FIXTURES/sample.txt"
 
 SCANNER_IMAGE="orvania-manuscript-scanner:ci"
@@ -56,8 +57,9 @@ docker run --rm --network bridge --read-only \
   --memory=256m --cpus=1 --pids-limit=32 \
   --tmpfs /tmp:rw,noexec,nosuid,size=32m \
   -v "$CLAMAV_DB:/var/lib/clamav:rw" \
+  -v "$TMP/freshclam.conf:/tmp/freshclam.conf:ro" \
   --entrypoint freshclam "$SCANNER_IMAGE" \
-  --config-file=/dev/null --datadir=/var/lib/clamav --user=node --stdout --verbose
+  --config-file=/tmp/freshclam.conf --datadir=/var/lib/clamav --user=node --stdout --verbose
 
 # EICAR is the standard harmless antivirus test file, not live malware.
 printf '%s' 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$FIXTURES/eicar.txt"
