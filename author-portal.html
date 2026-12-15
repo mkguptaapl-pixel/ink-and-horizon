@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142832">
+<meta name="robots" content="noindex,nofollow">
+<title>Author Portal | ORVANIA PUBLISHING</title>
+<link rel="icon" type="image/svg+xml" href="assets/orvania-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#142832;--ink2:#203d47;--gold:#c5a06a;--paper:#faf8f2;--line:#e2dbcf;--muted:#647378;--red:#963c35;--green:#286b4c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px 'DM Sans',Arial,sans-serif;line-height:1.6}
+.top{background:var(--ink);color:white;padding:15px max(5%,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}.brand img{width:43px;height:43px}.brand strong{font:600 18px 'Playfair Display',Georgia,serif;letter-spacing:2px}.brand small{display:block;color:#d7bd91;font-size:10px;letter-spacing:1.7px;text-transform:uppercase}
+.top a.back{color:#f0d5a5;text-decoration:none;font-size:13px}
+main{width:min(1050px,92%);margin:42px auto 70px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#9b7543;font-weight:700}
+h1{font:600 clamp(31px,4vw,44px)/1.15 'Playfair Display',Georgia,serif;margin:8px 0 10px}
+.lead{color:var(--muted);max-width:680px;margin:0 0 25px}
+.panel{background:white;border:1px solid var(--line);padding:26px;border-radius:4px;box-shadow:0 12px 35px #1428320a}
+.login{max-width:470px;margin:34px auto}.panel h2{font:600 25px 'Playfair Display',Georgia,serif;margin:0 0 8px}
+.field{margin:16px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #d9d4ca;border-radius:3px;font:inherit;color:var(--ink)}
+.field input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button{border:0;border-radius:3px;background:var(--gold);color:var(--ink);padding:12px 18px;font:700 13px 'DM Sans',Arial,sans-serif;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.secondary{background:#edf0ef;color:var(--ink)}
+.notice{padding:13px 15px;background:#f2eee5;color:#5c4b32;border-left:3px solid var(--gold);margin:16px 0;font-size:13px}
+.notice.error{background:#fbefed;color:var(--red);border-color:var(--red)}.notice.success{background:#edf6f0;color:var(--green);border-color:var(--green)}
+.hidden{display:none!important}.bar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:25px 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.tile{padding:20px;background:#fff;border:1px solid var(--line)}.tile strong{display:block;font:500 21px 'Playfair Display',Georgia,serif;margin-bottom:5px}.tile p{font-size:13px;color:var(--muted);margin:0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
+@media(max-width:680px){.top{padding:12px 4%}.brand strong{font-size:15px}.panel{padding:19px}.tiles{grid-template-columns:1fr}main{margin-top:28px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="./"><img src="assets/orvania-logo.svg" alt=""><span><strong>ORVANIA PUBLISHING</strong><small>Author workspace</small></span></a>
+<a class="back" href="./">View website</a>
+</header>
+<main>
+<div class="eyebrow">A private space for your publishing journey</div>
+<h1>Author Portal</h1>
+<p class="lead">Sign in to access your ORVANIA author workspace. Your private records are available only after your account has been securely linked by the publishing team.</p>
+<div id="configNotice" class="notice hidden" role="status"></div>
+<section id="loginPanel" class="panel login">
+<h2>Author sign in</h2>
+<p class="lead">Use the email and password associated with your author account.</p>
+<form id="loginForm">
+<div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" maxlength="254" required></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required></div>
+<button id="loginBtn" type="submit">Sign in securely</button>
+</form>
+<div id="loginMessage" aria-live="polite"></div>
+</section>
+<section id="workspace" class="hidden">
+<div class="bar"><div><div class="eyebrow">Authenticated workspace</div><strong id="accountLabel"></strong></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
+<div id="workspaceMessage" class="notice" role="status"></div>
+<div class="tiles">
+<article class="tile"><strong>My Books</strong><p>Your published titles linked to your author profile.</p></article>
+<article class="tile"><strong>Manuscripts</strong><p>Private manuscript uploads and version history will appear here after secure storage is enabled.</p></article>
+<article class="tile"><strong>Submissions</strong><p>Track submission status and author-visible feedback.</p></article>
+</div>
+</section>
+<footer>ORVANIA PUBLISHING · Your manuscripts and private records are not public.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const cfg=window.ORVANIA_SUPABASE_CONFIG||{};
+const configured=Boolean(cfg.url&&cfg.anonKey&&!String(cfg.url).includes('YOUR-PROJECT')&&!String(cfg.anonKey).includes('YOUR_SUPABASE'));
+let client=null,checking=false;
+function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className='notice'+(type?' '+type:'');}
+function showLogin(){ $('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden'); }
+function showWorkspace(user){ $('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('accountLabel').textContent=user.email||'Authenticated author'; }
+async function verifyAuthorAccount(session){
+ if(checking)return;checking=true;
+ try{
+  const {data,error}=await client.from('author_accounts').select('author_id,account_status').eq('auth_user_id',session.user.id).maybeSingle();
+  if(error){
+   showLogin();
+   showMessage('loginMessage','Author account verification is not available yet. Please contact ORVANIA support; do not create a second account.','error');
+   await client.auth.signOut();
+   return;
+  }
+  if(!data||data.account_status!=='active'){
+   showLogin();
+   showMessage('loginMessage','This login is not linked to an active ORVANIA author account. Please contact ORVANIA support.','error');
+   await client.auth.signOut();
+   return;
+  }
+  showWorkspace(session.user);
+  showMessage('workspaceMessage','Your author identity is verified. The secure dashboard modules will become available as they are released. No sales, royalties, or manuscript records are displayed until verified records are connected.','success');
+ }finally{checking=false;}
+}
+if(!configured||!window.supabase){
+ $('configNotice').classList.remove('hidden');
+ showMessage('configNotice','The author portal is not connected yet. Please try again later.','error');
+}else{
+ client=window.supabase.createClient(cfg.url,cfg.anonKey);
+ client.auth.getSession().then(({data,error})=>{
+  if(error){showMessage('loginMessage','Unable to check your session. Please refresh and try again.','error');return;}
+  if(data.session)verifyAuthorAccount(data.session);
+ }).catch(()=>showMessage('loginMessage','Unable to check your session. Please refresh and try again.','error'));
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){showLogin();return;}
+  if(session&&event==='SIGNED_IN')verifyAuthorAccount(session);
+ });
+}
+$('loginForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!client)return;
+ const button=$('loginBtn');button.disabled=true;button.textContent='Signing in…';
+ showMessage('loginMessage','');
+ try{
+  const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)showMessage('loginMessage','Sign-in failed. Check your details or contact ORVANIA support.','error');
+ }catch(_){showMessage('loginMessage','Sign-in is temporarily unavailable. Please try again.','error');}
+ finally{button.disabled=false;button.textContent='Sign in securely';$('password').value='';}
+});
+$('logoutBtn').addEventListener('click',async()=>{
+ if(!client)return;
+ const {error}=await client.auth.signOut();
+ if(error)showMessage('workspaceMessage','Unable to sign out. Please try again.','error');
+});
+})();
+</script>
+</body>
+</html>
