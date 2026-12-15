@@ -140,7 +140,7 @@ test('legal information pages load and explain their scope', async ({ page }) =>
   expect(response, item[0] + ' returned no response').toBeTruthy();
   expect(response.status(), item[0] + ' HTTP status').toBeLessThan(400);
   await expect(page).toHaveTitle(item[1]);
-  await expect(page.locator('body')).not.toContainText(/[\\u0900-\\u097F]/);
+ await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
  }
 });
 
