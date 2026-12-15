@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -7,18 +7,6 @@ import test from 'node:test';
 
 const rootRepo = process.cwd();
 const runner = path.join(rootRepo, 'scripts/run-manuscript-pipeline-local.mjs');
-
-function setup(t, verdict = 'clean') {
-  const base = mkdtempSync(path.join(tmpdir(), 'orvania-pipeline-'));
-  const quarantine = path.join(base, 'quarantine');
-  const bin = path.join(base, 'bin');
-  const file = path.join(quarantine, 'fixture.txt');
-  const clamscan = path.join(bin, 'clamscan');
-  const fs = awaitImportNotUsed;
-  return { base, quarantine, bin, file, clamscan };
-}
-
-const awaitImportNotUsed = null;
 
 function createFixture(t, verdict = 'clean') {
   const base = mkdtempSync(path.join(tmpdir(), 'orvania-pipeline-'));
@@ -42,10 +30,8 @@ function createFixture(t, verdict = 'clean') {
 }
 
 function requireMkdir(directory) {
-  const fs = awaitFs;
-  fs.mkdirSync(directory, { recursive: true });
+  mkdirSync(directory, { recursive: true });
 }
-import * as awaitFs from 'node:fs';
 
 function run(fixture, input = fixture.file) {
   return spawnSync(process.execPath, [runner, input], {
