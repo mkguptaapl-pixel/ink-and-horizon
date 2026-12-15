@@ -60,6 +60,95 @@ section{scroll-margin-top:95px}
 @media(max-width:900px){.navlinks{gap:13px}.navlinks a{font-size:11px}.book-grid{grid-template-columns:repeat(2,1fr)}.hero-grid{gap:25px}.split,.publish-grid{gap:35px}.trustgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){.wrap{width:90%}.navrow{min-height:70px}.menu-btn{display:block}.navlinks{display:none;position:absolute;top:70px;left:0;right:0;background:var(--paper);padding:18px 5%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.navlinks.open{display:flex}.navactions .btn{display:none}.hero-grid{grid-template-columns:1fr;padding:58px 0 45px}.hero h1{font-size:47px}.book-stage{min-height:310px}.book-cover{width:205px;height:295px}.cover-title{font-size:29px}.trustgrid{gap:14px}.trustitem{font-size:10px}.section-head{display:block}.section-head p{margin-top:10px}.text-link{display:inline-block;margin-top:17px}.book-grid{gap:12px}.book-card{padding:11px}.mini-cover{height:170px}.mini-cover span{font-size:21px}.book-card h3{font-size:17px}.book-card p{font-size:11px}.format-grid{grid-template-columns:1fr}.split,.publish-grid{grid-template-columns:1fr}.editorial-art{min-height:290px}.art-quote{font-size:27px}.author-grid{grid-template-columns:1fr}.contact-row{display:block}.footer-grid{grid-template-columns:1fr 1fr;gap:25px}.footer-grid>div:first-child{grid-column:1/-1}.copyright{display:block}.copyright span{display:block;margin-top:8px}}
 @media(max-width:390px){.brandname{font-size:14px;letter-spacing:2px}.langbtn{padding:8px}.book-grid{grid-template-columns:1fr 1fr}.mini-cover{height:145px}.mini-cover span{font-size:18px}}
+
+/* ORVANIA visual identity refresh: editorial luxury, clearer hierarchy, calm whitespace */
+:root{--ink:#132a34;--ink2:#1d3a44;--paper:#fbf9f4;--cream:#f1eadf;--gold:#c7a36c;--muted:#65747a;--line:#e5ded2;--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif}
+body{background:var(--paper);letter-spacing:.01em}
+.wrap{width:min(1200px,89%)}
+.topline{background:#0d2028;color:#e7d8bd;font-size:9px;letter-spacing:2.5px;padding:10px 14px}
+.header{background:rgba(251,249,244,.94);border-bottom:1px solid rgba(19,42,52,.09);box-shadow:0 8px 30px rgba(19,42,52,.045)}
+.navrow{min-height:90px}
+.brandmark{width:58px;height:58px}
+.brandname{font-size:16px;letter-spacing:3.2px}
+.brandtag{letter-spacing:1.8px;font-size:9px}
+.navlinks{gap:23px;color:#43545a}
+.navlinks a{font-size:12px;font-weight:600}
+.btn{padding:14px 22px;letter-spacing:1.15px;font-size:10px;border-radius:2px;box-shadow:0 8px 20px rgba(19,42,52,.10)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(19,42,52,.16)}
+.hero{background:radial-gradient(ellipse at 78% 44%,rgba(199,163,108,.19),transparent 34%),linear-gradient(118deg,#102630 0%,#173640 55%,#25464a 100%)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:72px 100%;mask-image:linear-gradient(90deg,transparent,#000,transparent);pointer-events:none}
+.hero-grid{padding:112px 0 118px;gap:72px}
+.eyebrow{font-size:9px;letter-spacing:3.2px}
+.hero h1{font-size:clamp(48px,6.2vw,82px);line-height:1.04;letter-spacing:-2px;margin:22px 0}
+.hero h1 em{color:#dfc18f}
+.hero-copy{font-size:15px;line-height:1.95;max-width:520px;color:#d1d8d5}
+.hero-note{font-size:9px;letter-spacing:2px;color:#b5c0bd}
+.book-stage{min-height:420px}
+.book-cover{width:260px;height:370px;background:linear-gradient(145deg,#e1d1b2 0%,#b39a72 48%,#29474a 100%);box-shadow:24px 30px 48px rgba(0,0,0,.45),inset 5px 0 10px rgba(255,255,255,.18)}
+.book-cover:before{inset:14px;border-color:rgba(19,42,52,.42)}
+.cover-title{font-size:36px;letter-spacing:-.8px}
+.cover-top,.cover-bottom{font-size:8px;letter-spacing:1.7px}
+.trustbar{background:#f0eadf;border-color:#e4dccf}
+.trustgrid{padding:25px 0}
+.trustitem{font-size:12px;color:#46585e}
+.trustitem b{font-size:24px;color:#b68d52}
+section{padding:96px 0}
+.section-head{margin-bottom:42px}
+.section-head h2,.split h2,.publish h2{font-size:clamp(36px,4vw,52px);line-height:1.12;letter-spacing:-1px}
+.section-head p{font-size:13px;line-height:1.85}
+.text-link{font-size:10px;letter-spacing:1.4px}
+.filters{gap:10px;margin-bottom:30px}
+.filter{border-radius:30px;padding:10px 18px;font-size:10px;letter-spacing:.4px;transition:.2s}
+.book-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.book-card{padding:15px;border:1px solid #e9e2d7;background:#fffefa;box-shadow:0 5px 18px rgba(19,42,52,.035);border-radius:4px}
+.book-card:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(19,42,52,.11)}
+.mini-cover{height:235px;margin-bottom:20px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 8px 18px rgba(19,42,52,.08)}
+.mini-cover:after{inset:12px;border-color:rgba(255,255,255,.42)}
+.mini-cover span{font-size:27px;letter-spacing:-.5px;text-shadow:0 1px 1px rgba(255,255,255,.12)}
+.book-card .tag,.tag{font-size:8px;letter-spacing:1.5px}
+.book-card h3{font-size:20px;line-height:1.2;margin-top:8px}
+.book-card .by{font-size:10px;letter-spacing:.3px}
+.book-card p{font-size:11px;line-height:1.75;color:#68777b;min-height:58px}
+.card-foot{padding-top:14px}
+.card-foot strong,.card-foot a{font-size:9px;letter-spacing:1px}
+.formats{background:linear-gradient(180deg,#f0eadf,#f5f0e7)}
+.format-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.format-card{background:rgba(255,253,248,.86);padding:30px;min-height:220px;border:1px solid #e2d8c8;border-radius:4px}
+.format-icon{width:48px;height:48px;border-radius:50%;font-size:18px;background:#f7f1e7}
+.format-card h3{font-size:25px}
+.format-card p{font-size:12px;line-height:1.8}
+.status{font-size:8px;letter-spacing:1.4px}
+.split{gap:84px}
+.editorial-art{min-height:430px;border-radius:3px;box-shadow:0 18px 42px rgba(19,42,52,.13)}
+.art-quote{font-size:35px;line-height:1.4}
+.split p,.publish p{font-size:13px;line-height:1.9}
+.checks li{font-size:12px;padding:10px 0}
+.publish{background:radial-gradient(ellipse at 12% 50%,rgba(199,163,108,.11),transparent 40%),linear-gradient(120deg,#112832,#1d3d46)}
+.publish-grid{gap:80px}
+.publish-form{padding:34px;border-radius:4px}
+.publish-form h3{font-size:28px;margin-bottom:24px}
+.field{margin-bottom:17px}
+.field label{font-size:9px;letter-spacing:1.3px}
+.field input,.field select,.field textarea{padding:13px 14px;border:1px solid #ded7cb;border-radius:2px;font-size:12px;background:#fffefa}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);outline:2px solid rgba(199,163,108,.22)}
+.form-note{font-size:9px;line-height:1.7}
+.authors{background:#eee8dd}
+.author-grid{gap:26px}
+.author-card{padding:24px;background:rgba(255,253,248,.45);border:1px solid rgba(19,42,52,.08);border-top:2px solid var(--gold)}
+.author-initial{width:50px;height:50px;background:#faf6ed}
+.author-card h3{font-size:24px}
+.author-card p{font-size:11px;line-height:1.8}
+.contact{padding:78px 0}
+.contact h2{font-size:40px}
+.footer{background:#0d2028;padding:56px 0 24px}
+.footer-grid{gap:55px}
+.footer h4{font-size:9px;letter-spacing:2.2px}
+.footer a,.footer p{font-size:11px;line-height:1.9}
+.copyright{font-size:9px;letter-spacing:.3px}
+@media(max-width:900px){.hero-grid{gap:32px}.book-stage{min-height:350px}.book-cover{width:225px;height:325px}.book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split,.publish-grid{gap:40px}}
+@media(max-width:680px){.wrap{width:90%}.navrow{min-height:72px}.brandmark{width:46px;height:46px}.brandname{font-size:13px;letter-spacing:2px}.brandtag{font-size:8px}.hero-grid{padding:66px 0 52px;gap:10px}.hero h1{font-size:clamp(43px,12vw,56px);letter-spacing:-1.2px}.hero-copy{font-size:13px}.book-stage{min-height:300px}.book-cover{width:205px;height:290px}.cover-title{font-size:29px}section{padding:68px 0}.section-head h2,.split h2,.publish h2{font-size:36px}.book-grid{gap:12px}.book-card{padding:10px}.mini-cover{height:168px}.mini-cover span{font-size:20px}.book-card h3{font-size:16px}.book-card p{font-size:10px;min-height:62px}.format-grid{grid-template-columns:1fr}.format-card{min-height:0}.split,.publish-grid{grid-template-columns:1fr}.editorial-art{min-height:290px}.art-quote{font-size:27px}.publish-form{padding:23px}.author-grid{grid-template-columns:1fr}.contact h2{font-size:32px}.footer-grid{gap:24px}}
+@media(max-width:390px){.book-grid{grid-template-columns:1fr 1fr}.mini-cover{height:145px}}
+
 </style>
 </head>
 <body>
