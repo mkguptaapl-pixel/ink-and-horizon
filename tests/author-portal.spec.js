@@ -144,4 +144,24 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
   await expect(page.locator('#booksList script')).toHaveCount(0);
  });
 
+ test('verified author sees manuscript management but uploads remain disabled',async({page})=>{
+  await openAuthorPortal(page,{author_id:'author-1',account_status:'active'});
+  await page.getByLabel('Email address').fill('author@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await expect(page.getByRole('heading',{name:'Manuscript Management'})).toBeVisible();
+  await expect(page.locator('#manuscriptSecurityNotice')).toContainText('malware scanning');
+  await expect(page.locator('#manuscriptUploadBtn')).toBeDisabled();
+  await expect(page.locator('#manuscriptWorkspace input[type="file"]')).toHaveCount(0);
+ });
+
+ test('manuscript management stays hidden for an unlinked account',async({page})=>{
+  await openAuthorPortal(page,null);
+  await page.getByLabel('Email address').fill('unknown@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await expect(page.locator('#workspace')).toBeHidden();
+  await expect(page.locator('#manuscriptWorkspace')).toBeHidden();
+ });
+
 });
