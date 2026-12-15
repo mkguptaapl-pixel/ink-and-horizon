@@ -122,6 +122,19 @@ test('publishing services navigation is consistent and mobile-accessible', async
 });
 
 
+test('publishing services tablet navigation opens accessibly', async ({ page }) => {
+ await page.setViewportSize({ width: 768, height: 900 });
+ await page.goto('publishing-services.html');
+ const menuButton = page.locator('#serviceMenuBtn'), navigation = page.locator('#serviceNav');
+ await expect(menuButton).toBeVisible();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+ await menuButton.click();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+ await expect(navigation).toBeVisible();
+ await navigation.getByRole('link', { name: 'Books' }).click();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('about page loads with clear author-first principles and working navigation', async ({ page }) => {
  const response = await page.goto('about.html');
  expect(response).toBeTruthy();
