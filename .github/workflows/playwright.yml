@@ -31,6 +31,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Validate disposable workflow YAML syntax
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/supabase-disposable-live.yml")'
       - name: Install dependencies
         run: npm install
       - name: Check manuscript isolation harness syntax
