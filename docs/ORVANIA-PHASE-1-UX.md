@@ -46,3 +46,9 @@ Build a premium, trustworthy, international publishing-house website. All public
 
 ## Release gate
 Do not merge if existing login, catalogue, author visibility, local links, or desktop/mobile checks regress. Security-sensitive changes require Backend/Security and QA review.
+
+## Branding consistency
+- ORVANIA PUBLISHING is the sole current public-facing brand.
+- The repository README title and description must match the homepage and publishing-services page.
+- The retired INK & HORIZON name must not appear in current public-facing copy or repository presentation. The existing GitHub repository slug may remain unchanged.
+- A Playwright regression test checks the README branding so future changes do not reintroduce the retired name.
