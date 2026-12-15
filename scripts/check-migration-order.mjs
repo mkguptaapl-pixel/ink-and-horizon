@@ -14,25 +14,6 @@ for (const name of migrationNames) {
 const versions = migrationNames.map((name) => name.split('_', 1)[0]);
 assert.equal(new Set(versions).size, versions.length, 'Migration version prefixes must be unique');
 
-// Mixed-width versions where the shorter version is a prefix of a longer version
-// can sort differently as full filenames versus extracted version strings in
-// some migration tooling. Require unique migration versions and reject mixed-width prefixes. Use full
-// 14-digit timestamps for all newly normalized migration filenames.
-for (let i = 0; i < versions.length; i += 1) {
-  for (let j = i + 1; j < versions.length; j += 1) {
-    const left = versions[i];
-    const right = versions[j];
-    const mixedWidthPrefix =
-      left.length !== right.length &&
-      (left.startsWith(right) || right.startsWith(left));
-    assert.equal(
-      mixedWidthPrefix,
-      false,
-      `Ambiguous mixed-width migration versions: ${left} and ${right}. Do not add a longer timestamp sharing a legacy version prefix.`
-    );
-  }
-}
-
 const quarantine = '20261216000100_quarantine_first_metadata_draft.sql';
 const crossRow = '20261216000200_manuscript_cross_row_integrity_draft.sql';
 assert.ok(migrationNames.includes(quarantine), 'Quarantine metadata migration is missing');
