@@ -69,6 +69,19 @@ def read_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:
     return data
 
 
+def parse_safe_xml(content: bytes):
+    if len(content) > MAX_XML_BYTES or b"\\x00" in content:
+        raise Rejected("XML is oversized or uses an unsupported encoding")
+    try:
+        content.decode("utf-8-sig", errors="strict")
+    except UnicodeDecodeError as exc:
+        raise Rejected("XML must use UTF-8 encoding in this prototype") from exc
+    upper = content.upper()
+    if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
+        raise Rejected("Unsafe XML declarations")
+    return ET.fromstring(content)
+
+
 def inspect_archive(path: Path) -> tuple[str, str]:
     try:
         with zipfile.ZipFile(path, "r") as archive:
@@ -99,19 +112,21 @@ def inspect_archive(path: Path) -> tuple[str, str]:
                     raise Rejected("File is not a valid DOCX package")
                 if any(name.lower().endswith("vbaproject.bin") for name in names):
                     raise Rejected("Macro-enabled document content is not accepted")
+                content_types = read_member(archive, archive.getinfo("[Content_Types].xml"))
+                parse_safe_xml(content_types)
                 content = read_member(archive, archive.getinfo("word/document.xml"))
                 for name in names:
                     if name.endswith(".rels"):
                         rels = read_member(archive, archive.getinfo(name))
-                        if len(rels) > MAX_XML_BYTES or b"<!DOCTYPE" in rels.upper() or b"<!ENTITY" in rels.upper():
-                            raise Rejected("Unsafe XML declarations in relationships")
-                        root = ET.fromstring(rels)
+                        root = parse_safe_xml(rels)
                         if any(node.attrib.get("TargetMode", "").lower() == "external" for node in root):
                             raise Rejected("External DOCX relationships are not accepted")
                 kind = "docx"
             elif suffix == ".odt":
                 if "mimetype" not in names or "content.xml" not in names:
                     raise Rejected("File is not a valid ODT package")
+                if infos[0].filename != "mimetype" or infos[0].compress_type != zipfile.ZIP_STORED:
+                    raise Rejected("ODT mimetype must be the first uncompressed ZIP member")
                 mime = read_member(archive, archive.getinfo("mimetype"))
                 if mime != b"application/vnd.oasis.opendocument.text":
                     raise Rejected("ODT mimetype is invalid")
@@ -119,9 +134,7 @@ def inspect_archive(path: Path) -> tuple[str, str]:
                 kind = "odt"
             else:
                 raise Rejected("Unsupported archive format")
-            if len(content) > MAX_XML_BYTES or b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
-                raise Rejected("Unsafe or oversized XML content")
-            root = ET.fromstring(content)
+            root = parse_safe_xml(content)
             text = " ".join((node.text or "").strip() for node in root.iter() if node.text and node.text.strip())
             return kind, text
     except (zipfile.BadZipFile, KeyError, OSError, ET.ParseError, RuntimeError) as exc:
