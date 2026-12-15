@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { assertStorageAccessDenied } from './assert-storage-access-denied.mjs';
 
 const required = [
   'SUPABASE_URL',
@@ -79,9 +80,7 @@ async function expectStorageUploadDenied(client, label) {
       contentType: 'text/plain',
       upsert: false,
     });
-  if (!error) {
-    throw new Error(label + ' unexpectedly uploaded into the disabled legacy bucket; inspect the disposable project and retain evidence');
-  }
+  assertStorageAccessDenied(error, label + ' legacy-bucket upload', [400, 403]);
   assert.equal(data, null, label + ' upload should not return an object');
 }
 
@@ -151,7 +150,8 @@ await expectStorageUploadDenied(anon, 'Anonymous client');
 for (const [client, label] of [[authorA, 'Authenticated author'], [anon, 'Anonymous client']]) {
   const { data, error } = await client.storage.from('orvania-manuscripts')
     .download(process.env.ORVANIA_LEGACY_OBJECT_PATH);
-  assert.ok(error || data === null, label + ' downloaded a pre-existing legacy object');
+  assertStorageAccessDenied(error, label + ' legacy-object download', [400, 403, 404]);
+  assert.equal(data, null, label + ' download should not return an object');
 }
 
 console.log('Live disposable Supabase checks passed: Auth mapping, owner project access, cross-author isolation, anonymous isolation, cross-owner insert denial, and legacy Storage upload denial.');
