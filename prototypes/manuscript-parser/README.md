@@ -40,6 +40,8 @@ Do not mount production data, secrets, the Docker socket, or unrelated host path
 
 ## Test
 
+CI runs the parser regression suite alongside the scanner and website checks. The suite includes TXT/DOCX/ODT fixtures and rejection cases for unsafe package content.
+
 From repository root:
 
 ```sh
