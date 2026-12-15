@@ -18,7 +18,7 @@ Explore the public catalogue, discover authors, learn about publishing services,
 
 This repository contains the ORVANIA PUBLISHING website and its supporting application code. Some platform capabilities are under development; a feature is not considered available until it is implemented, tested, and released.
 
-## Development
+## Legal information\n\nPreliminary Privacy Policy, Terms of Use, and Publishing Agreement information pages are included for review. They must be checked against actual operating practices and reviewed by qualified counsel before being treated as final legal documents. See [the legal review checklist](docs/ORVANIA-LEGAL-REVIEW-CHECKLIST.md).\n\n## Development
 
 The public website is built with HTML, CSS, and JavaScript. Supabase is used for selected authentication and catalogue functionality. Never commit passwords, service-role keys, private tokens, or other secrets.
 
