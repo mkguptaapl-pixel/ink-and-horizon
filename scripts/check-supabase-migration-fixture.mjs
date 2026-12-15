@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const setup = await read('../tests/supabase-migration-chain/setup.sql');
 const run = await read('../tests/supabase-migration-chain/run.sql');
-const migration = await read('../supabase/migrations/20261216_disable_legacy_manuscript_client_storage.sql');
+const migrationFiles = await readdir(new URL('../supabase/migrations/', import.meta.url));
+const legacyStorageMigration = migrationFiles.find((name) => /^\\d{8,14}_disable_legacy_manuscript_client_storage\\.sql$/.test(name));
+assert.ok(legacyStorageMigration, 'Legacy manuscript Storage lockdown migration is missing');
+const migration = await read('../supabase/migrations/' + legacyStorageMigration);
 
 function assertBalancedDollarQuotes(source, label) {
   const tags = source.match(/\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$/g) ?? [];
