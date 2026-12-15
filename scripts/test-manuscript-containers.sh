@@ -54,7 +54,7 @@ fi
 # Only the temporary ClamAV database directory is writable by this updater.
 docker run --rm --network bridge --read-only \
   --cap-drop ALL --security-opt no-new-privileges \
-  --memory=256m --cpus=1 --pids-limit=32 \
+  --memory=2g --cpus=2 --pids-limit=32 \
   --tmpfs /tmp:rw,noexec,nosuid,size=32m \
   -v "$CLAMAV_DB:/var/lib/clamav:rw" \
   -v "$TMP/freshclam.conf:/tmp/freshclam.conf:ro" \
@@ -66,7 +66,7 @@ printf '%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H
 set +e
 EICAR_OUTPUT="$(docker run --rm --network none --read-only \
   --cap-drop ALL --security-opt no-new-privileges \
-  --memory=256m --cpus=1 --pids-limit=32 \
+  --memory=2g --cpus=2 --pids-limit=32 \
   --tmpfs /tmp:rw,noexec,nosuid,size=32m \
   -e QUARANTINE_DIR=/quarantine \
   -v "$FIXTURES:/quarantine:ro" \
