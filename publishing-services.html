@@ -53,9 +53,41 @@ header{padding:16px 0;background:rgba(251,249,244,.96);border-bottom:1px solid r
 footer{background:#0d2028;padding:38px 0}
 @media(max-width:700px){.hero{padding:66px 0}.section{padding:62px 0}.card{padding:24px}.steps{grid-template-columns:1fr 1fr}}
 
+
+/* Consistent ORVANIA navigation */
+.site-header{position:sticky;top:0;z-index:20;padding:0;background:rgba(251,249,244,.97);border-bottom:1px solid rgba(19,42,52,.09);backdrop-filter:blur(12px)}
+.navrow{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:2.4px;white-space:nowrap}
+.brandmark{width:48px;height:48px;object-fit:contain}
+.brand small{display:block;margin-top:3px;color:var(--muted);font-size:8px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase}
+.navlinks{display:flex;align-items:center;gap:20px}
+.navlinks a{font-size:11px;color:#43535a;text-decoration:none;white-space:nowrap;padding:10px 0}
+.navlinks a:hover,.navlinks a[aria-current=page]{color:#98713e}
+.navlinks a[aria-current=page]{border-bottom:1px solid var(--gold)}
+.nav-cta{background:var(--ink);color:#fff;padding:12px 16px;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;border-radius:2px}
+.menu-btn{display:none;background:transparent;border:1px solid var(--line);padding:10px 13px;color:var(--ink);font-size:11px;cursor:pointer}
+@media(max-width:900px){.navrow{gap:14px}.navlinks{gap:11px}.navlinks a{font-size:10px}.nav-cta{font-size:9px;padding:11px}}
+@media(max-width:700px){
+ .navrow{min-height:72px;flex-wrap:wrap}.brand{font-size:11px;letter-spacing:1.7px}.brandmark{width:42px;height:42px}
+ .menu-btn{display:block;margin-left:auto}.nav-cta{display:none}
+ .navlinks{display:none;order:4;flex:0 0 100%;align-items:stretch;flex-direction:column;gap:0;padding:8px 0 15px}
+ .navlinks.open{display:flex}.navlinks a{padding:12px 4px;border-bottom:1px solid var(--line);font-size:12px}
+ .navlinks a[aria-current=page]{border-bottom:1px solid var(--gold)}
+}
 </style></head><body>
 <a class="skip-link" href="#main-content">Skip to content</a>
-<header><div class="wrap"><a class="brand" href="index.html" style="text-decoration:none">ORVANIA PUBLISHING</a> <span style="float:right"><a href="index.html">Home</a></span></div></header>
+<header class="site-header">
+ <div class="wrap navrow">
+  <a class="brand" href="index.html" aria-label="ORVANIA PUBLISHING home"><img class="brandmark" src="assets/orvania-logo.svg" alt="" width="48" height="48"><span>ORVANIA PUBLISHING<small>Where Every Story Begins</small></span></a>
+  <nav class="navlinks" id="serviceNav" aria-label="Main navigation">
+   <a href="index.html#books">Books</a><a href="index.html#formats">Formats</a>
+   <a href="publishing-services.html" aria-current="page">Publishing services</a>
+   <a href="index.html#publishing">Publish with us</a><a href="index.html#authors">Authors</a><a href="index.html#contact">Contact</a>
+  </nav>
+  <a class="nav-cta" href="index.html#publishing">Start your enquiry</a>
+  <button class="menu-btn" id="serviceMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="serviceNav" aria-expanded="false">Menu</button>
+ </div>
+</header>
 <main id="main-content">
 <section class="hero"><div class="wrap"><div class="eyebrow">For writers & creators</div><h1>Your story. Your voice. A publishing path that fits.</h1><p>Choose traditional publishing consideration or a paid self-publishing service. We also help plan print, ebook, audiobook and video-book editions.</p><a class="btn" href="index.html#publishing">Submit your book →</a></div></section>
 <section class="section"><div class="wrap"><div class="eyebrow">Two publishing routes</div><h2>Choose how to publish.</h2><p class="muted">The right route depends on your manuscript, goals, budget and the publishing agreement.</p><div class="grid">
@@ -66,5 +98,14 @@ footer{background:#0d2028;padding:38px 0}
 <section class="section"><div class="wrap"><div class="eyebrow">Formats & markets</div><h2>One story, multiple formats.</h2><div class="grid"><article class="card"><h3>Print & Ebook</h3><p class="muted">Paperback, hardcover and digital editions, depending on title readiness and distribution availability.</p></article><article class="card"><h3>Audiobook & Video Book</h3><p class="muted">Narration, audio mastering, visual adaptation and platform delivery can be scoped as separate services.</p></article><article class="card"><h3>India</h3><p class="muted">Indian distribution, INR pricing, applicable taxes and local fulfilment to be confirmed for each title.</p></article><article class="card"><h3>International</h3><p class="muted">Global availability, currency, shipping, platform fees and tax treatment depend on the selected sales channels.</p></article></div></div></section>
 <section class="section" style="background:#eee8dc"><div class="wrap"><div class="eyebrow">Frequently asked questions</div><h2>Before you submit.</h2><div class="faq"><h3>Will every manuscript be accepted?</h3><p>No. Traditional publishing is selective. Self-publishing projects are subject to scope, quality and agreement review.</p></div><div class="faq"><h3>Do you guarantee book sales?</h3><p>No. Publishing services cannot guarantee sales, rankings, reviews or income.</p></div><div class="faq"><h3>Who owns the copyright?</h3><p>Ownership and any licence or rights granted must be clearly stated in the signed agreement before production begins.</p></div><div class="faq"><h3>Can I publish in Hindi and English?</h3><p>Yes, submissions in both languages can be considered. Editing and production capability will be confirmed per project.</p></div><a class="btn" href="index.html#publishing">Send a publishing enquiry →</a></div></section>
 </main>
-<footer><div class="wrap">© 2026 ORVANIA PUBLISHING · <a href="index.html">Home</a> · Publishing terms are confirmed individually in writing.</div></footer>
+<footer><div class="wrap footer-row"><span>© 2026 ORVANIA PUBLISHING. All rights reserved.</span><span><a href="index.html">Home</a> · <a href="index.html#publishing">Author enquiries</a> · Publishing terms are confirmed individually in writing.</span></div></footer>
+<style>.footer-row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;line-height:1.8}.footer-row a{color:#e4c99e}@media(max-width:700px){.footer-row{display:block}.footer-row span{display:block;margin:5px 0}}</style>
+<script>
+(function(){
+ var button=document.getElementById('serviceMenuBtn'),nav=document.getElementById('serviceNav');
+ if(!button||!nav)return;
+ button.addEventListener('click',function(){var open=nav.classList.toggle('open');button.setAttribute('aria-expanded',String(open));});
+ nav.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){nav.classList.remove('open');button.setAttribute('aria-expanded','false');});});
+})();
+</script>
 </body></html>
