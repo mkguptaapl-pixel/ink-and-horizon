@@ -6,7 +6,7 @@ module.exports = defineConfig({
  retries: process.env.CI ? 1 : 0,
  reporter: [['list'], ['html', { open: 'never' }]],
  use: {
-  baseURL: process.env.BASE_URL || 'https://mkguptaapl-pixel.github.io/ink-and-horizon/',
+  baseURL: process.env.BASE_URL || 'https://orvaniaglobal.com/',
   trace: 'retain-on-failure',
   screenshot: 'only-on-failure',
   video: 'retain-on-failure'
