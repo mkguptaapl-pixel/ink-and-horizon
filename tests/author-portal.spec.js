@@ -131,4 +131,17 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
   await expect(page.locator('#workspace')).toBeHidden();
   await expect(page.locator('#loginPanel')).toBeVisible();
  });
+
+ test('book metadata is rendered as text rather than executable markup',async({page})=>{
+  await openAuthorPortal(page,{author_id:'author-1',account_status:'active'},false,false,[
+   {id:'book-xss',author_id:'author-1',title:'<img src=x onerror=alert(1)>',genre:'Fiction',status:'draft',created_at:'2026-01-01T00:00:00Z'}
+  ]);
+  await page.getByLabel('Email address').fill('author@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await expect(page.locator('#booksList')).toContainText('<img src=x onerror=alert(1)>');
+  await expect(page.locator('#booksList img')).toHaveCount(0);
+  await expect(page.locator('#booksList script')).toHaveCount(0);
+ });
+
 });
