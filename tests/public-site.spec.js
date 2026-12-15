@@ -94,8 +94,8 @@ test('publishing services navigation is consistent and mobile-accessible', async
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('publishing-services.html');
  const menuButton = page.locator('#serviceMenuBtn'), navigation = page.locator('#serviceNav');
- await expect(page.getByRole('link', { name: 'ORVANIA PUBLISHING home' })).toBeVisible();
- await expect(navigation.getByRole('link', { name: 'Publishing services' })).toHaveAttribute('aria-current', 'page');
+ await expect(page.locator('a[aria-label="ORVANIA PUBLISHING home"]')).toBeVisible();
+ await expect(navigation.locator('a[aria-current="page"]')).toHaveAttribute('href', 'publishing-services.html');
  await expect(menuButton).toBeVisible();
  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
  await menuButton.click();
