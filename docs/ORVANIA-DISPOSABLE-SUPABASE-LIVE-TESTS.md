@@ -49,6 +49,7 @@ Use real, provisioned test accounts instead of the example.invalid placeholders.
 
 - Both Auth accounts sign in independently.
 - Each account can read only its own active author mapping.
+- An author cannot change their own `author_id` mapping or set their own `account_status` to `suspended`; the mapping is re-read to confirm both values remain unchanged.
 - Author A can create and read its own manuscript project.
 - Author B and anonymous clients cannot read Author A's project.
 - Author B cannot create a project under Author A's author profile.
