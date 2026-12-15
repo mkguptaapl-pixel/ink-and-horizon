@@ -44,8 +44,11 @@ assert.ok(
 );
 
 const setup = await readFile(new URL('../tests/supabase-migration-chain/setup.sql', import.meta.url), 'utf8');
-const fixtureMigrations = [...setup.matchAll(/\\\\ir \.\.\/\.\.\/supabase\/migrations\/([^\\s]+)/g)]
-  .map((match) => match[1]);
+const includePrefix = '\\ir ../../supabase/migrations/';
+const fixtureMigrations = setup
+  .split('\n')
+  .filter((line) => line.startsWith(includePrefix))
+  .map((line) => line.slice(includePrefix.length).trim());
 assert.deepEqual(
   fixtureMigrations,
   migrationNames,
