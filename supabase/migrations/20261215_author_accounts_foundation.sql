@@ -68,6 +68,23 @@ for delete
 to authenticated
 using (public.is_orvania_account_manager());
 
+-- Authors may read only the book rows attached to their active mapping.
+-- This does not grant authors insert, update, or delete access to books.
+drop policy if exists "Authors can read own books" on public.books;
+create policy "Authors can read own books"
+on public.books
+for select
+to authenticated
+using (
+  exists (
+    select 1
+    from public.author_accounts aa
+    where aa.auth_user_id = (select auth.uid())
+      and aa.author_id = books.author_id
+      and aa.account_status = 'active'
+  )
+);
+
 -- Do not rely on project-wide default privileges for a private mapping table.
 -- Remove inherited/default access first, then grant only the authenticated
 -- operations that are still constrained by the row-level security policies.
