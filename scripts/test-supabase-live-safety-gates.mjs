@@ -28,6 +28,24 @@ const production = run({
 assert.notEqual(production.status, 0, 'Production project URL was not rejected');
 assert.match(production.stderr, /Refusing non-disposable or unrecognized Supabase project URL/);
 
+// Service-role JWTs must be rejected before any network activity.
+const serviceRolePayload = Buffer.from(JSON.stringify({ role: 'service_role' })).toString('base64url');
+const serviceRole = run({
+  ORVANIA_DISPOSABLE_SUPABASE: 'true',
+  SUPABASE_URL: 'https://synthetic-project.supabase.co',
+  SUPABASE_ANON_KEY: 'header.' + serviceRolePayload + '.signature',
+});
+assert.notEqual(serviceRole.status, 0, 'Service-role JWT was not rejected');
+assert.match(serviceRole.stderr, /only the anon role is allowed/);
+
+const secretPrefix = run({
+  ORVANIA_DISPOSABLE_SUPABASE: 'true',
+  SUPABASE_URL: 'https://synthetic-project.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_secret_not-a-real-key',
+});
+assert.notEqual(secretPrefix.status, 0, 'Supabase secret key prefix was not rejected');
+assert.match(secretPrefix.stderr, /Refusing secret API key/);
+
 // Missing explicit disposable opt-in must also stop before network activity.
 const noOptIn = run({
   ORVANIA_DISPOSABLE_SUPABASE: 'false',
