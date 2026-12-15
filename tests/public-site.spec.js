@@ -52,3 +52,12 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 });
+
+ test('public pages remain English-only', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#langBtn')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
+  await page.goto('publishing-services.html');
+  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
+ });
