@@ -105,3 +105,7 @@ insert into public.author_accounts(id,auth_user_id,author_id,account_status) val
 insert into public.manuscript_projects(id,author_id,title) values
 ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','A existing project'),
 ('30000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','B existing project');
+
+-- Existing legacy object is retained but must no longer be public or client-visible.
+insert into storage.objects(bucket_id,name) values
+('orvania-manuscripts','00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000001/49999999-0000-4000-8000-000000000001/original.txt');
