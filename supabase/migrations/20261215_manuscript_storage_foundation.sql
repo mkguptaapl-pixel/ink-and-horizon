@@ -42,7 +42,7 @@ create table if not exists public.manuscript_versions (
     check (processing_status in ('uploaded', 'quarantined', 'scanning', 'ready', 'rejected', 'failed')),
   constraint manuscript_versions_project_version_unique unique(project_id, version_number),
   constraint manuscript_versions_safe_extension check (
-    lower(original_filename) ~ '\\.(pdf|docx|odt|rtf|txt)$'
+    lower(original_filename) ~ '\.(pdf|docx|odt|rtf|txt)$'
   )
 );
 
@@ -194,7 +194,7 @@ with check (
   bucket_id = 'orvania-manuscripts'
   and array_length(storage.foldername(name), 1) = 3
   and (storage.foldername(name))[1] = (select auth.uid())::text
-  and (storage.filename(name)) ~ '^original\\.(pdf|docx|odt|rtf|txt)$'
+  and (storage.filename(name)) ~ '^original\.(pdf|docx|odt|rtf|txt)$'
   and exists (
     select 1
     from public.manuscript_projects mp
