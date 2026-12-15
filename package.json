@@ -7,7 +7,8 @@
     "test:e2e:report": "playwright show-report",
     "test:manuscript-isolation": "node scripts/test-manuscript-isolation.mjs",
     "test:manuscript-worker": "node --test tests/manuscript-worker.test.mjs",
-    "test:manuscript-pipeline": "node --test tests/manuscript-pipeline.test.mjs"
+    "test:manuscript-pipeline": "node --test tests/manuscript-pipeline.test.mjs",
+    "test:manuscript-job-ledger": "node --test tests/manuscript-job-ledger.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
