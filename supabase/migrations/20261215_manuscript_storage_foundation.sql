@@ -139,9 +139,12 @@ with check (
 -- fields only; workflow status and version records are controlled by trusted services.
 revoke all on table public.manuscript_projects from public, anon, authenticated;
 revoke all on table public.manuscript_versions from public, anon, authenticated;
-grant select, insert on table public.manuscript_projects to authenticated;
+grant select on table public.manuscript_projects to authenticated;
+grant insert(author_id, title, language, genre, notes) on table public.manuscript_projects to authenticated;
 grant update(title, language, genre, notes) on table public.manuscript_projects to authenticated;
-grant select, insert on table public.manuscript_versions to authenticated;
+grant select on table public.manuscript_versions to authenticated;
+grant insert(id, project_id, version_number, storage_path, original_filename, media_type, byte_size, uploaded_by)
+  on table public.manuscript_versions to authenticated;
 
 -- Private bucket. ON CONFLICT DO NOTHING intentionally avoids silently changing
 -- an existing bucket's privacy/configuration; verify its settings before testing.
