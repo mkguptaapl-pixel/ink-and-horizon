@@ -113,6 +113,6 @@ test('about page loads with clear author-first principles and working navigation
  expect(response.status()).toBeLessThan(400);
  await expect(page).toHaveTitle(/About ORVANIA PUBLISHING/);
  await expect(page.getByRole('heading', { level: 1 })).toContainText('Stories deserve thoughtful publishing');
- await expect(page.getByRole('link', { name: 'Publishing services' })).toHaveAttribute('href', 'publishing-services.html');
+ await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Publishing services' })).toHaveAttribute('href', 'publishing-services.html');
  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
 });
