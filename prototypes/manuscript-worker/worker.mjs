@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { createReadStream, lstat } from 'node:fs';
-import { realpath } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 
