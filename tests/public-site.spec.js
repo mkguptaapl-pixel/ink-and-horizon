@@ -71,14 +71,29 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   const hindiCard = page.locator('#bookGrid .book-card[data-category*="hindi"]');
   await expect(hindiCard.first()).toBeVisible();
   await page.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'English', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(hindiCard.first()).toBeHidden();
   await page.getByRole('button', { name: 'Hindi', exact: true }).click();
   await expect(hindiCard.first()).toBeVisible();
   await page.getByRole('button', { name: 'All books', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'All books', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(hindiCard.first()).toBeVisible();
  });
 
- test('skip link targets the main content', async ({ page }) => {
+ test('tablet navigation opens and closes accessibly', async ({ page }) => {
+ await page.setViewportSize({ width: 768, height: 900 });
+ await page.goto('./');
+ const menuButton = page.locator('#menuBtn'), navigation = page.locator('#navlinks');
+ await expect(menuButton).toBeVisible();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+ await menuButton.click();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+ await expect(navigation).toBeVisible();
+ await navigation.getByRole('link', { name: 'Books' }).click();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('skip link targets the main content', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main-content');
  });
@@ -140,7 +155,9 @@ test('legal information pages load and explain their scope', async ({ page }) =>
   expect(response, item[0] + ' returned no response').toBeTruthy();
   expect(response.status(), item[0] + ' HTTP status').toBeLessThan(400);
   await expect(page).toHaveTitle(item[1]);
- await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main-content');
+  await expect(page.locator('main')).toHaveAttribute('id', 'main-content');
+  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
  }
 });
 
