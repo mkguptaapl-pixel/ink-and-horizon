@@ -11,7 +11,7 @@ function requiredString(value, label) {
 }
 
 function publicJob(job) {
-  const { leaseToken, ...safe } = job;
+  const { leaseToken, authorId, ...safe } = job;
   return structuredClone(safe);
 }
 
@@ -47,7 +47,7 @@ export class ManuscriptJobLedger {
     if (sourceSha256 !== undefined && !/^[a-f0-9]{64}$/.test(sourceSha256)) {
       throw new TypeError('sourceSha256 must be a lowercase SHA-256 digest');
     }
-    const existingId = this.#idempotency.get(operation + ':' + idempotencyKey);
+    const existingId = this.#idempotency.get(operation + ':' + authorId + ':' + idempotencyKey);
     if (existingId) return { created: false, job: publicJob(this.#jobs.get(existingId)), message: { job_id: existingId, schema_version: 1 } };
 
     const authorJobs = [...this.#jobs.values()].filter(job =>
@@ -69,7 +69,7 @@ export class ManuscriptJobLedger {
       workerId: null, leaseToken: null, lastErrorCode: null, result: null
     };
     this.#jobs.set(id, job);
-    this.#idempotency.set(operation + ':' + idempotencyKey, id);
+    this.#idempotency.set(operation + ':' + authorId + ':' + idempotencyKey, id);
     // Queue envelope intentionally contains no author, file, path, or credential data.
     return { created: true, job: publicJob(job), message: { job_id: id, schema_version: 1 } };
   }
