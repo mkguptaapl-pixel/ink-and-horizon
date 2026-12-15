@@ -2,12 +2,12 @@
 \ir setup.sql
 
 -- Existing public bucket must be forced private even when its row pre-existed.
-do $
+do $block$
 begin
   if (select public from storage.buckets where id='orvania-manuscripts') is distinct from false then
     raise exception 'Legacy manuscript bucket remains public';
   end if;
-end $;
+end $block$;
 
 -- Author A: own rows visible, Author B's private rows hidden.
 set role authenticated;
@@ -50,7 +50,7 @@ end $$;
 
 -- A pre-existing legacy object remains stored, but restrictive policy hides it.
 -- Even the broad permissive fixture policy cannot bypass the restrictive deny.
-do $
+do $block$
 begin
   if (select count(*) from storage.objects where bucket_id='orvania-manuscripts') <> 0 then
     raise exception 'Legacy manuscript object visible to an authenticated client';
@@ -60,7 +60,7 @@ begin
     ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000011/49999999-0000-4000-8000-000000000011/original.txt');
     raise exception 'Legacy direct upload unexpectedly succeeded';
   exception when insufficient_privilege then null; end;
-end $;
+end $block$;
 reset role;
 
 -- Author B cannot see A's records or upload under A's project path.
