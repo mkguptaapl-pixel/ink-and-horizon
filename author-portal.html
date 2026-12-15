@@ -193,7 +193,7 @@ if(!configured||!window.supabase){
   if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'){
    const identityChanged=activeAuthUserId!==null&&activeAuthUserId!==session.user.id;
    const generation=++authGeneration;
-   if(identityChanged)clearAuthorWorkspace();
+   if(identityChanged||event==='TOKEN_REFRESHED')clearAuthorWorkspace();
    queueMicrotask(()=>verifyAuthorAccount(session,generation));
   }
  });
