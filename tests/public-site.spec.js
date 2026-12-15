@@ -128,3 +128,26 @@ test('pricing page explains quote-based packages and transparent cost factors', 
  await expect(page.getByRole('link', { name: 'Start a project enquiry' })).toHaveAttribute('href', 'index.html#publishing');
  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
 });
+
+
+test('legal information pages load and explain their scope', async ({ page }) => {
+ for (const item of [
+  ['privacy-policy.html', /Privacy Policy/],
+  ['terms-of-use.html', /Terms of Use/],
+  ['publishing-agreement.html', /Publishing Agreement/]
+ ]) {
+  const response = await page.goto(item[0]);
+  expect(response, item[0] + ' returned no response').toBeTruthy();
+  expect(response.status(), item[0] + ' HTTP status').toBeLessThan(400);
+  await expect(page).toHaveTitle(item[1]);
+  await expect(page.locator('body')).not.toContainText(/[\\u0900-\\u097F]/);
+ }
+});
+
+test('publishing enquiry requires explicit privacy acknowledgement', async ({ page }) => {
+ await page.goto('./');
+ const consent = page.locator('input[name="privacyConsent"]');
+ await expect(consent).toBeVisible();
+ await expect(consent).toHaveAttribute('required', '');
+ await expect(page.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', 'privacy-policy.html');
+});
