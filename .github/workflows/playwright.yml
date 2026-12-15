@@ -10,6 +10,19 @@ jobs:
   test:
     timeout-minutes: 20
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: orvania_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d orvania_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -22,6 +35,18 @@ jobs:
         run: npm install
       - name: Check manuscript isolation harness syntax
         run: node --check scripts/test-manuscript-isolation.mjs
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Test manuscript cross-row integrity migration
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGDATABASE: orvania_test
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: psql -v ON_ERROR_STOP=1 -f tests/manuscript-integrity/run.sql
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
