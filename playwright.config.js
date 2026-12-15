@@ -1,4 +1,5 @@
 const { defineConfig, devices } = require('@playwright/test');
+
 module.exports = defineConfig({
  testDir: './tests',
  fullyParallel: true,
@@ -6,10 +7,17 @@ module.exports = defineConfig({
  retries: process.env.CI ? 1 : 0,
  reporter: [['list'], ['html', { open: 'never' }]],
  use: {
-  baseURL: process.env.BASE_URL || 'https://mkguptaapl-pixel.github.io/ink-and-horizon/',
+  // Test the exact checked-out PR files, not the currently deployed live site.
+  baseURL: process.env.BASE_URL || 'http://127.0.0.1:4173/',
   trace: 'retain-on-failure',
   screenshot: 'only-on-failure',
   video: 'retain-on-failure'
+ },
+ webServer: {
+  command: 'python3 -m http.server 4173 --bind 127.0.0.1',
+  url: 'http://127.0.0.1:4173/',
+  reuseExistingServer: !process.env.CI,
+  timeout: 30000
  },
  projects: [
   { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
