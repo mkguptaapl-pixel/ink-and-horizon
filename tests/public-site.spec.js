@@ -21,9 +21,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   );
   expect(links.length).toBeGreaterThan(0);
   for (const href of [...new Set(links)]) {
-   // GitHub Pages project sites live below /<repository>/; a leading slash
-   // in an internal link should remain inside that project path.
-   const relativeHref = href.replace(/^\/+/, '');
+   const relativeHref = href.replace(/^\\/+/, '');
    const response = await page.request.get(new URL(relativeHref, baseURL).toString());
    expect(response.ok(), 'Broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
   }
@@ -51,13 +49,46 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
    await expect(page.locator(id)).toHaveAttribute('required', '');
   }
  });
-});
 
  test('public pages remain English-only', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#langBtn')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
+  await expect(page.locator('body')).not.toContainText(/[\\u0900-\\u097F]/);
   await page.goto('publishing-services.html');
-  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
+  await expect(page.locator('body')).not.toContainText(/[\\u0900-\\u097F]/);
  });
+
+ test('mobile navigation opens and closes accessibly', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const menuButton = page.locator('#menuBtn');
+  const navigation = page.locator('#navlinks');
+  await expect(menuButton).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(navigation).toBeVisible();
+  await navigation.getByRole('link', { name: 'Books' }).click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(navigation).toBeHidden();
+ });
+
+ test('book catalogue filters show matching categories', async ({ page }) => {
+  await page.goto('./');
+  const hindiCard = page.locator('#bookGrid .book-card[data-category*="hindi"]');
+  await expect(hindiCard.first()).toBeVisible();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(hindiCard.first()).toBeHidden();
+  await page.getByRole('button', { name: 'Hindi', exact: true }).click();
+  await expect(hindiCard.first()).toBeVisible();
+  await page.getByRole('button', { name: 'All books', exact: true }).click();
+  await expect(hindiCard.first()).toBeVisible();
+ });
+
+ test('skip link targets the main content', async ({ page }) => {
+  await page.goto('./');
+  const skipLink = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skipLink).toHaveAttribute('href', '#main-content');
+ });
+});
