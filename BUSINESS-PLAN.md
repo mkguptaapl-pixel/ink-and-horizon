@@ -1,0 +1,37 @@
+# INK & HORIZON
+
+**Stories Without Borders.**
+
+A bilingual (English/Hindi) publishing-house and bookstore website for India and international readers.
+
+## Business model
+- Traditional publishing: selective manuscript review; rights, royalty and responsibilities defined in a signed agreement.
+- Paid self-publishing: author-funded services with written scope, deliverables, timeline and quotation.
+- Bookstore: own titles and third-party titles, subject to distribution and author/publisher agreements.
+- Digital formats: ebooks, audiobooks and video books.
+- Markets: India and international.
+
+## Current website
+- `index.html`: bilingual homepage, catalogue showcase, format overview and author enquiry form.
+- `publishing-services.html`: publishing routes, author journey, FAQ and format/market overview.
+
+## Launch status
+This is currently a front-end website, not a live ecommerce or publishing-management system. The enquiry form opens a prefilled email draft and does not upload/store manuscripts. Configure the publisher contact email before launch.
+
+## Recommended build phases
+1. Confirm contact email, legal business details, book catalogue, author policies and service scope.
+2. Add store catalogue, cart, checkout, order emails, tax/shipping and refund policy.
+3. Add secure author registration, manuscript upload, submission tracking and contract records.
+4. Add admin tools for book approval, inventory, orders, sales reports and author statements.
+5. Add protected ebook delivery, audiobook streaming and video playback.
+6. Add contract-based royalty calculations and auditable statements.
+7. Complete privacy, terms, copyright permissions, payment-provider approval, security testing, backups and accessibility.
+
+## Business safeguards
+- Do not promise acceptance, sales, bestseller status or guaranteed author income.
+- Do not publish third-party works without documented publishing/distribution rights.
+- Signed agreements should define copyright ownership/licences, royalty basis, deductions, reporting, payment threshold, territory, formats and termination.
+- Obtain professional legal/tax review for India and target international territories before accepting payments or manuscripts.
+
+## Deployment
+Enable GitHub Pages for this repository and select the `main` branch and root folder. Add a custom domain later if desired.
