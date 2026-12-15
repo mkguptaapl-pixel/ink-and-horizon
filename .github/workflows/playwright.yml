@@ -47,6 +47,8 @@ jobs:
         run: node scripts/test-supabase-live-safety-gates.mjs
       - name: Check Supabase migration fixture contracts
         run: npm run test:migration-fixture
+      - name: Check Supabase migration filename and dependency order
+        run: npm run test:migration-order
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
