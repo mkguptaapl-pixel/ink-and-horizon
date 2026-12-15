@@ -15,6 +15,27 @@ const required = [
 for (const name of required) {
   if (!process.env[name]) throw new Error('Missing required environment variable: ' + name);
 }
+if (process.env.SUPABASE_ANON_KEY.startsWith('sb_secret_')) {
+  throw new Error('Refusing secret API key: use only a Supabase publishable or legacy anon key.');
+}
+if (process.env.SUPABASE_ANON_KEY.startsWith('sb_publishable_')) {
+  // Supabase publishable keys are explicitly intended for untrusted client use.
+} else {
+  const keyParts = process.env.SUPABASE_ANON_KEY.split('.');
+  if (keyParts.length !== 3) {
+    throw new Error('Unrecognized API key format: use only a Supabase publishable or legacy anon key.');
+  }
+  let claims;
+  try {
+    claims = JSON.parse(Buffer.from(keyParts[1], 'base64url').toString('utf8'));
+  } catch {
+    throw new Error('Could not inspect API key role; refusing to continue.');
+  }
+  if (claims.role !== 'anon') {
+    throw new Error('Refusing API key with role "' + String(claims.role) + '": only the anon role is allowed.');
+  }
+}
+
 if (process.env.ORVANIA_DISPOSABLE_SUPABASE !== 'true') {
   throw new Error('Refusing to run: set ORVANIA_DISPOSABLE_SUPABASE=true only for a disposable test project.');
 }
