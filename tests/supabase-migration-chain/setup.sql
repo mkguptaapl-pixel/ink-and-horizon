@@ -99,9 +99,9 @@ insert into public.author_accounts(id,auth_user_id,author_id,account_status) val
 ('10000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000003','suspended');
 
 \ir ../../supabase/migrations/20261215_manuscript_storage_foundation.sql
-\ir ../../supabase/migrations/20261216_quarantine_first_metadata_draft.sql
-\ir ../../supabase/migrations/20261216_manuscript_cross_row_integrity_draft.sql
 \ir ../../supabase/migrations/20261216_disable_legacy_manuscript_client_storage.sql
+\ir ../../supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql
+\ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
 
 insert into public.manuscript_projects(id,author_id,title) values
 ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','A existing project'),
