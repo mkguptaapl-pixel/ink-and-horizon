@@ -47,6 +47,14 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: psql -v ON_ERROR_STOP=1 -f tests/manuscript-integrity/run.sql
+      - name: Test full Supabase migration chain and RLS isolation
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGDATABASE: orvania_test
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: psql -v ON_ERROR_STOP=1 -f tests/supabase-migration-chain/run.sql
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
