@@ -20,6 +20,39 @@ header{position:sticky;top:0;z-index:10;background:rgba(250,248,242,.96);backdro
 footer{background:linear-gradient(120deg,#10232b,#1a3540)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* ORVANIA visual identity refresh */
+:root{--ink:#132a34;--paper:#fbf9f4;--gold:#c7a36c;--muted:#65747a;--line:#e5ded2;--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif}
+body{background:var(--paper);letter-spacing:.01em}
+.wrap{width:min(1160px,89%)}
+header{padding:16px 0;background:rgba(251,249,244,.96);border-bottom:1px solid rgba(19,42,52,.09);box-shadow:0 8px 30px rgba(19,42,52,.045)}
+.brand{font-size:15px;letter-spacing:3.2px}
+.brand span{color:var(--gold)}
+.hero{padding:100px 0 105px;background:radial-gradient(ellipse at 82% 35%,rgba(199,163,108,.18),transparent 35%),linear-gradient(118deg,#102630,#1c3b45 65%,#25464a);overflow:hidden}
+.hero h1{font-size:clamp(44px,6vw,72px);line-height:1.07;letter-spacing:-1.4px;max-width:850px}
+.hero p{font-size:14px;line-height:1.9;max-width:680px}
+.eyebrow{font-size:9px;letter-spacing:3px}
+.btn{padding:14px 22px;border-radius:2px;font-size:10px;letter-spacing:1.2px;box-shadow:0 8px 20px rgba(19,42,52,.10)}
+.section{padding:90px 0}
+.section h2{font-size:clamp(34px,4vw,48px);line-height:1.12;letter-spacing:-.8px}
+.muted{font-size:13px;line-height:1.9}
+.grid{gap:18px;margin-top:34px}
+.card{padding:32px;border:1px solid #e7dfd2;border-radius:4px;background:#fffefa;box-shadow:0 5px 18px rgba(19,42,52,.035);transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(19,42,52,.09)}
+.card h3{font-size:26px;line-height:1.2}
+.card ul{font-size:12px;line-height:1.9}
+.label{font-size:9px;letter-spacing:1.6px}
+.note{padding:24px 28px;border-left:3px solid var(--gold);background:#f0eadf;font-size:12px;line-height:1.9}
+.steps{gap:14px}
+.step{padding:20px;background:#fffefa;border:1px solid #e7dfd2;border-top:2px solid var(--gold);border-radius:3px}
+.step h3{font-size:21px}
+.step p{font-size:11px;line-height:1.8}
+.faq{padding:22px 0}
+.faq h3{font-size:21px}
+.faq p{font-size:12px;line-height:1.8}
+footer{background:#0d2028;padding:38px 0}
+@media(max-width:700px){.hero{padding:66px 0}.section{padding:62px 0}.card{padding:24px}.steps{grid-template-columns:1fr 1fr}}
+
 </style></head><body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="index.html" style="text-decoration:none">ORVANIA PUBLISHING</a> <span style="float:right"><a href="index.html">Home</a></span></div></header>
