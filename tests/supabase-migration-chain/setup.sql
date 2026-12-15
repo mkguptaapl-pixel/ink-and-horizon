@@ -101,7 +101,7 @@ insert into public.author_accounts(id,auth_user_id,author_id,account_status) val
 \ir ../../supabase/migrations/20261215000100_manuscript_storage_foundation.sql
 
 -- The foundation migration must already close legacy browser access atomically.
-do $
+do $orvania_lock_check$
 begin
   if (select public from storage.buckets where id = 'orvania-manuscripts') then
     raise exception 'Legacy manuscript bucket must be private immediately after foundation migration';
@@ -117,7 +117,7 @@ begin
     raise exception 'Restrictive legacy manuscript Storage lockdown must exist immediately after foundation migration';
   end if;
 end;
-$;
+$orvania_lock_check$;
 \ir ../../supabase/migrations/20261216000000_disable_legacy_manuscript_client_storage.sql
 \ir ../../supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql
 \ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
