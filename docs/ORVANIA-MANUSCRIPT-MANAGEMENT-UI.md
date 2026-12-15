@@ -6,15 +6,15 @@ This slice adds the first authenticated Manuscript Management surface to the aut
 
 ## Included
 
-- An authenticated-only Manuscript Management panel.
+- An authenticated-only Manuscript Management panel.\n- A disabled project setup form with title, language, and genre fields.\n- Empty states for the private project list and per-project version history.
 - Clear preparation status and explanation of why uploads are not enabled.
 - Product expectations for project organisation, immutable version history, and author-approved AI review.
-- A disabled upload control with no file input, upload request, download link, or Storage client call.
-- Playwright coverage for visibility after active author verification, hidden state for an unlinked account, and the absence of upload capability.
+- Disabled project creation and upload controls; no project database query, file input, upload request, download link, or Storage client call.
+- Playwright coverage for visibility after active author verification, hidden state for an unlinked account, disabled project creation, empty project/version states, and the absence of upload capability.
 
 ## Explicitly not included
 
-- Manuscript project CRUD or queries against `manuscript_projects`.
+- Active manuscript project CRUD or queries against `manuscript_projects`; the visible form is a non-functional preview only.
 - File selection, upload, download, preview, or deletion.
 - Storage bucket creation or migration execution.
 - Malware scanning, file signature validation, parser execution, or AI manuscript processing.
