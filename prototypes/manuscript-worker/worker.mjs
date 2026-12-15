@@ -5,6 +5,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 const MAX_BYTES = 50 * 1024 * 1024;
+const SCAN_TIMEOUT_MS = 60_000;
 const ALLOWED_EXTENSIONS = new Set(['.txt']);
 const ROOT = path.resolve(process.env.QUARANTINE_DIR || '/quarantine');
 
@@ -19,6 +20,15 @@ async function sha256(file) {
   return hash.digest('hex');
 }
 
+async function validateUtf8Text(file) {
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  for await (const chunk of createReadStream(file)) {
+    if (chunk.includes(0)) throw new Error('NUL byte detected; refusing binary content with a .txt extension');
+    decoder.decode(chunk, { stream: true });
+  }
+  decoder.decode();
+}
+
 function runClamScan(file) {
   return new Promise((resolve, reject) => {
     const child = spawn('clamscan', ['--no-summary', '--infected', '--', file], {
@@ -26,13 +36,25 @@ function runClamScan(file) {
       stdio: ['ignore', 'ignore', 'pipe']
     });
     let stderr = '';
+    let settled = false;
+    const timeout = setTimeout(() => {
+      child.kill('SIGKILL');
+      finish(new Error('Scanner timed out; failing closed'));
+    }, SCAN_TIMEOUT_MS);
+    function finish(error, verdict) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (error) reject(error);
+      else resolve(verdict);
+    }
     child.stderr.setEncoding('utf8');
     child.stderr.on('data', chunk => { stderr += chunk.slice(0, 2048); });
-    child.on('error', reject);
+    child.on('error', error => finish(error));
     child.on('close', code => {
-      if (code === 0) resolve('clean');
-      else if (code === 1) resolve('infected');
-      else reject(new Error('Scanner failed with exit code ' + code + ': ' + stderr));
+      if (code === 0) finish(null, 'clean');
+      else if (code === 1) finish(null, 'infected');
+      else finish(new Error('Scanner failed with exit code ' + code + ': ' + stderr));
     });
   });
 }
@@ -51,18 +73,7 @@ async function main() {
     throw new Error('Prototype currently accepts plain .txt files only');
   }
 
-  // This is a deliberately narrow prototype: TXT must be valid UTF-8 without NUL bytes.
-  let prefix = Buffer.alloc(4096);
-  const handle = await import('node:fs/promises').then(fs => fs.open(file, 'r'));
-  try {
-    const { bytesRead } = await handle.read(prefix, 0, prefix.length, 0);
-    prefix = prefix.subarray(0, bytesRead);
-  } finally {
-    await handle.close();
-  }
-  if (prefix.includes(0)) throw new Error('NUL byte detected; refusing binary content with a .txt extension');
-  new TextDecoder('utf-8', { fatal: true }).decode(prefix);
-
+  await validateUtf8Text(file);
   const verdict = await runClamScan(file);
   if (verdict !== 'clean') {
     console.log(JSON.stringify({ outcome: 'rejected', reason: 'malware_detected' }));
