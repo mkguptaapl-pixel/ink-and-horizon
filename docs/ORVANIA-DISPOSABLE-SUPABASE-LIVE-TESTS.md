@@ -7,7 +7,7 @@ This harness exercises real Supabase Auth, PostgREST RLS, and Storage API behavi
 - Run only against a newly created, disposable, non-production Supabase project.
 - Never use the ORVANIA production project.
 - The script rejects the known production project reference and requires `ORVANIA_DISPOSABLE_SUPABASE=true`.
-- Use only the public anon key and two dedicated synthetic author accounts. Never use a service-role key.
+- Use only a Supabase publishable key (`sb_publishable_...`) or legacy anon JWT whose decoded role is exactly `anon`, plus two dedicated synthetic author accounts. The harness rejects `sb_secret_...` keys and JWTs with any role other than `anon` before making network requests. Never use a service-role key.
 - Do not put credentials in Git, source files, issue comments, or logs. Supply them through the local shell environment or a private CI secret store.
 - The project must contain the reviewed draft migration chain and two distinct active `author_accounts` mappings to two distinct author profiles.
 - The operator must independently confirm the exact `ORVANIA_LEGACY_OBJECT_PATH` exists before the run (for example, by checking the disposable project's Storage dashboard or trusted SQL). The anon-key harness cannot independently prove object existence when RLS hides the object; therefore a denied download alone is not proof that the seeded object existed.
