@@ -119,6 +119,13 @@ const { error: uploadError } = await authorA.storage
 assert.ifError(uploadError, 'Author A upload to own project failed');
 report('author A can upload a permitted test object to own project');
 
+// Storage reads must remain blocked until the matching immutable version row exists.
+const { data: preMetadataDownload, error: preMetadataDownloadError } = await authorA.storage
+  .from('orvania-manuscripts')
+  .download(objectPath);
+assert.ok(preMetadataDownloadError || !preMetadataDownload, 'An object without version metadata must not be downloadable');
+report('object download is blocked until matching version metadata exists');
+
 const { data: version, error: versionError } = await authorA
   .from('manuscript_versions')
   .insert({
@@ -136,6 +143,13 @@ const { data: version, error: versionError } = await authorA
 assert.ifError(versionError, 'Author A version metadata insert failed');
 assert.equal(version.id, versionId);
 report('author A can append version metadata for own project');
+
+const { data: ownDownload, error: ownDownloadError } = await authorA.storage
+  .from('orvania-manuscripts')
+  .download(objectPath);
+assert.ifError(ownDownloadError, 'Author A should download their own versioned object');
+assert.ok(ownDownload, 'Author A own versioned object should be available');
+report('author A can download own object after version metadata is recorded');
 
 const { error: versionUpdateError } = await authorA
   .from('manuscript_versions')
