@@ -100,5 +100,5 @@ test('repository presentation uses the current ORVANIA PUBLISHING brand', async 
  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
  expect(readme).toContain('# ORVANIA PUBLISHING');
  expect(readme).toContain('**ORVANIA PUBLISHING**');
- expect(readme).not.toMatch(/INK\\s*&\\s*HORIZON/i);
+ expect(readme).not.toMatch(/INK\s*&\s*HORIZON/i);
 });
