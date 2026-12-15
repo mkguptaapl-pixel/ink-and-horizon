@@ -6,7 +6,7 @@ Run the actual draft author-account, manuscript project/version, quarantine meta
 This provides SQL/RLS regression coverage without connecting to a Supabase project. The fixture is synthetic and does not reproduce every Supabase implementation detail.
 
 ## What the CI test covers
-- Applies the current base schema and the four draft migrations in dependency order.
+- Applies every SQL migration in the same filename order used by the Supabase migration runner. The quarantine metadata migration has a lower numeric version than the cross-row integrity migration, so its referenced tables exist before the composite constraints are added.
 - Tests active author mapping isolation, private book visibility, project ownership, project/version insertion, append-only version permissions, and Storage object visibility.
 - Confirms Author A cannot read Author B's private project or upload under B's project path.
 - Confirms suspended accounts cannot read/create projects.
