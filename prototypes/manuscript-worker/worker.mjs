@@ -7,7 +7,7 @@ import process from 'node:process';
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const SCAN_TIMEOUT_MS = 60_000;
-const ALLOWED_EXTENSIONS = new Set(['.txt']);
+const ALLOWED_EXTENSIONS = new Set(['.txt', '.docx', '.odt']);
 const ROOT = path.resolve(process.env.QUARANTINE_DIR || '/quarantine');
 
 function fail(message) {
@@ -32,7 +32,7 @@ async function validateUtf8Text(file) {
 
 function runClamScan(file) {
   return new Promise((resolve, reject) => {
-    const child = spawn('clamscan', ['--no-summary', '--infected', '--', file], {
+    const child = spawn('clamscan', ['--no-summary', '--infected', '--max-filesize=50M', '--max-scansize=100M', '--max-files=1000', '--max-recursion=10', '--max-scantime=55', '--', file], {
       shell: false,
       stdio: ['ignore', 'ignore', 'pipe']
     });
@@ -75,10 +75,10 @@ async function main() {
   }
   if (info.size < 1 || info.size > MAX_BYTES) throw new Error('File size is outside the 1 byte–50 MiB pilot limit');
   if (!ALLOWED_EXTENSIONS.has(path.extname(file).toLowerCase())) {
-    throw new Error('Prototype currently accepts plain .txt files only');
+    throw new Error('Prototype accepts .txt, .docx and .odt files only');
   }
 
-  await validateUtf8Text(file);
+  if (path.extname(file).toLowerCase() === '.txt') await validateUtf8Text(file);
   const sourceHashBeforeScan = await sha256(file);
   const verdict = await runClamScan(file);
   if (verdict !== 'clean') {
