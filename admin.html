@@ -88,16 +88,23 @@ async function deleteRecord(id){
  if(error){message('formMessage',error.message,'error');return;}
  editing=null;message('formMessage','Record deleted.','success');await loadRecords();
 }
-$('recordForm').addEventListener('submit',async e=>{
- e.preventDefault();const payload=tab==='books'?{title:$('bookTitle').value.trim(),author_id:$('bookAuthor').value||null,genre:$('bookGenre').value.trim()||null,status:$('bookStatus').value}:{name:$('authorName').value.trim(),bio:$('authorBio').value.trim()||null,is_public:$('authorVisible').value==='true'};
- if(!payload.title&&!payload.name)return;
- $('saveBtn').disabled=true;
+async function saveRecord(){
+ const title=$('bookTitle').value.trim(),name=$('authorName').value.trim();
+ if(tab==='books'&&!title){message('formMessage','Please enter the book title.','error');$('bookTitle').focus();return;}
+ if(tab==='authors'&&!name){message('formMessage','Please enter the author name.','error');$('authorName').focus();return;}
+ const payload=tab==='books'?{title,author_id:$('bookAuthor').value||null,genre:$('bookGenre').value.trim()||null,status:$('bookStatus').value}:{name,bio:$('authorBio').value.trim()||null,is_public:$('authorVisible').value==='true'};
  const table=tab==='books'?'books':'authors';
- const result=editing?await client.from(table).update(payload).eq('id',editing):await client.from(table).insert(payload);
- $('saveBtn').disabled=false;
- if(result.error){message('formMessage',result.error.message,'error');return;}
- editing=null;$('recordForm').reset();$('cancelEdit').classList.add('hidden');$('formTitle').textContent=tab==='books'?'Add a book':'Add an author';$('saveBtn').textContent=tab==='books'?'Save book':'Save author';message('formMessage','Saved successfully.','success');await loadRecords();
-});
+ $('saveBtn').disabled=true;message('formMessage','Saving…','');
+ try{
+  const result=editing?await client.from(table).update(payload).eq('id',editing):await client.from(table).insert(payload);
+  if(result.error){message('formMessage','Save failed: '+result.error.message,'error');return;}
+  editing=null;$('recordForm').reset();$('cancelEdit').classList.add('hidden');$('formTitle').textContent=tab==='books'?'Add a book':'Add an author';$('saveBtn').textContent=tab==='books'?'Save book':'Save author';
+  message('formMessage','Saved successfully.','success');await loadRecords();
+ }catch(err){message('formMessage','Save failed: '+(err?.message||String(err)),'error');}
+ finally{$('saveBtn').disabled=false;}
+}
+$('saveBtn').addEventListener('click',function(e){e.preventDefault();saveRecord();});
+$('recordForm').addEventListener('submit',function(e){e.preventDefault();saveRecord();});
 $('cancelEdit').addEventListener('click',()=>{editing=null;$('recordForm').reset();$('cancelEdit').classList.add('hidden');$('formTitle').textContent=tab==='books'?'Add a book':'Add an author';$('saveBtn').textContent=tab==='books'?'Save book':'Save author';});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 $('refreshBtn').addEventListener('click',loadRecords);
