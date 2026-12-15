@@ -156,6 +156,16 @@ section{padding:96px 0}
 @media(max-width:680px){.wrap{width:90%}.navrow{min-height:72px}.brandmark{width:46px;height:46px}.brandname{font-size:13px;letter-spacing:2px}.brandtag{font-size:8px}.hero-grid{padding:66px 0 52px;gap:10px}.hero h1{font-size:clamp(43px,12vw,56px);letter-spacing:-1.2px}.hero-copy{font-size:13px}.book-stage{min-height:300px}.book-cover{width:205px;height:290px}.cover-title{font-size:29px}section{padding:68px 0}.section-head h2,.split h2,.publish h2{font-size:36px}.book-grid{gap:12px}.book-card{padding:10px}.mini-cover{height:168px}.mini-cover span{font-size:20px}.book-card h3{font-size:16px}.book-card p{font-size:10px;min-height:62px}.format-grid{grid-template-columns:1fr}.format-card{min-height:0}.split,.publish-grid{grid-template-columns:1fr}.editorial-art{min-height:290px}.art-quote{font-size:27px}.publish-form{padding:23px}.author-grid{grid-template-columns:1fr}.contact h2{font-size:32px}.footer-grid{gap:24px}}
 @media(max-width:390px){.book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.book-card{min-width:0}.mini-cover{height:145px}.mini-cover span,.book-card h3{overflow-wrap:anywhere}.card-foot{flex-wrap:wrap;gap:6px}}
 
+/* Tablet navigation: use the compact menu before the full desktop links can overflow. */
+@media (min-width:681px) and (max-width:900px){
+ .navrow{position:relative}
+ .menu-btn{display:block}
+ .navactions .btn{display:none}
+ .navlinks{display:none;position:absolute;top:100%;left:5.5%;right:5.5%;z-index:30;background:var(--paper);padding:18px 22px;border:1px solid var(--line);box-shadow:0 14px 22px rgba(20,40,50,.10);flex-direction:column;align-items:flex-start;gap:12px}
+ .navlinks.open{display:flex}
+ .navlinks a{font-size:13px}
+}
+
 </style>
 </head>
 <body>
