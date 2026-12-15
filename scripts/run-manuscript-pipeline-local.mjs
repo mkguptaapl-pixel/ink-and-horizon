@@ -8,7 +8,7 @@ const ROOT = path.resolve(process.env.QUARANTINE_DIR || '/quarantine');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WORKER = path.resolve(HERE, '../prototypes/manuscript-worker/worker.mjs');
 const PARSER = path.resolve(HERE, '../prototypes/manuscript-parser/parser.py');
-const MAX_OUTPUT = 2 * 1024 * 1024;
+const MAX_OUTPUT = 8 * 1024 * 1024;
 
 function parseJsonLine(output, label) {
   try {
