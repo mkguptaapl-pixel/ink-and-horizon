@@ -15,7 +15,7 @@ This provides SQL/RLS regression coverage without connecting to a Supabase proje
 - Executes cross-row ownership constraints through the full migration chain.
 
 ## Legacy Storage lockdown regression
-The earlier `20261215_manuscript_storage_foundation.sql` draft creates a direct client upload policy on the legacy `orvania-manuscripts` bucket and uses `ON CONFLICT DO NOTHING` for bucket creation. The follow-up `20261216000000_disable_legacy_manuscript_client_storage.sql` migration:
+The earlier `20261215000100_manuscript_storage_foundation.sql` draft creates a direct client upload policy on the legacy `orvania-manuscripts` bucket and uses `ON CONFLICT DO NOTHING` for bucket creation. The follow-up `20261216000000_disable_legacy_manuscript_client_storage.sql` migration:
 - Forces the existing legacy bucket's `public` flag to false, including when the bucket row already existed.
 - Adds a restrictive RLS policy for `anon` and `authenticated` that blocks all client operations on this bucket. Because restrictive policies are ANDed with permissive policies, a separate broad permissive policy cannot reopen access.
 - Retains existing objects; it does not delete manuscripts or data.
