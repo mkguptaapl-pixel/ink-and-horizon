@@ -29,6 +29,16 @@ docker run --rm --network none \
 
 The image includes ClamAV tools, but **the virus database must be provisioned and updated through an approved process before a meaningful scan**. This prototype does not download definitions at build time. If definitions are missing or stale, ClamAV returns an error and the prototype fails closed.
 
+### Definition-maintenance boundary
+
+Treat definition updates as a separate trusted maintenance operation, never as part of manuscript processing:
+
+1. Use a dedicated updater container/job with outbound access restricted to approved ClamAV update infrastructure. Do not mount manuscript/quarantine data, application credentials, or the Docker socket into it.
+2. Persist the resulting database in a dedicated volume and record the update time and ClamAV/definition versions.
+3. Run the scanner container with `--network none` and mount only that database volume read-only at `/var/lib/clamav`; keep the manuscript fixture mount read-only as shown above.
+4. Before scanning, verify the database exists and is within the organisation's approved freshness window. Missing, unreadable, corrupt, or stale definitions must fail closed; never interpret scanner errors as a clean verdict.
+5. This runbook is a design boundary, not a verified updater implementation. Validate it with the exact pinned image/package and Docker Desktop/Linux runtime before use.
+
 For a local EICAR test, obtain the standard harmless antivirus test string only from the official EICAR site, save it as a disposable `.txt` fixture, and confirm the scanner reports it as infected. Never use real malware samples.
 
 ## Limitations and next gates
