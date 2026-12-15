@@ -122,6 +122,23 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
   await expect(page.locator('#loginPanel')).toBeVisible();
  });
 
+ test('identity change during token refresh clears the previous author workspace before re-verification',async({page})=>{
+  await openAuthorPortal(page,{author_id:'author-1',account_status:'active'});
+  await page.getByLabel('Email address').fill('author@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await expect(page.locator('#workspace')).toBeVisible();
+  await page.evaluate(()=>{
+   window.__ORVANIA_DELAY_LOOKUP__=true;
+   window.__ORVANIA_EMIT_AUTH_EVENT__('TOKEN_REFRESHED',{id:'author-user-2',email:'second@example.test'});
+  });
+  await page.waitForFunction(()=>typeof window.__ORVANIA_RESOLVE_LOOKUP__==='function');
+  await expect(page.locator('#workspace')).toBeHidden();
+  await expect(page.locator('#loginPanel')).toBeVisible();
+  await expect(page.locator('#booksList')).toBeEmpty();
+  await page.evaluate(()=>{window.__ORVANIA_FORCE_SIGN_OUT__();window.__ORVANIA_RESOLVE_LOOKUP__();});
+  await expect(page.locator('#workspace')).toBeHidden();
+ });
  test('author can sign out of the workspace',async({page})=>{
   await openAuthorPortal(page,{author_id:'author-1',account_status:'active'});
   await page.getByLabel('Email address').fill('author@example.test');
