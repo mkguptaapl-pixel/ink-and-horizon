@@ -11,6 +11,8 @@ This plan validates author identity mapping and private-data isolation before an
 - author_accounts maps one Supabase Auth user to one author record.
 - Mapping creation, updates and deletion are admin-only.
 - An author may read only their own mapping.
+- An active author may read only book rows whose author_id matches their mapped author profile.
+- Authors cannot create, update, or delete catalogue book rows.
 - Only an active mapping may enter the author workspace.
 - Missing mapping, suspended mapping, and mapping-query errors must fail closed.
 - No manuscript, private file, royalty or sales data is exposed in this release slice.
@@ -29,13 +31,13 @@ Never use production customer data or copy real passwords into test fixtures.
 
 ## RLS verification matrix
 
-| Actor | Read own mapping | Read other mapping | Insert/update/delete mappings |
+| Actor | Read own mapping | Read other mapping | Read catalogue books | Insert/update/delete mappings |
 |---|---:|---:|---:|
 | Anonymous | Denied | Denied | Denied |
-| Author A | Allowed | Denied | Denied |
-| Author B | Allowed | Denied | Denied |
-| Editor | Denied | Denied | Denied |
-| Admin | Allowed | Allowed | Allowed |
+| Author A | Allowed | Denied | Own books only | Denied |
+| Author B | Allowed | Denied | Own books only | Denied |
+| Editor | Denied | Denied | Published public books only | Denied |
+| Admin | Allowed | Allowed | All books | Allowed |
 
 The author-account migration uses a dedicated is_orvania_account_manager() check that permits only role = admin to enumerate or provision mappings. This is intentionally stricter than the existing book/author catalogue permissions, where editors have management access.
 
@@ -48,9 +50,11 @@ The author-account migration uses a dedicated is_orvania_account_manager() check
 5. Insert the two mapping rows as an admin.
 6. Use the Supabase client or REST API while signed in as each test identity; do not rely only on SQL Editor, which normally runs with elevated privileges.
 7. For each actor, query author_accounts and record returned row IDs. Confirm Author A never receives Author B's row and vice versa.
-8. Attempt mapping insert/update/delete as Author A and Author B; each must be rejected by RLS.
-9. Attempt to read mappings while signed out; no rows must be returned.
-10. Suspend Author A and confirm the portal rejects access. Restore the test fixture only after capturing the result.
+8. Query books as Author A and Author B. Confirm each sees all and only their own author_id rows, including drafts, while neither can read the other author's drafts.
+9. Confirm authors cannot insert, update, or delete catalogue books; editor and admin behavior remains as defined by the existing catalogue policies.
+10. Attempt mapping insert/update/delete as Author A and Author B; each must be rejected by RLS.
+11. Attempt to read mappings while signed out; no rows must be returned.
+12. Suspend Author A and confirm the portal rejects access and the author-owned book policy no longer returns their rows. Restore the test fixture only after capturing the result.
 
 ## Required browser regression tests
 
