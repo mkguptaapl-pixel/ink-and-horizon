@@ -46,7 +46,7 @@ The author-account migration uses a dedicated is_orvania_account_manager() check
 1. Apply the base supabase-schema.sql in a disposable project.
 2. Create the two author profiles and the admin/editor/author Auth users.
 3. Grant admin/editor roles using the existing admin setup procedure.
-4. Apply supabase/migrations/20261215_author_accounts_foundation.sql.
+4. Apply supabase/migrations/20261215000000_author_accounts_foundation.sql.
 5. Insert the two mapping rows as an admin.
 6. Use the Supabase client or REST API while signed in as each test identity; do not rely only on SQL Editor, which normally runs with elevated privileges.
 7. For each actor, query author_accounts and record returned row IDs. Confirm Author A never receives Author B's row and vice versa.
