@@ -146,13 +146,13 @@ async function verifyAuthorAccount(session,generation){
   // A sign-out or newer session may occur while the lookup is pending.
   if(generation!==authGeneration)return;
   if(error){
-   showLogin();
+   clearAuthorWorkspace();
    showMessage('loginMessage','Author account verification is not available yet. Please contact ORVANIA support; do not create a second account.','error');
    await client.auth.signOut();
    return;
   }
   if(!data||data.account_status!=='active'){
-   showLogin();
+   clearAuthorWorkspace();
    showMessage('loginMessage','This login is not linked to an active ORVANIA author account. Please contact ORVANIA support.','error');
    await client.auth.signOut();
    return;
@@ -165,7 +165,7 @@ async function verifyAuthorAccount(session,generation){
   await loadAuthorBooks(generation);
  }catch(_){
   if(generation!==authGeneration)return;
-  showLogin();
+  clearAuthorWorkspace();
   showMessage('loginMessage','Author account verification failed. Please contact ORVANIA support.','error');
   await client.auth.signOut();
  }
