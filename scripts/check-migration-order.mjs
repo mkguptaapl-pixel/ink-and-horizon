@@ -16,9 +16,8 @@ assert.equal(new Set(versions).size, versions.length, 'Migration version prefixe
 
 // Mixed-width versions where the shorter version is a prefix of a longer version
 // can sort differently as full filenames versus extracted version strings in
-// some migration tooling. Keep the existing short legacy versions, but prevent
-// adding a longer same-date version beside one until the legacy version is safely
-// normalized in a separately reviewed migration-history change.
+// some migration tooling. Require unique migration versions and reject mixed-width prefixes. Use full
+// 14-digit timestamps for all newly normalized migration filenames.
 for (let i = 0; i < versions.length; i += 1) {
   for (let j = i + 1; j < versions.length; j += 1) {
     const left = versions[i];
