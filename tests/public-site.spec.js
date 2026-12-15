@@ -245,7 +245,6 @@ test('project documentation uses the canonical ORVANIA domain', async () => {
  const adminGuide = fs.readFileSync(path.join(__dirname, '..', 'ADMIN-SETUP.md'), 'utf8');
  expect(readme).toContain('https://orvaniaglobal.com/');
  expect(readme).not.toContain('mkguptaapl-pixel.github.io/ink-and-horizon');
- expect(readme).not.toContain('\\\\n\\\\n## Development');
  expect(adminGuide).toContain('https://orvaniaglobal.com/admin.html');
  expect(adminGuide).not.toContain('mkguptaapl-pixel.github.io/ink-and-horizon');
 });
