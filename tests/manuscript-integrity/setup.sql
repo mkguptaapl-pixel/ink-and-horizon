@@ -5,17 +5,15 @@ create table auth.users (id uuid primary key);
 create table public.author_accounts (
   id uuid primary key,
   auth_user_id uuid not null unique,
-  author_id uuid not null unique
+  author_id uuid not null
 );
 create table public.manuscript_projects (
   id uuid primary key,
-  author_id uuid not null,
-  unique (id, author_id)
+  author_id uuid not null
 );
 create table public.manuscript_versions (
   id uuid primary key,
-  project_id uuid not null references public.manuscript_projects(id),
-  unique (project_id, id)
+  project_id uuid not null references public.manuscript_projects(id)
 );
 create table public.manuscript_upload_sessions (
   id uuid primary key,
