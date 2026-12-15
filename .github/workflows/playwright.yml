@@ -10,6 +10,26 @@ jobs:
   test:
     timeout-minutes: 20
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: orvania-ci-only
+          POSTGRES_DB: orvania_worker_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d orvania_worker_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: orvania_worker_test
+      PGUSER: postgres
+      PGPASSWORD: orvania-ci-only
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -24,6 +44,8 @@ jobs:
         run: node --check scripts/test-manuscript-isolation.mjs
       - name: Run worker gateway policy tests
         run: npm run test:worker-gateway
+      - name: Run disposable PostgreSQL worker identity tests
+        run: bash tests/postgres-worker-gateway/run-tests.sh
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
