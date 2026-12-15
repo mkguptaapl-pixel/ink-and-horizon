@@ -8,7 +8,7 @@ const migrationNames = (await readdir(migrationsDir))
 
 assert.ok(migrationNames.length > 0, 'No SQL migrations were found');
 for (const name of migrationNames) {
-  assert.match(name, /^\d{8,14}_[a-z0-9_-]+\.sql$/, 'Migration filename must begin with a numeric version: ' + name);
+  assert.match(name, /^\d{14}_[a-z0-9_-]+\.sql$/, 'Migration filename must begin with a numeric version: ' + name);
 }
 
 const versions = migrationNames.map((name) => name.split('_', 1)[0]);
