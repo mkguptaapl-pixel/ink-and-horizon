@@ -124,8 +124,10 @@ export function createManuscriptControlPlane({
           maxBytes: MAX_BYTES,
           contentType: mediaType,
         });
-        if (!capability || typeof capability.uploadUrl !== "string" ||
-            !Number.isFinite(capability.expiresAt) || capability.expiresAt > session.expiresAt) {
+        let uploadUrl;
+        try { uploadUrl = new URL(capability?.uploadUrl); } catch { deny("Upload authorization adapter returned an invalid URL"); }
+        if (uploadUrl.protocol !== "https:" || !Number.isFinite(capability.expiresAt) ||
+            capability.expiresAt <= now || capability.expiresAt > session.expiresAt) {
           deny("Upload authorization adapter returned an invalid capability");
         }
         return Object.freeze({
@@ -208,13 +210,19 @@ export function createManuscriptControlPlane({
           typeof artifact.objectKey !== "string" || !artifact.objectKey.startsWith("clean/")) {
         deny("Manuscript is not available for download");
       }
+      const requestedExpiry = clock() + 60_000;
       const capability = await downloadAuthorizer.issue({
         bucket: artifact.bucket,
         objectKey: artifact.objectKey,
-        expiresAt: clock() + 60_000,
+        expiresAt: requestedExpiry,
         operation: "read",
       });
-      if (!capability || typeof capability.downloadUrl !== "string") deny("Download authorization failed");
+      let downloadUrl;
+      try { downloadUrl = new URL(capability?.downloadUrl); } catch { deny("Download authorization returned an invalid URL"); }
+      if (downloadUrl.protocol !== "https:" || !Number.isFinite(capability.expiresAt) ||
+          capability.expiresAt <= clock() || capability.expiresAt > requestedExpiry) {
+        deny("Download authorization failed");
+      }
       return Object.freeze({ downloadUrl: capability.downloadUrl, expiresAt: capability.expiresAt });
     },
   });
