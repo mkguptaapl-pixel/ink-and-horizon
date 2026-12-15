@@ -101,10 +101,12 @@ export function createManuscriptControlPlane({
       }
 
       const now = clock();
+      const opaqueObjectId = createOpaqueId();
+      if (!safeId(opaqueObjectId)) deny("Opaque object identifier adapter returned an invalid ID");
       const session = await repository.createUploadSession({
         authorId, projectId, filename, mediaType, declaredByteSize: input.byteSize,
         bucket: "orvania-manuscript-quarantine",
-        objectKey: `quarantine/${projectId}/${createOpaqueId()}/source.${extension}`,
+        objectKey: `quarantine/${projectId}/${opaqueObjectId}/source.${extension}`,
         expiresAt: now + SESSION_TTL_MS,
         state: "upload_authorized",
       });
