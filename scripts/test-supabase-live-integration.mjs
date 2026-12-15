@@ -10,6 +10,7 @@ const required = [
   'AUTHOR_A_PASSWORD',
   'AUTHOR_B_EMAIL',
   'AUTHOR_B_PASSWORD',
+  'ORVANIA_LEGACY_OBJECT_PATH',
 ];
 for (const name of required) {
   if (!process.env[name]) throw new Error('Missing required environment variable: ' + name);
@@ -58,9 +59,7 @@ async function expectStorageUploadDenied(client, label) {
       upsert: false,
     });
   if (!error) {
-    // Defensive cleanup only for an unexpected successful test upload.
-    await client.storage.from('orvania-manuscripts').remove([objectName]);
-    throw new Error(label + ' unexpectedly uploaded into the disabled legacy bucket');
+    throw new Error(label + ' unexpectedly uploaded into the disabled legacy bucket; inspect the disposable project and retain evidence');
   }
   assert.equal(data, null, label + ' upload should not return an object');
 }
@@ -106,14 +105,13 @@ assert.ok(crossInsertError, 'Author B unexpectedly created a project under Autho
 await expectStorageUploadDenied(authorA, 'Authenticated author');
 await expectStorageUploadDenied(anon, 'Anonymous client');
 
-// If a pre-existing legacy object was seeded through trusted SQL in this disposable
-// project, also verify it cannot be downloaded by either browser role.
-if (process.env.ORVANIA_LEGACY_OBJECT_PATH) {
-  for (const [client, label] of [[authorA, 'Authenticated author'], [anon, 'Anonymous client']]) {
-    const { data, error } = await client.storage.from('orvania-manuscripts')
-      .download(process.env.ORVANIA_LEGACY_OBJECT_PATH);
-    assert.ok(error || data === null, label + ' downloaded a pre-existing legacy object');
-  }
+// This object must be seeded through trusted SQL before running the test.
+// Requiring a known existing object prevents a missing-object 404 from being
+// mistaken for successful legacy-bucket access denial.
+for (const [client, label] of [[authorA, 'Authenticated author'], [anon, 'Anonymous client']]) {
+  const { data, error } = await client.storage.from('orvania-manuscripts')
+    .download(process.env.ORVANIA_LEGACY_OBJECT_PATH);
+  assert.ok(error || data === null, label + ' downloaded a pre-existing legacy object');
 }
 
 console.log('Live disposable Supabase checks passed: Auth mapping, owner project access, cross-author isolation, anonymous isolation, cross-owner insert denial, and legacy Storage upload denial.');
