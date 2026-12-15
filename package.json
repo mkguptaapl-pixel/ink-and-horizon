@@ -6,7 +6,8 @@
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
     "test:manuscript-isolation": "node scripts/test-manuscript-isolation.mjs",
-    "test:worker-gateway": "node --test tests/worker-gateway.test.mjs"
+    "test:worker-gateway": "node --test tests/worker-gateway.test.mjs",
+    "test:control-plane": "node --test tests/control-plane.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
