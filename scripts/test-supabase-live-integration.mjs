@@ -92,6 +92,25 @@ const authorIdA = await activeAuthorId(authorA, userA, 'Author A');
 const authorIdB = await activeAuthorId(authorB, userB, 'Author B');
 assert.notEqual(authorIdA, authorIdB, 'Test accounts must map to different author profiles');
 
+// An author must not be able to reassign their identity mapping to another
+// author profile or change their own account status. RLS should affect zero rows.
+for (const [field, attemptedValue] of [
+  ['author_id', authorIdB],
+  ['account_status', 'suspended'],
+]) {
+  const { data: changed, error: changeError } = await authorA.from('author_accounts')
+    .update({ [field]: attemptedValue })
+    .eq('auth_user_id', userA)
+    .select('auth_user_id');
+  assert.ifError(changeError, 'Author A mapping self-update request failed unexpectedly');
+  assert.deepEqual(changed, [], 'Author A unexpectedly changed own ' + field);
+}
+const { data: unchangedMapping, error: unchangedError } = await authorA.from('author_accounts')
+  .select('author_id,account_status').eq('auth_user_id', userA).single();
+assert.ifError(unchangedError, 'Author A mapping could not be re-read after denied self-update');
+assert.equal(unchangedMapping.author_id, authorIdA, 'Author A mapping author_id was modified');
+assert.equal(unchangedMapping.account_status, 'active', 'Author A account_status was modified');
+
 // Author A creates a project; the database, not the browser, generates its UUID.
 const marker = 'ORVANIA LIVE ISOLATION ' + randomUUID();
 const { data: created, error: createError } = await authorA.from('manuscript_projects')
