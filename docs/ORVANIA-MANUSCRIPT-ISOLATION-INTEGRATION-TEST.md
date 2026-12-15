@@ -47,7 +47,7 @@ Use the actual test-user email addresses and passwords created in the disposable
 - Author A can update descriptive project fields but cannot change workflow status or project ownership directly.
 - Author B cannot read Author A's project or create a project under Author A's mapping.
 - Author A can upload a small allowed text object to their own project.
-- Author A can append version metadata for that object.
+- An uploaded object cannot be downloaded until matching version metadata exists.\n- Author A can append version metadata for that object and download their own object once the metadata is present.
 - Authors cannot update or delete existing version metadata.
 - Anonymous users and Author B cannot download Author A's object. Author B cannot read Author A's version metadata or upload into Author A's project path.
 
