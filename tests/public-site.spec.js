@@ -16,7 +16,8 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')).filter(h => h && !h.startsWith('#') && !h.startsWith('mailto:') && !h.startsWith('tel:') && !h.startsWith('http')));
   expect(links.length).toBeGreaterThan(0);
   for (const href of [...new Set(links)]) {
-   const response = await page.request.get(new URL(href.replace(/^\/+/, ''), baseURL).toString());
+   const localPath = href.startsWith('/') ? href.slice(1) : href;
+   const response = await page.request.get(new URL(localPath, baseURL).toString());
    expect(response.ok(), 'Broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
   }
  });
