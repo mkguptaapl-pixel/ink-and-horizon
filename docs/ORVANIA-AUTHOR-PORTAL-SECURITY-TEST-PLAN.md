@@ -65,7 +65,8 @@ The Playwright suite in tests/author-portal.spec.js covers mocked UI behavior:
 - missing mapping is denied;
 - suspended mapping is denied;
 - mapping lookup/database error fails closed;
-- author can sign out.
+- author can sign out;
+- author book list is rendered using the verified author mapping (mocked UI behavior only).
 
 These are UI regression tests only. They do not substitute for the database RLS verification matrix.
 
