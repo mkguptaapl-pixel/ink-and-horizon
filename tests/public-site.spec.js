@@ -151,3 +151,29 @@ test('publishing enquiry requires explicit privacy acknowledgement', async ({ pa
  await expect(consent).toHaveAttribute('required', '');
  await expect(page.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', 'privacy-policy.html');
 });
+
+
+test('public pages fit common mobile, tablet and desktop viewport widths', async ({ page }) => {
+ const pages = [
+  'index.html',
+  'publishing-services.html',
+  'about.html',
+  'pricing.html',
+  'privacy-policy.html',
+  'terms-of-use.html',
+  'publishing-agreement.html'
+ ];
+ for (const width of [320, 375, 768, 1024, 1440]) {
+  await page.setViewportSize({ width, height: 900 });
+  for (const path of pages) {
+   const response = await page.goto(path);
+   expect(response, path + ' returned no response at ' + width + 'px').toBeTruthy();
+   expect(response.status(), path + ' HTTP status at ' + width + 'px').toBeLessThan(400);
+   const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+   }));
+   expect(dimensions.content, path + ' horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
+ }
+});
