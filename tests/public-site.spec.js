@@ -8,23 +8,15 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(response, 'Homepage navigation returned no HTTP response').toBeTruthy();
   expect(response.status(), 'Homepage HTTP status: ' + response.status()).toBeLessThan(400);
   await expect(page.locator('body')).toBeVisible();
-  for (const id of ['#home','#books','#publishing','#authors','#contact']) {
-   await expect(page.locator(id), 'Missing homepage section: ' + id).toBeAttached();
-  }
+  for (const id of ['#home','#books','#publishing','#authors','#contact']) await expect(page.locator(id), 'Missing homepage section: ' + id).toBeAttached();
  });
 
  test('local page links work', async ({ page, baseURL }) => {
   await page.goto('./');
-  const links = await page.locator('a[href]').evaluateAll(nodes =>
-   nodes.map(a => a.getAttribute('href')).filter(h =>
-    h && !h.startsWith('#') && !h.startsWith('mailto:') &&
-    !h.startsWith('tel:') && !h.startsWith('http')
-   )
-  );
+  const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')).filter(h => h && !h.startsWith('#') && !h.startsWith('mailto:') && !h.startsWith('tel:') && !h.startsWith('http')));
   expect(links.length).toBeGreaterThan(0);
   for (const href of [...new Set(links)]) {
-   const relativeHref = href.replace(/^\/+/, '');
-   const response = await page.request.get(new URL(relativeHref, baseURL).toString());
+   const response = await page.request.get(new URL(href.replace(/^\\/+/, ''), baseURL).toString());
    expect(response.ok(), 'Broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
   }
  });
@@ -47,25 +39,22 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
  test('submission form required fields are present without submitting', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#submissionForm')).toBeAttached();
-  for (const id of ['#authorName','#authorEmail','#bookTitle']) {
-   await expect(page.locator(id)).toHaveAttribute('required', '');
-  }
+  for (const id of ['#authorName','#authorEmail','#bookTitle']) await expect(page.locator(id)).toHaveAttribute('required', '');
  });
 
  test('public pages remain English-only', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#langBtn')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
+  await expect(page.locator('body')).not.toContainText(/[\\u0900-\\u097F]/);
   await page.goto('publishing-services.html');
-  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
+  await expect(page.locator('body')).not.toContainText(/[\\u0900-\\u097F]/);
  });
 
  test('mobile navigation opens and closes accessibly', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
-  const menuButton = page.locator('#menuBtn');
-  const navigation = page.locator('#navlinks');
+  const menuButton = page.locator('#menuBtn'), navigation = page.locator('#navlinks');
   await expect(menuButton).toBeVisible();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await menuButton.click();
@@ -90,32 +79,29 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
 
  test('skip link targets the main content', async ({ page }) => {
   await page.goto('./');
-  const skipLink = page.getByRole('link', { name: 'Skip to content' });
-  await expect(skipLink).toHaveAttribute('href', '#main-content');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main-content');
  });
 });
-
 
 test('repository presentation uses the current ORVANIA PUBLISHING brand', async () => {
  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
  expect(readme).toContain('# ORVANIA PUBLISHING');
  expect(readme).toContain('**ORVANIA PUBLISHING**');
- expect(readme).not.toMatch(/INK\s*&\s*HORIZON/i);
- test('publishing services navigation is consistent and mobile-accessible', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('publishing-services.html');
-  const menuButton = page.locator('#serviceMenuBtn');
-  const navigation = page.locator('#serviceNav');
-  await expect(page.getByRole('link', { name: 'ORVANIA PUBLISHING home' })).toBeVisible();
-  await expect(navigation.getByRole('link', { name: 'Publishing services' })).toHaveAttribute('aria-current', 'page');
-  await expect(menuButton).toBeVisible();
-  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-  await menuButton.click();
-  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-  await expect(navigation).toBeVisible();
-  await navigation.getByRole('link', { name: 'Books' }).click();
-  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-  await expect(navigation).toBeHidden();
- });
+ expect(readme).not.toMatch(/INK\\s*&\\s*HORIZON/i);
+});
 
+test('publishing services navigation is consistent and mobile-accessible', async ({ page }) => {
+ await page.setViewportSize({ width: 390, height: 844 });
+ await page.goto('publishing-services.html');
+ const menuButton = page.locator('#serviceMenuBtn'), navigation = page.locator('#serviceNav');
+ await expect(page.getByRole('link', { name: 'ORVANIA PUBLISHING home' })).toBeVisible();
+ await expect(navigation.getByRole('link', { name: 'Publishing services' })).toHaveAttribute('aria-current', 'page');
+ await expect(menuButton).toBeVisible();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+ await menuButton.click();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+ await expect(navigation).toBeVisible();
+ await navigation.getByRole('link', { name: 'Books' }).click();
+ await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+ await expect(navigation).toBeHidden();
 });
