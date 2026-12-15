@@ -38,7 +38,7 @@ Before any disposable application:
 - Apply one migration at a time and retain the SQL/editor output and migration history.
 - Stop on any warning, error, unexpected pre-existing object, or schema drift. Do not improvise a production repair.
 
-The manuscript storage foundation intentionally creates a legacy bucket and permissive owner policies as an earlier draft. The later restrictive policy is intended to block browser-role access to that bucket. Treat the combined chain as a unit: do not apply only the earlier manuscript storage migration and leave it exposed.
+The manuscript storage foundation intentionally creates a legacy bucket and permissive owner policies as an earlier draft. **Never apply `20261215000100_manuscript_storage_foundation.sql` by itself.** It permits authenticated authors to write to the legacy bucket under its owner-path policy. The immediately following `20261216000000_disable_legacy_manuscript_client_storage.sql` migration applies a restrictive policy that blocks all `anon` and `authenticated` browser-role access to that bucket and forces it private. Treat the combined chain as a unit; keep author uploads disabled unless the complete chain has been reviewed and successfully tested in a disposable project. Do not pause between these two migrations while exposing the project to browser clients.
 
 ## 3. Mandatory real-service validation
 
