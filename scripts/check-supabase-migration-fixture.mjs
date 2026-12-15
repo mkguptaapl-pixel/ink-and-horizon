@@ -5,7 +5,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const setup = await read('../tests/supabase-migration-chain/setup.sql');
 const run = await read('../tests/supabase-migration-chain/run.sql');
 const migrationFiles = await readdir(new URL('../supabase/migrations/', import.meta.url));
-const legacyStorageMigration = migrationFiles.find((name) => /^\\d{8,14}_disable_legacy_manuscript_client_storage\\.sql$/.test(name));
+const legacyStorageMigration = migrationFiles.find((name) => /^\d{8,14}_disable_legacy_manuscript_client_storage\.sql$/.test(name));
 assert.ok(legacyStorageMigration, 'Legacy manuscript Storage lockdown migration is missing');
 const migration = await read('../supabase/migrations/' + legacyStorageMigration);
 
