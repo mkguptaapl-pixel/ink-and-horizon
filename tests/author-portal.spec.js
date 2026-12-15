@@ -155,6 +155,22 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
   await expect(page.locator('#manuscriptWorkspace input[type="file"]')).toHaveCount(0);
  });
 
+ test('project creation, project listing and version history remain safely gated',async({page})=>{
+  await openAuthorPortal(page,{author_id:'author-1',account_status:'active'});
+  await page.getByLabel('Email address').fill('author@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await expect(page.getByRole('heading',{name:'Create a manuscript project'})).toBeVisible();
+  await expect(page.getByLabel('Project title')).toBeDisabled();
+  await expect(page.getByLabel('Language')).toBeDisabled();
+  await expect(page.getByLabel('Genre')).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Create project — coming soon'})).toBeDisabled();
+  await expect(page.locator('#manuscriptProjectsEmpty')).toContainText('No manuscript projects are loaded');
+  await expect(page.getByRole('heading',{name:'Version history'})).toBeVisible();
+  await expect(page.locator('#manuscriptVersionsEmpty')).toContainText('Select a manuscript project');
+  await expect(page.locator('#manuscriptProjectList')).toBeEmpty();
+ });
+
  test('manuscript management stays hidden for an unlinked account',async({page})=>{
   await openAuthorPortal(page,null);
   await page.getByLabel('Email address').fill('unknown@example.test');
