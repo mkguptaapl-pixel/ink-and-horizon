@@ -1,5 +1,9 @@
 -- ORVANIA Phase 2 / Slice B-C
 -- Draft additive migration: private manuscript project/version metadata and Storage bucket.
+-- CRITICAL: NEVER APPLY THIS FILE BY ITSELF. It creates permissive author Storage
+-- policies for the legacy bucket. The immediately following legacy-client-lockdown
+-- migration is mandatory and must be applied in the same reviewed chain before any
+-- browser client can access the project. Keep manuscript upload UI disabled.
 -- Apply ONLY to a disposable/non-production Supabase project after reviewing the release checklist.
 -- This migration is not applied automatically and does not modify existing author/book records.
 
