@@ -5,7 +5,7 @@ create table auth.users (id uuid primary key);
 create table public.author_accounts (
   id uuid primary key,
   auth_user_id uuid not null unique,
-  author_id uuid not null
+  author_id uuid not null unique
 );
 create table public.manuscript_projects (
   id uuid primary key,
