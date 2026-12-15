@@ -16,7 +16,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')).filter(h => h && !h.startsWith('#') && !h.startsWith('mailto:') && !h.startsWith('tel:') && !h.startsWith('http')));
   expect(links.length).toBeGreaterThan(0);
   for (const href of [...new Set(links)]) {
-   const response = await page.request.get(new URL(href.replace(/^\\/+/, ''), baseURL).toString());
+   const response = await page.request.get(new URL(href.replace(/^\/+/, ''), baseURL).toString());
    expect(response.ok(), 'Broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
   }
  });
@@ -46,9 +46,9 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#langBtn')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(/[\\u0900-\\u097F]/);
+  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
   await page.goto('publishing-services.html');
-  await expect(page.locator('body')).not.toContainText(/[\\u0900-\\u097F]/);
+  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
  });
 
  test('mobile navigation opens and closes accessibly', async ({ page }) => {
@@ -87,7 +87,7 @@ test('repository presentation uses the current ORVANIA PUBLISHING brand', async 
  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
  expect(readme).toContain('# ORVANIA PUBLISHING');
  expect(readme).toContain('**ORVANIA PUBLISHING**');
- expect(readme).not.toMatch(/INK\\s*&\\s*HORIZON/i);
+ expect(readme).not.toMatch(/INK\s*&\s*HORIZON/i);
 });
 
 test('publishing services navigation is consistent and mobile-accessible', async ({ page }) => {
