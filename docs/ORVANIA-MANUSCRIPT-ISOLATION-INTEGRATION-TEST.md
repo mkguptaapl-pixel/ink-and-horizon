@@ -44,7 +44,7 @@ Use the actual test-user email addresses and passwords created in the disposable
 
 - Two distinct authenticated users resolve to two distinct active author mappings.
 - Author A can create and read a project linked to Author A.
-- Author A can update descriptive project fields but cannot change workflow status directly.
+- Author A can update descriptive project fields but cannot change workflow status or project ownership directly.
 - Author B cannot read Author A's project or create a project under Author A's mapping.
 - Author A can upload a small allowed text object to their own project.
 - Author A can append version metadata for that object.
@@ -54,7 +54,7 @@ Use the actual test-user email addresses and passwords created in the disposable
 ## Important limitations
 
 - This is a two-author integration harness, not a complete security certification.
-- It does not test anonymous access, editor/admin role behavior, rate limits, malware scanning, parser sandboxing, backup/restore, or production policy interactions.
+- It does not test editor/admin role behavior, rate limits, malware scanning, parser sandboxing, backup/restore, or production policy interactions.
 - It must be run after both migrations are reviewed and applied in a disposable environment. A mocked Playwright pass cannot replace these checks.
 - The test creates persistent records and an object. Discard the disposable Supabase project after evidence has been reviewed.
 - A successful result does not authorize applying migrations to production or enabling manuscript uploads for authors.
