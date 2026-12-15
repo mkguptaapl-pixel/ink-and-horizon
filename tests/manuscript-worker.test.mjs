@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, truncateSync, symlinkSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, truncateSync, symlinkSync, rmSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -109,13 +109,16 @@ test('fails closed when the malware scanner executable is unavailable', t => {
 
 test('accepts DOCX and ODT extensions for malware scanning', t => {
   const root = fixture(t);
+  const bin = mkdtempSync(path.join(tmpdir(), 'orvania-fake-clam-'));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  const fakeClam = path.join(bin, 'clamscan');
+  writeFileSync(fakeClam, '#!/bin/sh\nexit 0\n', 'utf8');
+  chmodSync(fakeClam, 0o755);
   for (const extension of ['docx', 'odt']) {
     const file = path.join(root, 'fixture.' + extension);
     writeFileSync(file, Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0x01]));
-    const result = run(root, file, { env: { PATH: process.env.PATH || '' } });
-    // The worker reaches the ClamAV boundary; without a scanner it must fail closed.
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /"outcome":"rejected"/);
-    assert.doesNotMatch(result.stderr, /accepts .txt, .docx and .odt/);
+    const result = run(root, file, { env: { PATH: bin + path.delimiter + (process.env.PATH || '') } });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /scan_clean_prototype_only/);
   }
 });
