@@ -50,7 +50,7 @@ async function checkAdmin(session){
  if(error||!data||!['admin','editor'].includes(data.role)){await client.auth.signOut();showLogin();message('loginMessage','This account is not authorised for the ORVANIA admin portal.','error');return;}
  showApp(session.user);await loadRecords();
 }
-function setTab(next){tab=next;editing=null;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('bookFields').classList.toggle('hidden',tab!=='books');$('authorFields').classList.toggle('hidden',tab!=='authors');$('formTitle').textContent=editing?'Edit record':(tab==='books'?'Add a book':'Add an author');$('listTitle').textContent=tab==='books'?'Books':'Authors';$('saveBtn').textContent=tab==='books'?'Save book':'Save author';$('cancelEdit').classList.add('hidden');$('recordForm').reset();$('formMessage').textContent='';loadRecords();}
+function setTab(next){tab=next;editing=null;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('bookFields').classList.toggle('hidden',tab!=='books');$('authorFields').classList.toggle('hidden',tab!=='authors');$('bookTitle').required=tab==='books';$('authorName').required=tab==='authors';$('formTitle').textContent=editing?'Edit record':(tab==='books'?'Add a book':'Add an author');$('listTitle').textContent=tab==='books'?'Books':'Authors';$('saveBtn').textContent=tab==='books'?'Save book':'Save author';$('cancelEdit').classList.add('hidden');$('recordForm').reset();$('formMessage').textContent='';loadRecords();}
 async function loadRecords(){
  $('records').textContent='Loading…';
  const table=tab==='books'?'books':'authors';
