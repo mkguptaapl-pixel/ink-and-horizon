@@ -10,7 +10,7 @@ A mismatched row could confuse future control-plane or worker code even when eve
 
 ## Proposed database invariants
 
-The draft migration `20261216_manuscript_cross_row_integrity_draft.sql` adds composite foreign-key targets and constraints so that:
+The draft migration `20261216000200_manuscript_cross_row_integrity_draft.sql` adds composite foreign-key targets and constraints so that:
 
 1. An upload session's `owner_user_id` and `author_id` must be one actual `author_accounts` mapping.
 2. The same `author_id` must own the referenced manuscript project.
