@@ -214,3 +214,37 @@ test("download capability rejects non-HTTPS URLs", async () => {
   });
   await assert.rejects(control.authorizeDownload(request(), "version-0001"), /authorization failed/);
 });
+
+test("upload session creation fails closed when repository returns a mismatched owner binding", async () => {
+  const { control, calls } = setup({
+    repository: {
+      async createUploadSession(input) {
+        return {
+          id: "session-0001",
+          ...input,
+          authorId: "author-0002",
+        };
+      },
+    },
+  });
+  const project = await control.createProject(request(), { title: "My Book", language: "English", genre: "Fiction" });
+  await assert.rejects(control.createUploadSession(request(), project.projectId, {
+    filename: "draft.txt", mediaType: "text/plain", byteSize: 128,
+  }), /inconsistent binding/);
+  assert.equal(calls.upload.length, 0);
+});
+
+test("finalize rejects an observed Storage media type that differs from the authorized type", async () => {
+  const { control } = setup({
+    storage: {
+      async inspectObject() {
+        return { exists: true, byteSize: 128, mediaType: "application/pdf" };
+      },
+    },
+  });
+  const project = await control.createProject(request(), { title: "My Book", language: "English", genre: "Fiction" });
+  await control.createUploadSession(request(), project.projectId, {
+    filename: "draft.txt", mediaType: "text/plain", byteSize: 128,
+  });
+  await assert.rejects(control.finalizeUpload(request(), "session-0001"), /media type does not match/);
+});
