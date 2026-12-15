@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const script = new URL('./test-supabase-live-integration.mjs', import.meta.url);
+const script = fileURLToPath(new URL('./test-supabase-live-integration.mjs', import.meta.url));
 const common = {
   SUPABASE_ANON_KEY: 'public-anon-key-placeholder',
   AUTHOR_A_EMAIL: 'author-a@example.invalid',
@@ -12,7 +13,7 @@ const common = {
 };
 
 function run(env) {
-  return spawnSync(process.execPath, [script.pathname], {
+  return spawnSync(process.execPath, [script], {
     encoding: 'utf8',
     env: { ...process.env, ...common, ...env },
     timeout: 10_000,
