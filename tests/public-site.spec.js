@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('ORVANIA public website - safe read-only checks', () => {
  test('homepage loads and key sections exist', async ({ page }) => {
-  const response = await page.goto('/');
+  const response = await page.goto('./');
   expect(response, 'Homepage navigation returned no HTTP response').toBeTruthy();
   expect(response.status(), 'Homepage HTTP status: ' + response.status()).toBeLessThan(400);
   await expect(page.locator('body')).toBeVisible();
@@ -12,7 +12,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
  });
 
  test('local page links work', async ({ page, baseURL }) => {
-  await page.goto('/');
+  await page.goto('./');
   const links = await page.locator('a[href]').evaluateAll(nodes =>
    nodes.map(a => a.getAttribute('href')).filter(h =>
     h && !h.startsWith('#') && !h.startsWith('mailto:') &&
@@ -45,7 +45,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
  });
 
  test('submission form required fields are present without submitting', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.locator('#submissionForm')).toBeAttached();
   for (const id of ['#authorName','#authorEmail','#bookTitle']) {
    await expect(page.locator(id)).toHaveAttribute('required', '');
