@@ -2,14 +2,15 @@
 
 **Prototype only. Not production-ready.**
 
-This first worker spike intentionally handles only local `.txt` fixtures. It demonstrates a narrow validation boundary and ClamAV invocation. It does not connect to Supabase, consume pgmq jobs, promote objects, parse documents, update workflow state, or issue downloads.
+This first worker spike handles local `.txt`, `.docx` and `.odt` fixtures. It demonstrates a narrow validation boundary and ClamAV invocation. TXT receives strict UTF-8/NUL validation; DOCX/ODT bytes are passed to ClamAV and must pass the separate parser's structural checks before extraction. It does not connect to Supabase, consume pgmq jobs, promote objects, parse documents, update workflow state, or issue downloads.
 
 ## Safety properties
 
 - Input must resolve inside the configured quarantine directory.
 - Symlinks and non-regular files are rejected.
-- Files must be 1 byte–50 MiB and use the `.txt` extension.
-- A NUL-byte check and strict UTF-8 decoding reject obvious binary/extension mismatch.
+- Files must be 1 byte–50 MiB and use an allowlisted `.txt`, `.docx` or `.odt` extension.
+- TXT receives strict UTF-8/NUL validation; DOCX/ODT package validation belongs to the separate parser.
+- ClamAV archive scanning has explicit file-count, recursion, scan-size, file-size and scan-time limits.
 - ClamAV is invoked without a shell; scanner errors/timeouts are not treated as clean.
 - A clean verdict emits a SHA-256 digest, but does not mark any manuscript version ready.
 
