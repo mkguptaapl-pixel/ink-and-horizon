@@ -58,13 +58,24 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
 <div id="workspaceMessage" class="notice" role="status"></div>
 <div class="tiles">
 <article class="tile"><strong>My Books</strong><p>Your titles and publication status, linked to your author profile.</p></article>
-<article class="tile"><strong>Manuscripts</strong><p>Private manuscript uploads and version history are coming after secure storage is enabled.</p></article>
+<article class="tile"><strong>Manuscripts</strong><p>Manage manuscript projects and version history when the secure workspace is released.</p></article>
 <article class="tile"><strong>Submissions</strong><p>Track submission status and author-visible feedback as the module is released.</p></article>
 </div>
 <section class="panel books-panel" aria-labelledby="booksHeading">
  <div class="bar"><div><div class="eyebrow">Your publishing catalogue</div><h2 id="booksHeading">My Books</h2></div><button id="refreshBooksBtn" class="secondary" type="button">Refresh</button></div>
  <div id="booksStatus" class="notice" role="status" aria-live="polite">Loading your books…</div>
  <div id="booksList" class="book-list"></div>
+</section>
+<section id="manuscriptWorkspace" class="panel books-panel" aria-labelledby="manuscriptHeading">
+ <div class="bar"><div><div class="eyebrow">Private author workspace</div><h2 id="manuscriptHeading">Manuscript Management</h2></div><span class="status-pill" id="manuscriptStatusPill">In preparation</span></div>
+ <p class="lead">Your manuscript projects will be organised here. Each new upload will create a separate version so your original file is never silently replaced.</p>
+ <div id="manuscriptSecurityNotice" class="notice" role="status">Uploads are temporarily unavailable while private storage, malware scanning, file validation, and author-isolation checks are being completed. Your manuscripts cannot be uploaded or downloaded from this page yet.</div>
+ <div class="tiles">
+  <article class="tile"><strong>Project workspace</strong><p>Create and organise a manuscript project with its title, language, and genre.</p></article>
+  <article class="tile"><strong>Version history</strong><p>Keep each submitted manuscript as a separate, traceable version.</p></article>
+  <article class="tile"><strong>AI manuscript review</strong><p>Review spelling, grammar, consistency, and formatting with author approval before any change.</p></article>
+ </div>
+ <div class="bar"><div class="book-meta">Release gate: secure backend and non-production isolation tests must pass.</div><button id="manuscriptUploadBtn" type="button" disabled aria-describedby="manuscriptSecurityNotice">Upload manuscript — coming soon</button></div>
 </section>
 </section>
 <footer>ORVANIA PUBLISHING · Your manuscripts and private records are not public.</footer>
