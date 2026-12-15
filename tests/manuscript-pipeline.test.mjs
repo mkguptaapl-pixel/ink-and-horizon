@@ -32,9 +32,11 @@ function createFixture(t, verdict = 'clean') {
 
 function fakeParser(fixture, payload, exitCode = 0) {
   const executable = path.join(fixture.base, 'fake-parser');
-  writeFileSync(executable,
-    '#!/bin/sh\nprintf \\'%s\\\\n\\' \\' ' + JSON.stringify(payload) + '\\'\\nexit ' + exitCode + '\\n',
-    'utf8');
+  const script = \`#!/bin/sh
+printf '%s\\\\n' '\${JSON.stringify(payload)}'
+exit \${exitCode}
+\`;
+  writeFileSync(executable, script, 'utf8');
   chmodSync(executable, 0o755);
   fixture.env.PYTHON_EXECUTABLE = executable;
 }
@@ -99,7 +101,7 @@ test('scanner/parser source digest mismatch stops the local pipeline', t => {
   });
   const result = run(fixture);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Scanner\\/parser source hash or byte count mismatch/);
+  assert.match(result.stderr, /Scanner\/parser source hash or byte count mismatch/);
 });
 
 test('outside-quarantine file is rejected before scanner execution', t => {
