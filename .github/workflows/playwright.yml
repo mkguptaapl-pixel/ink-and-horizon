@@ -1,4 +1,5 @@
 name: ORVANIA Website Tests
+# Includes deterministic validation tests for the quarantine-only manuscript worker.
 on:
   push:
     branches: [main]
