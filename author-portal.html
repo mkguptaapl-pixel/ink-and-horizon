@@ -22,6 +22,7 @@ h1{font:600 clamp(31px,4vw,44px)/1.15 'Playfair Display',Georgia,serif;margin:8p
 .login{max-width:470px;margin:34px auto}.panel h2{font:600 25px 'Playfair Display',Georgia,serif;margin:0 0 8px}
 .field{margin:16px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #d9d4ca;border-radius:3px;font:inherit;color:var(--ink)}
 .field input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.field input:disabled{background:#f4f2ed;color:#777;cursor:not-allowed}.workspace-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.empty-state{padding:22px;border:1px dashed var(--line);background:#fcfbf8;color:var(--muted);font-size:13px}.release-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
 button{border:0;border-radius:3px;background:var(--gold);color:var(--ink);padding:12px 18px;font:700 13px 'DM Sans',Arial,sans-serif;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}.secondary{background:#edf0ef;color:var(--ink)}
 .notice{padding:13px 15px;background:#f2eee5;color:#5c4b32;border-left:3px solid var(--gold);margin:16px 0;font-size:13px}
@@ -76,6 +77,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
   <article class="tile"><strong>AI manuscript review</strong><p>Review spelling, grammar, consistency, and formatting with author approval before any change.</p></article>
  </div>
  <div class="bar"><div class="book-meta">Release gate: secure backend and non-production isolation tests must pass.</div><button id="manuscriptUploadBtn" type="button" disabled aria-describedby="manuscriptSecurityNotice">Upload manuscript — coming soon</button></div>
+ <div class="workspace-grid">
+  <section class="tile" aria-labelledby="projectCreateHeading">
+   <div class="release-label">Project setup · not active</div><h3 id="projectCreateHeading">Create a manuscript project</h3>
+   <p class="book-meta">Project creation will be enabled after the database migration and author-isolation checks are approved.</p>
+   <form id="manuscriptProjectForm">
+    <div class="field"><label for="projectTitle">Project title</label><input id="projectTitle" name="title" type="text" maxlength="180" placeholder="e.g. The Geography of Unanswered Letters" disabled></div>
+    <div class="field"><label for="projectLanguage">Language</label><input id="projectLanguage" name="language" type="text" value="English" maxlength="60" disabled></div>
+    <div class="field"><label for="projectGenre">Genre</label><input id="projectGenre" name="genre" type="text" maxlength="80" placeholder="e.g. Literary fiction" disabled></div>
+    <button id="createProjectBtn" type="button" disabled>Create project — coming soon</button>
+   </form>
+  </section>
+  <section class="tile" aria-labelledby="projectListHeading">
+   <div class="release-label">Your private projects</div><h3 id="projectListHeading">Manuscript projects</h3>
+   <div id="manuscriptProjectsEmpty" class="empty-state" role="status">No manuscript projects are loaded. Project listing will appear here after the secure backend is enabled.</div>
+   <div id="manuscriptProjectList" class="book-list" aria-live="polite"></div>
+  </section>
+ </div>
+ <section class="tile" aria-labelledby="versionHistoryHeading" style="margin-top:18px">
+  <div class="release-label">Per-project record</div><h3 id="versionHistoryHeading">Version history</h3>
+  <div id="manuscriptVersionsEmpty" class="empty-state" role="status">Select a manuscript project to review its version history. Original files will remain unchanged; each new submission will be stored as a separate version.</div>
+ </section>
 </section>
 </section>
 <footer>ORVANIA PUBLISHING · Your manuscripts and private records are not public.</footer>
