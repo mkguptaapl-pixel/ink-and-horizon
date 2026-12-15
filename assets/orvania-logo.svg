@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">ORVANIA Publishing emblem</title><desc id="desc">A golden quill rising above an open book, representing stories and publishing.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6d58d"/><stop offset="1" stop-color="#b98235"/></linearGradient></defs>
+<g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M128 24C92 48 77 83 91 119c12-11 25-17 37-19 20-30 23-53 0-76Z" fill="url(#g)" stroke="none"/>
+<path d="M128 30 101 108M128 30l-3 49M128 30l22 32" stroke="#6f4c22" stroke-width="3"/>
+<path d="M128 108c-31-25-60-27-91-15 22 10 34 25 42 43 20-9 35-17 49-28Zm0 0c31-25 60-27 91-15-22 10-34 25-42 43-20-9-35-17-49-28Z" fill="url(#g)" stroke="none"/>
+<path d="M128 111c-36-18-66-14-96 2 31 3 54 16 76 34 8-13 14-24 20-36Zm0 0c36-18 66-14 96 2-31 3-54 16-76 34-8-13-14-24-20-36Z" fill="url(#g)" stroke="none"/>
+<path d="M128 112v91M128 125c-34-22-68-24-102-7v67c38-17 72-12 102 11 30-23 64-28 102-11v-67c-34-17-68-15-102 7Z" stroke="url(#g)" stroke-width="7"/>
+<path d="M34 202h188" stroke="url(#g)" stroke-width="6"/>
+</g></svg>
