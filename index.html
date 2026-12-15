@@ -70,6 +70,8 @@
 </main>
 <footer class="footer"><div class="wrap"><div class="footer-grid"><div><div class="brand"><img class="brandmark" src="assets/orvania-logo.svg" alt="ORVANIA emblem" width="46" height="46"><span class="brandname">ORVANIA PUBLISHING</span></div><p data-en="An independent publishing and books platform for stories that deserve to travel further." data-hi="ऐसी कहानियों के लिए स्वतंत्र प्रकाशन और पुस्तक मंच, जिन्हें दूर तक पहुँचना चाहिए।">An independent publishing and books platform for stories that deserve to travel further.</p></div><div><h4 data-en="Explore" data-hi="खोजें">Explore</h4><a href="#books" data-en="Books" data-hi="किताबें">Books</a><a href="#formats" data-en="Ebooks & Audio" data-hi="ईबुक और ऑडियो">Ebooks & Audio</a><a href="#authors" data-en="Authors" data-hi="लेखक">Authors</a></div><div><h4 data-en="For authors" data-hi="लेखकों के लिए">For authors</h4><a href="#publishing" data-en="Publish with us" data-hi="हमारे साथ प्रकाशित करें">Publish with us</a><a href="publishing-services.html" data-en="Publishing services" data-hi="प्रकाशन सेवाएँ">Publishing services</a><a href="#publishing" data-en="Self-publishing" data-hi="सेल्फ-पब्लिशिंग">Self-publishing</a><a href="#contact" data-en="Contact" data-hi="संपर्क">Contact</a></div></div><div class="copyright"><span>© 2026 ORVANIA PUBLISHING · Mayank K. Gupta. All rights reserved.</span><span data-en="Made for stories without borders." data-hi="सीमाओं से परे कहानियों के लिए।">Made for stories without borders.</span></div></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 (function(){
  var language='en';
@@ -103,6 +105,54 @@
   toast.textContent=message;toast.style.display='block';window.setTimeout(function(){toast.style.display='none';},5000);
   window.location.href='mailto:mkguptaapl@gmail.com?subject='+subject+'&body='+body;
  });
+ // ORVANIA_PUBLIC_CATALOGUE_V1: public records are served through Supabase RLS.
+ async function loadOrvaniaPublicCatalogue(){
+  var cfg=window.ORVANIA_SUPABASE_CONFIG||{};
+  if(!window.supabase||!cfg.url||!cfg.anonKey)return;
+  var client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  var bookGrid=document.getElementById('bookGrid');
+  var authorGrid=document.querySelector('.author-grid');
+  try{
+   var bookResult=await client.from('books').select('id,title,genre,authors(name)').eq('status','published').order('created_at',{ascending:false});
+   if(!bookResult.error&&bookGrid){
+    bookResult.data.forEach(function(book){
+     var card=document.createElement('article');card.className='book-card';
+     var genre=(book.genre||'').trim();
+     var normalized=genre.toLowerCase().replace(/[^a-z0-9]+/g,' ');
+     var categories=('fiction '+normalized).trim();
+     card.setAttribute('data-category',categories);
+     var cover=document.createElement('div');cover.className='mini-cover tone4';
+     var coverText=document.createElement('span');coverText.textContent=book.title;cover.appendChild(coverText);
+     var tag=document.createElement('div');tag.className='tag';tag.textContent=genre||'Published book';
+     var title=document.createElement('h3');title.textContent=book.title;
+     var by=document.createElement('div');by.className='by';by.textContent=book.authors&&book.authors.name?book.authors.name:'ORVANIA PUBLISHING';
+     var description=document.createElement('p');description.textContent=genre?'Genre: '+genre:'Now available in our catalogue.';
+     var foot=document.createElement('div');foot.className='card-foot';
+     var label=document.createElement('strong');label.textContent='Published';
+     var link=document.createElement('a');link.href='#contact';link.textContent=language==='hi'?'पूछताछ →':'Enquire →';
+     foot.appendChild(label);foot.appendChild(link);
+     card.appendChild(cover);card.appendChild(tag);card.appendChild(title);card.appendChild(by);card.appendChild(description);card.appendChild(foot);
+     bookGrid.appendChild(card);
+    });
+    var activeFilter=document.querySelector('.filter.active');
+    if(activeFilter){var wanted=activeFilter.getAttribute('data-filter');bookGrid.querySelectorAll('.book-card').forEach(function(card){card.hidden=!(wanted==='all'||(card.getAttribute('data-category')||'').indexOf(wanted)!==-1);});}
+   }
+   var authorResult=await client.from('authors').select('id,name,bio').eq('is_public',true).order('name');
+   if(!authorResult.error&&authorGrid){
+    authorResult.data.forEach(function(author){
+     if((author.name||'').trim().toLowerCase()==='mayank k. gupta')return;
+     var card=document.createElement('article');card.className='author-card';
+     var initial=document.createElement('div');initial.className='author-initial';initial.textContent=(author.name||'A').trim().charAt(0).toUpperCase();
+     var name=document.createElement('h3');name.textContent=author.name;
+     var tag=document.createElement('div');tag.className='tag';tag.textContent='Independent author';
+     var bio=document.createElement('p');bio.textContent=author.bio||'Author at ORVANIA PUBLISHING.';
+     card.appendChild(initial);card.appendChild(name);card.appendChild(tag);card.appendChild(bio);authorGrid.appendChild(card);
+    });
+   }
+  }catch(error){console.warn('ORVANIA public catalogue could not be loaded.',error);}
+ }
+ loadOrvaniaPublicCatalogue();
+
 })();
 </script>
 </body>
