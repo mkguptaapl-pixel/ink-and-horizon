@@ -24,4 +24,4 @@ The public website is built with HTML, CSS, and JavaScript. Supabase is used for
 
 ## Branding
 
-The public-facing brand is **ORVANIA PUBLISHING**. The former **INK & HORIZON** name is retired and should not appear in current public-facing copy, page titles, documentation, or repository presentation. The GitHub repository slug may remain unchanged without affecting the displayed brand.
+The public-facing brand is **ORVANIA PUBLISHING**. The GitHub repository slug may remain unchanged without affecting the displayed brand.
