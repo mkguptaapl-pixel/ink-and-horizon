@@ -32,10 +32,12 @@ function createFixture(t, verdict = 'clean') {
 
 function fakeParser(fixture, payload, exitCode = 0) {
   const executable = path.join(fixture.base, 'fake-parser');
-  const script = \`#!/bin/sh
-printf '%s\\\\n' '\${JSON.stringify(payload)}'
-exit \${exitCode}
-\`;
+  const script = [
+    '#!/bin/sh',
+    "printf '%s\\n' '" + JSON.stringify(payload) + "'",
+    'exit ' + exitCode,
+    ''
+  ].join('\\n');
   writeFileSync(executable, script, 'utf8');
   chmodSync(executable, 0o755);
   fixture.env.PYTHON_EXECUTABLE = executable;
