@@ -24,6 +24,8 @@ jobs:
         run: node --check scripts/test-manuscript-isolation.mjs
       - name: Check local scanner prototype syntax
         run: node --check prototypes/manuscript-worker/worker.mjs
+      - name: Run manuscript worker security tests
+        run: npm run test:manuscript-worker
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
