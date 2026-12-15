@@ -35,6 +35,7 @@ const MOCK_SUPABASE = `(function(){
   };
  }};
  window.__ORVANIA_FORCE_SIGN_OUT__=()=>{if(authListener)authListener('SIGNED_OUT',null);};
+ window.__ORVANIA_EMIT_AUTH_EVENT__=(event,user)=>{if(authListener)authListener(event,{user:user||mockUser});};
 })();`;
 
 async function openAuthorPortal(page, account, lookupError = false, delayLookup = false, books = []) {
