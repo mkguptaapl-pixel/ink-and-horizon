@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createReadStream, lstat } from 'node:fs';
+import { realpath } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -68,6 +69,10 @@ async function main() {
   }
   const info = await lstat(file);
   if (!info.isFile() || info.isSymbolicLink()) throw new Error('Only regular files are accepted');
+  const [realRoot, realFile] = await Promise.all([realpath(ROOT), realpath(file)]);
+  if (realFile !== realRoot && !realFile.startsWith(realRoot + path.sep)) {
+    throw new Error('Resolved input escapes the real quarantine directory');
+  }
   if (info.size < 1 || info.size > MAX_BYTES) throw new Error('File size is outside the 1 byte–50 MiB pilot limit');
   if (!ALLOWED_EXTENSIONS.has(path.extname(file).toLowerCase())) {
     throw new Error('Prototype currently accepts plain .txt files only');
