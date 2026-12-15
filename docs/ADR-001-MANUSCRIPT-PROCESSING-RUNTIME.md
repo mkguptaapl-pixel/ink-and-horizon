@@ -45,7 +45,7 @@ Use unique opaque object paths per upload session/version, disable upsert, never
 
 ## Queue decision
 
-First choice: a private database-backed outbox/queue so the state change and job enqueue can be committed atomically. Evaluate Supabase Queues (pgmq) as the first implementation option because it is Postgres-native and supports message visibility/retry and archival. It is not exposed to the browser; queue access remains server-only. If pgmq is unavailable or unsuitable in the actual project plan, implement a conventional transactional outbox table with a worker claim RPC.
+First choice: a private database-backed outbox/queue so the state change and job enqueue can be committed atomically. Evaluate Supabase Queues (pgmq) as the first implementation option because it is Postgres-native and supports message visibility/retry and archival. However, Supabase's feature catalogue currently labels Queues as Public Alpha; therefore pgmq is an optional candidate, not a hard production dependency. Verify availability, support status and recovery behavior in the actual project before adoption. It is not exposed to the browser; queue access remains server-only. If pgmq is unavailable or unsuitable, implement a conventional transactional outbox table with a worker claim RPC.
 
 Sources:
 - Supabase Queues: https://supabase.com/docs/guides/queues
