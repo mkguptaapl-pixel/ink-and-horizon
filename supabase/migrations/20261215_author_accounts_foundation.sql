@@ -68,8 +68,11 @@ for delete
 to authenticated
 using (public.is_orvania_account_manager());
 
-grant select on public.author_accounts to authenticated;
-grant insert, update, delete on public.author_accounts to authenticated;
+-- Do not rely on project-wide default privileges for a private mapping table.
+-- Remove inherited/default access first, then grant only the authenticated
+-- operations that are still constrained by the row-level security policies.
+revoke all on table public.author_accounts from public, anon, authenticated;
+grant select, insert, update, delete on public.author_accounts to authenticated;
 
 comment on table public.author_accounts is
   'Private mapping between one Supabase Auth user and one ORVANIA author profile. Mapping reads and writes are restricted to the mapped author and admin account managers under RLS; editors cannot enumerate or provision author accounts.';
