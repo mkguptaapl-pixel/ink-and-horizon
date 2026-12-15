@@ -116,3 +116,15 @@ test('about page loads with clear author-first principles and working navigation
  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Publishing services' })).toHaveAttribute('href', 'publishing-services.html');
  await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
 });
+
+
+test('pricing page explains quote-based packages and transparent cost factors', async ({ page }) => {
+ const response = await page.goto('pricing.html');
+ expect(response).toBeTruthy();
+ expect(response.status()).toBeLessThan(400);
+ await expect(page).toHaveTitle(/Packages & Pricing/);
+ await expect(page.getByRole('heading', { level: 1 })).toContainText('A clear scope before a clear quote');
+ await expect(page.getByRole('heading', { name: 'What shapes your quote?' })).toBeVisible();
+ await expect(page.getByRole('link', { name: 'Start a project enquiry' })).toHaveAttribute('href', 'index.html#publishing');
+ await expect(page.locator('body')).not.toContainText(/[\u0900-\u097F]/);
+});
