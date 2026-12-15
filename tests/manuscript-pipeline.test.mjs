@@ -37,7 +37,7 @@ function fakeParser(fixture, payload, exitCode = 0) {
     "printf '%s\\n' '" + JSON.stringify(payload) + "'",
     'exit ' + exitCode,
     ''
-  ].join('\\n');
+  ].join('\n');
   writeFileSync(executable, script, 'utf8');
   chmodSync(executable, 0o755);
   fixture.env.PYTHON_EXECUTABLE = executable;
