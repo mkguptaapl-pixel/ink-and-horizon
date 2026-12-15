@@ -248,3 +248,22 @@ test('custom not-found page provides a clear route home', async ({ page }) => {
  await expect(page.getByRole('link', { name: 'Return to homepage' })).toHaveAttribute('href', 'index.html');
  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
 });
+
+test('all primary public pages provide skip navigation and a main landmark', async ({ page }) => {
+ for (const path of ['index.html','publishing-services.html','about.html','pricing.html','privacy-policy.html','terms-of-use.html','publishing-agreement.html']) {
+  await page.goto(path);
+  await expect(page.getByRole('link', { name: 'Skip to content' }), path + ' skip link').toHaveAttribute('href', '#main-content');
+  await expect(page.locator('main#main-content'), path + ' main landmark').toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 }), path + ' page heading').toHaveCount(1);
+ }
+});
+
+test('public content images have alternative text and form controls have labels', async ({ page }) => {
+ await page.goto('./');
+ const unlabeledImages = await page.locator('main img').evaluateAll(images => images.filter(img => !img.hasAttribute('alt')).length);
+ expect(unlabeledImages, 'Every content image must have an alt attribute').toBe(0);
+ for (const id of ['authorName','authorEmail','bookTitle','publishingType','bookNote']) {
+  await expect(page.locator('label[for="' + id + '"]'), id + ' label').toHaveCount(1);
+ }
+ await expect(page.locator('input[name="privacyConsent"]')).toHaveAttribute('required', '');
+});
