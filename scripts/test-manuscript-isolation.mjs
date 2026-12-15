@@ -27,6 +27,7 @@ const makeClient = () => createClient(url, anonKey, {
 });
 const authorA = makeClient();
 const authorB = makeClient();
+const anonymous = makeClient();
 
 async function signIn(client, email, password, label) {
   const { data, error } = await client.auth.signInWithPassword({ email, password });
@@ -84,12 +85,23 @@ const { error: statusUpdateError } = await authorA
   .eq('id', project.id);
 assert.ok(statusUpdateError, 'Author A must not change workflow status directly');
 report('author A can edit descriptive fields but cannot change workflow status');
+const { error: ownershipUpdateError } = await authorA
+  .from('manuscript_projects')
+  .update({ author_id: authorIdB })
+  .eq('id', project.id);
+assert.ok(ownershipUpdateError, 'Author A must not change project ownership');
+report('project ownership cannot be reassigned by an author');
 
 const { data: foreignRows, error: foreignReadError } = await authorB
   .from('manuscript_projects').select('id').eq('id', project.id);
 assert.ifError(foreignReadError);
 assert.equal(foreignRows.length, 0, 'Author B must not read author A project');
 report('author B cannot read author A project');
+
+const { data: anonymousProjects, error: anonymousReadError } = await anonymous
+  .from('manuscript_projects').select('id').eq('id', project.id);
+assert.ok(anonymousReadError || anonymousProjects?.length === 0, 'Anonymous users must not read private projects');
+report('anonymous users cannot read private manuscript projects');
 
 const { data: forgedProject, error: forgedError } = await authorB
   .from('manuscript_projects')
@@ -142,6 +154,12 @@ const { data: foreignDownload, error: foreignDownloadError } = await authorB.sto
   .download(objectPath);
 assert.ok(foreignDownloadError || !foreignDownload, 'Author B must not download author A object');
 report('author B cannot download author A object');
+
+const { data: anonymousDownload, error: anonymousDownloadError } = await anonymous.storage
+  .from('orvania-manuscripts')
+  .download(objectPath);
+assert.ok(anonymousDownloadError || !anonymousDownload, 'Anonymous users must not download private manuscript objects');
+report('anonymous users cannot download private manuscript objects');
 
 const forgedVersionId = randomUUID();
 const forgedPath = userB + '/' + project.id + '/' + forgedVersionId + '/original.txt';
