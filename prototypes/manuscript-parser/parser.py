@@ -110,8 +110,11 @@ def inspect_archive(path: Path) -> tuple[str, str]:
             if suffix == ".docx":
                 if "[Content_Types].xml" not in names or "word/document.xml" not in names:
                     raise Rejected("File is not a valid DOCX package")
-                if any(name.lower().endswith("vbaproject.bin") for name in names):
+                lowered_names = {name.lower() for name in names}
+                if any(name.endswith("vbaproject.bin") for name in lowered_names):
                     raise Rejected("Macro-enabled document content is not accepted")
+                if any(name.startswith(("word/embeddings/", "word/activex/")) for name in lowered_names):
+                    raise Rejected("Embedded objects and ActiveX content are not accepted")
                 content_types = read_member(archive, archive.getinfo("[Content_Types].xml"))
                 parse_safe_xml(content_types)
                 content = read_member(archive, archive.getinfo("word/document.xml"))
@@ -123,6 +126,9 @@ def inspect_archive(path: Path) -> tuple[str, str]:
                             raise Rejected("External DOCX relationships are not accepted")
                 kind = "docx"
             elif suffix == ".odt":
+                lowered_names = {name.lower() for name in names}
+                if any(name.startswith(("basic/", "scripts/", "objectreplacements/")) or name.startswith("objects/") for name in lowered_names):
+                    raise Rejected("ODT scripts and embedded objects are not accepted")
                 if "mimetype" not in names or "content.xml" not in names:
                     raise Rejected("File is not a valid ODT package")
                 if infos[0].filename != "mimetype" or infos[0].compress_type != zipfile.ZIP_STORED:
