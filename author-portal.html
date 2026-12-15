@@ -71,14 +71,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
 const $=id=>document.getElementById(id);
 const cfg=window.ORVANIA_SUPABASE_CONFIG||{};
 const configured=Boolean(cfg.url&&cfg.anonKey&&!String(cfg.url).includes('YOUR-PROJECT')&&!String(cfg.anonKey).includes('YOUR_SUPABASE'));
-let client=null,checking=false;
+let client=null,authGeneration=0;
 function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className='notice'+(type?' '+type:'');}
 function showLogin(){ $('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden'); }
 function showWorkspace(user){ $('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('accountLabel').textContent=user.email||'Authenticated author'; }
-async function verifyAuthorAccount(session){
- if(checking)return;checking=true;
+async function verifyAuthorAccount(session,generation){
  try{
   const {data,error}=await client.from('author_accounts').select('author_id,account_status').eq('auth_user_id',session.user.id).maybeSingle();
+  // A sign-out or newer session may occur while the lookup is pending.
+  if(generation!==authGeneration)return;
   if(error){
    showLogin();
    showMessage('loginMessage','Author account verification is not available yet. Please contact ORVANIA support; do not create a second account.','error');
@@ -91,9 +92,15 @@ async function verifyAuthorAccount(session){
    await client.auth.signOut();
    return;
   }
+  if(generation!==authGeneration)return;
   showWorkspace(session.user);
   showMessage('workspaceMessage','Your author identity is verified. The secure dashboard modules will become available as they are released. No sales, royalties, or manuscript records are displayed until verified records are connected.','success');
- }finally{checking=false;}
+ }catch(_){
+  if(generation!==authGeneration)return;
+  showLogin();
+  showMessage('loginMessage','Author account verification failed. Please contact ORVANIA support.','error');
+  await client.auth.signOut();
+ }
 }
 if(!configured||!window.supabase){
  $('configNotice').classList.remove('hidden');
@@ -102,11 +109,14 @@ if(!configured||!window.supabase){
  client=window.supabase.createClient(cfg.url,cfg.anonKey);
  client.auth.getSession().then(({data,error})=>{
   if(error){showMessage('loginMessage','Unable to check your session. Please refresh and try again.','error');return;}
-  if(data.session)verifyAuthorAccount(data.session);
+  if(data.session){const generation=++authGeneration;verifyAuthorAccount(data.session,generation);}
  }).catch(()=>showMessage('loginMessage','Unable to check your session. Please refresh and try again.','error'));
  client.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'){showLogin();return;}
-  if(session&&event==='SIGNED_IN')queueMicrotask(()=>verifyAuthorAccount(session));
+  if(event==='SIGNED_OUT'){authGeneration++;showLogin();return;}
+  if(session&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION')){
+   const generation=++authGeneration;
+   queueMicrotask(()=>verifyAuthorAccount(session,generation));
+  }
  });
 }
 $('loginForm').addEventListener('submit',async event=>{
