@@ -171,9 +171,13 @@ test('public pages fit common mobile, tablet and desktop viewport widths', async
    expect(response.status(), path + ' HTTP status at ' + width + 'px').toBeLessThan(400);
    const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
-    content: document.documentElement.scrollWidth
+    content: document.documentElement.scrollWidth,
+    offenders: [...document.body.querySelectorAll('*')].map(element => {
+     const rect = element.getBoundingClientRect();
+     return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', id: element.id, right: Math.round(rect.right), left: Math.round(rect.left), width: Math.round(rect.width), text: (element.innerText || '').slice(0, 70) };
+    }).filter(item => item.right > document.documentElement.clientWidth + 1 || item.left < -1).sort((a, b) => b.right - a.right).slice(0, 8)
    }));
-   expect(dimensions.content, path + ' horizontal overflow at ' + width + 'px').toBeLessThanOrEqual(dimensions.viewport + 1);
+   expect(dimensions.content, path + ' horizontal overflow at ' + width + 'px; offenders: ' + JSON.stringify(dimensions.offenders)).toBeLessThanOrEqual(dimensions.viewport + 1);
   }
  }
 });
