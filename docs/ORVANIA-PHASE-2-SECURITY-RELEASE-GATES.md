@@ -24,8 +24,8 @@ This checklist separates passing repository tests from evidence that the real Su
 
 The repository migration runner sorts numeric version prefixes. The current proposed order is:
 
-1. `20261215_author_accounts_foundation.sql`
-2. `20261215_manuscript_storage_foundation.sql`
+1. `20261215000000_author_accounts_foundation.sql`
+2. `20261215000100_manuscript_storage_foundation.sql`
 3. `20261216000000_disable_legacy_manuscript_client_storage.sql`
 4. `20261216000100_quarantine_first_metadata_draft.sql`
 5. `20261216000200_manuscript_cross_row_integrity_draft.sql`
