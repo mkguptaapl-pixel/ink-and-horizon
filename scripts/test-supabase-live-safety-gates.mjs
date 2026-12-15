@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('./test-supabase-live-integration.mjs', import.meta.url));
 const common = {
-  SUPABASE_ANON_KEY: 'public-anon-key-placeholder',
+  SUPABASE_ANON_KEY: 'header.' + Buffer.from(JSON.stringify({ role: 'anon' })).toString('base64url') + '.signature',
   AUTHOR_A_EMAIL: 'author-a@example.invalid',
   AUTHOR_A_PASSWORD: 'not-a-real-password',
   AUTHOR_B_EMAIL: 'author-b@example.invalid',
