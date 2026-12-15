@@ -22,6 +22,8 @@ jobs:
         run: npm install
       - name: Check manuscript isolation harness syntax
         run: node --check scripts/test-manuscript-isolation.mjs
+      - name: Run worker gateway policy tests
+        run: npm run test:worker-gateway
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
