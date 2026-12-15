@@ -58,6 +58,7 @@ function setup(overrides = {}) {
         calls.upload.push(value);
         return { uploadUrl: "https://test.invalid/one-time-upload", expiresAt: value.expiresAt - 1000 };
       },
+      ...overrides.uploadAuthorizer,
     },
     createOpaqueId: () => "opaque-unique-identifier-0001",
     downloadAuthorizer: {
@@ -65,6 +66,7 @@ function setup(overrides = {}) {
         calls.download.push(value);
         return { downloadUrl: "https://test.invalid/one-time-download", expiresAt: value.expiresAt };
       },
+      ...overrides.downloadAuthorizer,
     },
     clock: () => now,
   });
@@ -188,4 +190,27 @@ test("another active author cannot read a version status", async () => {
   const { control, versions } = setup();
   versions.set("version-0001", { processingStatus: "scanning", updatedAt: 123 });
   await assert.rejects(control.getVersionStatus(request("user-00000002"), "version-0001"));
+});
+
+
+test("upload capability rejects non-HTTPS URLs", async () => {
+  const { control } = setup({
+    uploadAuthorizer: { async issue(value) { return { uploadUrl: "http://unsafe.invalid/upload", expiresAt: value.expiresAt - 1000 }; } },
+  });
+  const project = await control.createProject(request(), { title: "My Book", language: "English", genre: "Fiction" });
+  await assert.rejects(control.createUploadSession(request(), project.projectId, {
+    filename: "draft.txt", mediaType: "text/plain", byteSize: 128,
+  }), /invalid capability/);
+});
+
+test("download capability rejects non-HTTPS URLs", async () => {
+  const { control } = setup({
+    repository: {
+      async getReadyArtifact() {
+        return { processingStatus: "ready", bucket: "orvania-manuscript-clean", objectKey: "clean/project/version/clean.txt" };
+      },
+    },
+    downloadAuthorizer: { async issue(value) { return { downloadUrl: "http://unsafe.invalid/download", expiresAt: value.expiresAt }; } },
+  });
+  await assert.rejects(control.authorizeDownload(request(), "version-0001"), /authorization failed/);
 });
