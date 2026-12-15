@@ -62,7 +62,7 @@ docker run --rm --network bridge --read-only \
   --config-file=/tmp/freshclam.conf --datadir=/var/lib/clamav --user=node --stdout --verbose
 
 # EICAR is the standard harmless antivirus test file, not live malware.
-printf '%s' 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$FIXTURES/eicar.txt"
+printf '%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > "$FIXTURES/eicar.txt"
 set +e
 EICAR_OUTPUT="$(docker run --rm --network none --read-only \
   --cap-drop ALL --security-opt no-new-privileges \
