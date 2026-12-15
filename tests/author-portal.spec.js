@@ -9,7 +9,10 @@ const MOCK_SUPABASE = `(function(){
  window.supabase={createClient(){
   return {
    from(table){return {select(){return this;},eq(){return this;},maybeSingle(){
-    if(table==='author_accounts')return Promise.resolve({data:account,error:window.__ORVANIA_AUTHOR_LOOKUP_ERROR__?{message:'missing table'}:null});
+    if(table==='author_accounts'){
+     if(window.__ORVANIA_DELAY_LOOKUP__)return new Promise(resolve=>{window.__ORVANIA_RESOLVE_LOOKUP__=()=>resolve({data:account,error:null});});
+     return Promise.resolve({data:account,error:window.__ORVANIA_AUTHOR_LOOKUP_ERROR__?{message:'missing table'}:null});
+    }
     return Promise.resolve({data:null,error:{message:'unexpected table'}});
    }};},
    auth:{
@@ -20,13 +23,15 @@ const MOCK_SUPABASE = `(function(){
    }
   };
  }};
+ window.__ORVANIA_FORCE_SIGN_OUT__=()=>{if(authListener)authListener('SIGNED_OUT',null);};
 })();`;
 
-async function openAuthorPortal(page, account, lookupError = false) {
- await page.addInitScript(({accountValue, hasLookupError})=>{
+async function openAuthorPortal(page, account, lookupError = false, delayLookup = false) {
+ await page.addInitScript(({accountValue, hasLookupError, shouldDelayLookup})=>{
   window.__ORVANIA_AUTHOR_ACCOUNT__=accountValue;
   window.__ORVANIA_AUTHOR_LOOKUP_ERROR__=hasLookupError;
- },{accountValue:account,hasLookupError:lookupError});
+  window.__ORVANIA_DELAY_LOOKUP__=shouldDelayLookup;
+ },{accountValue:account,hasLookupError:lookupError,shouldDelayLookup:delayLookup});
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',route=>route.fulfill({
   status:200,contentType:'application/javascript',body:MOCK_SUPABASE
  }));
@@ -77,6 +82,18 @@ test.describe('ORVANIA Author Portal - isolated mock authentication',()=>{
   await page.getByRole('button',{name:'Sign in securely'}).click();
   await expect(page.locator('#workspace')).toBeHidden();
   await expect(page.locator('#loginMessage')).toContainText('verification is not available yet');
+ });
+
+ test('late author verification cannot reopen workspace after sign-out',async({page})=>{
+  await openAuthorPortal(page,{author_id:'author-1',account_status:'active'},false,true);
+  await page.getByLabel('Email address').fill('author@example.test');
+  await page.getByLabel('Password').fill('not-a-real-password');
+  await page.getByRole('button',{name:'Sign in securely'}).click();
+  await page.waitForFunction(()=>typeof window.__ORVANIA_RESOLVE_LOOKUP__==='function');
+  await page.evaluate(()=>window.__ORVANIA_FORCE_SIGN_OUT__());
+  await page.evaluate(()=>window.__ORVANIA_RESOLVE_LOOKUP__());
+  await expect(page.locator('#workspace')).toBeHidden();
+  await expect(page.locator('#loginPanel')).toBeVisible();
  });
 
  test('author can sign out of the workspace',async({page})=>{
