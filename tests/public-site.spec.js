@@ -101,4 +101,21 @@ test('repository presentation uses the current ORVANIA PUBLISHING brand', async 
  expect(readme).toContain('# ORVANIA PUBLISHING');
  expect(readme).toContain('**ORVANIA PUBLISHING**');
  expect(readme).not.toMatch(/INK\s*&\s*HORIZON/i);
+ test('publishing services navigation is consistent and mobile-accessible', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('publishing-services.html');
+  const menuButton = page.locator('#serviceMenuBtn');
+  const navigation = page.locator('#serviceNav');
+  await expect(page.getByRole('link', { name: 'ORVANIA PUBLISHING home' })).toBeVisible();
+  await expect(navigation.getByRole('link', { name: 'Publishing services' })).toHaveAttribute('aria-current', 'page');
+  await expect(menuButton).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(navigation).toBeVisible();
+  await navigation.getByRole('link', { name: 'Books' }).click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(navigation).toBeHidden();
+ });
+
 });
