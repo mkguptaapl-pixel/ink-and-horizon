@@ -17,6 +17,9 @@ grant execute on function auth.uid() to anon, authenticated;
 
 \ir ../../supabase-schema.sql
 
+-- The documented baseline schema should be safe to reapply on an existing DB.
+\ir ../../supabase-schema.sql
+
 -- Recreate the vulnerable pre-migration DELETE policies so this test proves
 -- the migration closes the original Editor privilege escalation.
 drop policy if exists "Only Admin may delete authors" on public.authors;
