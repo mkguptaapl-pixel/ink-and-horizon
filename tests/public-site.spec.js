@@ -300,6 +300,13 @@ test('public content images have alternative text and form controls have labels'
  await expect(page.locator('input[name="privacyConsent"]')).toHaveAttribute('required', '');
 });
 
+test('homepage author invitation does not imply an unsupported manuscript upload', async ({ page }) => {
+ await page.goto('./');
+ await expect(page.locator('#authors')).toContainText('Start with the author enquiry form');
+ await expect(page.locator('#authors')).toContainText('any secure submission method before requesting unpublished material');
+ await expect(page.locator('#authors')).not.toContainText('Submit your manuscript for consideration');
+});
+
 test('publishing services do not imply an unavailable manuscript upload or unclear fee promise', async ({ page }) => {
  await page.goto('publishing-services.html');
  await expect(page.locator('main')).toContainText('This enquiry page does not collect a submission fee');
