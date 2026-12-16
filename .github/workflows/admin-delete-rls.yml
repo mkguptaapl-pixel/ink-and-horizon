@@ -1,0 +1,49 @@
+name: Admin-only catalogue DELETE RLS
+on:
+  pull_request:
+    paths:
+      - 'supabase-schema.sql'
+      - 'supabase/migrations/**'
+      - 'tests/admin-delete-rls/**'
+      - '.github/workflows/admin-delete-rls.yml'
+  push:
+    branches:
+      - main
+      - 'security/**'
+    paths:
+      - 'supabase-schema.sql'
+      - 'supabase/migrations/**'
+      - 'tests/admin-delete-rls/**'
+      - '.github/workflows/admin-delete-rls.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: orvania_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d orvania_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Run disposable PostgreSQL RLS regression test
+        run: |
+          psql --host 127.0.0.1 --username postgres --dbname orvania_test \
+            --set ON_ERROR_STOP=1 --file tests/admin-delete-rls/run.sql
