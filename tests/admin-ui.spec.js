@@ -80,3 +80,37 @@ test('admin can sign in from the shared branded login page', async ({ page }) =>
   await expect(page.locator('#appPanel')).toBeVisible();
   await expect(page.locator('#signedInAs')).toContainText('ADMIN');
 });
+
+
+test('admin can switch tabs, create an author, edit it, cancel edits and refresh records', async ({ page }) => {
+ await openMockAdmin(page, 'admin');
+ await expect(page.locator('#appPanel')).toBeVisible();
+ await page.getByRole('button', { name: 'Manage authors' }).click();
+ await expect(page.locator('#listTitle')).toHaveText('Authors');
+ await expect(page.locator('#authorFields')).toBeVisible();
+ await expect(page.locator('#bookFields')).toBeHidden();
+ await page.locator('#authorName').fill('New Test Author');
+ await page.locator('#authorBio').fill('A test biography.');
+ await page.locator('#authorVisible').selectOption('true');
+ await page.locator('#saveBtn').click();
+ await expect(page.locator('#formMessage')).toContainText('Saved successfully.');
+ await expect(page.locator('#records')).toContainText('New Test Author');
+ await page.locator('[data-edit-index]').last().click();
+ await expect(page.locator('#authorName')).toHaveValue('New Test Author');
+ await expect(page.locator('#cancelEdit')).toBeVisible();
+ await page.locator('#authorName').fill('Unsaved Author Change');
+ await page.locator('#cancelEdit').click();
+ await expect(page.locator('#authorName')).toHaveValue('');
+ await expect(page.locator('#cancelEdit')).toBeHidden();
+ await page.locator('#refreshBtn').click();
+ await expect(page.locator('#records')).toContainText('New Test Author');
+});
+
+test('editor cannot delete and sign out returns to the shared sign-in page', async ({ page }) => {
+ await openMockAdmin(page, 'editor');
+ await expect(page.locator('#appPanel')).toBeVisible();
+ await expect(page.locator('[data-delete-index]')).toHaveCount(0);
+ await page.locator('#logoutBtn').click();
+ await expect(page).toHaveURL(/login\.html$/);
+ await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
+});
