@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
+import { isClientIpTrustEnabled, parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
 
 const valid = {
   authorName: "Test Author",
@@ -70,4 +70,11 @@ Deno.test("rejects missing, ambiguous, and malformed gateway client-IP values", 
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "999.1.1.1" })), null);
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "::::" })), null);
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "x".repeat(65) })), null);
+});
+
+Deno.test("gateway client-IP trust remains disabled unless explicitly confirmed", () => {
+  assertEquals(isClientIpTrustEnabled(null), false);
+  assertEquals(isClientIpTrustEnabled(""), false);
+  assertEquals(isClientIpTrustEnabled("TRUE"), false);
+  assertEquals(isClientIpTrustEnabled("true"), true);
 });
