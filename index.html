@@ -122,7 +122,7 @@
     // Remove matching editorial placeholders before appending any live records.
     Array.from(bookGrid.querySelectorAll('.book-card:not([data-public-catalogue-record])')).forEach(function(existingCard){
      var existingTitle=existingCard.querySelector('h3');
-     var existingKey=existingTitle?(existingTitle.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase():'';
+     var existingKey=existingTitle?(existingTitle.textContent||'').replace(/\s+/g,' ').trim().toLowerCase():'';
      if(existingKey&&publishedTitleKeys.has(existingKey))existingCard.remove();
     });
     var renderedBooks=new Set();
