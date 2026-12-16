@@ -67,11 +67,11 @@ The repository also contains a manually dispatched workflow at `.github/workflow
 
 Before adding any secrets:
 
-1. Create a new Supabase project solely for disposable testing. Do not reuse the production project or any project containing real author data.
-2. Review and apply the required migration chain manually in that disposable project only. Provision two synthetic Auth users, their separate active author mappings, and a harmless pre-existing object in the legacy bucket. Confirm the exact object path independently.
+1. Use only the separately created disposable Supabase project; never reuse production or a project containing real author data.
+2. Do not apply the full migration chain. The only proposed test subset is the baseline `supabase-schema.sql`, followed by the separately reviewed author-account migration, the manuscript-storage foundation immediately followed by the legacy-client-lockdown migration, and the Admin-only DELETE migration. This subset still requires explicit owner approval before execution. The quarantine-first metadata migration and its dependent cross-row integrity draft are prohibited from hosted runs. Provision four separate synthetic Auth users (Author A, Author B, Editor, Admin), two separate author profiles and active mappings for the authors, plus a harmless pre-existing object in the legacy bucket. Confirm the exact object path independently.
 3. In GitHub, open **Settings → Environments** and create an environment named `orvania-disposable-supabase`.
 4. Configure deployment branches to allow only `main`. Add a required reviewer and enable prevention of self-review where available. Do not proceed if the environment cannot be protected appropriately.
-5. Add the following values as **Environment secrets** (not repository-wide secrets): `ORVANIA_TEST_SUPABASE_URL`, `ORVANIA_TEST_SUPABASE_ANON_KEY`, `ORVANIA_TEST_AUTHOR_A_EMAIL`, `ORVANIA_TEST_AUTHOR_A_PASSWORD`, `ORVANIA_TEST_AUTHOR_B_EMAIL`, `ORVANIA_TEST_AUTHOR_B_PASSWORD`, and `ORVANIA_TEST_LEGACY_OBJECT_PATH`.
+5. Add these eleven values as **Environment secrets** (not repository-wide secrets): `ORVANIA_TEST_SUPABASE_URL`, `ORVANIA_TEST_SUPABASE_ANON_KEY`, `ORVANIA_TEST_AUTHOR_A_EMAIL`, `ORVANIA_TEST_AUTHOR_A_PASSWORD`, `ORVANIA_TEST_AUTHOR_B_EMAIL`, `ORVANIA_TEST_AUTHOR_B_PASSWORD`, `ORVANIA_TEST_EDITOR_EMAIL`, `ORVANIA_TEST_EDITOR_PASSWORD`, `ORVANIA_TEST_ADMIN_EMAIL`, `ORVANIA_TEST_ADMIN_PASSWORD`, and `ORVANIA_TEST_LEGACY_OBJECT_PATH`.
 6. The key must be a publishable key or legacy anon JWT with role `anon`. Never add a service-role or secret key.
 7. After the prerequisite pull requests are reviewed and merged in dependency order, open **Actions → ORVANIA Disposable Supabase Live Validation → Run workflow**, select `main`, and choose `I_CONFIRM_DISPOSABLE_ONLY`. Review the environment deployment approval prompt before approving.
 
