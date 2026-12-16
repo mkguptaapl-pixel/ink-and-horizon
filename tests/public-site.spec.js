@@ -276,3 +276,16 @@ test('public content images have alternative text and form controls have labels'
  }
  await expect(page.locator('input[name="privacyConsent"]')).toHaveAttribute('required', '');
 });
+
+test('publishing enquiry clearly discloses the email-client handoff', async ({ page }) => {
+ await page.goto('./');
+ const form = page.locator('#submissionForm');
+ await expect(form).toBeVisible();
+ await expect(form.locator('input[name="privacyConsent"]')).toHaveAttribute('required', '');
+ await expect(form.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', 'privacy-policy.html');
+ await expect(form).toContainText('opens my email application');
+ await expect(form).toContainText('does not upload or store your manuscript');
+ const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+ expect(source).toContain("mailto:mkguptaapl@gmail.com?subject=");
+ expect(source).not.toMatch(/fetch\s*\([^)]*(?:enquir|submission)/i);
+});
