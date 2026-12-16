@@ -141,12 +141,20 @@ $orvania_lock_check$;
 
 \ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
 \ir ../../supabase/migrations/20261216000400_public_enquiry_intake.sql
+\ir ../../supabase/migrations/20261216000500_admin_public_enquiry_inbox.sql
 
 -- Simulate unexpected broad permissive policies after the security migration.
 create policy "Fixture broad author delete"
 on public.authors for delete to authenticated using (true);
 create policy "Fixture broad book delete"
 on public.books for delete to authenticated using (true);
+
+-- Simulate broad policies added by a future change. Restrictive enquiry policies
+-- must still prevent Editors from reading or changing author contact data.
+create policy "Fixture broad enquiry read"
+on public.public_enquiries for select to authenticated using (true);
+create policy "Fixture broad enquiry update"
+on public.public_enquiries for update to authenticated using (true) with check (true);
 
 insert into public.manuscript_projects(id,author_id,title) values
 ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','A existing project'),
