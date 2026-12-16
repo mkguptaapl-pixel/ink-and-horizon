@@ -21,6 +21,16 @@ assert.match(
   'Security-definer account manager must use an empty search_path and schema-qualified objects'
 );
 
+const manuscriptStorageMigration = await readFile(
+  new URL('../supabase/migrations/20261215000100_manuscript_storage_foundation.sql', import.meta.url),
+  'utf8'
+);
+assert.match(
+  manuscriptStorageMigration,
+  /create or replace function public\\.set_manuscript_project_updated_at\\(\\)[\\s\\S]*?language plpgsql[\\s\\S]*?set search_path = ''/i,
+  'Manuscript trigger function must use an empty search_path'
+);
+
 const versions = migrationNames.map((name) => name.split('_', 1)[0]);
 assert.equal(new Set(versions).size, versions.length, 'Migration version prefixes must be unique');
 
