@@ -198,3 +198,12 @@ This register separates observed source/repository facts from unverified hosted 
 - Applied the same source hardening to Draft PR #33 (canonical Phase 2 migration chain) and Draft PR #38 (focused catalogue DELETE correction). Neither PR is merged; production schema is unchanged.
 - Latest commits: PR #33 `5c5e96ee65890c97e79b0d39c7040f7f1a3d682e`; PR #38 `18018f3703c5fe04631a78b2874bed1de16031ed`.
 - CI runs for these exact latest commits were not yet returned at the time of this update. Treat the change as **pending automated validation** until fresh exact-head PostgreSQL RLS jobs complete successfully. Hosted Supabase JWT/RLS testing remains separately blocked on the disposable project and synthetic identities.
+
+
+### SQL helper delimiter regression and correction — 16 December 2026
+
+- The first CI attempt after hardening the catalogue `SECURITY DEFINER` helper search paths failed because the source-edit operation accidentally changed PostgreSQL dollar-quote opening delimiters from `as $$` to `as $`. This caused syntax errors in the synthetic migration-chain and focused Admin-DELETE RLS jobs; it was a source-format regression, not a database-policy test failure.
+- Restored the complete `as $$` delimiters and verified the fetched source contains no malformed `as $` line. Both fresh-install helper functions and the Admin-only migration helper now use `SET search_path = ''` with schema-qualified references.
+- Latest corrected PR #33 head: `95bb56a3a3d5bff33c4e97a6173e0c67e7a3e3d1`; latest corrected PR #38 head: `d10f21402ac97e58c5a96c3a2bece4c5c547853e`.
+- PR #33 exact-head CI run `49745106380` was in progress when checked. A new exact-head PR #38 workflow run had not yet appeared. Do not mark either as passed until their latest-head PostgreSQL jobs complete successfully.
+- The earlier failed runs were `49744799809` (PR #33 migration-chain/RLS) and `49744802877` (PR #38 focused PostgreSQL RLS). Their logs identified the malformed SQL delimiter. No production database was involved.
