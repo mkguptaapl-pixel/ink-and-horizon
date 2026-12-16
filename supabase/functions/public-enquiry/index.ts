@@ -85,11 +85,11 @@ Deno.serve(async (request) => {
   }
 
   const contentType = request.headers.get("content-type") ?? "";
-  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+  if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
     return response(415, { error: "unsupported_media_type" }, origin);
   }
   const declaredLength = request.headers.get("content-length");
-  if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) {
+  if (declaredLength !== null && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) {
     return response(413, { error: "payload_too_large" }, origin);
   }
 
