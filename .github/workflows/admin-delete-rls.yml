@@ -9,7 +9,6 @@ on:
   push:
     branches:
       - main
-      - 'security/**'
     paths:
       - 'supabase-schema.sql'
       - 'supabase/migrations/**'
