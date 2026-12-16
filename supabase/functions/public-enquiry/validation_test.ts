@@ -67,5 +67,7 @@ Deno.test("rejects missing, ambiguous, and malformed gateway client-IP values", 
   assertEquals(trustedClientIp(new Headers()), null);
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "198.51.100.1, 203.0.113.2" })), null);
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "not-an-ip" })), null);
+  assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "999.1.1.1" })), null);
+  assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "::::" })), null);
   assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "x".repeat(65) })), null);
 });
