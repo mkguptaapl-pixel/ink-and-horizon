@@ -4,7 +4,7 @@
 do $$
 begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
-  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;\n  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if;
 end $$;
 
 create schema auth;
@@ -67,7 +67,7 @@ values ('orvania-manuscripts','orvania-manuscripts',true,52428800,array['text/pl
 grant usage on schema storage to anon, authenticated;
 grant select, insert on storage.objects to anon, authenticated;
 grant select on storage.buckets to anon, authenticated;
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 
 \ir ../../supabase-schema.sql
 
