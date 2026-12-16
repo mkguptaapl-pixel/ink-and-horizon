@@ -46,10 +46,10 @@ test.describe('ORVANIA Admin UI - isolated mock data only', () => {
     await expect(page.locator('#records')).toContainText('Mock Test Book Updated');
   });
 
-  test('unknown role is denied dashboard access', async ({ page }) => {
+  test('unknown role is redirected to the shared sign-in page and denied dashboard access', async ({ page }) => {
     await openMockAdmin(page, 'visitor');
-    await expect(page.locator('#appPanel')).toBeHidden();
-    await expect(page.locator('#loginPanel')).toBeVisible();
+    await expect(page).toHaveURL(/login\.html\?reason=unauthorized$/);
+    await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
     await expect(page.locator('#loginMessage')).toContainText('not authorised');
   });
 });
