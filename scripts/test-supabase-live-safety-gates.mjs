@@ -59,7 +59,10 @@ assert.match(noOptIn.stderr, /set ORVANIA_DISPOSABLE_SUPABASE=true/);
 // server, missing-status and unexpected-success outcomes.
 assert.equal(assertStorageAccessDenied({ statusCode: '400' }, 'Upload policy denial', [400, 403]), 400);
 assert.equal(assertStorageAccessDenied({ status: 403 }, 'Upload forbidden', [400, 403]), 403);
-assert.equal(assertStorageAccessDenied({ statusCode: '404' }, 'Hidden legacy object', [400, 403, 404]), 404);
+assert.throws(
+  () => assertStorageAccessDenied({ statusCode: '404' }, 'Missing legacy object', [400, 403]),
+  /expected access-denial HTTP status/
+);
 assert.throws(
   () => assertStorageAccessDenied({ message: 'fetch failed' }, 'Network failure', [400, 403, 404]),
   /no HTTP status/
