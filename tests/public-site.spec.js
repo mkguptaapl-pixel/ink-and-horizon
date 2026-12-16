@@ -82,6 +82,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }));
   await page.goto('./');
   const matching = page.locator('#bookGrid .book-card:has(h3:text-is("The Salt Pan Letters"))');
+  console.log('Catalogue duplicate diagnostic:', await page.locator('#bookGrid .book-card').evaluateAll(cards => cards.map(card => ({ title: card.querySelector('h3')?.textContent, author: card.querySelector('.by')?.textContent, live: card.hasAttribute('data-public-catalogue-record') }))));
   await expect(matching).toHaveCount(1);
   await expect(matching.locator('.by')).toHaveText('Database Author');
   const sameTitleBooks = page.locator('#bookGrid .book-card:has(h3:text-is("A New Published Title"))');
