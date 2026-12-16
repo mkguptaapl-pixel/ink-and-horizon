@@ -46,6 +46,23 @@ test.describe('ORVANIA Admin UI - isolated mock data only', () => {
     await expect(page.locator('#records')).toContainText('Mock Test Book Updated');
   });
 
+  test('Admin delete control opens one confirmation and deletes one mock record', async ({ page }) => {
+    let confirmations = 0;
+    page.on('dialog', async dialog => {
+      confirmations += 1;
+      await dialog.accept();
+    });
+
+    await openMockAdmin(page, 'admin');
+    await expect(page.locator('#appPanel')).toBeVisible();
+    await expect(page.locator('#records')).toContainText('Mock Test Book');
+
+    await page.locator('[data-delete-index]').first().click();
+
+    await expect(page.locator('#records')).not.toContainText('Mock Test Book');
+    expect(confirmations).toBe(1);
+  });
+
   test('unknown role is denied dashboard access', async ({ page }) => {
     await openMockAdmin(page, 'visitor');
     await expect(page.locator('#appPanel')).toBeHidden();
