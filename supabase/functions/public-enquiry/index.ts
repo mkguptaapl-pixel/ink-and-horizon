@@ -106,9 +106,6 @@ Deno.serve(async (request) => {
   const validation = validateEnquiry(body);
   if (!validation.ok) return response(400, { error: validation.reason }, origin);
 
-  // Honeypot submissions receive the same success response but are never stored.
-  if (validation.value.website) return response(202, { accepted: true }, origin);
-
   // Never trust the caller-controlled first element of X-Forwarded-For.
   // Missing or malformed gateway client context must not disable rate limiting.
   const clientIp = trustedClientIp(request.headers);
@@ -127,6 +124,10 @@ Deno.serve(async (request) => {
     });
     if (!rateLimit.ok) throw new Error(`Rate-limit check failed: ${rateLimit.status}`);
     if (await rateLimit.json() !== true) return response(429, { error: "rate_limit_exceeded" }, origin);
+
+    // Honeypot submissions consume the same per-IP quota, receive the same
+    // generic success response, and are never inserted into public_enquiries.
+    if (validation.value.website) return response(202, { accepted: true }, origin);
 
     await supabasePost("/rest/v1/public_enquiries", {
       author_name: validation.value.authorName,
