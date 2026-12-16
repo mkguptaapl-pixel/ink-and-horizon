@@ -13,14 +13,17 @@ This provides SQL/RLS regression coverage without connecting to a Supabase proje
 - Confirms editor cannot enumerate or provision author mappings while an admin can read mappings.
 - Executes cross-row ownership constraints through the full migration chain.
 
-## Known release blocker reproduced by this test
-The older `20261215_manuscript_storage_foundation.sql` draft still creates a direct client upload policy on the legacy `orvania-manuscripts` bucket. A mapped active author can insert an object before a matching version metadata row exists. The select policy hides that unregistered object from author download, but it does not prevent direct upload into the legacy bucket.
+## Legacy Storage lockdown regression
+The earlier `20261215_manuscript_storage_foundation.sql` draft creates a direct client upload policy on the legacy `orvania-manuscripts` bucket and uses `ON CONFLICT DO NOTHING` for bucket creation. The follow-up `20261216_disable_legacy_manuscript_client_storage.sql` migration:
+- Forces the existing legacy bucket's `public` flag to false, including when the bucket row already existed.
+- Adds a restrictive RLS policy for `anon` and `authenticated` that blocks all client operations on this bucket. Because restrictive policies are ANDed with permissive policies, a separate broad permissive policy cannot reopen access.
+- Retains existing objects; it does not delete manuscripts or data.
 
-The test records this behavior explicitly as a known limitation. A passing CI result does **not** mean manuscript uploads are safe or ready to enable. Before any author upload feature is enabled, the legacy direct-upload policy/bucket must be removed or rendered unusable in a reviewed migration, and a server-authorized quarantine-first flow must be implemented with verified object metadata, malware scanning, safe parsing, clean promotion, and ready-only downloads.
+The fixture deliberately starts with a public bucket and a broad permissive Storage policy, then verifies that the hardening migration blocks author reads and writes. This validates the SQL policy logic in the synthetic fixture, not every live Supabase Storage endpoint or project-specific policy.
 
 ## Scope limitations
 - `auth.uid()` is a small test shim reading `request.jwt.claim.sub`; it is not Supabase JWT verification.
-- Storage tables/functions are simplified test doubles; they do not prove Supabase Storage API behavior or existing permissive policies in a live project.
+- Storage tables/functions are simplified test doubles; they do not prove every Supabase Storage API behavior or live-project policy.
 - This does not validate production data, migration lock impact, backups, RLS behavior for every deployed role, worker identity, scanner efficacy, or Edge Function authorization.
 - No real Supabase URL, key, credential, project, or author manuscript is used.
 
@@ -28,3 +31,6 @@ The test records this behavior explicitly as a known limitation. A passing CI re
 Use a disposable PostgreSQL 17 database only: `psql -v ON_ERROR_STOP=1 -f tests/supabase-migration-chain/run.sql`.
 
 Never point this test at production. CI runs it automatically in an ephemeral service container.
+
+## Upload enablement remains blocked
+Even after this lockdown migration, manuscript uploads must remain disabled until a real server-authorized quarantine-first pipeline, verified JWT/control-plane authorization, malware scanning, safe parsing, clean promotion, ready-only downloads, quotas, audit, backup/retention, and disposable live-Supabase integration tests are complete.

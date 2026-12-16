@@ -56,6 +56,14 @@ as $$
   select (string_to_array(object_name, '/'))[array_length(string_to_array(object_name, '/'), 1)];
 $$;
 alter table storage.objects enable row level security;
+-- Simulate a pre-existing broad permissive policy. PostgreSQL permissive policies
+-- combine with OR, so the new restrictive migration must still deny this bucket.
+create policy "Fixture broad storage access"
+on storage.objects for all to authenticated
+using (true) with check (true);
+-- Simulate a pre-existing bucket whose public flag was not corrected by ON CONFLICT DO NOTHING.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('orvania-manuscripts','orvania-manuscripts',true,52428800,array['text/plain']);
 grant usage on schema storage to anon, authenticated;
 grant select, insert on storage.objects to authenticated;
 grant select on storage.buckets to anon, authenticated;
@@ -93,7 +101,12 @@ insert into public.author_accounts(id,auth_user_id,author_id,account_status) val
 \ir ../../supabase/migrations/20261215_manuscript_storage_foundation.sql
 \ir ../../supabase/migrations/20261216_quarantine_first_metadata_draft.sql
 \ir ../../supabase/migrations/20261216_manuscript_cross_row_integrity_draft.sql
+\ir ../../supabase/migrations/20261216_disable_legacy_manuscript_client_storage.sql
 
 insert into public.manuscript_projects(id,author_id,title) values
 ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','A existing project'),
 ('30000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','B existing project');
+
+-- Existing legacy object is retained but must no longer be public or client-visible.
+insert into storage.objects(bucket_id,name) values
+('orvania-manuscripts','00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000001/49999999-0000-4000-8000-000000000001/original.txt');
