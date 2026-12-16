@@ -112,7 +112,7 @@ reset role;
 -- Editors cannot enumerate author mappings or provision them; admins can.
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000004',false);
-do $
+do $$
 declare affected integer;
 begin
   if (select count(*) from public.author_accounts) <> 0 then raise exception 'Editor can enumerate author mappings'; end if;
@@ -129,12 +129,12 @@ begin
   delete from public.books where id='21000000-0000-4000-8000-000000000003';
   get diagnostics affected = row_count;
   if affected <> 0 then raise exception 'Editor DELETE on books must be denied'; end if;
-end $;
+end $$;
 reset role;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
-do $
+do $$
 declare affected integer;
 begin
   if (select count(*) from public.author_accounts) <> 3 then raise exception 'Admin cannot view all author mappings'; end if;
@@ -146,10 +146,10 @@ begin
   delete from public.authors where id='20000000-0000-4000-8000-000000000003';
   get diagnostics affected = row_count;
   if affected <> 1 then raise exception 'Admin DELETE on authors should be allowed'; end if;
-end $;
+end $$;
 reset role;
 
-do $
+do $$
 begin
   if exists (select 1 from public.authors where id='20000000-0000-4000-8000-000000000003') then
     raise exception 'Admin DELETE did not remove author row';
@@ -157,6 +157,6 @@ begin
   if exists (select 1 from public.books where id='21000000-0000-4000-8000-000000000003') then
     raise exception 'Admin DELETE did not remove book row';
   end if;
-end $;
+end $$;
 
 select 'Supabase migration-chain and RLS integration tests passed; legacy client Storage access blocked.' as result;
