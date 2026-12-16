@@ -1,4 +1,4 @@
-import { parseAllowedOrigins, validateEnquiry } from "./validation.ts";
+import { parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
 
 const jsonHeaders = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const origins = parseAllowedOrigins(Deno.env.get("ALLOWED_ORIGINS") ?? "");
@@ -85,11 +85,11 @@ Deno.serve(async (request) => {
   }
 
   const contentType = request.headers.get("content-type") ?? "";
-  if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
+  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
     return response(415, { error: "unsupported_media_type" }, origin);
   }
   const declaredLength = request.headers.get("content-length");
-  if (declaredLength !== null && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) {
+  if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) {
     return response(413, { error: "payload_too_large" }, origin);
   }
 
@@ -108,9 +108,10 @@ Deno.serve(async (request) => {
   // Honeypot submissions receive the same success response but are never stored.
   if (validation.value.website) return response(202, { accepted: true }, origin);
 
-  const forwardedFor = request.headers.get("x-forwarded-for") ?? "";
-  const clientIp = forwardedFor.split(",")[0].trim();
-  if (!clientIp) return response(400, { error: "client_context_missing" }, origin);
+  // Never trust the caller-controlled first element of X-Forwarded-For.
+  // Missing or malformed gateway client context must not disable rate limiting.
+  const clientIp = trustedClientIp(request.headers);
+  if (!clientIp) return response(503, { error: "client_context_unavailable" }, origin);
 
   try {
     const keyHash = await hmacHex(hmacSecret, clientIp);
