@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { parseAllowedOrigins, validateEnquiry } from "./validation.ts";
+import { parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
 
 const valid = {
   authorName: "Test Author",
@@ -48,4 +48,24 @@ Deno.test("parses exact allowlisted origins", () => {
     "https://orvaniaglobal.com",
     "https://www.orvaniaglobal.com",
   ]);
+});
+
+Deno.test("uses the single Cloudflare client-IP header", () => {
+  const headers = new Headers({
+    "cf-connecting-ip": "203.0.113.10",
+    "x-forwarded-for": "198.51.100.77, 203.0.113.10",
+  });
+  assertEquals(trustedClientIp(headers), "203.0.113.10");
+});
+
+Deno.test("does not fall back to caller-controlled X-Forwarded-For", () => {
+  const headers = new Headers({ "x-forwarded-for": "198.51.100.77" });
+  assertEquals(trustedClientIp(headers), null);
+});
+
+Deno.test("rejects missing, ambiguous, and malformed gateway client-IP values", () => {
+  assertEquals(trustedClientIp(new Headers()), null);
+  assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "198.51.100.1, 203.0.113.2" })), null);
+  assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "not-an-ip" })), null);
+  assertEquals(trustedClientIp(new Headers({ "cf-connecting-ip": "x".repeat(65) })), null);
 });
