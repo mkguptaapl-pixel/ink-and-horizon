@@ -118,6 +118,7 @@ Issues #2–#9 are workstream assignments rather than confirmed software defects
 - PR #33 exact-head overall CI run #281 passed on commit `1b41dc6f3c04cb018ce4b4d5f3bdc5719dc61921`; all static checks, PostgreSQL migrations/RLS, Admin/Editor DELETE regression, and Playwright website tests succeeded.
 - PR #33 now includes the Admin-only catalogue DELETE schema and final ordered migration; issue #35's code fix is validated in the open integration branch.
 - PR #38 focused Admin DELETE CI run #8 passed; PR #1 public-site CI run #252 passed 94 Playwright tests.
+- PR #39 adds specialist workstream specifications for UX, backend/security, AI platform, publishing operations, QA and integration. Issues #2–#9 were updated with links; issue #4 still requires frontend implementation. PR #39 is Draft/docs-only.
 - All PRs remain Draft/open. No production migration, deployment, or merge has occurred.
 
 ## Definition of done
