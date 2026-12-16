@@ -272,3 +272,11 @@ These are exact-head repository/ephemeral test results. They do not prove live p
 - The three CI runs are repository/synthetic tests only. They do not prove hosted Supabase Auth/JWT/RLS/Storage, client-IP provenance, production website behavior, or manuscript upload safety.
 - The hosted disposable-project prerequisites remain unconfirmed: separate disposable Supabase project, four synthetic Auth identities, protected GitHub Environment secrets and a seeded existing legacy Storage object. The production Supabase project was not used.
 - No production migrations, data changes, Storage bucket creation, website deployment or production secret changes were performed.
+
+
+### PR #48 exact-head bounded cleanup CI confirmation — 16 December 2026
+
+- PR #48 head `f8e1a2836f3e2b835154653bad9815500bf3b988` completed GitHub Actions run [#49747344762](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49747344762) successfully.
+- Verified job steps include workflow YAML/security-contract checks, Deno enquiry validation, migration fixture and filename/dependency-order checks, manuscript cross-row integrity, full synthetic PostgreSQL migration-chain/RLS isolation, and the checked-out-branch Playwright website suite. All executed steps passed; the deferred migration-chain explanation step was skipped by design.
+- The run is tied to the exact current PR #48 head and includes the local static-server Playwright configuration. This closes the previously pending exact-head CI evidence gap for PR #48.
+- PR #48 remains Draft/open and unmerged. No hosted migration, production deployment, production data change, or live Supabase verification occurred. The hosted disposable-project, Auth/JWT/RLS/Storage, client-IP provenance and production workflow gates remain open.
