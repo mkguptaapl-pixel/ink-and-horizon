@@ -1,7 +1,7 @@
 # ORVANIA Public Enquiry — Secure Intake Implementation
 
 ## Scope
-This change adds a server-side public enquiry intake path. It does not yet connect the homepage form, send notification email, or expose enquiries in the Admin workspace. Those are separate integration steps and must not be represented as complete.
+This change adds a server-side public enquiry intake path. The Admin-only inbox UI and database access migration are implemented separately; see [ORVANIA Admin Author Enquiry Inbox](ORVANIA-ADMIN-ENQUIRY-INBOX.md). Neither the public homepage form nor notification email is connected, and the inbox migration/page are not deployed or applied to any hosted project.
 
 ## Request flow
 1. Browser sends JSON to the `public-enquiry` Supabase Edge Function.
