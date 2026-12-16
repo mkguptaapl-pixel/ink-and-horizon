@@ -23,14 +23,15 @@ This change adds a server-side public enquiry intake path. It does not yet conne
 - `public.public_enquiry_rate_limits` stores only HMAC digests and rolling counters, not raw IP addresses.
 - No manuscript/file upload is accepted. The form must continue to warn users not to send unpublished manuscripts.
 - A retention/deletion schedule and privacy-notice wording must be approved before production activation.
-- Admin listing and notification delivery are intentionally not included in this change.
+- Admin listing is implemented as a separate Admin-only page and migration; it is not deployed or applied. Email/SMS notification delivery is not implemented.
+- The inbox page currently loads the newest 500 rows and provides search/status filters over those loaded rows.
 
 ## Deployment gates
 - Apply the migration only to a dedicated disposable Supabase project first.
 - Configure Edge Function secrets in that project; never use production credentials for test runs.
 - Verify CORS for canonical domain and any explicitly approved www redirect origin.
 - Test 400 validation failures, 403 unapproved origin, 405 wrong method, 413 oversized payload, 415 wrong content type, 429 rate limiting, 202 accepted, and 503 provider failure.
-- Verify direct anon/authenticated SELECT/INSERT/UPDATE/DELETE and RPC calls are denied.
+- Verify direct anon/authenticated INSERT/DELETE and rate-limit RPC calls are denied; verify only Admin SELECT and status-only UPDATE are allowed through RLS.
 - Verify the service-role key is absent from all static assets and browser network responses.
 - Only after these gates pass should the frontend be switched from the current clearly disclosed email-client handoff.
 
