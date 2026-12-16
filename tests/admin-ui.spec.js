@@ -74,10 +74,14 @@ test.describe('ORVANIA Admin UI - isolated mock data only', () => {
 
     await expect(page.locator('#appPanel')).toBeVisible();
     await expect(page.locator('#loginPanel')).toBeHidden();
+    await expect(page.locator('#email')).toHaveValue('');
+    await expect(page.locator('#password')).toHaveValue('');
 
     await page.locator('#logoutBtn').click();
     await expect(page.locator('#loginPanel')).toBeVisible();
     await expect(page.locator('#appPanel')).toBeHidden();
+    await expect(page.locator('#email')).toHaveValue('');
+    await expect(page.locator('#password')).toHaveValue('');
   });
 
   test('unknown role is denied dashboard access', async ({ page }) => {
