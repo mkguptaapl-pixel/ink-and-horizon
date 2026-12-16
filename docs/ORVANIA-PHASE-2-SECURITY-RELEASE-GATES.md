@@ -127,3 +127,8 @@ The disposable live test now requires separate synthetic Author A, Author B, Edi
 - Author A/B cross-owner isolation and anonymous legacy Storage denial.
 
 This expands the test harness only. It does not certify any hosted Supabase project until the manually gated workflow has run successfully against a confirmed disposable project with independently verified seeded Storage object evidence.
+
+
+## Private draft catalogue isolation addition — 16 December 2026
+
+The live harness creates two disposable private draft book rows under the synthetic Author A and Author B profiles. It verifies each author sees only their own row and that Author A cannot retrieve Author B's row by guessed UUID. Both temporary rows are removed in a `finally` block. This complements the manuscript-project cross-owner test; it remains a harness assertion until run against the hosted disposable project.
