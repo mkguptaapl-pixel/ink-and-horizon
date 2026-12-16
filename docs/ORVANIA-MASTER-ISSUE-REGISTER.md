@@ -65,3 +65,11 @@ This register separates observed source/repository facts from unverified hosted 
 8. Never use production personal data or real payment/manuscript files for security tests. Never weaken or disable RLS to make a feature work.
 9. Scan current source, build artifacts and repository history for accidentally committed secrets. If a real privileged key is exposed, treat it as compromised: notify the owner and rotate/revoke through the provider's secure controls; do not repeat the value.
 10. Record the exact project/environment, commit, policy definitions and test evidence. Mark hosted RLS as verified only after tests execute against a disposable hosted Supabase project; local SQL or mocked tests alone are insufficient.
+
+## Latest CI/security review update — 16 December 2026
+
+- PR #47 run [#49719953443](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49719953443) failed: 24 tests passed and 2 credential-clearance assertions failed (Chromium desktop/mobile). The email field was repopulated by browser autofill after authentication.
+- A follow-up change was committed to PR #47: `0b31135746ac7c643beca4b62568c69d3bc0cbfc` adds a non-generic field name and disables the credential inputs while authenticated; test update commit: `dfe28d3b8a90a7cd6208233124e1f07d084e1243`. A new CI run [#49720180227](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49720180227) was in progress at the time of this update. Do not mark the fix passed until this exact run completes.
+- Added the role and private-data design matrix: [ORVANIA-SUPABASE-ACCESS-MATRIX.md](https://github.com/mkguptaapl-pixel/ink-and-horizon/blob/docs/orvania-coordinator-roadmap/docs/ORVANIA-SUPABASE-ACCESS-MATRIX.md). It distinguishes current SQL behaviour from proposed future controls for private author, order, payment, royalty and manuscript data.
+- Source inspection confirms the current SQL role helper treats both Admin and Editor as staff for Authors/Books DELETE policies. This remains a P0 authorization concern; the Admin UI hiding Delete for Editors does not prevent direct API requests.
+- Hosted Supabase RLS, grants, policies, Storage permissions and secret scanning remain unverified. No production database changes or deployment were performed.
