@@ -11,6 +11,16 @@ for (const name of migrationNames) {
   assert.match(name, /^\d{14}_[a-z0-9_-]+\.sql$/, 'Migration filename must begin with a numeric version: ' + name);
 }
 
+const authorAccountsMigration = await readFile(
+  new URL('../supabase/migrations/20261215000000_author_accounts_foundation.sql', import.meta.url),
+  'utf8'
+);
+assert.match(
+  authorAccountsMigration,
+  /create or replace function public\\.is_orvania_account_manager\\(\\)[\\s\\S]*?security definer[\\s\\S]*?set search_path = ''[\\s\\S]*?public\\.admin_users[\\s\\S]*?auth\\.uid\\(\\)/i,
+  'Security-definer account manager must use an empty search_path and schema-qualified objects'
+);
+
 const versions = migrationNames.map((name) => name.split('_', 1)[0]);
 assert.equal(new Set(versions).size, versions.length, 'Migration version prefixes must be unique');
 
