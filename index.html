@@ -109,6 +109,9 @@
  async function loadOrvaniaPublicCatalogue(){
   var cfg=window.ORVANIA_SUPABASE_CONFIG||{};
   if(!window.supabase||!cfg.url||!cfg.anonKey)return;
+  // Prevent duplicate cards if this page script is evaluated more than once.
+  if(window.__orvaniaPublicCatalogueLoadStarted)return;
+  window.__orvaniaPublicCatalogueLoadStarted=true;
   var client=window.supabase.createClient(cfg.url,cfg.anonKey);
   var bookGrid=document.getElementById('bookGrid');
   var authorGrid=document.querySelector('.author-grid');
