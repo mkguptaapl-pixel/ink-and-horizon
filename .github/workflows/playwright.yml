@@ -38,6 +38,12 @@ jobs:
         run: npm run test:disposable-workflow-contract
       - name: Install dependencies
         run: npm install
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test public enquiry validation
+        run: deno test supabase/functions/public-enquiry/validation_test.ts
       - name: Check manuscript isolation harness syntax
         run: node --check scripts/test-manuscript-isolation.mjs
       - name: Check Storage denial assertion syntax

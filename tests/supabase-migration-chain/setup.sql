@@ -1,10 +1,14 @@
 -- Supabase-compatible disposable PostgreSQL fixture for migration-chain/RLS tests.
 -- Synthetic schema only. This is not a production database snapshot.
+-- The baseline schema is an operator-facing setup script. Re-running it must not
+-- fail on already-created policies or remove existing synthetic data.
+-- Keep psql include directives to exactly one leading backslash so migration-order checks and psql execute the same fixture.
 
 do $$
 begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
 end $$;
 
 create schema auth;
@@ -67,12 +71,8 @@ values ('orvania-manuscripts','orvania-manuscripts',true,52428800,array['text/pl
 grant usage on schema storage to anon, authenticated;
 grant select, insert on storage.objects to anon, authenticated;
 grant select on storage.buckets to anon, authenticated;
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 
-\ir ../../supabase-schema.sql
-
--- The baseline schema is an operator-facing setup script. Re-running it must not
--- fail on already-created policies or remove existing synthetic data.
 \ir ../../supabase-schema.sql
 
 -- Recreate the vulnerable pre-migration Editor-inclusive DELETE policies.
@@ -142,6 +142,7 @@ $orvania_lock_check$;
 \ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
 
 \ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
+\ir ../../supabase/migrations/20261216000400_public_enquiry_intake.sql
 
 -- Simulate unexpected broad permissive policies after the security migration.
 create policy "Fixture broad author delete"
