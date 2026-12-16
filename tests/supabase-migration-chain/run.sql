@@ -13,8 +13,10 @@ begin
 end $$;
 
 -- Author A can create own project, but cannot assign another author's identity.
-insert into public.manuscript_projects(id,author_id,title)
-values ('30000000-0000-4000-8000-000000000011','20000000-0000-4000-8000-000000000001','A new project');
+insert into public.manuscript_projects(author_id,title)
+values ('20000000-0000-4000-8000-000000000001','A new project')
+returning id as project_a_new_id \gset
+select set_config('orvania.test.project_a_new_id', :'project_a_new_id', false);
 do $$
 begin
   begin
@@ -28,8 +30,8 @@ end $$;
 insert into public.manuscript_versions
 (id,project_id,version_number,storage_path,original_filename,media_type,byte_size,uploaded_by)
 values
-('40000000-0000-4000-8000-000000000011','30000000-0000-4000-8000-000000000011',1,
- '00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000011/40000000-0000-4000-8000-000000000011/original.txt',
+('40000000-0000-4000-8000-000000000011',:'project_a_new_id'::uuid,1,
+ '00000000-0000-4000-8000-000000000001/' || :'project_a_new_id' || '/40000000-0000-4000-8000-000000000011/original.txt',
  'draft.txt','text/plain',10,'00000000-0000-4000-8000-000000000001');
 do $$
 begin
@@ -44,7 +46,7 @@ end $$;
 -- direct insert into the legacy bucket before any version metadata exists.
 -- This test records that behavior explicitly; it is NOT an acceptable release state.
 insert into storage.objects(bucket_id,name) values
-('orvania-manuscripts','00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000011/49999999-0000-4000-8000-000000000011/original.txt');
+('orvania-manuscripts','00000000-0000-4000-8000-000000000001/' || :'project_a_new_id' || '/49999999-0000-4000-8000-000000000011/original.txt');
 do $$
 begin
   if (select count(*) from storage.objects where bucket_id='orvania-manuscripts') <> 0 then
@@ -58,10 +60,10 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
 do $$
 begin
-  if (select count(*) from public.manuscript_projects where id='30000000-0000-4000-8000-000000000011') <> 0 then raise exception 'Author B can see Author A project'; end if;
+  if (select count(*) from public.manuscript_projects where id=current_setting('orvania.test.project_a_new_id')::uuid) <> 0 then raise exception 'Author B can see Author A project'; end if;
   begin
     insert into storage.objects(bucket_id,name) values
-    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000011/49999999-0000-4000-8000-000000000012/original.txt');
+    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/' || current_setting('orvania.test.project_a_new_id') || '/49999999-0000-4000-8000-000000000012/original.txt');
     raise exception 'Cross-author Storage insert unexpectedly succeeded';
   exception when insufficient_privilege then null; end;
 end $$;
