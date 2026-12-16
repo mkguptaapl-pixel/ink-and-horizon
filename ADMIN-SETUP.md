@@ -1,6 +1,6 @@
 # ORVANIA PUBLISHING — Supabase Admin Setup
 
-The repository now contains a basic admin portal at `/admin.html`. It supports Supabase email/password sign-in and admin-only create, read, update and delete for books and authors.
+The repository contains the catalogue Admin portal at `/admin.html` and a separate Admin-only author enquiry inbox at `/admin-enquiries.html`. The inbox requires the additional migration `supabase/migrations/20261216000500_admin_public_enquiry_inbox.sql` after the secure intake migration. It is a code draft until the complete migration chain is validated on a dedicated disposable Supabase project and an authorised release is approved.
 
 ## Important security model
 - The browser uses only the Supabase project URL and anon/publishable key. These are public project identifiers, not passwords.
@@ -37,7 +37,8 @@ The repository now contains a basic admin portal at `/admin.html`. It supports S
 ## Current limitations
 - This first stage does not yet connect the existing homepage book cards to the database; it manages records in Supabase. Homepage catalogue sync is a later step.
 - Manuscript upload, order/payment management, password reset UI, MFA, audit history and staff invitation are not included yet.
-- The existing enquiry form still opens an email draft; it does not upload or store manuscript files.
+- The public enquiry form is not yet connected to the new server-side intake path; it must not be described as a live database submission until the Edge Function and migrations are deployed and verified.
+- The enquiry inbox migration is not applied to the connected Supabase project. Do not run it against production as part of this draft.
 - GitHub Pages is static hosting. Supabase provides the authentication and database security.
 
 If you later want to remove an admin, delete their row from `public.admin_users` in the Supabase SQL Editor. Do not delete their Auth account unless you also intend to disable their Supabase login entirely.
