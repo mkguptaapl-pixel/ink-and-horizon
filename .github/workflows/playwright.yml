@@ -31,14 +31,18 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Validate disposable workflow YAML syntax
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/supabase-disposable-live.yml")'
+      - name: Test disposable workflow security contract
+        run: npm run test:disposable-workflow-contract
       - name: Install dependencies
         run: npm install
       - name: Check manuscript isolation harness syntax
         run: node --check scripts/test-manuscript-isolation.mjs
+      - name: Check Storage denial assertion syntax
+        run: node --check scripts/assert-storage-access-denied.mjs
       - name: Check disposable Supabase live test harness syntax
         run: node --check scripts/test-supabase-live-integration.mjs
-      - name: Check Storage denial helper syntax
-        run: node --check scripts/assert-storage-access-denied.mjs
       - name: Test disposable Supabase safety gates
         run: node scripts/test-supabase-live-safety-gates.mjs
       - name: Check Supabase migration fixture contracts

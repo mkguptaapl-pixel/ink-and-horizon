@@ -54,9 +54,8 @@ const noOptIn = run({
 });
 assert.notEqual(noOptIn.status, 0, 'Harness ran without disposable-environment opt-in');
 assert.match(noOptIn.stderr, /set ORVANIA_DISPOSABLE_SUPABASE=true/);
- 
-// Storage checks must distinguish an authorization denial from transport,
-// server, missing-status and unexpected-success outcomes.
+
+// Storage denial assertions must reject transport failures and server errors.
 assert.equal(assertStorageAccessDenied({ statusCode: '400' }, 'Upload policy denial', [400, 403]), 400);
 assert.equal(assertStorageAccessDenied({ status: 403 }, 'Upload forbidden', [400, 403]), 403);
 assert.throws(
@@ -76,5 +75,4 @@ assert.throws(
   /unexpectedly succeeded/
 );
 
-
-console.log('Live Supabase safety gates passed: production project, missing opt-in, transport failures, unexpected success, and non-policy HTTP errors are rejected.');
+console.log('Live Supabase safety gates passed: production project, missing opt-in, network failures, unexpected success, and non-policy HTTP errors are rejected.');

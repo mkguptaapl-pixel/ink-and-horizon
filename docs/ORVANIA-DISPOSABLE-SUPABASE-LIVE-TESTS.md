@@ -53,9 +53,29 @@ Use real, provisioned test accounts instead of the example.invalid placeholders.
 - Author A can create and read its own manuscript project.
 - Author B and anonymous clients cannot read Author A's project.
 - Author B cannot create a project under Author A's author profile.
-- Authenticated and anonymous browser clients cannot upload to the disabled legacy manuscript bucket.
-- A known, pre-seeded legacy object cannot be downloaded by either browser role.
+- Authenticated and anonymous browser clients cannot upload to the disabled legacy manuscript bucket; the response must be an HTTP 400 or 403 policy-denial response.
+- A known, pre-seeded legacy object cannot be downloaded by either browser role; the response must be an HTTP 400, 403, or 404 access-denial/hidden-object response.
+- Storage denial assertions reject missing HTTP status (for example, DNS/TLS/timeouts), unexpected success, and server errors; these cannot be mistaken for a security pass.
 
 ## Limits and release gates
 
 This does not test editor/admin authorization, suspended mappings, the future quarantine/clean buckets, worker credentials, malware scanning, parser isolation, signed upload sessions, signed downloads, backups, or production policy interactions. It is not production approval. Author uploads remain disabled until the complete quarantine-first control plane and worker pipeline are implemented and independently validated.
+
+## Run through GitHub Actions (after prerequisite review)
+
+The repository also contains a manually dispatched workflow at `.github/workflows/supabase-disposable-live.yml`. It is intentionally restricted to the `main` branch and requires the exact acknowledgement `I_CONFIRM_DISPOSABLE_ONLY`.
+
+Before adding any secrets:
+
+1. Create a new Supabase project solely for disposable testing. Do not reuse the production project or any project containing real author data.
+2. Review and apply the required migration chain manually in that disposable project only. Provision two synthetic Auth users, their separate active author mappings, and a harmless pre-existing object in the legacy bucket. Confirm the exact object path independently.
+3. In GitHub, open **Settings → Environments** and create an environment named `orvania-disposable-supabase`.
+4. Configure deployment branches to allow only `main`. Add a required reviewer and enable prevention of self-review where available. Do not proceed if the environment cannot be protected appropriately.
+5. Add the following values as **Environment secrets** (not repository-wide secrets): `ORVANIA_TEST_SUPABASE_URL`, `ORVANIA_TEST_SUPABASE_ANON_KEY`, `ORVANIA_TEST_AUTHOR_A_EMAIL`, `ORVANIA_TEST_AUTHOR_A_PASSWORD`, `ORVANIA_TEST_AUTHOR_B_EMAIL`, `ORVANIA_TEST_AUTHOR_B_PASSWORD`, and `ORVANIA_TEST_LEGACY_OBJECT_PATH`.
+6. The key must be a publishable key or legacy anon JWT with role `anon`. Never add a service-role or secret key.
+7. After the prerequisite pull requests are reviewed and merged in dependency order, open **Actions → ORVANIA Disposable Supabase Live Validation → Run workflow**, select `main`, and choose `I_CONFIRM_DISPOSABLE_ONLY`. Review the environment deployment approval prompt before approving.
+
+The workflow does not apply migrations, provision users, seed objects, or clean up test data. It only runs the live integration harness. The harness intentionally retains the test project row for audit. Storage denial checks require an HTTP response in the expected denial range; transport failures and HTTP 5xx responses fail the run rather than counting as access denial. Remove test accounts and the disposable project only through the operator's separately reviewed cleanup procedure after preserving the test evidence.
+
+Do not configure secrets or dispatch this workflow until the dedicated disposable project and protected GitHub Environment are ready. No production migration or rollout is implied by a successful disposable test.
+

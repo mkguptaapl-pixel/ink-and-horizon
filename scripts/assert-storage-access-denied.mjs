@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 
 /**
- * Require an HTTP response that represents an authorization denial.
- * Transport failures (no status) and server errors must never count as
- * successful security checks.
+ * Require a real HTTP response consistent with an access-denial outcome.
+ * A missing status (DNS, TLS, timeout, connection reset) or a server error
+ * must never be counted as a successful security denial.
  */
 export function assertStorageAccessDenied(error, label, allowedStatuses) {
   assert.ok(error, label + ' unexpectedly succeeded; access should be denied');
