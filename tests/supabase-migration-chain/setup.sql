@@ -70,7 +70,7 @@ grant select, insert on storage.objects to anon, authenticated;
 grant select on storage.buckets to anon, authenticated;
 grant usage on schema public to anon, authenticated, service_role;
 
-\\ir ../../supabase-schema.sql
+\ir ../../supabase-schema.sql
 
 -- Recreate the vulnerable pre-migration Editor-inclusive DELETE policies.
 -- The next migration must close this path, including against later broad policies.
@@ -107,14 +107,14 @@ insert into public.books(id,title,author_id,status) values
 ('21000000-0000-4000-8000-000000000002','Author B private title','20000000-0000-4000-8000-000000000002','draft'),
 ('21000000-0000-4000-8000-000000000003','Delete guard test book','20000000-0000-4000-8000-000000000003','draft');
 
-\\ir ../../supabase/migrations/20261215000000_author_accounts_foundation.sql
+\ir ../../supabase/migrations/20261215000000_author_accounts_foundation.sql
 
 insert into public.author_accounts(id,auth_user_id,author_id,account_status) values
 ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','active'),
 ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','active'),
 ('10000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000003','suspended');
 
-\\ir ../../supabase/migrations/20261215000100_manuscript_storage_foundation.sql
+\ir ../../supabase/migrations/20261215000100_manuscript_storage_foundation.sql
 
 -- The foundation migration must already close legacy browser access atomically.
 do $orvania_lock_check$
@@ -134,12 +134,12 @@ begin
   end if;
 end;
 $orvania_lock_check$;
-\\ir ../../supabase/migrations/20261216000000_disable_legacy_manuscript_client_storage.sql
-\\ir ../../supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql
-\\ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
+\ir ../../supabase/migrations/20261216000000_disable_legacy_manuscript_client_storage.sql
+\ir ../../supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql
+\ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
 
-\\ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
-\\ir ../../supabase/migrations/20261216000400_public_enquiry_intake.sql
+\ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
+\ir ../../supabase/migrations/20261216000400_public_enquiry_intake.sql
 
 -- Simulate unexpected broad permissive policies after the security migration.
 create policy "Fixture broad author delete"
