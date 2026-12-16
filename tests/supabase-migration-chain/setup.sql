@@ -84,13 +84,6 @@ create policy "Admins can delete books"
 on public.books for delete to authenticated
 using (public.is_orvania_admin());
 
-\ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
-
--- Simulate unexpected broad permissive policies after the security migration.
-create policy "Fixture broad author delete"
-on public.authors for delete to authenticated using (true);
-create policy "Fixture broad book delete"
-on public.books for delete to authenticated using (true);
 
 insert into auth.users(id,email) values
 ('00000000-0000-4000-8000-000000000001','author-a@example.test'),
@@ -143,6 +136,14 @@ $orvania_lock_check$;
 \ir ../../supabase/migrations/20261216000000_disable_legacy_manuscript_client_storage.sql
 \ir ../../supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql
 \ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
+
+\ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
+
+-- Simulate unexpected broad permissive policies after the security migration.
+create policy "Fixture broad author delete"
+on public.authors for delete to authenticated using (true);
+create policy "Fixture broad book delete"
+on public.books for delete to authenticated using (true);
 
 insert into public.manuscript_projects(id,author_id,title) values
 ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','A existing project'),
