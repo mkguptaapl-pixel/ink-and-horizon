@@ -7,6 +7,7 @@
     "test:e2e:report": "playwright show-report",
     "test:manuscript-isolation": "node scripts/test-manuscript-isolation.mjs",
     "test:migration-fixture": "node scripts/check-supabase-migration-fixture.mjs",
+    "seed:supabase-legacy-fixture": "node scripts/seed-legacy-storage-fixture.mjs",
     "test:supabase-live": "node scripts/test-supabase-live-integration.mjs"
   },
   "devDependencies": {
