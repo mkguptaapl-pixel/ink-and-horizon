@@ -122,6 +122,43 @@ const authorIdA = await activeAuthorId(authorA, userA, 'Author A');
 const authorIdB = await activeAuthorId(authorB, userB, 'Author B');
 assert.notEqual(authorIdA, authorIdB, 'Test accounts must map to different author profiles');
 
+// Create private draft catalogue rows through Admin, then test real PostgREST
+// visibility for both authors (including guessed cross-owner row IDs).
+let privateBookAId;
+let privateBookBId;
+try {
+  const { data: privateBookA, error: privateBookAError } = await admin.from('books')
+    .insert({ title: 'ORVANIA PRIVATE A ' + randomUUID(), author_id: authorIdA, status: 'draft' })
+    .select('id').single();
+  assert.ifError(privateBookAError, 'Admin could not create Author A private test book');
+  privateBookAId = privateBookA.id;
+  const { data: privateBookB, error: privateBookBError } = await admin.from('books')
+    .insert({ title: 'ORVANIA PRIVATE B ' + randomUUID(), author_id: authorIdB, status: 'draft' })
+    .select('id').single();
+  assert.ifError(privateBookBError, 'Admin could not create Author B private test book');
+  privateBookBId = privateBookB.id;
+
+  const { data: booksSeenByA, error: booksSeenByAError } = await authorA.from('books')
+    .select('id').in('id', [privateBookAId, privateBookBId]);
+  assert.ifError(booksSeenByAError, 'Author A private book query failed');
+  assert.deepEqual(booksSeenByA.map((row) => row.id), [privateBookAId],
+    'Author A must see only Author A private book, not Author B book');
+
+  const { data: booksSeenByB, error: booksSeenByBError } = await authorB.from('books')
+    .select('id').in('id', [privateBookAId, privateBookBId]);
+  assert.ifError(booksSeenByBError, 'Author B private book query failed');
+  assert.deepEqual(booksSeenByB.map((row) => row.id), [privateBookBId],
+    'Author B must see only Author B private book, not Author A book');
+
+  const { data: guessedBookB, error: guessedBookBError } = await authorA.from('books')
+    .select('id').eq('id', privateBookBId).maybeSingle();
+  assert.ifError(guessedBookBError, 'Author A guessed-ID book query failed');
+  assert.equal(guessedBookB, null, 'Author A can access Author B private book by guessed ID');
+} finally {
+  if (privateBookAId) await admin.from('books').delete().eq('id', privateBookAId);
+  if (privateBookBId) await admin.from('books').delete().eq('id', privateBookBId);
+}
+
 // The Editor role must not enumerate or provision author mappings; Admin can manage them.
 const { data: editorMappings, error: editorMappingsError } = await editor.from('author_accounts')
   .select('auth_user_id');
