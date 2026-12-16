@@ -20,6 +20,8 @@ jobs:
           package-manager-cache: false
       - name: Install dependencies
         run: npm install
+      - name: Check manuscript isolation harness syntax
+        run: node --check scripts/test-manuscript-isolation.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
