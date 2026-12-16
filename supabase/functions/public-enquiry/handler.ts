@@ -71,9 +71,9 @@ export function createPublicEnquiryHandler(config: PublicEnquiryConfig, fetcher:
       return makeResponse(503, { error: "service_unavailable" }, origin, origins);
     }
     const contentType = request.headers.get("content-type") ?? "";
-    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) return makeResponse(415, { error: "unsupported_media_type" }, origin, origins);
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) return makeResponse(415, { error: "unsupported_media_type" }, origin, origins);
     const declaredLength = request.headers.get("content-length");
-    if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) {
+    if (declaredLength !== null && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) {
       return makeResponse(413, { error: "payload_too_large" }, origin, origins);
     }
 
