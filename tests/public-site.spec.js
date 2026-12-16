@@ -68,7 +68,8 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
        if(table==='books')return Promise.resolve({error:null,data:[
         {id:'book-1',title:'The Salt Pan Letters',genre:'Literary Fiction',authors:{name:'Database Author'}},
         {id:'book-2',title:'A New Published Title',genre:'Fantasy',authors:{name:'Another Author'}},
-        {id:'book-3',title:'A New Published Title',genre:'Fantasy',authors:{name:'Duplicate Row'}}
+        {id:'book-3',title:'A New Published Title',genre:'Fantasy',authors:{name:'Another Author'}},
+        {id:'book-4',title:'A New Published Title',genre:'Fantasy',authors:{name:'Different Author'}}
        ]});
        return Promise.resolve({error:null,data:table==='authors' ? [
         {id:'author-1',name:'Duplicate Author',bio:'First record'},
@@ -83,7 +84,9 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   const matching = page.locator('#bookGrid .book-card').filter({ has: page.locator('h3', { hasText: /^The Salt Pan Letters$/ }) });
   await expect(matching).toHaveCount(1);
   await expect(matching.locator('.by')).toHaveText('Database Author');
-  await expect(page.locator('#bookGrid h3', { hasText: /^A New Published Title$/ })).toHaveCount(1);
+  const sameTitleBooks = page.locator('#bookGrid .book-card').filter({ has: page.locator('h3', { hasText: /^A New Published Title$/ }) });
+  await expect(sameTitleBooks).toHaveCount(2);
+  await expect(sameTitleBooks.locator('.by')).toHaveText(['Another Author', 'Different Author']);
   const duplicateAuthors = page.locator('.author-grid .author-card').filter({ has: page.locator('h3', { hasText: /^Duplicate Author$/ }) });
   await expect(duplicateAuthors).toHaveCount(1);
  });
