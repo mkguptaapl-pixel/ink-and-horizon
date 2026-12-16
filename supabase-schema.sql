@@ -56,13 +56,13 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.admin_users
     where user_id = (select auth.uid())
       and role = 'admin'
   );
-$;
+$$;
 
 revoke all on function public.is_orvania_admin_only() from public, anon;
 grant execute on function public.is_orvania_admin_only() to authenticated;
