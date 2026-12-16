@@ -159,4 +159,64 @@ begin
   end if;
 end $$;
 
-select 'Supabase migration-chain and RLS integration tests passed; legacy client Storage access blocked.' as result;
+
+-- Public enquiry data and rate-limit RPC are never directly accessible to browser roles.
+set role anon;
+do $enquiry_anon$
+begin
+  begin
+    perform count(*) from public.public_enquiries;
+    raise exception 'Anonymous role can read public enquiries';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.public_enquiries(author_name,author_email,book_title,publishing_type,privacy_consented_at)
+    values ('Attacker','attacker@example.test','Forbidden','Ebook',now());
+    raise exception 'Anonymous role can insert public enquiries';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.consume_public_enquiry_rate_limit(repeat('a',64));
+    raise exception 'Anonymous role can execute the rate-limit RPC';
+  exception when insufficient_privilege then null; end;
+end
+$enquiry_anon$;
+reset role;
+
+set role authenticated;
+do $enquiry_authenticated$
+begin
+  begin
+    perform count(*) from public.public_enquiries;
+    raise exception 'Authenticated browser role can read public enquiries';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.public_enquiries(author_name,author_email,book_title,publishing_type,privacy_consented_at)
+    values ('Attacker','attacker@example.test','Forbidden','Ebook',now());
+    raise exception 'Authenticated browser role can insert public enquiries';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.consume_public_enquiry_rate_limit(repeat('b',64));
+    raise exception 'Authenticated browser role can execute the rate-limit RPC';
+  exception when insufficient_privilege then null; end;
+end
+$enquiry_authenticated$;
+reset role;
+
+-- The server-only service role can insert, and the database enforces five attempts per 15 minutes.
+set role service_role;
+do $enquiry_service$
+declare allowed boolean;
+begin
+  insert into public.public_enquiries(author_name,author_email,book_title,publishing_type,privacy_consented_at)
+  values ('Test Author','test@example.test','Test Book','Print book',now());
+
+  for i in 1..5 loop
+    allowed := public.consume_public_enquiry_rate_limit(repeat('c',64));
+    if not allowed then raise exception 'Rate limit blocked one of the first five requests'; end if;
+  end loop;
+  allowed := public.consume_public_enquiry_rate_limit(repeat('c',64));
+  if allowed then raise exception 'Rate limit did not block the sixth request'; end if;
+end
+$enquiry_service$;
+reset role;
+
+select 'Supabase migration-chain, RLS, public enquiry access and rate-limit tests passed; legacy client Storage access blocked.' as result;
