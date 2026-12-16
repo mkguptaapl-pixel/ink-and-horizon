@@ -19,6 +19,8 @@ grant execute on function auth.uid() to anon, authenticated;
 
 -- Recreate the vulnerable pre-migration DELETE policies so this test proves
 -- the migration closes the original Editor privilege escalation.
+drop policy if exists "Only Admin may delete authors" on public.authors;
+drop policy if exists "Only Admin may delete books" on public.books;
 drop policy if exists "Admins can delete authors" on public.authors;
 create policy "Admins can delete authors"
 on public.authors for delete to authenticated
@@ -33,6 +35,13 @@ using (public.is_orvania_admin());
 
 -- The migration is documented as re-runnable; apply it a second time.
 \ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
+
+-- Simulate a separately-created broad permissive policy. PostgreSQL combines
+-- permissive policies with OR, so only the restrictive Admin policy can stop it.
+create policy "Unexpected broad author delete" on public.authors
+for delete to authenticated using (true);
+create policy "Unexpected broad book delete" on public.books
+for delete to authenticated using (true);
 
 insert into auth.users(id) values
  ('00000000-0000-4000-8000-000000000001'),
