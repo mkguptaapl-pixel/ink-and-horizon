@@ -116,10 +116,6 @@
    var bookResult=await client.from('books').select('id,title,genre,authors(name)').eq('status','published').order('created_at',{ascending:false});
    if(!bookResult.error&&bookGrid){
     var renderedTitles=new Set();
-    bookGrid.querySelectorAll('.book-card h3').forEach(function(heading){
-     var title=(heading.textContent||'').trim().toLocaleLowerCase();
-     if(title)renderedTitles.add(title);
-    });
     bookResult.data.forEach(function(book){
      var bookTitle=(book.title||'').trim();
      var titleKey=bookTitle.toLocaleLowerCase();
