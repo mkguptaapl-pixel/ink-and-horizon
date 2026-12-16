@@ -84,6 +84,8 @@ The following are exact-head CI results for the named PR commits. They validate 
 | #32 | #276 | PASS | Manual disposable Supabase workflow contract and website test suite. |
 | #33 | #281 | PASS | Full canonical migration chain, RLS, Admin/Editor DELETE and Playwright. |
 | #38 | #8 | PASS | Focused Admin-only catalogue DELETE PostgreSQL regression. |
+| #41 | #49702746205 | PASS | Secure public enquiry Edge Function validation, ordered migration chain, browser-role denial, PostgreSQL rate-limit/RLS and Playwright; hosted deployment remains unverified. |
+| #42 | #49703618591 | PASS | Admin-only enquiry inbox; restrictive Admin-only SELECT/status UPDATE RLS, Editor/anonymous denial, immutable PII and Playwright mock UI tests. Hosted Auth/JWT validation remains unverified. |
 
 **Important:** Passing CI on a draft/prototype does not make that feature production-ready. PRs #13–#24 explicitly remain design/prototype work until the live Supabase identity, storage, transaction, worker and quarantine lifecycle gates are implemented and verified.
 
@@ -119,6 +121,9 @@ Issues #2–#9 are workstream assignments rather than confirmed software defects
 - PR #33 now includes the Admin-only catalogue DELETE schema and final ordered migration; issue #35's code fix is validated in the open integration branch.
 - PR #38 focused Admin DELETE CI run #8 passed; PR #1 public-site CI run #252 passed 94 Playwright tests.
 - PR #39 adds specialist workstream specifications for UX, backend/security, AI platform, publishing operations, QA and integration. Issues #2–#9 were updated with links; issue #4 still requires frontend implementation. PR #39 is Draft/docs-only.
+- PR #41 exact-head CI run #49702746205 passed on commit `bc99789e9579b7a599fadc6cf81c953cdabe52c7`; public enquiry validation, full PostgreSQL migration chain/RLS, rate-limit assertions and Playwright passed.
+- PR #42 exact-head CI run #49703618591 passed on commit `924dbaeda490c5630768b51e9f9158d5c7f5b072`; Admin-only enquiry inbox migration, Editor/anonymous denial, status-only update and Playwright tests passed. PR #42 is based on PR #41 and remains Draft.
+- The public enquiry form is not connected; neither PR #41 nor #42 has been applied to hosted Supabase or deployed. Email notifications and hosted Auth/JWT verification remain open gates.
 - All PRs remain Draft/open. No production migration, deployment, or merge has occurred.
 
 ## Definition of done
