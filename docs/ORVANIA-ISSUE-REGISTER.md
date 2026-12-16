@@ -93,14 +93,14 @@ Issues #2–#9 are workstream assignments rather than confirmed software defects
 
 | Issue | Workstream | Required deliverable |
 |---|---|---|
-| #2 | Coordinator | Sequenced roadmap, dependency map, risk register, milestone status. |
-| #3 | UX | English-only premium UX spec, journeys, page map, MVP/later-phase split. |
-| #4 | Frontend | Reusable responsive components and dashboard UI; no fake backend actions. |
-| #5 | Backend/Security | Data model, RLS matrix, threat model, safe migration/rollback plan. |
-| #6 | AI Platform | Provider abstraction, quotas, cost controls, human approval, privacy and failure contracts. |
-| #7 | Publishing Operations | Transparent packages, print costing assumptions, fulfilment and royalty model. |
-| #8 | QA/DevSecOps | Test strategy, accessibility/security/performance gates, release and rollback checklist. |
-| #9 | Integration | API contracts, end-to-end author journey, migration and release integration plan. |
+| #2 | Coordinator | Sequenced roadmap, dependency map, risk register, milestone status. | Existing master roadmap + opportunity plan + this issue register; consolidated in PR #39. Keep open for owner roadmap/sprint acceptance. |
+| #3 | UX | English-only premium UX spec, journeys, page map, MVP/later-phase split. | Delivered in PR #39: ORVANIA-UX-SPEC.md. Pending UX review. |
+| #4 | Frontend | Reusable responsive components and dashboard UI; no fake backend actions. | PR #14 provides a UI shell; actual connected dashboard/services and complete interaction coverage remain implementation work. |
+| #5 | Backend/Security | Data model, RLS matrix, threat model, safe migration/rollback plan. | Design delivered in PR #39: ORVANIA-BACKEND-SECURITY.md. Hosted Supabase/production implementation remains blocked. |
+| #6 | AI Platform | Provider abstraction, quotas, cost controls, human approval, privacy and failure contracts. | Design delivered in PR #39: ORVANIA-AI-PLATFORM.md. Provider integration remains pending. |
+| #7 | Publishing Operations | Transparent packages, print costing assumptions, fulfilment and royalty model. | Design delivered in PR #39: ORVANIA-PUBLISHING-OPERATIONS.md. Supplier quotes and market validation remain pending. |
+| #8 | QA/DevSecOps | Test strategy, accessibility/security/performance gates, release and rollback checklist. | Strategy delivered in PR #39: ORVANIA-QA-STRATEGY.md. Hosted/staging gates remain pending. |
+| #9 | Integration | API contracts, end-to-end author journey, migration and release integration plan. | Plan delivered in PR #39: ORVANIA-INTEGRATION-PLAN.md. Live external integration remains pending. |
 | #35 | Security issue | Resolve Editor/Admin DELETE mismatch through integrated schema/migration and regression evidence; linked PR #38. |
 
 ## Owner-controlled gates (not defects to bypass)
