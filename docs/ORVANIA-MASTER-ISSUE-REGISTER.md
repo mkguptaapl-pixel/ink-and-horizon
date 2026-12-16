@@ -246,3 +246,18 @@ New feature development may start only after all P0 security/data-integrity bloc
 - Updated the local Playwright server/configuration on the active UI and related security branch family: PR #1, #11, #14, #33, #38, #41–47, and #49. PR #48 inherits the corrected setup from its updated base branch PR #46. All retain Draft status.
 - The configuration starts the repository's Node static server whenever `BASE_URL` is loopback (including workflows explicitly setting `http://127.0.0.1:4173/`). Only a non-loopback URL bypasses the local server for intentional external smoke tests.
 - Fresh exact-head CI is pending on the updated branches; do not reuse earlier Playwright pass claims for branch-specific UI acceptance. PR #49 is the first confirmed exact-head run with the corrected setup.
+
+
+### Fresh branch-local Playwright and RLS CI after test-target correction — 16 December 2026
+
+The corrected test configuration is now producing meaningful tests against checked-out branch content. Exact-head evidence:
+
+- PR #1 public site: run [#49746819099](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49746819099) passed, **94 Playwright tests**.
+- PR #11 author portal: run [#49746828915](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49746828915) passed, **114 Playwright tests**.
+- PR #14 manuscript workspace UI shell: run [#49746832750](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49746832750) passed, **50 Playwright tests**, plus manuscript harness syntax validation.
+- PR #33 migration chain: run [#49746839261](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49746839261) passed, including full synthetic migration-chain/RLS tests and **56 Playwright tests**.
+- PR #38 Admin-only DELETE policy: run [#49746847021](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49746847021) passed the focused PostgreSQL RLS regression.
+- PR #47 Admin panel: run [#49746904180](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49746904180) passed, **26 Playwright tests**.
+- PR #49 public catalogue + local test server: run [#49746812373](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49746812373) passed, **20 Playwright tests**.
+
+These are exact-head repository/ephemeral test results. They do not prove live production website behavior or hosted Supabase Auth/JWT/RLS/Storage behavior. PR #41–46 enquiry-chain exact-head local-server runs are still pending/in progress at the time of this note; PR #48 inherits the corrected local test setup from its updated PR #46 base and needs its own exact-head run after the base change.
