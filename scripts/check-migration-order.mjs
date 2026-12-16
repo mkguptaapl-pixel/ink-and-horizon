@@ -17,7 +17,7 @@ const authorAccountsMigration = await readFile(
 );
 assert.match(
   authorAccountsMigration,
-  /create or replace function public\\.is_orvania_account_manager\\(\\)[\\s\\S]*?security definer[\\s\\S]*?set search_path = ''[\\s\\S]*?public\\.admin_users[\\s\\S]*?auth\\.uid\\(\\)/i,
+  /create or replace function public\.is_orvania_account_manager\(\)[\s\S]*?security definer[\s\S]*?set search_path = ''[\s\S]*?public\.admin_users[\s\S]*?auth\.uid\(\)/i,
   'Security-definer account manager must use an empty search_path and schema-qualified objects'
 );
 
