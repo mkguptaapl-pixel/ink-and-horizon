@@ -16,6 +16,27 @@ export type EnquiryInput = {
   website?: string;
 };
 
+/**
+ * Use the single client-address header supplied by the Cloudflare edge in
+ * front of hosted Supabase. Do not fall back to X-Forwarded-For: its first
+ * element can be supplied by the caller. Missing or ambiguous context fails
+ * closed; hosted gateway behaviour must still be verified in a disposable
+ * Supabase project before enabling public submissions.
+ */
+export function trustedClientIp(headers: Headers): string | null {
+  const candidate = (headers.get("cf-connecting-ip") ?? "").trim();
+  if (
+    !candidate ||
+    candidate.length > 64 ||
+    candidate.includes(",") ||
+    !/^[0-9a-fA-F:.]+$/.test(candidate) ||
+    (!candidate.includes(".") && !candidate.includes(":"))
+  ) {
+    return null;
+  }
+  return candidate;
+}
+
 export function validateEnquiry(value: unknown):
   | { ok: true; value: EnquiryInput }
   | { ok: false; reason: string } {
