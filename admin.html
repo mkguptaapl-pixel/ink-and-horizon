@@ -68,8 +68,6 @@ async function loadAuthorOptions(){
 function renderRecords(){
  if(!records.length){$('records').textContent='No records yet. Add your first '+(tab==='books'?'book':'author')+'.';return;}
  $('records').innerHTML=records.map((r,i)=>{const title=tab==='books'?r.title:r.name;const detail=tab==='books'?(r.genre||'No genre'):(r.is_public?'Public profile':'Hidden profile');const state=tab==='books'?r.status:detail;return '<div class="item"><div><strong>'+escapeHtml(title)+'</strong><span class="muted">'+escapeHtml(detail)+' · '+escapeHtml(state)+'</span></div><div class="actions"><button type="button" class="btn secondary" data-edit-index="'+i+'">Edit</button>'+(currentRole==='admin'?'<button type="button" class="btn danger" data-delete-index="'+i+'">Delete</button>':'')+'</div></div>';}).join('');
- $('records').querySelectorAll('[data-edit-index]').forEach(btn=>btn.addEventListener('click',function(e){e.preventDefault();const rec=records[Number(this.getAttribute('data-edit-index'))];if(rec)editRecord(rec.id);}));
- $('records').querySelectorAll('[data-delete-index]').forEach(btn=>btn.addEventListener('click',function(e){e.preventDefault();const rec=records[Number(this.getAttribute('data-delete-index'))];if(rec)deleteRecord(rec.id);}));
 }
 
 $('records').addEventListener('click',function(e){
