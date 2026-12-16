@@ -53,3 +53,17 @@ test.describe('ORVANIA Admin UI - isolated mock data only', () => {
     await expect(page.locator('#loginMessage')).toContainText('not authorised');
   });
 });
+
+
+test('one Delete click opens exactly one confirmation dialog', async ({ page }) => {
+  let confirmationCount = 0;
+  page.on('dialog', async dialog => {
+    confirmationCount += 1;
+    await dialog.accept();
+  });
+  await openMockAdmin(page, 'admin');
+  await expect(page.locator('#appPanel')).toBeVisible();
+  await page.locator('[data-delete-index]').first().click();
+  await expect(page.locator('#formMessage')).toContainText('Record deleted.');
+  expect(confirmationCount).toBe(1);
+});
