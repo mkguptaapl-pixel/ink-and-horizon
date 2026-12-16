@@ -70,7 +70,10 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
         {id:'book-2',title:'A New Published Title',genre:'Fantasy',authors:{name:'Another Author'}},
         {id:'book-3',title:'A New Published Title',genre:'Fantasy',authors:{name:'Duplicate Row'}}
        ]});
-       return Promise.resolve({error:null,data:[]});
+       return Promise.resolve({error:null,data:table==='authors' ? [
+        {id:'author-1',name:'Duplicate Author',bio:'First record'},
+        {id:'author-2',name:'Duplicate Author',bio:'Duplicate record'}
+       ] : []});
       }}}};
      }}}};
     }};
@@ -81,4 +84,6 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await expect(matching).toHaveCount(1);
   await expect(matching.locator('.by')).toHaveText('Database Author');
   await expect(page.locator('#bookGrid h3', { hasText: /^A New Published Title$/ })).toHaveCount(1);
+  const duplicateAuthors = page.locator('.author-grid .author-card').filter({ has: page.locator('h3', { hasText: /^Duplicate Author$/ }) });
+  await expect(duplicateAuthors).toHaveCount(1);
  });
