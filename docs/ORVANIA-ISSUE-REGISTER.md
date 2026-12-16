@@ -184,3 +184,11 @@ PR #45 documents the confirmed honeypot ordering issue in the PR #43 integration
 - PR #48 adds an index on `public_enquiry_rate_limits(window_started_at)` and caps opportunistic stale-key cleanup at 100 oldest keys per rate-limit invocation. The atomic per-key upsert, five-attempt/15-minute threshold, and service-role-only RPC execution grant are preserved.
 - Exact head `b280b66fd4c73c9a35246484b32d75d3bbce8fa3`; workflow run #331 (`49719935728`) completed successfully. Deno validation, disposable workflow security contracts, migration fixture and filename/dependency checks, isolated PostgreSQL full migration-chain/RLS tests, and Playwright website tests all passed. The SQL regression inserted 105 stale keys, invoked the RPC once, verified exactly five remained, and verified the active key was retained with request_count 1.
 - Scope limit: repository CI only. It does not establish hosted Supabase behavior, traffic/cleanup throughput under production load, or hosted IP-header provenance. Cleanup can leave a backlog if stale-key creation exceeds the 100-key-per-call drain rate. PR #48 remains Draft/open and stacked on PR #46; no merge, production migration, deployment, or public enquiry activation was performed.
+
+
+## Admin login and dashboard interaction regression — PR #47
+- PR #47 head `9a85774259fb84d35cecf588141f79a341c048a9` remains Draft/open and unmerged.
+- Exact-head workflow #344 (`49721038134`) completed successfully on the same commit: all 26 Playwright tests passed across Chromium desktop and mobile.
+- Coverage includes Admin/Editor role visibility, unknown-role denial, sign-in/sign-out UI state, book create/update/delete interactions, author create/update/delete interactions, public page navigation, publishing services page, and enquiry form required-field presence without submission.
+- Login test was made independent of browser credential autofill. The test verifies authenticated panel visibility and logout return to login; it does not claim browser password-manager autofill is universally disabled or prove hosted Supabase authentication.
+- Scope limit: tests use isolated mocked Supabase data and do not prove hosted Auth/JWT/RLS/Storage behavior, production credentials, live domain deployment, or real database CRUD. No production deployment, merge, or migration was performed.
