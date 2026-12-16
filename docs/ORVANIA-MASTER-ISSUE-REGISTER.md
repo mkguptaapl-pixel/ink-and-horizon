@@ -73,3 +73,10 @@ This register separates observed source/repository facts from unverified hosted 
 - Added the role and private-data design matrix: [ORVANIA-SUPABASE-ACCESS-MATRIX.md](https://github.com/mkguptaapl-pixel/ink-and-horizon/blob/docs/orvania-coordinator-roadmap/docs/ORVANIA-SUPABASE-ACCESS-MATRIX.md). It distinguishes current SQL behaviour from proposed future controls for private author, order, payment, royalty and manuscript data.
 - Source inspection confirms the current SQL role helper treats both Admin and Editor as staff for Authors/Books DELETE policies. This remains a P0 authorization concern; the Admin UI hiding Delete for Editors does not prevent direct API requests.
 - Hosted Supabase RLS, grants, policies, Storage permissions and secret scanning remain unverified. No production database changes or deployment were performed.
+
+### Follow-up to the Admin login regression — 16 December 2026
+
+- Run #49720180227 failed again (24 passed, 2 failed). The trace shows the tested HTML still contained the original `autocomplete="username"` email field, so the prior attempted autofill mitigation was not present in the tested branch head. This happened after two same-branch file updates were issued concurrently; one update overwrote the other file change.
+- Corrective process: updates to different files on a shared branch are now serialized. The latest Admin HTML commit is `d0a6dbd8a1e81229043389985c61314c7f3c7feb`, and the PR head now points to this commit. It uses distinct login field names, disables the credential inputs after successful authentication, and clears them on view transitions.
+- Exact-head push CI run #49720612900 is currently in progress. Its result is required before closing ORV-TEST-001.
+- No production deployment, database change or merge was performed.
