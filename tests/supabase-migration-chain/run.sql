@@ -36,7 +36,7 @@ end $$;
 
 -- Browser Authors cannot manufacture version metadata. Only a trusted
 -- quarantine/scan backend may insert immutable version rows after object validation.
-do $
+do $orvania_test$
 begin
   begin
     insert into public.manuscript_versions
@@ -51,7 +51,7 @@ begin
       where id='40000000-0000-4000-8000-000000000011') <> 0 then
     raise exception 'Denied version metadata INSERT left a row behind';
   end if;
-end $;
+end $orvania_test$;
 
 -- A pre-existing legacy object remains stored, but restrictive policy hides it.
 -- Even the broad permissive fixture policy cannot bypass the restrictive deny.
