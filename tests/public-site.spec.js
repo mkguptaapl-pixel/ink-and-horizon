@@ -52,13 +52,21 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await expect(page.locator('body')).toBeVisible();
  });
 
- test('signed-out visitor sees admin login, not dashboard', async ({ page }) => {
+ test('signed-out admin access uses the unified branded sign-in page', async ({ page }) => {
   const response = await page.goto('admin.html');
   expect(response, 'Admin page navigation returned no HTTP response').toBeTruthy();
   expect(response.status(), 'Admin page HTTP status: ' + response.status()).toBeLessThan(400);
-  await expect(page.locator('#loginPanel')).toBeVisible();
-  await expect(page.locator('#appPanel')).toBeHidden();
+  await expect(page).toHaveURL(/login\.html$/);
+  await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
+  await expect(page.locator('#appPanel')).toHaveCount(0);
  });
+
+test('main navigation offers one unified sign-in entry instead of a separate admin portal', async ({ page }) => {
+  await page.goto('./');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(nav.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', 'login.html');
+  await expect(nav.getByRole('link', { name: 'Admin portal' })).toHaveCount(0);
+});
 
  test('submission form required fields are present without submitting', async ({ page }) => {
   await page.goto('./');
@@ -332,4 +340,17 @@ test('publishing enquiry clearly discloses the email-client handoff', async ({ p
  const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
  expect(source).toContain("mailto:mkguptaapl@gmail.com?subject=");
  expect(source).not.toMatch(/fetch\s*\([^)]*(?:enquir|submission)/i);
+});
+
+
+test('unified sign-in page matches ORVANIA branding and keeps admin login private', async ({ page }) => {
+ const response = await page.goto('login.html');
+ expect(response).toBeTruthy();
+ expect(response.status()).toBeLessThan(400);
+ await expect(page).toHaveTitle(/Sign In \| ORVANIA PUBLISHING/);
+ await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
+ await expect(page.getByLabel('Email address')).toBeVisible();
+ await expect(page.getByLabel('Password')).toBeVisible();
+ await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+ await expect(page.getByRole('link', { name: 'Return to ORVANIA' })).toHaveAttribute('href', './');
 });
