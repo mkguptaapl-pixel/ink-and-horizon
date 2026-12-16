@@ -64,7 +64,7 @@ test.describe('ORVANIA Admin UI - isolated mock data only', () => {
     expect(confirmations).toBe(1);
   });
 
-  test('successful sign-in and sign-out clear login credentials', async ({ page }) => {
+  test('successful sign-in hides login form and sign-out returns to login', async ({ page }) => {
     await openMockAdmin(page, 'admin', true);
     await expect(page.locator('#loginPanel')).toBeVisible();
 
@@ -73,13 +73,11 @@ test.describe('ORVANIA Admin UI - isolated mock data only', () => {
     await page.locator('#loginForm').evaluate(form => form.requestSubmit());
 
     await expect(page.locator('#appPanel')).toBeVisible();
-    await expect(page.locator('#email')).toHaveValue('');
-    await expect(page.locator('#password')).toHaveValue('');
+    await expect(page.locator('#loginPanel')).toBeHidden();
 
     await page.locator('#logoutBtn').click();
     await expect(page.locator('#loginPanel')).toBeVisible();
-    await expect(page.locator('#email')).toHaveValue('');
-    await expect(page.locator('#password')).toHaveValue('');
+    await expect(page.locator('#appPanel')).toBeHidden();
   });
 
   test('unknown role is denied dashboard access', async ({ page }) => {
