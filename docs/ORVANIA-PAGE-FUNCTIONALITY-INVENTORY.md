@@ -124,3 +124,22 @@ Before adding or changing any Supabase-backed feature, enumerate every table, vi
 ## Latest Admin UI regression evidence — 16 December 2026
 
 PR #47 remains Draft/open at head `9a85774259fb84d35cecf588141f79a341c048a9`. Exact-head workflow run [#49721038134](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49721038134) passed **26/26** Playwright tests across Chromium desktop and mobile. Coverage includes mocked Admin/Editor UI visibility, Books and Authors CRUD, one-confirmation Delete behaviour, login panel transitions and read-only public page checks. This is repository CI evidence only; no hosted Supabase or production verification is implied.
+
+
+## Playwright execution model correction — 16 December 2026
+
+The earlier Playwright configuration defaulted to GitHub Pages rather than the checked-out branch. This meant some CI runs were only smoke-testing the deployed site and did not verify the PR's changed UI. The corrected configuration now starts `scripts/serve-static.mjs` on loopback for local/loopback `BASE_URL` values and serves the checked-out repository. Non-loopback `BASE_URL` values are reserved for explicit external smoke tests.
+
+Exact-head local browser evidence now includes:
+- Public site redesign PR #1: 94 passed.
+- Author portal PR #11: 114 passed.
+- Manuscript workspace shell PR #14: 50 passed.
+- Admin panel PR #47: 26 passed.
+- Public catalogue PR #49: 20 passed.
+- Enquiry inbox/security PR #43: 66 passed plus 12 Deno tests.
+- Enquiry anti-abuse PR #45: 66 passed plus 12 Deno tests.
+- Honeypot/rate-limit PR #46: 66 passed plus 15 Deno tests.
+
+PR #33 also passed the synthetic full migration-chain/RLS workflow and 56 Playwright tests; PR #38 passed the focused PostgreSQL Admin-only DELETE RLS test. These are CI/ephemeral fixtures, not hosted Supabase verification. PR #41, #42 and #48 still require fresh exact-head evidence for their current branch states where CI did not rerun after test-target changes.
+
+The release gate remains blocked on hosted disposable Supabase Auth/JWT/RLS/Storage testing, exact-route IP provenance, live canonical-domain manual verification, the enquiry form decision/connection, backup/restore and independent QA. Manuscript upload remains disabled.
