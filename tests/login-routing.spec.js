@@ -12,7 +12,7 @@ const MOCK_SUPABASE = `(function(){
  }
  window.supabase={createClient(){return {from:query,auth:{
   getSession:async()=>({data:{session:null},error:null}),
-  signInWithPassword:async()=>({data:{session},error:null}),
+  signInWithPassword:async()=>role==='signin-error'?({data:{session:null},error:{message:'Invalid login credentials'}}):({data:{session},error:null}),
   signOut:async()=>({error:null})
  }};}};
 })();`;
@@ -54,4 +54,12 @@ test.describe('ORVANIA unified workspace sign-in routing',()=>{
   await expect(page.locator('#loginMessage')).toContainText('temporarily unavailable');
   await expect(page).toHaveURL(/login\.html$/);
  });
+});
+
+
+test('invalid credentials show a safe error and allow another attempt',async({page})=>{
+ await openLogin(page,'signin-error');
+ await expect(page.locator('#loginMessage')).toContainText('Sign in failed. Check your details and try again.');
+ await expect(page.locator('#loginBtn')).toBeEnabled();
+ await expect(page).toHaveURL(/login\\.html$/);
 });
