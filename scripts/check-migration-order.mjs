@@ -27,7 +27,7 @@ const manuscriptStorageMigration = await readFile(
 );
 assert.match(
   manuscriptStorageMigration,
-  /create or replace function public\\.set_manuscript_project_updated_at\\(\\)[\\s\\S]*?language plpgsql[\\s\\S]*?set search_path = ''/i,
+  /create or replace function public\.set_manuscript_project_updated_at\(\)[\s\S]*?language plpgsql[\s\S]*?set search_path = ''/i,
   'Manuscript trigger function must use an empty search_path'
 );
 
