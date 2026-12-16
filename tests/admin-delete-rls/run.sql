@@ -31,6 +31,9 @@ using (public.is_orvania_admin());
 
 \ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
 
+-- The migration is documented as re-runnable; apply it a second time.
+\ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
+
 insert into auth.users(id) values
  ('00000000-0000-4000-8000-000000000001'),
  ('00000000-0000-4000-8000-000000000002');
