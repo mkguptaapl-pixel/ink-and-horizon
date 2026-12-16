@@ -177,3 +177,10 @@ PR #45 documents the confirmed honeypot ordering issue in the PR #43 integration
 
 - Review of PR #41 migration `20261216000400_public_enquiry_intake.sql` found that `consume_public_enquiry_rate_limit()` runs `DELETE ... WHERE window_started_at < now() - interval '1 day'` on every valid submission. The rate-limit table has a primary-key index on `key_hash` but no index on `window_started_at`; as the table grows, this cleanup can require repeated scans and add write/lock work to the request path.
 - Classification: P2 performance/operational follow-up, not a demonstrated security bypass. No production impact is claimed; hosted traffic and table size are unknown. Before live launch, evaluate an indexed and bounded cleanup strategy (or scheduled cleanup) and add migration-level tests/EXPLAIN evidence. Preserve atomic per-IP enforcement and do not weaken the fail-closed behavior.
+
+
+## Bounded public enquiry rate-limit cleanup — PR #48
+
+- PR #48 adds an index on `public_enquiry_rate_limits(window_started_at)` and caps opportunistic stale-key cleanup at 100 oldest keys per rate-limit invocation. The atomic per-key upsert, five-attempt/15-minute threshold, and service-role-only RPC execution grant are preserved.
+- Exact head `b280b66fd4c73c9a35246484b32d75d3bbce8fa3`; workflow run #331 (`49719935728`) completed successfully. Deno validation, disposable workflow security contracts, migration fixture and filename/dependency checks, isolated PostgreSQL full migration-chain/RLS tests, and Playwright website tests all passed. The SQL regression inserted 105 stale keys, invoked the RPC once, verified exactly five remained, and verified the active key was retained with request_count 1.
+- Scope limit: repository CI only. It does not establish hosted Supabase behavior, traffic/cleanup throughput under production load, or hosted IP-header provenance. Cleanup can leave a backlog if stale-key creation exceeds the 100-key-per-call drain rate. PR #48 remains Draft/open and stacked on PR #46; no merge, production migration, deployment, or public enquiry activation was performed.
