@@ -189,3 +189,12 @@ This register separates observed source/repository facts from unverified hosted 
 - Enquiry table access is revoked from `anon` and `authenticated` for direct intake writes; service-role writes are used by the Edge Function. The Admin inbox migration grants authenticated SELECT and status-only UPDATE, guarded by Admin-only RLS policies. The Admin role helper and hosted JWT/RLS behaviour still require review and execution in the disposable hosted project.
 - Rate-limit cleanup now uses a timestamp index and deletes at most 100 stale keys per invocation. The atomic per-key limit remains five attempts per 15-minute window; stale records older than one day are cleaned incrementally.
 - These checks are repository/synthetic evidence only. No hosted Supabase project, synthetic hosted accounts, protected GitHub Environment secrets or exact-route IP spoofing probe are confirmed. No migration was applied, no frontend form was connected, and no production deployment or data change occurred. PR #48 and the stacked enquiry PRs remain Draft/open.
+
+
+### Catalogue RLS helper search-path hardening — 16 December 2026
+
+- Static review identified that the Admin-only helper introduced by the proposed catalogue DELETE migration, and the shared Admin/Editor helper in the proposed fresh-install schema, used `SET search_path = public` despite schema-qualified table/function references.
+- Updated both helper definitions to pin an empty search path (`SET search_path = ''`) while retaining explicit `public.admin_users` and `auth.uid()` qualification. This reduces object-shadowing risk in SECURITY DEFINER functions and preserves their intended role check.
+- Applied the same source hardening to Draft PR #33 (canonical Phase 2 migration chain) and Draft PR #38 (focused catalogue DELETE correction). Neither PR is merged; production schema is unchanged.
+- Latest commits: PR #33 `5c5e96ee65890c97e79b0d39c7040f7f1a3d682e`; PR #38 `18018f3703c5fe04631a78b2874bed1de16031ed`.
+- CI runs for these exact latest commits were not yet returned at the time of this update. Treat the change as **pending automated validation** until fresh exact-head PostgreSQL RLS jobs complete successfully. Hosted Supabase JWT/RLS testing remains separately blocked on the disposable project and synthetic identities.
