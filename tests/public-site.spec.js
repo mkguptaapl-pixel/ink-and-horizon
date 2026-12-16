@@ -362,8 +362,8 @@ test('every in-page navigation link points to an existing section', async ({ pag
  for (const path of pages) {
   await page.goto(path);
   const broken = await page.locator('a[href*="#"]').evaluateAll(links => links
-   .map(link => ({ href: link.getAttribute('href'), target: link.hash }))
-   .filter(link => link.target && link.target !== '#' && !document.getElementById(decodeURIComponent(link.target.slice(1))))
+   .map(link => ({ href: link.getAttribute('href'), url: new URL(link.href, location.href) }))
+   .filter(link => link.url.origin === location.origin && link.url.pathname === location.pathname && link.url.search === location.search && link.url.hash && !document.getElementById(decodeURIComponent(link.url.hash.slice(1))))
    .map(link => link.href));
   expect(broken, path + ' has in-page links with missing targets').toEqual([]);
  }
