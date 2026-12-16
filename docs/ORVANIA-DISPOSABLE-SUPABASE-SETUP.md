@@ -28,7 +28,7 @@ Official references:
 4. Set a unique database password and store it in a password manager. Do not send it in chat or add it to GitHub.
 5. Wait for project provisioning to finish.
 6. Record the new project reference and URL privately. Confirm the reference is NOT `oorbdbpjfzypqhvjimfy`.
-7. In the new project's SQL Editor, apply the reviewed schema/migration chain only after confirming the files and order in this repository. Never run these scripts in production.
+7. Do not apply the full migration chain yet. The quarantine-first metadata migration is explicitly DRAFT ONLY / MUST NOT be applied, and the cross-row integrity draft depends on it. Keep both unapplied in every hosted project until replaced by reviewed, testable migrations. The author-account and legacy-storage migrations also require a separately reviewed exact execution plan; do not run them until that plan is approved. Never run these scripts in production.
 8. Create four separate synthetic Auth users: Author A, Author B, Editor, and Admin. Create two matching author profiles and active mappings for Author A and Author B.
 9. In `public.admin_users`, grant the Editor test user role `editor` and the Admin test user role `admin`. Do not grant staff roles to either author test user.
 10. Seed a dummy legacy object in the private `orvania-manuscripts` bucket through trusted SQL. Record the exact object path and independently confirm that it exists before the live run; a missing-object 404 is not proof of access denial.
