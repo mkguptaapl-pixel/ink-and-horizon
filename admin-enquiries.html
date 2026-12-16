@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10232b">
+<meta name="robots" content="noindex,nofollow">
+<title>Author Enquiries | ORVANIA PUBLISHING Admin</title>
+<link rel="icon" type="image/svg+xml" href="assets/orvania-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#10232b;--navy2:#193641;--gold:#c49a5b;--paper:#f7f4ed;--line:#e5ddcf;--muted:#718087;--red:#a33d35;--green:#26734e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font:15px 'DM Sans',Arial,sans-serif}
+.top{background:var(--navy);color:#fff;padding:16px max(4%,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.brand img{width:42px;height:42px}.brand strong{font:600 18px 'Playfair Display',Georgia,serif;letter-spacing:2px}.brand small{display:block;color:#d7bd91;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.nav a{color:#f0d5a5;text-decoration:none;font-size:13px}
+.wrap{width:min(1180px,92%);margin:34px auto 70px}.eyebrow{color:#a77b3e;letter-spacing:2px;font-size:11px;font-weight:700;text-transform:uppercase}
+h1{font:600 clamp(30px,4vw,43px) 'Playfair Display',Georgia,serif;margin:8px 0}.sub{color:var(--muted);margin:0 0 24px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 12px 36px #10232b0b}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 16px}
+.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.filters input,.filters select{border:1px solid #d9d4ca;border-radius:8px;padding:10px 12px;background:white;color:var(--navy);font:inherit}
+.btn{border:0;border-radius:8px;background:var(--gold);color:#182b31;padding:10px 15px;font-weight:700;cursor:pointer}.btn.secondary{background:#edf0ef;color:var(--navy)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.notice{padding:12px 14px;border-radius:8px;background:#f4f1e9;color:#5e4b2e;margin:14px 0;font-size:13px}.notice.error{background:#fbeceb;color:#8e302a}.notice.success{background:#eaf5ee;color:#236342}
+.hidden{display:none!important}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px}th,td{text-align:left;padding:13px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:#fbfaf7}td{font-size:13px}td strong{font-size:14px}.message{white-space:pre-wrap;overflow-wrap:anywhere;max-width:360px;color:#43535a}
+.status{font-size:11px;font-weight:700;border-radius:999px;padding:5px 8px;background:#f1eee7;white-space:nowrap}.status.new{background:#fff1d8;color:#825817}.status.in_review{background:#eaf0fa;color:#315782}.status.responded{background:#e8f5ed;color:#236342}.status.closed{background:#eee;color:#59636a}
+td select{border:1px solid #d9d4ca;border-radius:7px;padding:7px;background:#fff;color:var(--navy);font:inherit}
+.login{max-width:450px;margin:40px auto}.login h2{font:600 24px 'Playfair Display',Georgia,serif;margin:0 0 8px}.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.field input{width:100%;border:1px solid #d9d4ca;border-radius:8px;padding:12px;font:inherit}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+@media(max-width:650px){.panel{padding:14px}.top{padding:12px 4%}.brand strong{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="./"><img src="assets/orvania-logo.svg" alt=""><span><strong>ORVANIA PUBLISHING</strong><small>Secure admin workspace</small></span></a>
+<nav class="nav"><a href="admin.html">Admin control</a><a href="./">View website</a></nav>
+</header>
+<main class="wrap">
+<div class="eyebrow">Private workspace · Admin only</div>
+<h1>Author Enquiries</h1>
+<p class="sub">Review publishing enquiries and update their workflow status. Contact details are restricted to Admin accounts.</p>
+<div id="configNotice" class="notice">Checking secure connection…</div>
+<section id="loginPanel" class="panel login hidden">
+<h2>Admin sign in</h2><p class="sub">Sign in with your ORVANIA Admin account.</p>
+<form id="loginForm">
+<div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" maxlength="254" required></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+<button class="btn" id="loginBtn" type="submit">Sign in securely</button>
+</form><div id="loginMessage" aria-live="polite"></div>
+</section>
+<section id="inboxPanel" class="hidden">
+<div class="toolbar">
+<div><strong id="signedInAs"></strong><div class="sub" style="margin:4px 0 0">Only Admin users can view enquiry personal information.</div></div>
+<div class="filters"><button class="btn secondary" id="refreshBtn" type="button">Refresh</button><button class="btn secondary" id="logoutBtn" type="button">Sign out</button></div>
+</div>
+<div class="panel">
+<div class="toolbar" style="margin-top:0">
+<div><strong id="resultCount">Enquiries</strong><div class="sub" style="margin:4px 0 0">Newest enquiries appear first.</div></div>
+<div class="filters"><input id="searchInput" type="search" placeholder="Search name, email or book" aria-label="Search enquiries"><select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="new">New</option><option value="in_review">In review</option><option value="responded">Responded</option><option value="closed">Closed</option></select></div>
+</div>
+<div id="inboxMessage" aria-live="polite"></div>
+<div class="table-wrap"><table><thead><tr><th>Received</th><th>Author</th><th>Book</th><th>Publishing type</th><th>Message</th><th>Status</th></tr></thead><tbody id="enquiryRows"><tr><td colspan="6">Loading enquiries…</td></tr></tbody></table></div>
+</div>
+</section>
+<p class="footer">ORVANIA PUBLISHING · Enquiry records contain personal information. Handle them only for the purpose stated in the privacy notice.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const cfg=window.ORVANIA_SUPABASE_CONFIG||{};
+const ready=!!(cfg.url&&cfg.anonKey&&!cfg.url.includes('YOUR-PROJECT')&&!cfg.anonKey.includes('YOUR_SUPABASE'));
+const statuses=['new','in_review','responded','closed'];
+let client=null,allRows=[];
+function notice(id,text,type){const el=$(id);el.textContent=text;el.className='notice '+(type||'');}
+function showLogin(){ $('loginPanel').classList.remove('hidden');$('inboxPanel').classList.add('hidden');}
+function showInbox(user){ $('loginPanel').classList.add('hidden');$('inboxPanel').classList.remove('hidden');$('signedInAs').textContent='Signed in: '+(user.email||'Admin');}
+function safeText(value){return value==null?'':String(value);}
+function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});}
+function statusLabel(value){return value==='in_review'?'In review':value.charAt(0).toUpperCase()+value.slice(1);}
+function cell(text,className){const td=document.createElement('td');if(className)td.className=className;td.textContent=safeText(text);return td;}
+async function verifyAdmin(session){
+ if(!session){showLogin();return false;}
+ const {data,error}=await client.from('admin_users').select('role').eq('user_id',session.user.id).maybeSingle();
+ if(error||data?.role!=='admin'){
+  await client.auth.signOut();showLogin();
+  notice('loginMessage','Access denied. The Author Enquiry Inbox is available to Admin accounts only.','error');
+  return false;
+ }
+ showInbox(session.user);await loadEnquiries();return true;
+}
+async function loadEnquiries(){
+ $('enquiryRows').replaceChildren();
+ const {data,error}=await client.from('public_enquiries')
+  .select('id,created_at,author_name,author_email,book_title,publishing_type,message,status')
+  .order('created_at',{ascending:false}).limit(500);
+ if(error){notice('inboxMessage','Unable to load enquiries. Confirm the Admin inbox migration is applied in the connected Supabase project.','error');$('enquiryRows').append(cell('No enquiry data available.'));return;}
+ allRows=data||[];renderRows();
+}
+function renderRows(){
+ const query=$('searchInput').value.trim().toLowerCase(),status=$('statusFilter').value;
+ const filtered=allRows.filter(row=>{
+  const matchesStatus=status==='all'||row.status===status;
+  const haystack=[row.author_name,row.author_email,row.book_title,row.message].map(safeText).join(' ').toLowerCase();
+  return matchesStatus&&(!query||haystack.includes(query));
+ });
+ $('resultCount').textContent=filtered.length+' of '+allRows.length+' enquiries';
+ $('enquiryRows').replaceChildren();
+ if(!filtered.length){const tr=document.createElement('tr'),td=cell(allRows.length?'No enquiries match these filters.':'No enquiries received yet.');td.colSpan=6;tr.append(td);$('enquiryRows').append(tr);return;}
+ for(const row of filtered){
+  const tr=document.createElement('tr');
+  tr.append(cell(formatDate(row.created_at)));
+  const author=cell('');const strong=document.createElement('strong');strong.textContent=safeText(row.author_name);const email=document.createElement('div');email.textContent=safeText(row.author_email);email.className='muted';author.append(strong,email);tr.append(author);
+  tr.append(cell(row.book_title));tr.append(cell(row.publishing_type));tr.append(cell(row.message||'—','message'));
+  const statusCell=document.createElement('td'),select=document.createElement('select');select.setAttribute('aria-label','Update status for '+safeText(row.book_title));
+  for(const value of statuses){const option=document.createElement('option');option.value=value;option.textContent=statusLabel(value);option.selected=value===row.status;select.append(option);}
+  select.addEventListener('change',()=>updateStatus(row.id,select.value,select));statusCell.append(select);tr.append(statusCell);$('enquiryRows').append(tr);
+ }
+}
+async function updateStatus(id,next,control){
+ if(!statuses.includes(next)){notice('inboxMessage','Invalid status selected.','error');return;}
+ control.disabled=true;
+ const {error}=await client.from('public_enquiries').update({status:next}).eq('id',id);
+ control.disabled=false;
+ if(error){notice('inboxMessage','Status update failed. Please refresh and try again.','error');await loadEnquiries();return;}
+ const row=allRows.find(item=>item.id===id);if(row)row.status=next;
+ notice('inboxMessage','Enquiry status updated.','success');renderRows();
+}
+$('loginForm').addEventListener('submit',async event=>{
+ event.preventDefault();$('loginBtn').disabled=true;
+ const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ $('loginBtn').disabled=false;
+ if(error){notice('loginMessage','Sign in failed. Check your email and password.','error');return;}
+ await verifyAdmin(data.session);
+});
+$('refreshBtn').addEventListener('click',loadEnquiries);
+$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
+$('searchInput').addEventListener('input',renderRows);
+$('statusFilter').addEventListener('change',renderRows);
+if(!ready){notice('configNotice','Supabase is not configured. Follow ADMIN-SETUP.md before using the Admin portal.','error');showLogin();}
+else if(!window.supabase){notice('configNotice','The Supabase client library could not be loaded. Check the network connection and retry.','error');showLogin();}
+else{
+ $('configNotice').classList.add('hidden');
+ client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ client.auth.getSession().then(({data,error})=>{if(error){showLogin();return;}verifyAdmin(data.session);});
+ client.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});
+}
+})();
+</script>
+</body>
+</html>
