@@ -3,6 +3,7 @@ const localBaseURL='http://127.0.0.1:4173';
 const configuredBaseURL=process.env.BASE_URL;
 const baseURL=configuredBaseURL||localBaseURL;
 const usesLoopback=(()=>{try{const hostname=new URL(baseURL).hostname;return hostname==='127.0.0.1'||hostname==='localhost';}catch{return false;}})();
+// Branch-local test server is required for regression coverage.
 module.exports=defineConfig({
  testDir:'./tests',fullyParallel:true,forbidOnly:!!process.env.CI,retries:process.env.CI?1:0,
  reporter:[['list'],['html',{open:'never'}]],
