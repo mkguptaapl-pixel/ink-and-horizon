@@ -62,7 +62,7 @@ Only a publishable/anon key is allowed. Never configure a service-role key, `sb_
 
 ## Current status
 
-- No disposable Supabase project has been created.
+- A separate disposable Supabase project has now been created by the owner; project reference is intentionally kept out of this public runbook. It has not yet received migrations, synthetic Auth users, or test fixtures.
 - No migrations have been applied to any new project.
 - No synthetic Auth users or records have been created.
 - No GitHub Environment secrets have been configured.
