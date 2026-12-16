@@ -42,8 +42,9 @@ const ready=cfg.url&&cfg.anonKey&&!cfg.url.includes('YOUR-PROJECT')&&!cfg.anonKe
 let client=null,tab='books',editing=null,records=[],currentRole=null;
 function message(id,text,type){const el=$(id);el.textContent=text;el.className='notice '+(type||'');}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function showLogin(){ $('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');}
-function showApp(user,role){currentRole=role;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('signedInAs').textContent=(user.email||'')+' · '+role.toUpperCase();document.querySelector('.toolbar .status').textContent='● Authenticated '+role;}
+function clearLoginCredentials(){$('email').value='';$('password').value='';}
+function showLogin(){clearLoginCredentials();$('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');}
+function showApp(user,role){clearLoginCredentials();currentRole=role;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('signedInAs').textContent=(user.email||'')+' · '+role.toUpperCase();document.querySelector('.toolbar .status').textContent='● Authenticated '+role;}
 async function checkAdmin(session){
  if(!session){showLogin();return;}
  const {data,error}=await client.from('admin_users').select('user_id,role').eq('user_id',session.user.id).maybeSingle();
@@ -72,12 +73,6 @@ function renderRecords(){
  $('records').querySelectorAll('[data-delete-index]').forEach(btn=>btn.addEventListener('click',function(e){e.preventDefault();const rec=records[Number(this.getAttribute('data-delete-index'))];if(rec)deleteRecord(rec.id);}));
 }
 
-$('records').addEventListener('click',function(e){
- const edit=e.target.closest('[data-edit-index]');
- if(edit){e.preventDefault();const r=records[Number(edit.getAttribute('data-edit-index'))];if(r)editRecord(r.id);return;}
- const del=e.target.closest('[data-delete-index]');
- if(del){e.preventDefault();const r=records[Number(del.getAttribute('data-delete-index'))];if(r)deleteRecord(r.id);}
-});
 function editRecord(id){
  const r=records.find(x=>String(x.id)===String(id));if(!r){message('formMessage','Record not found. Please press Refresh and try again.','error');return;}editing=id;
  if(tab==='books'){$('bookTitle').value=r.title||'';$('bookGenre').value=r.genre||'';$('bookStatus').value=r.status||'draft';$('bookAuthor').value=r.author_id||'';}
