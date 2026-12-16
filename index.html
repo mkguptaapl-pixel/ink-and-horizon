@@ -118,8 +118,15 @@
   try{
    var bookResult=await client.from('books').select('id,title,genre,authors(name)').eq('status','published').order('created_at',{ascending:false});
    if(!bookResult.error&&bookGrid){
+    var publishedTitleKeys=new Set((bookResult.data||[]).map(function(book){return (book.title||'').trim().toLowerCase();}).filter(Boolean));
+    // Remove matching editorial placeholders before appending any live records.
+    Array.from(bookGrid.querySelectorAll('.book-card:not([data-public-catalogue-record])')).forEach(function(existingCard){
+     var existingTitle=existingCard.querySelector('h3');
+     var existingKey=existingTitle?(existingTitle.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase():'';
+     if(existingKey&&publishedTitleKeys.has(existingKey))existingCard.remove();
+    });
     var renderedBooks=new Set();
-    bookResult.data.forEach(function(book){
+    (bookResult.data||[]).forEach(function(book){
      var bookTitle=(book.title||'').trim();
      var titleKey=bookTitle.toLowerCase();
      var authorName=(book.authors&&book.authors.name?book.authors.name:'ORVANIA PUBLISHING').trim();
