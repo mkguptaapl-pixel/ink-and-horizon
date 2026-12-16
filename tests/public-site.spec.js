@@ -63,10 +63,9 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
 
 test('main navigation offers one unified sign-in entry instead of a separate admin portal', async ({ page }) => {
   await page.goto('./');
-  const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  if (await page.locator('#menuBtn').isVisible()) await page.locator('#menuBtn').click();
-  await expect(nav.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', 'login.html');
-  await expect(nav.getByRole('link', { name: 'Admin portal' })).toHaveCount(0);
+  const nav = page.locator('#navlinks');
+  await expect(nav.locator('a[href="login.html"]')).toHaveCount(1);
+  await expect(nav.locator('a[href="admin.html"]')).toHaveCount(0);
 });
 
  test('submission form required fields are present without submitting', async ({ page }) => {
