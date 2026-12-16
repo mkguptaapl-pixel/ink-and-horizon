@@ -31,6 +31,22 @@ assert.match(
   'Manuscript trigger function must use an empty search_path'
 );
 
+assert.doesNotMatch(
+  manuscriptStorageMigration,
+  /create policy ["']Authors can add own manuscript versions["']/i,
+  'Browser Authors must not have a manuscript_versions INSERT policy'
+);
+assert.doesNotMatch(
+  manuscriptStorageMigration,
+  /grant\\s+insert(?:\\s*\\([^)]*\\))?\\s+on\\s+table\\s+public\\.manuscript_versions\\s+to\\s+(?:authenticated|anon|public)/i,
+  'Browser roles must not receive manuscript_versions INSERT privileges'
+);
+assert.match(
+  manuscriptStorageMigration,
+  /grant select on table public\\.manuscript_versions to authenticated/i,
+  'Authors must retain SELECT access subject to row-level security'
+);
+
 const versions = migrationNames.map((name) => name.split('_', 1)[0]);
 assert.equal(new Set(versions).size, versions.length, 'Migration version prefixes must be unique');
 
