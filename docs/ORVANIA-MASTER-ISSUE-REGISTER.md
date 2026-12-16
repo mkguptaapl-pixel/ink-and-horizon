@@ -36,7 +36,7 @@ This register separates observed source/repository facts from unverified hosted 
 
 - PR #47 is Draft/open and unmerged. Latest reviewed head: `9a85774259fb84d35cecf588141f79a341c048a9`.
 - GitHub Actions run #49721038134 completed successfully on that exact head. Playwright reported **26 passed** across Chromium desktop and mobile. The suite uses mocked Supabase data; it does not establish hosted Auth/RLS correctness.
-- The inspected `supabase-schema.sql` baseline permits Admin/Editor catalogue writes, including DELETE, through the shared role predicate. PR #38 proposes an Admin-only DELETE correction and remains Draft.
+- The inspected `supabase-schema.sql` baseline permits Admin/Editor catalogue writes, including DELETE, through the shared role predicate. PR #38 proposes an Admin-only DELETE correction and remains Draft; its isolated PostgreSQL regression workflow passed on the current PR head (run #49691582863).
 - The inspected `index.html` has a database-driven public catalogue fetch, but it also retains hard-coded sample cards. The live integration and RLS behaviour are not verified. The public submission form remains `mailto:` only.
 - `ADMIN-SETUP.md` lists manuscript upload, password reset UI, MFA, audit history and staff invitation as absent from the first-stage portal; its homepage-catalogue statement is outdated relative to current source.
 - The public Supabase browser configuration uses a publishable key. It must be protected by RLS; it is not a service-role credential.
@@ -87,3 +87,9 @@ This register separates observed source/repository facts from unverified hosted 
 - The exact current PR #47 head `9a85774259fb84d35cecf588141f79a341c048a9` passed GitHub Actions run [#49721038134](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49721038134): **26/26 Playwright tests passed** across Chromium desktop and mobile.
 - The prior run [#49720881580](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49720881580) failed because Chromium restored the email value through browser autofill after logout. The brittle assertion requiring an empty browser field was removed; the application still calls `clearLoginCredentials()` when switching views. Manual verification with browser autofill/password-manager settings remains necessary.
 - PR #47 remains Draft/open. No merge or deployment was performed. No hosted Supabase security verification has been completed.
+
+
+### Latest database DELETE regression result — 16 December 2026
+
+- Draft PR #38 exact head `81877f5ac49e7dfa3e4000b293eaab04e49425c1` passed disposable PostgreSQL RLS workflow [#49691582863](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49691582863). The test applies the proposed migration twice, adds an intentionally broad permissive DELETE policy, confirms Editor can read/update but cannot delete Authors/Books, and confirms Admin can delete both.
+- This is isolated PostgreSQL evidence only. It does **not** verify hosted Supabase JWT/RLS/HTTP behaviour and does not change production. PR #38 remains Draft/open; owner review and approval are still required before merge or any production migration.
