@@ -150,8 +150,12 @@
    }
    var authorResult=await client.from('authors').select('id,name,bio').eq('is_public',true).order('name');
    if(!authorResult.error&&authorGrid){
-    authorResult.data.forEach(function(author){
-     if((author.name||'').trim().toLowerCase()==='mayank k. gupta')return;
+    var renderedAuthors=new Set();
+    (authorResult.data||[]).forEach(function(author){
+     var authorName=(author.name||'').trim();
+     var authorKey=authorName.toLocaleLowerCase();
+     if(!authorName||authorKey==='mayank k. gupta'||renderedAuthors.has(authorKey))return;
+     renderedAuthors.add(authorKey);
      var card=document.createElement('article');card.className='author-card';
      var initial=document.createElement('div');initial.className='author-initial';initial.textContent=(author.name||'A').trim().charAt(0).toUpperCase();
      var name=document.createElement('h3');name.textContent=author.name;
