@@ -115,3 +115,7 @@ Not established by this run:
 ## 9. Explicit exclusions
 
 This inventory does not claim that the live website was comprehensively crawled or tested, that production Supabase was modified, that any manuscript upload exists, or that the platform is release-ready. Source presence and mocked test success are not equivalent to production capability.
+
+## Mandatory Supabase private-data review
+
+Before adding or changing any Supabase-backed feature, enumerate every table, view, RPC/function and Storage bucket touched by the feature. For each object, document whether it contains private author, order, payment, manuscript, identity, contact or royalty data; confirm RLS is enabled on private tables; review grants and policies; and run role-based allow/deny tests including cross-author ID substitution. Never put the `service_role` key in frontend code or client bundles. Any privileged server-side credential must remain in a protected server environment. A UI-only permission check does not count as authorization evidence. Use synthetic data in a disposable hosted project, and do not mark the issue closed based only on mocks or local SQL.
