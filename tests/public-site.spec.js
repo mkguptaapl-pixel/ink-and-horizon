@@ -305,6 +305,8 @@ test('homepage author invitation does not imply an unsupported manuscript upload
  await expect(page.locator('#authors')).toContainText('Start with the author enquiry form');
  await expect(page.locator('#authors')).toContainText('any secure submission method before requesting unpublished material');
  await expect(page.locator('#authors')).not.toContainText('Submit your manuscript for consideration');
+ await expect(page.locator('#authors')).not.toContainText('Your name here');
+ await expect(page.locator('#authors')).toContainText('Future Authors');
 });
 
 test('publishing services do not imply an unavailable manuscript upload or unclear fee promise', async ({ page }) => {
