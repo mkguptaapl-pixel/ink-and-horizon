@@ -57,6 +57,36 @@ This register separates confirmed defects from pending implementation, external 
 | #37 | Independent release-gate QA agent | QA findings must be evidence-based, exact-head scoped, and block release for unresolved critical findings. |
 | #38 | Admin-only catalogue DELETE | Integrate migration into canonical chain after baseline schema; hosted compatibility still unverified. |
 
+## Prototype CI evidence (scope-limited)
+
+The following are exact-head CI results for the named PR commits. They validate only the described prototype/test scope; they do not authorize production use.
+
+| PR | CI run | Result | QA interpretation |
+|---|---:|---|---|
+| #13 | #35 | PASS | Private Storage foundation tests; browser upload remains disabled pending quarantine pipeline. |
+| #14 | #50 | PASS | Manuscript workspace UI shell tests; UI shell is not a live upload workflow. |
+| #15 | #96 | PASS | Quarantine-first processing security specification/tests; no deployed scanner. |
+| #16 | #54 | PASS | Hybrid runtime decision documentation; not a deployed worker. |
+| #17 | #97 | PASS | Control-plane security contract; contract only. |
+| #18 | #98 | PASS | Fail-closed metadata schema draft; not a production migration. |
+| #19 | #99 | PASS | Fenced PostgreSQL job-lease RPC prototype; requires integration with real worker identity. |
+| #20 | #100 | PASS | Worker gateway least-privilege design; no live authentication service. |
+| #21 | #101 | PASS | Adapter-driven worker gateway policy tests; fake adapters only. |
+| #22 | #102 | PASS | Disposable PostgreSQL worker identity and lease tests; Supabase pooler/JWT not validated. |
+| #23 | #109 | PASS | Local manuscript control-plane policy prototype; no real Storage/JWT/outbox integration. |
+| #24 | #115 | PASS | Upload-session binding hardening unit tests; fake adapters only. |
+| #25 | #116 | FAIL | Browser installation failed; downstream PR #26 covers the SQL migration test. |
+| #26 | #120 | PASS | Disposable PostgreSQL cross-row ownership migration tests. |
+| #28 | #254 | PASS | Legacy Storage client lockdown regression. |
+| #29 | #255 | PASS | Storage lockdown SQL tests including anonymous access. |
+| #30 | #256 | PASS | Author-project least-privilege RLS test. |
+| #31 | #269 | PASS | Strict Storage denial helper and safety-gate assertions. |
+| #32 | #276 | PASS | Manual disposable Supabase workflow contract and website test suite. |
+| #33 | #281 | PASS | Full canonical migration chain, RLS, Admin/Editor DELETE and Playwright. |
+| #38 | #8 | PASS | Focused Admin-only catalogue DELETE PostgreSQL regression. |
+
+**Important:** Passing CI on a draft/prototype does not make that feature production-ready. PRs #13–#24 explicitly remain design/prototype work until the live Supabase identity, storage, transaction, worker and quarantine lifecycle gates are implemented and verified.
+
 ## Open coordinator/agent work items
 
 Issues #2–#9 are workstream assignments rather than confirmed software defects. Keep them open until their deliverables are completed and reviewed.
