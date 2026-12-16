@@ -1,0 +1,55 @@
+export const ALLOWED_TYPES = new Set([
+  "Print book",
+  "Ebook",
+  "Audiobook",
+  "Video book",
+  "Not sure yet",
+]);
+
+export type EnquiryInput = {
+  authorName: string;
+  authorEmail: string;
+  bookTitle: string;
+  publishingType: string;
+  bookNote: string;
+  privacyConsent: boolean;
+  website?: string;
+};
+
+export function validateEnquiry(value: unknown):
+  | { ok: true; value: EnquiryInput }
+  | { ok: false; reason: string } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { ok: false, reason: "invalid_body" };
+  }
+  const input = value as Record<string, unknown>;
+  const fields = ["authorName", "authorEmail", "bookTitle", "publishingType", "bookNote"];
+  if (fields.some((field) => typeof input[field] !== "string")) {
+    return { ok: false, reason: "invalid_fields" };
+  }
+
+  const authorName = (input.authorName as string).trim();
+  const authorEmail = (input.authorEmail as string).trim().toLowerCase();
+  const bookTitle = (input.bookTitle as string).trim();
+  const publishingType = (input.publishingType as string).trim();
+  const bookNote = (input.bookNote as string).trim();
+  const website = typeof input.website === "string" ? input.website.trim() : "";
+
+  if (authorName.length < 2 || authorName.length > 100) return { ok: false, reason: "invalid_name" };
+  if (authorEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authorEmail)) {
+    return { ok: false, reason: "invalid_email" };
+  }
+  if (bookTitle.length < 1 || bookTitle.length > 160) return { ok: false, reason: "invalid_title" };
+  if (!ALLOWED_TYPES.has(publishingType)) return { ok: false, reason: "invalid_type" };
+  if (bookNote.length > 1200) return { ok: false, reason: "message_too_long" };
+  if (input.privacyConsent !== true) return { ok: false, reason: "consent_required" };
+
+  return {
+    ok: true,
+    value: { authorName, authorEmail, bookTitle, publishingType, bookNote, privacyConsent: true, website },
+  };
+}
+
+export function parseAllowedOrigins(raw: string): Set<string> {
+  return new Set(raw.split(",").map((origin) => origin.trim()).filter(Boolean));
+}
