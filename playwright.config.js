@@ -1,4 +1,8 @@
 const { defineConfig, devices } = require('@playwright/test');
+
+const externalBaseURL = process.env.BASE_URL;
+const localBaseURL = 'http://127.0.0.1:4173';
+
 module.exports = defineConfig({
  testDir: './tests',
  fullyParallel: true,
@@ -6,10 +10,18 @@ module.exports = defineConfig({
  retries: process.env.CI ? 1 : 0,
  reporter: [['list'], ['html', { open: 'never' }]],
  use: {
-  baseURL: process.env.BASE_URL || 'https://mkguptaapl-pixel.github.io/ink-and-horizon/',
+  // Test the checked-out branch by default. Set BASE_URL only for an
+  // intentional external smoke test; never silently test GitHub Pages.
+  baseURL: externalBaseURL || localBaseURL,
   trace: 'retain-on-failure',
   screenshot: 'only-on-failure',
   video: 'retain-on-failure'
+ },
+ webServer: externalBaseURL ? undefined : {
+  command: 'node scripts/serve-static.mjs',
+  url: localBaseURL,
+  reuseExistingServer: !process.env.CI,
+  timeout: 10_000
  },
  projects: [
   { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
