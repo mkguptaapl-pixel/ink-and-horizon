@@ -61,5 +61,5 @@ test('invalid credentials show a safe error and allow another attempt',async({pa
  await openLogin(page,'signin-error');
  await expect(page.locator('#loginMessage')).toContainText('Sign in failed. Check your details and try again.');
  await expect(page.locator('#loginBtn')).toBeEnabled();
- await expect(page).toHaveURL(/login\\.html$/);
+ await expect(page).toHaveURL(/login\.html$/);
 });
