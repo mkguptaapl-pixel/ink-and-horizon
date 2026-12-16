@@ -53,9 +53,15 @@ main{flex:1;display:grid;place-items:center;padding:55px 20px 70px;background:ra
  const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  async function routeAuthorisedSession(session){
   if(!session)return;
-  const {data,error}=await client.from('admin_users').select('user_id,role').eq('user_id',session.user.id).maybeSingle();
-  if(error||!data||!['admin','editor'].includes(data.role)){await client.auth.signOut();say('This account is not authorised for the ORVANIA workspace. Please use an approved account.');return;}
-  location.replace('admin.html');
+  // Admin/editor access takes precedence if an account has both mappings.
+  const {data:admin,error:adminError}=await client.from('admin_users').select('user_id,role').eq('user_id',session.user.id).maybeSingle();
+  if(!adminError&&admin&&['admin','editor'].includes(admin.role)){location.replace('admin.html');return;}
+  // Author access is granted only by an active, admin-provisioned mapping.
+  const {data:author,error:authorError}=await client.from('author_accounts').select('author_id,account_status').eq('auth_user_id',session.user.id).maybeSingle();
+  if(authorError){await client.auth.signOut();say('Workspace verification is temporarily unavailable. Please try again later.');return;}
+  if(author&&author.account_status==='active'){location.replace('author-portal.html');return;}
+  await client.auth.signOut();
+  say('This account is not authorised for the ORVANIA workspace. Please use an approved account.');
  }
  if(reason!=='unauthorized'&&reason!=='configuration')client.auth.getSession().then(({data})=>routeAuthorisedSession(data.session));
  form.addEventListener('submit',async function(event){
