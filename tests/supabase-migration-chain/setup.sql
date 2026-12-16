@@ -71,6 +71,10 @@ grant usage on schema public to anon, authenticated;
 
 \ir ../../supabase-schema.sql
 
+-- The baseline schema is an operator-facing setup script. Re-running it must not
+-- fail on already-created policies or remove existing synthetic data.
+\ir ../../supabase-schema.sql
+
 -- Recreate the vulnerable pre-migration Editor-inclusive DELETE policies.
 -- The next migration must close this path, including against later broad policies.
 drop policy if exists "Only Admin may delete authors" on public.authors;
