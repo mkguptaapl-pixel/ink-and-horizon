@@ -114,3 +114,14 @@ test('editor cannot delete and sign out returns to the shared sign-in page', asy
  await expect(page).toHaveURL(/login\.html$/);
  await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
 });
+
+
+test('cancelling the Delete confirmation preserves the record',async({page})=>{
+ page.on('dialog',dialog=>dialog.dismiss());
+ await openMockAdmin(page,'admin');
+ await expect(page.locator('#appPanel')).toBeVisible();
+ await expect(page.locator('#records')).toContainText('Mock Test Book');
+ await page.locator('[data-delete-index]').first().click();
+ await expect(page.locator('#records')).toContainText('Mock Test Book');
+ await expect(page.locator('#formMessage')).not.toContainText('Record deleted.');
+});
