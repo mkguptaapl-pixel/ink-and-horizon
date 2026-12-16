@@ -98,6 +98,10 @@ create policy "Admins can delete authors"
 on public.authors for delete to authenticated
 using (public.is_orvania_admin_only());
 
+create policy "Only Admin may delete authors"
+on public.authors as restrictive for delete to authenticated
+using (public.is_orvania_admin_only());
+
 drop policy if exists "Public can read published books" on public.books;
 create policy "Public can read published books"
 on public.books for select to anon, authenticated
@@ -117,6 +121,10 @@ with check (public.is_orvania_admin());
 drop policy if exists "Admins can delete books" on public.books;
 create policy "Admins can delete books"
 on public.books for delete to authenticated
+using (public.is_orvania_admin_only());
+
+create policy "Only Admin may delete books"
+on public.books as restrictive for delete to authenticated
 using (public.is_orvania_admin_only());
 
 grant select on public.admin_users, public.authors, public.books to anon, authenticated;
