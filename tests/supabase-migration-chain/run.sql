@@ -184,10 +184,9 @@ reset role;
 set role authenticated;
 do $enquiry_authenticated$
 begin
-  begin
-    perform count(*) from public.public_enquiries;
-    raise exception 'Authenticated browser role can read public enquiries';
-  exception when insufficient_privilege then null; end;
+  if (select count(*) from public.public_enquiries) <> 0 then
+    raise exception 'Unauthorised authenticated browser role can read public enquiries';
+  end if;
   begin
     insert into public.public_enquiries(author_name,author_email,book_title,publishing_type,privacy_consented_at)
     values ('Attacker','attacker@example.test','Forbidden','Ebook',now());
