@@ -138,6 +138,7 @@ $orvania_lock_check$;
 \ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
 
 \ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
+\ir ../../supabase/migrations/20261216000400_public_enquiry_intake.sql
 
 -- Simulate unexpected broad permissive policies after the security migration.
 create policy "Fixture broad author delete"
