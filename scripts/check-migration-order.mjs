@@ -11,6 +11,42 @@ for (const name of migrationNames) {
   assert.match(name, /^\d{14}_[a-z0-9_-]+\.sql$/, 'Migration filename must begin with a numeric version: ' + name);
 }
 
+const authorAccountsMigration = await readFile(
+  new URL('../supabase/migrations/20261215000000_author_accounts_foundation.sql', import.meta.url),
+  'utf8'
+);
+assert.match(
+  authorAccountsMigration,
+  /create or replace function public\.is_orvania_account_manager\(\)[\s\S]*?security definer[\s\S]*?set search_path = ''[\s\S]*?public\.admin_users[\s\S]*?auth\.uid\(\)/i,
+  'Security-definer account manager must use an empty search_path and schema-qualified objects'
+);
+
+const manuscriptStorageMigration = await readFile(
+  new URL('../supabase/migrations/20261215000100_manuscript_storage_foundation.sql', import.meta.url),
+  'utf8'
+);
+assert.match(
+  manuscriptStorageMigration,
+  /create or replace function public\.set_manuscript_project_updated_at\(\)[\s\S]*?language plpgsql[\s\S]*?set search_path = ''/i,
+  'Manuscript trigger function must use an empty search_path'
+);
+
+assert.doesNotMatch(
+  manuscriptStorageMigration,
+  /create policy ["']Authors can add own manuscript versions["']/i,
+  'Browser Authors must not have a manuscript_versions INSERT policy'
+);
+assert.doesNotMatch(
+  manuscriptStorageMigration,
+  /grant\s+insert(?:\s*\([^)]*\))?\s+on\s+table\s+public\.manuscript_versions\s+to\s+(?:authenticated|anon|public)/i,
+  'Browser roles must not receive manuscript_versions INSERT privileges'
+);
+assert.match(
+  manuscriptStorageMigration,
+  /grant select on table public\.manuscript_versions to authenticated/i,
+  'Authors must retain SELECT access subject to row-level security'
+);
+
 const versions = migrationNames.map((name) => name.split('_', 1)[0]);
 assert.equal(new Set(versions).size, versions.length, 'Migration version prefixes must be unique');
 

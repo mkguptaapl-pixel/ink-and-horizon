@@ -34,21 +34,24 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
--- Append-only author version insert is constrained to own project/path/user.
-insert into public.manuscript_versions
-(id,project_id,version_number,storage_path,original_filename,media_type,byte_size,uploaded_by)
-values
-('40000000-0000-4000-8000-000000000011', :'new_project_id',1,
- '00000000-0000-4000-8000-000000000001/' || current_setting('orvania.project_a_new_id') || '/40000000-0000-4000-8000-000000000011/original.txt',
- 'draft.txt','text/plain',10,'00000000-0000-4000-8000-000000000001');
-do $$
+-- Browser Authors cannot manufacture version metadata. Only a trusted
+-- quarantine/scan backend may insert immutable version rows after object validation.
+do $orvania_test$
 begin
   begin
-    update public.manuscript_versions set original_filename='tampered.txt'
-    where id='40000000-0000-4000-8000-000000000011';
-    raise exception 'Author version update unexpectedly succeeded';
+    insert into public.manuscript_versions
+    (id,project_id,version_number,storage_path,original_filename,media_type,byte_size,uploaded_by)
+    values
+    ('40000000-0000-4000-8000-000000000011', current_setting('orvania.project_a_new_id')::uuid,1,
+     '00000000-0000-4000-8000-000000000001/' || current_setting('orvania.project_a_new_id') || '/40000000-0000-4000-8000-000000000011/original.txt',
+     'draft.txt','text/plain',10,'00000000-0000-4000-8000-000000000001');
+    raise exception 'Author version metadata INSERT unexpectedly succeeded';
   exception when insufficient_privilege then null; end;
-end $$;
+  if (select count(*) from public.manuscript_versions
+      where id='40000000-0000-4000-8000-000000000011') <> 0 then
+    raise exception 'Denied version metadata INSERT left a row behind';
+  end if;
+end $orvania_test$;
 
 -- A pre-existing legacy object remains stored, but restrictive policy hides it.
 -- Even the broad permissive fixture policy cannot bypass the restrictive deny.
