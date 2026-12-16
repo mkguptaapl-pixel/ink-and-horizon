@@ -7,10 +7,13 @@ This change adds a server-side public enquiry intake path. The Admin-only inbox 
 1. Browser sends JSON to the `public-enquiry` Supabase Edge Function.
 2. Function enforces an exact `ALLOWED_ORIGINS` allowlist, POST/OPTIONS only, JSON content type and an 8 KiB body limit.
 3. Input is allowlisted and validated; privacy consent is mandatory. A honeypot field silently accepts but does not persist bot submissions.
-4. A keyed HMAC digest of the gateway-provided client IP is sent to an atomic database rate-limit RPC. Raw IP addresses are not stored.
-5. Limit is five accepted requests per client digest per 15-minute window.
-6. The Edge Function inserts a minimal enquiry record using the server-only service-role key.
-7. Anonymous and authenticated browser roles have no table or RPC privileges. The service-role key must never be shipped to the browser.
+4. Rate-limit identity uses only the single `cf-connecting-ip` value supplied by the Cloudflare edge in front of hosted Supabase. The function rejects missing, comma-separated or malformed values and never falls back to caller-controlled `x-forwarded-for`.
+5. A keyed HMAC digest of that client IP is sent to an atomic database rate-limit RPC. Raw IP addresses are not stored.
+6. Limit is five accepted requests per client digest per 15-minute window.
+7. The Edge Function inserts a minimal enquiry record using the server-only service-role key.
+8. Anonymous and authenticated browser roles have no table or RPC privileges. The service-role key must never be shipped to the browser.
+
+**Hosted verification remains mandatory:** the chosen gateway header and proxy overwrite behaviour must be confirmed against a dedicated disposable Supabase project before public submissions are enabled. If the gateway does not provide a trustworthy single client-IP header, keep the function unavailable rather than trusting arbitrary forwarding headers.
 
 ## Required Edge Function secrets
 - `SUPABASE_URL`
@@ -23,14 +26,16 @@ This change adds a server-side public enquiry intake path. The Admin-only inbox 
 - `public.public_enquiry_rate_limits` stores only HMAC digests and rolling counters, not raw IP addresses.
 - No manuscript/file upload is accepted. The form must continue to warn users not to send unpublished manuscripts.
 - A retention/deletion schedule and privacy-notice wording must be approved before production activation.
-- Admin listing is implemented as a separate Admin-only page and migration; it is not deployed or applied. Email/SMS notification delivery is not implemented.
+- Admin listing is implemented as a separate Admin-only page and migration; it is not deployed or applied.
+- Provider-neutral email notification architecture is documented in [ORVANIA Email Notification Architecture](ORVANIA-EMAIL-NOTIFICATION-ARCHITECTURE.md). No provider is selected and no notification is sent.
 - The inbox page currently loads the newest 500 rows and provides search/status filters over those loaded rows.
 
 ## Deployment gates
 - Apply the migration only to a dedicated disposable Supabase project first.
 - Configure Edge Function secrets in that project; never use production credentials for test runs.
 - Verify CORS for canonical domain and any explicitly approved www redirect origin.
-- Test 400 validation failures, 403 unapproved origin, 405 wrong method, 413 oversized payload, 415 wrong content type, 429 rate limiting, 202 accepted, and 503 provider failure.
+- Verify the hosted Edge Function receives the expected gateway-injected `cf-connecting-ip` value and that a caller-supplied `x-forwarded-for` value cannot change the rate-limit identity.
+- Test 400 validation failures, 403 unapproved origin, 405 wrong method, 413 oversized payload, 415 wrong content type, 429 rate limiting, 202 accepted, and 503 provider failure/client-context unavailable.
 - Verify direct anon/authenticated INSERT/DELETE and rate-limit RPC calls are denied; verify only Admin SELECT and status-only UPDATE are allowed through RLS.
 - Verify the service-role key is absent from all static assets and browser network responses.
 - Only after these gates pass should the frontend be switched from the current clearly disclosed email-client handoff.
