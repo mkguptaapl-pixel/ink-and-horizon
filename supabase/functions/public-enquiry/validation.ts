@@ -17,11 +17,10 @@ export type EnquiryInput = {
 };
 
 /**
- * Use the single client-address header supplied by the Cloudflare edge in
- * front of hosted Supabase. Do not fall back to X-Forwarded-For: its first
- * element can be supplied by the caller. Missing or ambiguous context fails
- * closed; hosted gateway behaviour must still be verified in a disposable
- * Supabase project before enabling public submissions.
+ * Extract a candidate address from the Cloudflare header. This header is not
+ * a universal Supabase Edge Function trust contract: only enable it after a
+ * disposable probe confirms gateway overwrite behaviour on the exact route.
+ * Never fall back to caller-controlled X-Forwarded-For.
  */
 function isIpLiteral(value: string): boolean {
   if (value.includes(":")) {
@@ -38,7 +37,7 @@ function isIpLiteral(value: string): boolean {
   );
 }
 
-export function trustedClientIp(headers: Headers): string | null {
+export function isClientIpTrustEnabled(value: string | null): boolean {\n  return value === "true";\n}\n\nexport function trustedClientIp(headers: Headers): string | null {
   const candidate = (headers.get("cf-connecting-ip") ?? "").trim();
   if (!candidate || candidate.length > 64 || candidate.includes(",") || !isIpLiteral(candidate)) {
     return null;
