@@ -16,6 +16,7 @@ const MOCK_SUPABASE = `(function(){
       update(value){action='update';payload=value;return this;},
       then(resolve,reject){
         try{
+          if(window.__ORVANIA_TEST_QUERY_ERROR__)return Promise.resolve(resolve({data:null,error:{message:'simulated query failure'}}));
           if(table==='admin_users')return Promise.resolve(resolve({data:{role:window.__ORVANIA_TEST_ROLE__||'admin'},error:null}));
           if(action==='update'){
             const row=rows.find(item=>item.id===filterId);
@@ -38,8 +39,8 @@ const MOCK_SUPABASE = `(function(){
   }};
 })();`;
 
-async function openInbox(page,role='admin'){
-  await page.addInitScript(value=>{window.__ORVANIA_TEST_ROLE__=value;},role);
+async function openInbox(page,role='admin',queryError=false){
+  await page.addInitScript(({role,error})=>{window.__ORVANIA_TEST_ROLE__=role;window.__ORVANIA_TEST_QUERY_ERROR__=error;},{role,error:queryError});
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',route=>route.fulfill({
     status:200,contentType:'application/javascript',body:MOCK_SUPABASE
   }));
@@ -54,6 +55,16 @@ test.describe('ORVANIA Admin Enquiry Inbox - isolated mock data only',()=>{
     await page.locator('#enquiryRows select').selectOption('in_review');
     await expect(page.locator('#inboxMessage')).toContainText('updated');
     await expect(page.locator('#enquiryRows select')).toHaveValue('in_review');
+  });
+
+  test('database load errors render a valid six-column table row',async({page})=>{
+    await openInbox(page,'admin',true);
+    await expect(page.locator('#inboxPanel')).toBeVisible();
+    await expect(page.locator('#inboxMessage')).toContainText('Unable to load enquiries');
+    const row=page.locator('#enquiryRows > tr');
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('td')).toHaveAttribute('colspan','6');
+    await expect(row.locator('td')).toContainText('No enquiry data available');
   });
 
   test('Editor is denied access to enquiry personal information',async({page})=>{
