@@ -57,12 +57,12 @@ create or replace function public.set_manuscript_project_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $orvania_trigger$
 begin
   new.updated_at = now();
   return new;
 end;
-$$;
+$orvania_trigger$;
 
 drop trigger if exists manuscript_projects_set_updated_at on public.manuscript_projects;
 create trigger manuscript_projects_set_updated_at
