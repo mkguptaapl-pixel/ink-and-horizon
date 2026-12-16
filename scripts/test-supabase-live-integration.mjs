@@ -150,7 +150,7 @@ await expectStorageUploadDenied(anon, 'Anonymous client');
 for (const [client, label] of [[authorA, 'Authenticated author'], [anon, 'Anonymous client']]) {
   const { data, error } = await client.storage.from('orvania-manuscripts')
     .download(process.env.ORVANIA_LEGACY_OBJECT_PATH);
-  assertStorageAccessDenied(error, label + ' legacy-object download', [400, 403, 404]);
+  assertStorageAccessDenied(error, label + ' legacy-object download', [400, 403]);
   assert.equal(data, null, label + ' download should not return an object');
 }
 
