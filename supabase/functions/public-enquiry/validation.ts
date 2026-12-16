@@ -37,7 +37,11 @@ function isIpLiteral(value: string): boolean {
   );
 }
 
-export function isClientIpTrustEnabled(value: string | null): boolean {\n  return value === "true";\n}\n\nexport function trustedClientIp(headers: Headers): string | null {
+export function isClientIpTrustEnabled(value: string | null): boolean {
+  return value === "true";
+}
+
+export function trustedClientIp(headers: Headers): string | null {
   const candidate = (headers.get("cf-connecting-ip") ?? "").trim();
   if (!candidate || candidate.length > 64 || candidate.includes(",") || !isIpLiteral(candidate)) {
     return null;
