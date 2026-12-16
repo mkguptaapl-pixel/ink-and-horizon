@@ -192,3 +192,18 @@ PR #45 documents the confirmed honeypot ordering issue in the PR #43 integration
 - Coverage includes Admin/Editor role visibility, unknown-role denial, sign-in/sign-out UI state, book create/update/delete interactions, author create/update/delete interactions, public page navigation, publishing services page, and enquiry form required-field presence without submission.
 - Login test was made independent of browser credential autofill. The test verifies authenticated panel visibility and logout return to login; it does not claim browser password-manager autofill is universally disabled or prove hosted Supabase authentication.
 - Scope limit: tests use isolated mocked Supabase data and do not prove hosted Auth/JWT/RLS/Storage behavior, production credentials, live domain deployment, or real database CRUD. No production deployment, merge, or migration was performed.
+
+
+## Catalogue duplicate-prevention review — PR #49
+
+- PR #49 head `ef700410835ce4013c87a5d336e6f7250600b251`, Draft/open, based directly on `main`. It removes matching static sample book cards when a published database record is rendered, suppresses repeated published-book titles case-insensitively, and suppresses repeated public-author names.
+- Exact-head GitHub check audit on 16 December 2026 returned zero check runs and zero commit statuses for this SHA. The current `main` workflow `.github/workflows/playwright.yml` triggers only on pushes to `main` and manual `workflow_dispatch`; it does not trigger on pull requests or pushes to feature branches. Therefore PR #49 has no automatic exact-head CI evidence. Do not call it PASS.
+- Review coverage gap: current tests cover a database book replacing a matching static sample, duplicate database rows with the same title, and duplicate author names. They do not establish expected behavior for two legitimate books with the same title but different authors/editions, nor two distinct authors who share the same display name. Title/name-only deduplication may collapse legitimate distinct records; confirm intended identity rules or add tests before approval.
+- Suggested acceptance: define a stable duplicate identity (prefer a verified ISBN/edition key where available; otherwise a documented composite such as normalized title plus author identity), preserve distinct records with different author/edition identity, and deduplicate author records using a stable author identity/explicit duplicate rule rather than display name alone. Add regression tests for same-title/different-author and same-name/different-author-ID cases.
+- Scope limit: frontend-only code; no Supabase schema, data, credentials, deployment, or production changes. PR #49 remains Draft/open/unmerged.
+
+## Re-audit — PR #48 exact updated head
+
+- PR #48 head advanced to `214d6a68c9827fab3a2846edbdf3ebca0d7ad2d7` (base PR #46 head `df1238dcd3ea5832fbe04e3c7f433a5dce8db38f`). This is newer than the previously recorded `b280b66...`; the earlier run must not be used as evidence for the updated head.
+- Exact-head GitHub Actions check run #49732155705 completed successfully on `214d6a68c9827fab3a2846edbdf3ebca0d7ad2d7`. The job completed Deno public-enquiry validation, disposable workflow safety checks, migration fixture/order checks, isolated PostgreSQL full migration-chain/RLS tests, and Playwright website tests. The deferred explanatory validation step was skipped by design; the full migration-chain/RLS step passed.
+- PR #48 remains Draft/open/unmerged. This CI result does not verify hosted Supabase, client-IP gateway provenance, production load, or public-form activation.
