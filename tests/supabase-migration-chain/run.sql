@@ -184,10 +184,9 @@ reset role;
 set role authenticated;
 do $enquiry_authenticated$
 begin
-  begin
-    perform count(*) from public.public_enquiries;
-    raise exception 'Authenticated browser role can read public enquiries';
-  exception when insufficient_privilege then null; end;
+  if (select count(*) from public.public_enquiries) <> 0 then
+    raise exception 'Unauthorised authenticated browser role can read public enquiries';
+  end if;
   begin
     insert into public.public_enquiries(author_name,author_email,book_title,publishing_type,privacy_consented_at)
     values ('Attacker','attacker@example.test','Forbidden','Ebook',now());
@@ -220,3 +219,78 @@ $enquiry_service$;
 reset role;
 
 select 'Supabase migration-chain, RLS, public enquiry access and rate-limit tests passed; legacy client Storage access blocked.' as result;
+
+-- Public enquiry inbox: only Admin can read PII or update the workflow status.
+-- The broad permissive fixture policies above must not bypass restrictive guards.
+set role anon;
+do $enquiry_inbox_anon$
+begin
+  begin
+    perform count(*) from public.public_enquiries;
+    raise exception 'Anonymous role can read enquiry inbox';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.public_enquiries set status='closed';
+    raise exception 'Anonymous role can update enquiry status';
+  exception when insufficient_privilege then null; end;
+end
+$enquiry_inbox_anon$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000004',false);
+do $enquiry_inbox_editor$
+declare affected integer;
+begin
+  if (select count(*) from public.public_enquiries) <> 0 then
+    raise exception 'Editor can read author enquiry PII despite restrictive policy';
+  end if;
+
+  update public.public_enquiries set status='closed';
+  get diagnostics affected = row_count;
+  if affected <> 0 then
+    raise exception 'Editor changed enquiry status despite restrictive policy';
+  end if;
+
+  begin
+    update public.public_enquiries set author_email='changed@example.test';
+    raise exception 'Editor has column-level permission to alter enquiry PII';
+  exception when insufficient_privilege then null; end;
+end
+$enquiry_inbox_editor$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
+do $enquiry_inbox_admin$
+declare affected integer;
+begin
+  if (select count(*) from public.public_enquiries) <> 1 then
+    raise exception 'Admin cannot read the enquiry inbox';
+  end if;
+
+  update public.public_enquiries set status='in_review'
+  where author_email='test@example.test';
+  get diagnostics affected = row_count;
+  if affected <> 1 then
+    raise exception 'Admin cannot update enquiry workflow status';
+  end if;
+
+  begin
+    update public.public_enquiries set author_email='changed@example.test';
+    raise exception 'Admin browser role can alter immutable enquiry PII';
+  exception when insufficient_privilege then null; end;
+end
+$enquiry_inbox_admin$;
+reset role;
+
+do $enquiry_inbox_final$
+begin
+  if (select status from public.public_enquiries where author_email='test@example.test') <> 'in_review' then
+    raise exception 'Admin enquiry status change was not persisted';
+  end if;
+  if (select author_email from public.public_enquiries where book_title='Test Book') <> 'test@example.test' then
+    raise exception 'Enquiry contact details changed unexpectedly';
+  end if;
+end
+$enquiry_inbox_final$;
