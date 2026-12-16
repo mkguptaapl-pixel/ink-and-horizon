@@ -44,13 +44,13 @@ if (key.startsWith('sb_secret_')) {
 const objectPath = process.env.ORVANIA_LEGACY_OBJECT_PATH;
 if (!objectPath.startsWith('integration-test/') ||
     objectPath.startsWith('/') ||
-    objectPath.includes('\\\\') ||
+    objectPath.includes('\\') ||
     objectPath.split('/').some((part) => part === '..' || part === '.' || part.length === 0) ||
     !objectPath.endsWith('.txt')) {
   throw new Error('Use a simple .txt path under integration-test/; path traversal is not allowed.');
 }
 
-const fixture = 'ORVANIA disposable Storage authorization test fixture. No personal or manuscript data.\\n';
+const fixture = 'ORVANIA disposable Storage authorization test fixture. No personal or manuscript data.';
 const admin = createClient(url.origin, key, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
