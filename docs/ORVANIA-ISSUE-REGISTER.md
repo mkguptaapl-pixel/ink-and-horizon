@@ -86,6 +86,7 @@ The following are exact-head CI results for the named PR commits. They validate 
 | #38 | #8 | PASS | Focused Admin-only catalogue DELETE PostgreSQL regression. |
 | #41 | #49702746205 | PASS | Secure public enquiry Edge Function validation, ordered migration chain, browser-role denial, PostgreSQL rate-limit/RLS and Playwright; hosted deployment remains unverified. |
 | #42 | #49703618591 | PASS | Admin-only enquiry inbox; restrictive Admin-only SELECT/status UPDATE RLS, Editor/anonymous denial, immutable PII and Playwright mock UI tests. Hosted Auth/JWT validation remains unverified. |
+| #43 | #49704863714 | PASS | Enquiry rate-limit identity hardening, fail-closed `cf-connecting-ip` validation, spoofed-XFF regression, Admin inbox error-row regression, full disposable PostgreSQL migration/RLS chain and Playwright. Hosted gateway-header trust remains unverified. |
 
 **Important:** Passing CI on a draft/prototype does not make that feature production-ready. PRs #13–#24 explicitly remain design/prototype work until the live Supabase identity, storage, transaction, worker and quarantine lifecycle gates are implemented and verified.
 
