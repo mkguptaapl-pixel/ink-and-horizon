@@ -1,5 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { isClientIpTrustEnabled, parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
+import { createPublicEnquiryHandler } from "./handler.ts";
 
 const valid = {
   authorName: "Test Author",
@@ -80,9 +81,6 @@ Deno.test("gateway client-IP trust remains disabled unless explicitly confirmed"
 });
 
 
-
-import { createPublicEnquiryHandler } from "./handler.ts";
-
 const handlerConfig = {
   allowedOrigins: "https://orvaniaglobal.com",
   supabaseUrl: "https://example.supabase.co",
@@ -132,15 +130,16 @@ Deno.test("honeypot consumes per-IP quota, returns generic acceptance, and never
 });
 
 Deno.test("rate-limit RPC failure fails closed for honeypot requests", async () => {
-  let inserts = 0;
-  const handler = createPublicEnquiryHandler(handlerConfig, async () => {
+  const calls: string[] = [];
+  const handler = createPublicEnquiryHandler(handlerConfig, async (input) => {
+    calls.push(new URL(String(input)).pathname);
     return new Response("unavailable", { status: 503 });
   });
 
   const response = await handler(makeRequest({ ...valid, website: "bot trap" }));
   assertEquals(response.status, 503);
   assertEquals(await response.json(), { error: "submission_temporarily_unavailable" });
-  assertEquals(inserts, 0);
+  assertEquals(calls, ["/rest/v1/rpc/consume_public_enquiry_rate_limit"]);
 });
 
 Deno.test("normal valid enquiry retains its rate-limit then insert flow", async () => {
