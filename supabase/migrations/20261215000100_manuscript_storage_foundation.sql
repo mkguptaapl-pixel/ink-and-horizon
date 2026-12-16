@@ -56,8 +56,8 @@ create index if not exists manuscript_versions_project_uploaded_idx
 create or replace function public.set_manuscript_project_updated_at()
 returns trigger
 language plpgsql
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
   new.updated_at = now();
   return new;
