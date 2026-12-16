@@ -29,13 +29,14 @@ Official references:
 5. Wait for project provisioning to finish.
 6. Record the new project reference and URL privately. Confirm the reference is NOT `oorbdbpjfzypqhvjimfy`.
 7. In the new project's SQL Editor, apply the reviewed schema/migration chain only after confirming the files and order in this repository. Never run these scripts in production.
-8. Create two synthetic Auth users (Author A and Author B), two matching author profiles, and their mappings. Add editor/admin test identities only if the complete RLS matrix is being executed.
-9. Seed dummy book rows for both authors and a dummy object in the legacy bucket if the legacy-object denial test is to be run.
-10. Run the manually gated workflow only after the disposable project is confirmed, all fixtures exist, and the workflow is explicitly approved and available on the default branch.
+8. Create four separate synthetic Auth users: Author A, Author B, Editor, and Admin. Create two matching author profiles and active mappings for Author A and Author B.
+9. In `public.admin_users`, grant the Editor test user role `editor` and the Admin test user role `admin`. Do not grant staff roles to either author test user.
+10. Seed a dummy legacy object in the private `orvania-manuscripts` bucket through trusted SQL. Record the exact object path and independently confirm that it exists before the live run; a missing-object 404 is not proof of access denial.
+11. Run the manually gated workflow only after the disposable project is confirmed, all four identities and fixtures exist, and the workflow is explicitly approved and available on the default branch.
 
 ## GitHub Environment configuration (later)
 
-The manually dispatched workflow expects a dedicated GitHub Environment named `orvania-disposable-supabase` and these seven Environment secrets:
+The manually dispatched workflow expects a dedicated GitHub Environment named `orvania-disposable-supabase` and these eleven Environment secrets:
 
 - `ORVANIA_TEST_SUPABASE_URL`
 - `ORVANIA_TEST_SUPABASE_ANON_KEY`
@@ -43,6 +44,10 @@ The manually dispatched workflow expects a dedicated GitHub Environment named `o
 - `ORVANIA_TEST_AUTHOR_A_PASSWORD`
 - `ORVANIA_TEST_AUTHOR_B_EMAIL`
 - `ORVANIA_TEST_AUTHOR_B_PASSWORD`
+- `ORVANIA_TEST_EDITOR_EMAIL`
+- `ORVANIA_TEST_EDITOR_PASSWORD`
+- `ORVANIA_TEST_ADMIN_EMAIL`
+- `ORVANIA_TEST_ADMIN_PASSWORD`
 - `ORVANIA_TEST_LEGACY_OBJECT_PATH`
 
 Only a publishable/anon key is allowed. Never configure a service-role key, `sb_secret_` key, production project URL, or production credentials. Protect the environment with required reviewer approval where available. Do not paste secret values into issues, pull requests, source files, logs, or chat.
@@ -51,7 +56,7 @@ Only a publishable/anon key is allowed. Never configure a service-role key, `sb_
 
 - First run migration-chain and RLS tests in the disposable project.
 - Verify Author A cannot read or mutate Author B's mapping, books, project rows, or Storage objects, and vice versa.
-- Verify anonymous and editor restrictions, and admin-only mapping management.
+- Verify anonymous restrictions; Editor mapping enumeration/provisioning denial and catalogue UPDATE-but-not-DELETE; Admin mapping access and Admin-only DELETE.
 - Capture evidence without passwords, tokens, or private keys.
 - Keep the disposable project only while needed. After tests, export non-sensitive evidence, then pause or delete the disposable project from the dashboard after owner review. Never delete or pause production.
 
@@ -63,3 +68,15 @@ Only a publishable/anon key is allowed. Never configure a service-role key, `sb_
 - No GitHub Environment secrets have been configured.
 - The live integration workflow has not been run.
 - Production remains untouched; author manuscript uploads remain disabled.
+
+
+## Expanded hosted role matrix — 16 December 2026
+
+The live harness now requires four independent synthetic identities: Author A, Author B, Editor and Admin. It verifies:
+- Editor and Admin Auth identities match their expected `admin_users.role` grants.
+- Editor cannot enumerate or provision author-account mappings; Admin can view all synthetic mappings.
+- Editor retains catalogue UPDATE but cannot DELETE temporary Authors/Books rows, even when using the authenticated PostgREST API.
+- Admin can DELETE only the temporary QA rows created by this run; the harness attempts cleanup in a `finally` block.
+- Author A/B isolation and anonymous legacy Storage restrictions remain covered.
+
+Never use a real staff or author account for these tests. The workflow still has not been run against a hosted disposable project.
