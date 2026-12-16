@@ -15,7 +15,7 @@ function response(status: number, body: Record<string, unknown>, origin?: string
     headers.set("access-control-allow-headers", "authorization, apikey, content-type, x-client-info");
     headers.set("access-control-max-age", "600");
   }
-  return new Response(JSON.stringify(body), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
 async function hmacHex(secret: string, value: string): Promise<string> {
@@ -45,7 +45,7 @@ async function supabasePost(path: string, body: unknown) {
   return result;
 }
 
-Deno.serve(async (request) => {
+async function readBodyLimited(request: Request, limit: number): Promise<string> {\n  const reader = request.body?.getReader();\n  if (!reader) return "";\n  const chunks: Uint8Array[] = [];\n  let total = 0;\n  while (true) {\n    const { done, value } = await reader.read();\n    if (done) break;\n    total += value.byteLength;\n    if (total > limit) {\n      await reader.cancel();\n      throw new RangeError("request body too large");\n    }\n    chunks.push(value);\n  }\n  const bytes = new Uint8Array(total);\n  let offset = 0;\n  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }\n  return new TextDecoder().decode(bytes);\n}\n\nDeno.serve(async (request) => {
   const origin = request.headers.get("origin") ?? "";
   if (!origin || !origins.has(origin)) return response(403, { error: "origin_not_allowed" });
 
