@@ -67,3 +67,16 @@ test('one Delete click opens exactly one confirmation dialog', async ({ page }) 
   await expect(page.locator('#formMessage')).toContainText('Record deleted.');
   expect(confirmationCount).toBe(1);
 });
+
+
+test('admin can sign in from the shared branded login page', async ({ page }) => {
+  await page.addInitScript(() => { window.__ORVANIA_TEST_ROLE__ = 'admin'; });
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_SUPABASE }));
+  await page.goto('login.html');
+  await page.locator('#email').fill('admin@orvania.test');
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+  await expect(page).toHaveURL(/admin\.html$/);
+  await expect(page.locator('#appPanel')).toBeVisible();
+  await expect(page.locator('#signedInAs')).toContainText('ADMIN');
+});
