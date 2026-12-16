@@ -137,3 +137,15 @@ Issues #2–#9 are workstream assignments rather than confirmed software defects
 5. Hosted Supabase integration passes in a dedicated disposable project (never production), when such a project is explicitly provisioned.
 6. Public website and all interactive controls are tested on staging; enquiry form behavior is explicit and functional.
 7. QA agent publishes a final evidence-based PASS; release remains blocked until owner approval.
+
+
+## Exact-head open-PR CI audit — 16 December 2026
+
+A fresh read-only audit compared each available open PR head SHA with GitHub commit Checks. Results below are limited to the observed exact head and do not imply mergeability, hosted integration, or production readiness.
+
+- <strong>PASS — code/test PR heads:</strong> #1, #11, and #13–#33, #38, #41, #42, and #43 each had a completed successful check on the inspected head. PR #43 head `d1a1e2c1d884216086d05e5ad4e549e79b4c0ec1` completed workflow run #49710853850 successfully, including Deno validation, disposable workflow security contracts, migration fixture/order checks, PostgreSQL full-chain/RLS tests, and Playwright website tests.
+- <strong>No CI run expected — docs/agent-profile-only heads:</strong> #10 and #12 each contain one documentation file; #37 contains the QA agent profile and issue register; #39 and #40 are documentation-only. Their zero-check state is not a failed test and must not be represented as a CI PASS.
+- <strong>Review state:</strong> PR #37 and #43 have no submitted independent reviews in the latest review-list check; the open PR list showed no requested reviewers. The inspected open PRs remain Draft.
+- <strong>Release boundary unchanged:</strong> exact-head CI does not prove hosted Supabase Auth/JWT/RLS/Storage behavior, Edge Function gateway IP-header provenance, staging/live website parity, or end-to-end manuscript quarantine/scanning/promotion. No hosted project credentials were available. Keep public enquiry intake disabled until the exact deployed route's client-IP trust is proven; keep manuscript upload disabled until the full quarantine lifecycle is implemented and tested. No merge, production migration, or deployment was performed.
+
+Audit note: earlier workflow/run identifiers in the tables above may refer to prior attempts or PR heads. Use the exact commit SHA and run linked in the individual PR for current evidence.
