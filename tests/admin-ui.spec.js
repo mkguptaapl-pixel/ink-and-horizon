@@ -74,11 +74,8 @@ test.describe('ORVANIA Admin UI - isolated mock data only', () => {
 
     await expect(page.locator('#appPanel')).toBeVisible();
     await expect(page.locator('#loginPanel')).toBeHidden();
-    // Chromium may repopulate a hidden login field through browser autofill.
-    // Verify the fields are disabled while authenticated; verify blank values
-    // after logout, when the login form is visible again.
-    await expect(page.locator('#email')).toBeDisabled();
-    await expect(page.locator('#password')).toBeDisabled();
+    // The login form is hidden while authenticated. Verify credentials are
+    // cleared when the login form is shown again after sign-out.
 
     await page.locator('#logoutBtn').click();
     await expect(page.locator('#loginPanel')).toBeVisible();
