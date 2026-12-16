@@ -144,3 +144,16 @@ This register separates observed source/repository facts from unverified hosted 
 - PR #33, #38, #40 and #47 remain Draft/open; no merge or deployment was performed.
 - The hosted test workflow is intentionally restricted to `main`. The live test code is therefore not runnable from this Draft PR branch. After owner-reviewed merge to `main`, a separate disposable Supabase project and protected Environment configuration are still prerequisites.
 - The current project setup runbook still records that no disposable Supabase project, synthetic Auth identities, or protected Environment secrets have been confirmed as created. Do not infer otherwise from CI success.
+
+
+### Private catalogue cross-author test and final CI — 16 December 2026
+
+- Extended the four-role hosted harness to create two temporary private draft book rows, one owned by Author A and one by Author B. It checks that each authenticated author sees only their own row and that Author A cannot retrieve Author B's row using a guessed UUID. Both rows are deleted in a `finally` cleanup block.
+- Added corresponding setup-runbook and release-gate documentation.
+- All three successive exact-commit CI runs passed:
+  - [#49722987092](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722987092) — live test harness code and syntax update, commit `d732fc7`.
+  - [#49723001491](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49723001491) — setup runbook update, commit `098c2a8`.
+  - [#49723009757](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49723009757) — release-gate documentation update, current PR #33 head `4ce5c641ca5bb3d34daf4bbf3273824e3a4415d6`.
+- Each run completed successfully. The latest run passed all workflow steps, including the full synthetic PostgreSQL migration-chain/RLS suite and Playwright website tests.
+- This is CI validation of code and synthetic fixtures only. No hosted Supabase test was run; no disposable project, synthetic Auth accounts, or protected GitHub Environment secrets are confirmed available. The hosted workflow remains gated to `main` and requires owner-reviewed merge plus explicit disposable-project setup.
+- PR #33 remains Draft/open. No merge, production migration, deployment or production data change was made.
