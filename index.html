@@ -115,16 +115,31 @@
   try{
    var bookResult=await client.from('books').select('id,title,genre,authors(name)').eq('status','published').order('created_at',{ascending:false});
    if(!bookResult.error&&bookGrid){
+    var renderedTitles=new Set();
+    bookGrid.querySelectorAll('.book-card h3').forEach(function(heading){
+     var title=(heading.textContent||'').trim().toLocaleLowerCase();
+     if(title)renderedTitles.add(title);
+    });
     bookResult.data.forEach(function(book){
+     var bookTitle=(book.title||'').trim();
+     var titleKey=bookTitle.toLocaleLowerCase();
+     if(!bookTitle||renderedTitles.has(titleKey))return;
+     renderedTitles.add(titleKey);
+     bookGrid.querySelectorAll('.book-card').forEach(function(existingCard){
+      var existingTitle=existingCard.querySelector('h3');
+      if(existingTitle&&(existingTitle.textContent||'').trim().toLocaleLowerCase()===titleKey){
+       existingCard.remove();
+      }
+     });
      var card=document.createElement('article');card.className='book-card';
      var genre=(book.genre||'').trim();
      var normalized=genre.toLowerCase().replace(/[^a-z0-9]+/g,' ');
      var categories=('fiction '+normalized).trim();
      card.setAttribute('data-category',categories);
      var cover=document.createElement('div');cover.className='mini-cover tone4';
-     var coverText=document.createElement('span');coverText.textContent=book.title;cover.appendChild(coverText);
+     var coverText=document.createElement('span');coverText.textContent=bookTitle;cover.appendChild(coverText);
      var tag=document.createElement('div');tag.className='tag';tag.textContent=genre||'Published book';
-     var title=document.createElement('h3');title.textContent=book.title;
+     var title=document.createElement('h3');title.textContent=bookTitle;
      var by=document.createElement('div');by.className='by';by.textContent=book.authors&&book.authors.name?book.authors.name:'ORVANIA PUBLISHING';
      var description=document.createElement('p');description.textContent=genre?'Genre: '+genre:'Now available in our catalogue.';
      var foot=document.createElement('div');foot.className='card-foot';
