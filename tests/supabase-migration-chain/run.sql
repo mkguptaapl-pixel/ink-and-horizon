@@ -88,7 +88,7 @@ begin
   if (select count(*) from public.manuscript_projects where id=current_setting('orvania.project_a_new_id')::uuid) <> 0 then raise exception 'Author B can see Author A project'; end if;
   begin
     insert into storage.objects(bucket_id,name) values
-    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/' || :'new_project_id' || '/49999999-0000-4000-8000-000000000012/original.txt');
+    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/' || current_setting('orvania.project_a_new_id') || '/49999999-0000-4000-8000-000000000012/original.txt');
     raise exception 'Cross-author Storage insert unexpectedly succeeded';
   exception when insufficient_privilege then null; end;
 end $$;
