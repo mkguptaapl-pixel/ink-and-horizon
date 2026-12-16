@@ -27,7 +27,7 @@ module.exports = defineConfig({
   webServer: usesLoopback ? {
     command: 'node ./scripts/serve-static.mjs',
     url: localBaseURL,
-    timeout: 30_000,
+    timeout: 45_000,
     reuseExistingServer: !process.env.CI,
     stdout: 'pipe',
     stderr: 'pipe'
