@@ -355,3 +355,28 @@ test('unified sign-in page matches ORVANIA branding and keeps admin login privat
  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
  await expect(page.getByRole('link', { name: 'Return to ORVANIA' })).toHaveAttribute('href', './');
 });
+
+
+test('every in-page navigation link points to an existing section', async ({ page }) => {
+ const pages = ['index.html','publishing-services.html','about.html','pricing.html','privacy-policy.html','terms-of-use.html','publishing-agreement.html','404.html'];
+ for (const path of pages) {
+  await page.goto(path);
+  const broken = await page.locator('a[href*="#"]').evaluateAll(links => links
+   .map(link => ({ href: link.getAttribute('href'), target: link.hash }))
+   .filter(link => link.target && link.target !== '#' && !document.getElementById(decodeURIComponent(link.target.slice(1))))
+   .map(link => link.href));
+  expect(broken, path + ' has in-page links with missing targets').toEqual([]);
+ }
+});
+
+test('homepage enquiry button enforces required fields and privacy consent', async ({ page }) => {
+ await page.goto('./');
+ const form = page.locator('#submissionForm');
+ await form.locator('button[type="submit"]').click();
+ await expect(page.locator('#authorName')).toHaveJSProperty('validity.valid', false);
+ await page.locator('#authorName').fill('Test Author');
+ await page.locator('#authorEmail').fill('author@example.test');
+ await page.locator('#bookTitle').fill('Test Book');
+ await form.locator('button[type="submit"]').click();
+ await expect(form.locator('input[name="privacyConsent"]')).toHaveJSProperty('validity.valid', false);
+});
