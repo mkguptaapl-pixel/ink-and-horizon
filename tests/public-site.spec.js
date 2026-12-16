@@ -255,9 +255,12 @@ test('public pages expose canonical URLs and social metadata', async ({ page }) 
  const sitemap = await page.request.get('sitemap.xml');
  expect(sitemap.status()).toBe(200);
  const sitemapText = await sitemap.text();
- expect(sitemapText).toContain('https://orvaniaglobal.com/');
+ for (const publicPath of ['publishing-services.html','about.html','pricing.html','privacy-policy.html','terms-of-use.html','publishing-agreement.html']) {
+  expect(sitemapText).toContain('https://orvaniaglobal.com/' + publicPath);
+ }
  expect(sitemapText).not.toContain('admin.html');
  expect(sitemapText).not.toContain('author-portal.html');
+ expect(sitemapText).not.toContain('404.html');
  const robots = await page.request.get('robots.txt');
  expect(robots.status()).toBe(200);
  expect(await robots.text()).toContain('Sitemap: https://orvaniaglobal.com/sitemap.xml');
