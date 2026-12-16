@@ -279,6 +279,8 @@ test('custom not-found page provides a clear route home', async ({ page }) => {
  await expect(page.getByRole('heading', { level: 1 })).toContainText('This page seems to have wandered off');
  await expect(page.getByRole('link', { name: 'Return to homepage' })).toHaveAttribute('href', 'index.html');
  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+ await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main-content');
+ await expect(page.locator('main#main-content')).toHaveCount(1);
 });
 
 test('all primary public pages provide skip navigation and a main landmark', async ({ page }) => {
