@@ -125,11 +125,11 @@
      renderedBooks.add(bookKey);
      bookGrid.querySelectorAll('.book-card').forEach(function(existingCard){
       var existingTitle=existingCard.querySelector('h3');
-      if(existingTitle&&(existingTitle.textContent||'').trim().toLowerCase()===titleKey){
+      if(!existingCard.hasAttribute('data-public-catalogue-record')&&existingTitle&&(existingTitle.textContent||'').trim().toLowerCase()===titleKey){
        existingCard.remove();
       }
      });
-     var card=document.createElement('article');card.className='book-card';
+     var card=document.createElement('article');card.className='book-card';card.setAttribute('data-public-catalogue-record','true');
      var genre=(book.genre||'').trim();
      var normalized=genre.toLowerCase().replace(/[^a-z0-9]+/g,' ');
      var categories=('fiction '+normalized).trim();
