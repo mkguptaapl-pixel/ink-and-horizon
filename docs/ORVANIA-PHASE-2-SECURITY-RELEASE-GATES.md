@@ -64,7 +64,7 @@ Use a disposable Supabase project and two synthetic author accounts with separat
 
 A 404 alone is not proof of authorization denial unless the object was independently confirmed to exist before the test. Network failures, timeouts, missing status codes and HTTP 5xx responses are test failures, not security passes.
 
-The current live harness does not validate editor/admin behavior, the future quarantine/clean buckets, worker identity, signed upload sessions, malware scanning, parser isolation, signed downloads, backup restoration or production policy interactions. Record these as open release gates.
+The expanded live harness now includes separate Author A, Author B, Editor and Admin identities. It checks Editor mapping enumeration/provisioning denial, Editor catalogue UPDATE but not DELETE, and Admin mapping access plus Admin-only deletion of temporary QA rows. It still does not validate the future quarantine/clean buckets, worker identity, signed upload sessions, malware scanning, parser isolation, signed downloads, backup restoration or production policy interactions. Record these as open release gates.
 
 ## 4. Required controls before accepting manuscript uploads
 
@@ -116,3 +116,14 @@ A passing GitHub Actions run on synthetic PostgreSQL fixtures must be labelled *
 ## 7. Current release decision
 
 **Not production-ready for manuscript uploads.** Continue with review, test hardening and disposable-environment preparation only. Keep manuscript upload controls disabled, do not apply migrations to production, and do not merge protected pull requests without explicit owner approval.
+
+
+## Four-role live test update — 16 December 2026
+
+The disposable live test now requires separate synthetic Author A, Author B, Editor and Admin accounts. It exercises:
+- private author mapping visibility and provisioning restrictions;
+- Editor catalogue UPDATE allowed while Authors/Books DELETE is denied;
+- Admin mapping access and Admin-only deletion of temporary test rows;
+- Author A/B cross-owner isolation and anonymous legacy Storage denial.
+
+This expands the test harness only. It does not certify any hosted Supabase project until the manually gated workflow has run successfully against a confirmed disposable project with independently verified seeded Storage object evidence.
