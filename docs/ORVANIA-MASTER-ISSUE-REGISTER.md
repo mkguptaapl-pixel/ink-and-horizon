@@ -52,3 +52,16 @@ This register separates observed source/repository facts from unverified hosted 
 6. Update each issue with owner, exact evidence, linked change, test result and closure date. An issue is closed only after the acceptance evidence exists.
 
 **Release recommendation:** BLOCK production release until all P0 items are resolved and verified, P1 release-critical workflows are complete, independent QA records PASS, and the owner explicitly approves deployment.
+
+## Mandatory Supabase security policy (applies to every development cycle)
+
+1. **Never expose the Supabase `service_role` key** in browser/frontend JavaScript, HTML, public repositories, client bundles, mobile apps, logs, screenshots, test artifacts or client-side configuration. It bypasses RLS and is a privileged secret.
+2. Keep any required service-role credential exclusively in a trusted server-side secret store/environment. Prefer user-scoped Supabase clients and least-privilege operations. Never copy secrets into issue reports or commit history.
+3. **Every table containing private author, order, payment, manuscript, identity, contact, royalty or other non-public data must have Row Level Security enabled** and reviewed policies. Review views, functions, RPCs, Storage objects/buckets and indirect access paths as well as base tables.
+4. Verify authorization at the database/API boundary. Frontend route guards, hidden buttons, URL obscurity and client-side role checks are not security controls.
+5. Test least-privilege access for anonymous, authenticated Author, Editor/Staff and Admin roles, including both allowed and denied operations (SELECT/INSERT/UPDATE/DELETE as applicable).
+6. Prove author ownership isolation by attempting cross-author reads, writes, downloads and ID/URL substitution using synthetic accounts in a disposable environment.
+7. Every new private table, column exposure, view, RPC, Storage bucket or migration must include an RLS/permission review and automated negative regression tests before release.
+8. Never use production personal data or real payment/manuscript files for security tests. Never weaken or disable RLS to make a feature work.
+9. Scan current source, build artifacts and repository history for accidentally committed secrets. If a real privileged key is exposed, treat it as compromised: notify the owner and rotate/revoke through the provider's secure controls; do not repeat the value.
+10. Record the exact project/environment, commit, policy definitions and test evidence. Mark hosted RLS as verified only after tests execute against a disposable hosted Supabase project; local SQL or mocked tests alone are insufficient.
