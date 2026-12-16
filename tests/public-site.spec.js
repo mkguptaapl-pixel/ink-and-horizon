@@ -267,6 +267,7 @@ test('public pages expose canonical URLs and social metadata', async ({ page }) 
   expect(sitemapText).toContain('https://orvaniaglobal.com/' + publicPath);
  }
  expect(sitemapText).not.toContain('admin.html');
+ expect(sitemapText).not.toContain('login.html');
  expect(sitemapText).not.toContain('author-portal.html');
  expect(sitemapText).not.toContain('404.html');
  const robots = await page.request.get('robots.txt');
@@ -279,7 +280,7 @@ test('project documentation uses the canonical ORVANIA domain', async () => {
  const adminGuide = fs.readFileSync(path.join(__dirname, '..', 'ADMIN-SETUP.md'), 'utf8');
  expect(readme).toContain('https://orvaniaglobal.com/');
  expect(readme).not.toContain('mkguptaapl-pixel.github.io/ink-and-horizon');
- expect(adminGuide).toContain('https://orvaniaglobal.com/admin.html');
+ expect(adminGuide).toContain('https://orvaniaglobal.com/login.html');
  expect(adminGuide).not.toContain('mkguptaapl-pixel.github.io/ink-and-horizon');
 });
 
