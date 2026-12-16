@@ -71,6 +71,27 @@ grant usage on schema public to anon, authenticated;
 
 \ir ../../supabase-schema.sql
 
+-- Recreate the vulnerable pre-migration Editor-inclusive DELETE policies.
+-- The next migration must close this path, including against later broad policies.
+drop policy if exists "Only Admin may delete authors" on public.authors;
+drop policy if exists "Only Admin may delete books" on public.books;
+drop policy if exists "Admins can delete authors" on public.authors;
+create policy "Admins can delete authors"
+on public.authors for delete to authenticated
+using (public.is_orvania_admin());
+drop policy if exists "Admins can delete books" on public.books;
+create policy "Admins can delete books"
+on public.books for delete to authenticated
+using (public.is_orvania_admin());
+
+\ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
+
+-- Simulate unexpected broad permissive policies after the security migration.
+create policy "Fixture broad author delete"
+on public.authors for delete to authenticated using (true);
+create policy "Fixture broad book delete"
+on public.books for delete to authenticated using (true);
+
 insert into auth.users(id,email) values
 ('00000000-0000-4000-8000-000000000001','author-a@example.test'),
 ('00000000-0000-4000-8000-000000000002','author-b@example.test'),
@@ -89,7 +110,8 @@ insert into public.authors(id,name,is_public) values
 
 insert into public.books(id,title,author_id,status) values
 ('21000000-0000-4000-8000-000000000001','Author A private title','20000000-0000-4000-8000-000000000001','draft'),
-('21000000-0000-4000-8000-000000000002','Author B private title','20000000-0000-4000-8000-000000000002','draft');
+('21000000-0000-4000-8000-000000000002','Author B private title','20000000-0000-4000-8000-000000000002','draft'),
+('21000000-0000-4000-8000-000000000003','Delete guard test book','20000000-0000-4000-8000-000000000003','draft');
 
 \ir ../../supabase/migrations/20261215000000_author_accounts_foundation.sql
 
