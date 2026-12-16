@@ -196,8 +196,9 @@ This register separates observed source/repository facts from unverified hosted 
 - Static review identified that the Admin-only helper introduced by the proposed catalogue DELETE migration, and the shared Admin/Editor helper in the proposed fresh-install schema, used `SET search_path = public` despite schema-qualified table/function references.
 - Updated both helper definitions to pin an empty search path (`SET search_path = ''`) while retaining explicit `public.admin_users` and `auth.uid()` qualification. This reduces object-shadowing risk in SECURITY DEFINER functions and preserves their intended role check.
 - Applied the same source hardening to Draft PR #33 (canonical Phase 2 migration chain) and Draft PR #38 (focused catalogue DELETE correction). Neither PR is merged; production schema is unchanged.
-- Latest commits: PR #33 `5c5e96ee65890c97e79b0d39c7040f7f1a3d682e`; PR #38 `18018f3703c5fe04631a78b2874bed1de16031ed`.
-- CI runs for these exact latest commits were not yet returned at the time of this update. Treat the change as **pending automated validation** until fresh exact-head PostgreSQL RLS jobs complete successfully. Hosted Supabase JWT/RLS testing remains separately blocked on the disposable project and synthetic identities.
+- Corrected latest commits: PR #33 `95bb56a3a3d5bff33c4e97a6173e0c67e7a3e3d1`; PR #38 `d10f21402ac97e58c5a96c3a2bece4c5c547853e`.
+- Exact-head automated CI now passes: PR #33 run [#49745106380](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49745106380) completed successfully, including the full synthetic migration-chain/RLS and website-test workflow; PR #38 run [#49745119095](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49745119095) completed successfully, including the focused PostgreSQL Admin-only DELETE RLS regression.
+- These are synthetic PostgreSQL/repository tests only. Hosted Supabase JWT/RLS testing remains separately blocked on a disposable project and synthetic identities.
 
 
 ### SQL helper delimiter regression and correction — 16 December 2026
@@ -207,3 +208,26 @@ This register separates observed source/repository facts from unverified hosted 
 - Latest corrected PR #33 head: `95bb56a3a3d5bff33c4e97a6173e0c67e7a3e3d1`; latest corrected PR #38 head: `d10f21402ac97e58c5a96c3a2bece4c5c547853e`.
 - PR #33 exact-head CI run `49745106380` was in progress when checked. A new exact-head PR #38 workflow run had not yet appeared. Do not mark either as passed until their latest-head PostgreSQL jobs complete successfully.
 - The earlier failed runs were `49744799809` (PR #33 migration-chain/RLS) and `49744802877` (PR #38 focused PostgreSQL RLS). Their logs identified the malformed SQL delimiter. No production database was involved.
+
+
+### Consolidated legacy-issue triage and development freeze — 16 December 2026
+
+The owner has directed that all previously identified issues be resolved and tested before new feature development begins. Until the release-readiness gate is met, work is limited to defect correction, security hardening, test engineering, documentation and verification. Keep all PRs Draft; do not merge, deploy or apply production migrations without explicit approval.
+
+**Latest verified automated evidence**
+- PR #33 corrected head `95bb56a3a3d5bff33c4e97a6173e0c67e7a3e3d1`: CI run [#49745106380](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49745106380) passed.
+- PR #38 corrected head `d10f21402ac97e58c5a96c3a2bece4c5c547853e`: CI run [#49745119095](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49745119095) passed.
+- PR #41, #42, #43, #44, #45, #46, #47 and #48 have recorded successful exact-head CI runs. Their scope is still limited to repository tests and synthetic/mock fixtures where described above; none of these runs proves hosted Supabase behavior.
+- PR #49 exposed a real Playwright failure: the public catalogue rendered two cards for a title expected to appear once. The first attempted correction did not pass (run [#49745482480](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49745482480), 18 passed / 2 failed). A second correction was committed to pre-remove matching static placeholders before rendering live rows and to guard against duplicate initialization. Latest PR #49 head is `0f12d2336260c25e91bcd558fae9baeb8933911d`; push CI run [#49745559551](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49745559551) was still running when this note was written. Do not accept PR #49 until this exact head passes desktop and mobile tests.
+
+**Remaining release blockers — do not mark resolved by synthetic CI**
+1. Hosted Supabase: create and verify the separate disposable `ORVANIA-IP-TEST` project, apply only the reviewed test migrations there, provision synthetic Author A, Author B, Editor and Admin accounts/mappings, seed the known legacy Storage object, and configure the protected GitHub Environment secrets. No hosted project or those prerequisites have yet been confirmed. Never use the production project for tests.
+2. RLS and Storage: run the exact-hosted tests for anonymous denial, two-author isolation, Editor/Admin privilege boundaries, legacy Storage read/write denial and cross-owner object/path substitution. Inspect all actual hosted policies and grants, not only the three current public tables or the synthetic fixture.
+3. Manuscripts: retain disabled upload/project creation. PR #13's direct-to-bucket draft is unsafe as-is. PR #18–25 provide schema/control-plane/worker prototypes and designs, not a complete deployed quarantine-first pipeline. Require authenticated control-plane authorization, quarantine-only upload, content/signature validation, malware scan, isolated parsing, server-authoritative state, cross-row integrity, clean-object promotion, ready-only authorized downloads, audit, quotas, retention and backup/recovery before enabling uploads.
+4. Public enquiry: PR #41–48 backend work remains Draft and undeployed. The homepage form remains an email-client handoff; it is not connected to the Edge Function. Keep `CLIENT_IP_HEADER_TRUST_CONFIRMED` unset until the exact hosted ingress route passes the disposable spoofing/provenance probe. Complete privacy/retention wording and operational notification decisions before activation.
+5. Live website and account workflows: manually verify canonical-domain parity, login/logout, blank credential fields, Admin/Editor controls, single-action Edit/Delete behavior, public catalogue and author cards, responsive navigation, forms and all visible buttons/links. Mocked Playwright is not a substitute for real Auth/RLS or hosted behavior.
+6. Operational readiness: verify secret scanning (including repository history), backup/restore, monitoring/audit coverage, accessibility, performance, dependency/security scanning, recovery procedures and legal/privacy copy.
+7. Independent QA: obtain a separate PASS/BLOCK/FAIL review against the exact final heads. The QA-agent profile in PR #37 is a process specification; its presence alone is not an executed independent review.
+
+**Development-start acceptance gate**
+New feature development may start only after all P0 security/data-integrity blockers are closed; all release-critical workflows pass current exact-head automated tests; hosted disposable Supabase Auth/JWT/RLS/Storage tests pass; public website and Admin/Author flows pass manual browser checks; manuscript upload remains safely disabled unless its complete pipeline has separately passed; the public enquiry decision is explicit; independent QA records PASS; and the owner approves the transition. Any unverified hosted dependency remains a BLOCK, not an assumed pass.
