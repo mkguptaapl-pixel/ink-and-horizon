@@ -78,3 +78,32 @@ Deno.test("gateway client-IP trust remains disabled unless explicitly confirmed"
   assertEquals(isClientIpTrustEnabled("TRUE"), false);
   assertEquals(isClientIpTrustEnabled("true"), true);
 });
+
+
+Deno.test("handler applies the existing IP rate limit before returning for honeypot submissions", async () => {
+  const source = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const ipLookup = source.indexOf("const clientIp = trustedClientIp(request.headers);");
+  const rateLimitRpc = source.indexOf("/rest/v1/rpc/consume_public_enquiry_rate_limit");
+  const rateLimitReject = source.indexOf('response(429, { error: "rate_limit_exceeded" }, origin)');
+  const honeypotReturn = source.indexOf("if (validation.value.website)");
+  const enquiryInsert = source.indexOf('supabasePost("/rest/v1/public_enquiries"');
+
+  assertEquals(ipLookup >= 0, true);
+  assertEquals(rateLimitRpc > ipLookup, true);
+  assertEquals(rateLimitReject > rateLimitRpc, true);
+  assertEquals(honeypotReturn > rateLimitReject, true);
+  assertEquals(enquiryInsert > honeypotReturn, true);
+});
+
+Deno.test("honeypot submissions share fail-closed rate-limit error handling", async () => {
+  const source = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const rateLimitRpc = source.indexOf("/rest/v1/rpc/consume_public_enquiry_rate_limit");
+  const honeypotReturn = source.indexOf("if (validation.value.website)");
+  const catchBlock = source.indexOf("} catch {", honeypotReturn);
+  const unavailableResponse = source.indexOf('response(503, { error: "submission_temporarily_unavailable" }, origin)', catchBlock);
+
+  assertEquals(rateLimitRpc >= 0, true);
+  assertEquals(honeypotReturn > rateLimitRpc, true);
+  assertEquals(catchBlock > honeypotReturn, true);
+  assertEquals(unavailableResponse > catchBlock, true);
+});
