@@ -2,6 +2,8 @@ name: ORVANIA Website Tests
 on:
   push:
     branches: [main]
+  # Run for stacked feature-branch PRs as well as PRs targeting main.
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +24,7 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
-        run: npm run test:e2e
+        run: BASE_URL=http://127.0.0.1:4173/ npm run test:e2e
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v6

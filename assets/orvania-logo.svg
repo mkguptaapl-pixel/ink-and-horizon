@@ -1,11 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
-<title id="title">ORVANIA Publishing emblem</title><desc id="desc">A golden quill rising above an open book, representing stories and publishing.</desc>
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6d58d"/><stop offset="1" stop-color="#b98235"/></linearGradient></defs>
-<g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
-<path d="M128 24C92 48 77 83 91 119c12-11 25-17 37-19 20-30 23-53 0-76Z" fill="url(#g)" stroke="none"/>
-<path d="M128 30 101 108M128 30l-3 49M128 30l22 32" stroke="#6f4c22" stroke-width="3"/>
-<path d="M128 108c-31-25-60-27-91-15 22 10 34 25 42 43 20-9 35-17 49-28Zm0 0c31-25 60-27 91-15-22 10-34 25-42 43-20-9-35-17-49-28Z" fill="url(#g)" stroke="none"/>
-<path d="M128 111c-36-18-66-14-96 2 31 3 54 16 76 34 8-13 14-24 20-36Zm0 0c36-18 66-14 96 2-31 3-54 16-76 34-8-13-14-24-20-36Z" fill="url(#g)" stroke="none"/>
-<path d="M128 112v91M128 125c-34-22-68-24-102-7v67c38-17 72-12 102 11 30-23 64-28 102-11v-67c-34-17-68-15-102 7Z" stroke="url(#g)" stroke-width="7"/>
-<path d="M34 202h188" stroke="url(#g)" stroke-width="6"/>
-</g></svg>
+<title id="title">ORVANIA Publishing emblem</title>
+<desc id="desc">A midnight-blue circular emblem with a gold fountain pen nib, an open book, and a sweeping orbit ending in a star.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dfaa"/><stop offset=".48" stop-color="#d4ad69"/><stop offset="1" stop-color="#9c6d2e"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#203f53"/><stop offset="1" stop-color="#0d202d"/></linearGradient>
+</defs>
+<circle cx="128" cy="105" r="79" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="128" cy="105" r="70" fill="url(#navy)" stroke="#d2aa68" stroke-width="2"/>
+<path d="M128 27c-26 29-30 57-12 86l12 12 12-12c18-29 14-57-12-86Z" fill="url(#gold)" stroke="#f4d99e" stroke-width="1.5"/>
+<path d="M128 39v77m-8-30 8 11 8-11" fill="none" stroke="#6c4b24" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="128" cy="96" r="4" fill="#142b38"/>
+<path d="M128 119c-25-20-51-23-78-11 20 10 33 23 43 40 13-7 24-16 35-29Zm0 0c25-20 51-23 78-11-20 10-33 23-43 40-13-7-24-16-35-29Z" fill="url(#gold)" stroke="#f1d59a" stroke-width="1.2"/>
+<path d="M128 124c-29-14-55-13-82 1 29 3 52 15 72 31l10-32Zm0 0c29-14 55-13 82 1-29 3-52 15-72 31l-10-32Z" fill="#f4d99e" opacity=".95"/>
+<path d="M128 126v58M128 137c-31-18-59-20-91-6v43c34-14 63-9 91 10 28-19 57-24 91-10v-43c-32-14-60-12-91 6Z" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M37 188h182" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+<path d="M31 107c28-34 79-50 143-39 27 5 47 16 61 31-24 29-74 46-132 43" fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"/>
+<path d="m229 85 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="url(#gold)"/>
+</svg>

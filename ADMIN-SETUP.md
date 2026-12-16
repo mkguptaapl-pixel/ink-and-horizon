@@ -1,6 +1,6 @@
 # ORVANIA PUBLISHING — Supabase Admin Setup
 
-The repository now contains a basic admin portal at `/admin.html`. It supports Supabase email/password sign-in and admin-only create, read, update and delete for books and authors.
+The repository now contains a basic admin portal at `/login.html`. It supports Supabase email/password sign-in and admin-only create, read, update and delete for books and authors.
 
 ## Important security model
 - The browser uses only the Supabase project URL and anon/publishable key. These are public project identifiers, not passwords.
@@ -24,7 +24,7 @@ The repository now contains a basic admin portal at `/admin.html`. It supports S
    - `https://YOUR-PROJECT.supabase.co` with your Project URL
    - `YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY` with the anon/publishable key
    Save the commit.
-8. Open `https://mkguptaapl-pixel.github.io/ink-and-horizon/admin.html`, sign in with the admin email/password, and test adding a draft book and author.
+8. Open `https://orvaniaglobal.com/login.html`, sign in with the admin email/password, and test adding a draft book and author.
 
 ## What the current portal does
 - Admin login/logout via Supabase Auth.
