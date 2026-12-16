@@ -23,7 +23,7 @@ end $$;
 -- Author A can create own project, but cannot assign another author's identity.
 insert into public.manuscript_projects(id,author_id,title)
 values ('30000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','A new project');
-do $
+do $$
 begin
   begin
     insert into public.manuscript_projects(author_id,title)
