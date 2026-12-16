@@ -261,3 +261,14 @@ The corrected test configuration is now producing meaningful tests against check
 - PR #49 public catalogue + local test server: run [#49746812373](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49746812373) passed, **20 Playwright tests**.
 
 These are exact-head repository/ephemeral test results. They do not prove live production website behavior or hosted Supabase Auth/JWT/RLS/Storage behavior. PR #41–46 enquiry-chain exact-head local-server runs are still pending/in progress at the time of this note; PR #48 inherits the corrected local test setup from its updated PR #46 base and needs its own exact-head run after the base change.
+
+
+### Branch synchronization and exact-head CI update — 16 December 2026
+
+- PR #41 branch was synchronized with its latest Phase 2 migration-chain base; exact-head run [#49757982030](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49757982030) completed successfully. Migration-order checks, synthetic PostgreSQL migration/RLS tests, Deno enquiry validation and local Playwright suite passed.
+- PR #42 branch was synchronized with PR #41; exact-head run [#49758077251](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49758077251) completed successfully, including the synthetic migration/RLS suite and local Playwright suite.
+- PR #44 branch was synchronized with its security base; exact-head run [#49758133174](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49758133174) completed successfully, including Deno, synthetic PostgreSQL migration/RLS and Playwright checks.
+- PR #41, #42 and #44 were returned to Draft after CI. No PR was merged.
+- The three CI runs are repository/synthetic tests only. They do not prove hosted Supabase Auth/JWT/RLS/Storage, client-IP provenance, production website behavior, or manuscript upload safety.
+- The hosted disposable-project prerequisites remain unconfirmed: separate disposable Supabase project, four synthetic Auth identities, protected GitHub Environment secrets and a seeded existing legacy Storage object. The production Supabase project was not used.
+- No production migrations, data changes, Storage bucket creation, website deployment or production secret changes were performed.
