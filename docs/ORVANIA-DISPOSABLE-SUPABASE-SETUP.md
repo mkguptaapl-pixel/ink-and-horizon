@@ -77,6 +77,11 @@ The live harness now requires four independent synthetic identities: Author A, A
 - Editor cannot enumerate or provision author-account mappings; Admin can view all synthetic mappings.
 - Editor retains catalogue UPDATE but cannot DELETE temporary Authors/Books rows, even when using the authenticated PostgREST API.
 - Admin can DELETE only the temporary QA rows created by this run; the harness attempts cleanup in a `finally` block.
-- Author A/B isolation and anonymous legacy Storage restrictions remain covered.
+- Author A/B isolation for private draft books and manuscript projects, including guessed cross-owner book IDs, plus anonymous legacy Storage restrictions are covered.
 
 Never use a real staff or author account for these tests. The workflow still has not been run against a hosted disposable project.
+
+
+### Private catalogue row isolation check — 16 December 2026
+
+The live integration harness now creates two temporary private draft book rows through the synthetic Admin account, one for each author profile. It verifies through separate authenticated PostgREST sessions that Author A sees only Author A's draft, Author B sees only Author B's draft, and a guessed Author B book UUID returns no row to Author A. The harness deletes both temporary rows in a `finally` block. This is CI-checked test code only; hosted verification still requires the disposable project and protected Environment.
