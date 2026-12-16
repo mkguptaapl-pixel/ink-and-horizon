@@ -34,7 +34,7 @@ function isIpLiteral(value: string): boolean {
   }
   const octets = value.split(".");
   return octets.length === 4 && octets.every((octet) =>
-    /^\\d{1,3}$/.test(octet) && Number(octet) >= 0 && Number(octet) <= 255
+    /^\d{1,3}$/.test(octet) && Number(octet) >= 0 && Number(octet) <= 255
   );
 }
 
