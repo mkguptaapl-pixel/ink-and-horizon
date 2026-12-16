@@ -45,7 +45,35 @@ async function supabasePost(path: string, body: unknown) {
   return result;
 }
 
-async function readBodyLimited(request: Request, limit: number): Promise<string> {\n  const reader = request.body?.getReader();\n  if (!reader) return "";\n  const chunks: Uint8Array[] = [];\n  let total = 0;\n  while (true) {\n    const { done, value } = await reader.read();\n    if (done) break;\n    total += value.byteLength;\n    if (total > limit) {\n      await reader.cancel();\n      throw new RangeError("request body too large");\n    }\n    chunks.push(value);\n  }\n  const bytes = new Uint8Array(total);\n  let offset = 0;\n  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }\n  return new TextDecoder().decode(bytes);\n}\n\nDeno.serve(async (request) => {
+async function readBodyLimited(request: Request, limit: number): Promise<string> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > limit) {
+        await reader.cancel();
+        throw new RangeError("request body too large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+Deno.serve(async (request) => {
   const origin = request.headers.get("origin") ?? "";
   if (!origin || !origins.has(origin)) return response(403, { error: "origin_not_allowed" });
 
@@ -57,20 +85,20 @@ async function readBodyLimited(request: Request, limit: number): Promise<string>
   }
 
   const contentType = request.headers.get("content-type") ?? "";
-  if (!contentType.toLowerCase().includes("application/json")) {
+  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
     return response(415, { error: "unsupported_media_type" }, origin);
   }
-  const declaredLength = Number(request.headers.get("content-length") ?? "0");
-  if (declaredLength > 8192) return response(413, { error: "payload_too_large" }, origin);
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) {
+    return response(413, { error: "payload_too_large" }, origin);
+  }
 
   let body: unknown;
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > 8192) {
-      return response(413, { error: "payload_too_large" }, origin);
-    }
+    const raw = await readBodyLimited(request, 8192);
     body = JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    if (error instanceof RangeError) return response(413, { error: "payload_too_large" }, origin);
     return response(400, { error: "invalid_json" }, origin);
   }
 
