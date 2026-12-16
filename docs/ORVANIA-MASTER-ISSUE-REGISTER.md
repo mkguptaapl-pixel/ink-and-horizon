@@ -111,10 +111,17 @@ This register separates observed source/repository facts from unverified hosted 
 - Static review found that the two new restrictive Admin-only DELETE policies in `supabase-schema.sql` lacked `DROP POLICY IF EXISTS` guards, unlike the surrounding policies. Re-running the documented baseline schema could therefore fail with a duplicate-policy error.
 - Added the missing guards for both Authors and Books in the Phase 2 canonical chain branch (PR #33) and the focused Admin-only DELETE branch (PR #38).
 - Updated both synthetic PostgreSQL fixtures to execute the complete baseline schema twice before applying the intentionally vulnerable legacy-policy setup. This tests repeatability without touching hosted Supabase.
-- PR #38's disposable PostgreSQL RLS job passed in run [#49722142510](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722142510), including the repeated baseline-schema application and Admin/Editor DELETE assertions. PR #33's run [#49722091714](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722091714) has also passed the migration fixture, migration-order contract, cross-row integrity and full synthetic migration-chain/RLS steps; its final Playwright step is still running. The schema idempotency correction is validated in PR #38's isolated job and in PR #33's completed migration-chain step; the full PR #33 workflow is not yet complete.
+- PR #38's disposable PostgreSQL RLS job passed in run [#49722142510](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722142510), including the repeated baseline-schema application and Admin/Editor DELETE assertions. PR #33's run [#49722091714](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722091714) has also passed the migration fixture, migration-order contract, cross-row integrity and full synthetic migration-chain/RLS steps; its final Playwright step is still running. The schema idempotency correction is validated in both isolated test scopes. PR #33 and PR #38 remain Draft and unmerged.
 
 
 ### Schema idempotency CI checkpoint — 16 December 2026
 
-- PR #38 exact branch head `85e833de928bb300572e67c711f618496bf9b464` passed its PostgreSQL RLS job in run [#49722142510](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722142510). This includes reapplying `supabase-schema.sql` and the Admin/Editor DELETE regression.
-- PR #33 exact head `37c93bc2b8967150d623b0f10f5428aea3ca572c` passed its migration filename/order checks, cross-row integrity test and full synthetic migration-chain/RLS step in run [#49722091714](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722091714). The final Playwright website test step was still running at this checkpoint.
+- PR #38 exact branch head `85e833de928bb300572e67c711f618496bf9b464` passed its latest PostgreSQL RLS job in run [#49722157109](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722157109). This includes reapplying `supabase-schema.sql` and the Admin/Editor DELETE regression.
+- PR #33 exact head `37c93bc2b8967150d623b0f10f5428aea3ca572c` passed its complete workflow [#49722091714](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722091714), including migration filename/order checks, cross-row integrity, full synthetic migration-chain/RLS, and Playwright website tests.
+
+
+### Final schema idempotency CI outcome — 16 December 2026
+
+- PR #33 run [#49722091714](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722091714): **success**, all 21 workflow steps completed successfully, including full synthetic migration-chain/RLS and Playwright.
+- PR #38 run [#49722157109](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722157109): **success**, disposable PostgreSQL RLS regression passed with the baseline schema applied twice.
+- These are automated synthetic CI results. No hosted Supabase project was used; no production migration or deployment occurred.
