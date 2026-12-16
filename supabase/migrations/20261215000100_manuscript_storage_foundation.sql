@@ -122,22 +122,9 @@ using (exists (
     and aa.account_status = 'active'
 ));
 
-drop policy if exists "Authors can add own manuscript versions" on public.manuscript_versions;
-create policy "Authors can add own manuscript versions"
-on public.manuscript_versions for insert to authenticated
-with check (
-  uploaded_by = (select auth.uid())
-  and storage_path like
-    (select auth.uid())::text || '/' || project_id::text || '/' || id::text || '/original.%'
-  and exists (
-    select 1
-    from public.manuscript_projects mp
-    join public.author_accounts aa on aa.author_id = mp.author_id
-    where mp.id = manuscript_versions.project_id
-      and aa.auth_user_id = (select auth.uid())
-      and aa.account_status = 'active'
-  )
-);
+-- No client INSERT policy or grant exists for manuscript_versions.
+-- Only a trusted quarantine/scan service may create immutable version records after
+-- validating the uploaded object. Browser clients must not manufacture metadata rows.
 
 -- Do not inherit broad default table privileges. Authors can edit descriptive project
 -- fields only; workflow status and version records are controlled by trusted services.
@@ -147,8 +134,8 @@ grant select on table public.manuscript_projects to authenticated;
 grant insert(author_id, title, language, genre, notes) on table public.manuscript_projects to authenticated;
 grant update(title, language, genre, notes) on table public.manuscript_projects to authenticated;
 grant select on table public.manuscript_versions to authenticated;
-grant insert(id, project_id, version_number, storage_path, original_filename, media_type, byte_size, uploaded_by)
-  on table public.manuscript_versions to authenticated;
+-- INSERT/UPDATE/DELETE remain unavailable to browser roles until a trusted
+-- quarantine-first backend creates and validates version records.
 
 -- Private bucket. ON CONFLICT DO NOTHING intentionally avoids silently changing
 -- an existing bucket's privacy/configuration; verify its settings before testing.
