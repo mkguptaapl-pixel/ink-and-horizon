@@ -81,12 +81,12 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
     `
   }));
   await page.goto('./');
-  const matching = page.locator('#bookGrid .book-card').filter({ has: page.locator('h3', { hasText: /^The Salt Pan Letters$/ }) });
+  const matching = page.locator('#bookGrid .book-card:has(h3:text-is("The Salt Pan Letters"))');
   await expect(matching).toHaveCount(1);
   await expect(matching.locator('.by')).toHaveText('Database Author');
-  const sameTitleBooks = page.locator('#bookGrid .book-card').filter({ has: page.locator('h3', { hasText: /^A New Published Title$/ }) });
+  const sameTitleBooks = page.locator('#bookGrid .book-card:has(h3:text-is("A New Published Title"))');
   await expect(sameTitleBooks).toHaveCount(2);
   await expect(sameTitleBooks.locator('.by')).toHaveText(['Another Author', 'Different Author']);
-  const duplicateAuthors = page.locator('.author-grid .author-card').filter({ has: page.locator('h3', { hasText: /^Duplicate Author$/ }) });
+  const duplicateAuthors = page.locator('.author-grid .author-card:has(h3:text-is("Duplicate Author"))');
   await expect(duplicateAuthors).toHaveCount(1);
  });
