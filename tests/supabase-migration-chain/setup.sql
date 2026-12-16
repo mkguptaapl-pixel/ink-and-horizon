@@ -65,7 +65,7 @@ using (true) with check (true);
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('orvania-manuscripts','orvania-manuscripts',true,52428800,array['text/plain']);
 grant usage on schema storage to anon, authenticated;
-grant select, insert on storage.objects to authenticated;
+grant select, insert on storage.objects to anon, authenticated;
 grant select on storage.buckets to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 

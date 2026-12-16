@@ -65,6 +65,21 @@ begin
 end $block$;
 reset role;
 
+-- Anonymous browser clients are also denied access to the legacy bucket.
+set role anon;
+do $block$
+begin
+  if (select count(*) from storage.objects where bucket_id='orvania-manuscripts') <> 0 then
+    raise exception 'Anonymous client can read a legacy manuscript object';
+  end if;
+  begin
+    insert into storage.objects(bucket_id,name) values
+    ('orvania-manuscripts','anonymous/forbidden/original.txt');
+    raise exception 'Anonymous client can upload to the legacy manuscript bucket';
+  exception when insufficient_privilege then null; end;
+end $block$;
+reset role;
+
 -- Author B cannot see A's records or upload under A's project path.
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
