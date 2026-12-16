@@ -80,30 +80,84 @@ Deno.test("gateway client-IP trust remains disabled unless explicitly confirmed"
 });
 
 
-Deno.test("handler applies the existing IP rate limit before returning for honeypot submissions", async () => {
-  const source = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
-  const ipLookup = source.indexOf("const clientIp = trustedClientIp(request.headers);");
-  const rateLimitRpc = source.indexOf("/rest/v1/rpc/consume_public_enquiry_rate_limit");
-  const rateLimitReject = source.indexOf('response(429, { error: "rate_limit_exceeded" }, origin)');
-  const honeypotReturn = source.indexOf("if (validation.value.website)");
-  const enquiryInsert = source.indexOf('supabasePost("/rest/v1/public_enquiries"');
 
-  assertEquals(ipLookup >= 0, true);
-  assertEquals(rateLimitRpc > ipLookup, true);
-  assertEquals(rateLimitReject > rateLimitRpc, true);
-  assertEquals(honeypotReturn > rateLimitReject, true);
-  assertEquals(enquiryInsert > honeypotReturn, true);
+import { createPublicEnquiryHandler } from "./handler.ts";
+
+const handlerConfig = {
+  allowedOrigins: "https://orvaniaglobal.com",
+  supabaseUrl: "https://example.supabase.co",
+  serviceKey: "test-service-role-key",
+  hmacSecret: "test-hmac-secret",
+  clientIpTrustConfirmed: true,
+};
+
+function makeRequest(payload: Record<string, unknown>) {
+  return new Request("https://example.supabase.co/functions/v1/public-enquiry", {
+    method: "POST",
+    headers: {
+      origin: "https://orvaniaglobal.com",
+      "content-type": "application/json",
+      "cf-connecting-ip": "203.0.113.10",
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+Deno.test("honeypot consumes per-IP quota, returns generic acceptance, and never inserts", async () => {
+  let attempts = 0;
+  let inserts = 0;
+  const handler = createPublicEnquiryHandler(handlerConfig, async (input) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/consume_public_enquiry_rate_limit")) {
+      attempts += 1;
+      return Response.json(attempts <= 5);
+    }
+    if (url.pathname.endsWith("/public_enquiries")) {
+      inserts += 1;
+      return new Response(null, { status: 201 });
+    }
+    throw new Error("Unexpected mocked endpoint");
+  });
+
+  const statuses: number[] = [];
+  for (let i = 0; i < 6; i += 1) {
+    const response = await handler(makeRequest({ ...valid, website: "bot trap" }));
+    statuses.push(response.status);
+    if (i < 5) assertEquals(await response.json(), { accepted: true });
+  }
+
+  assertEquals(statuses, [202, 202, 202, 202, 202, 429]);
+  assertEquals(attempts, 6);
+  assertEquals(inserts, 0);
 });
 
-Deno.test("honeypot submissions share fail-closed rate-limit error handling", async () => {
-  const source = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
-  const rateLimitRpc = source.indexOf("/rest/v1/rpc/consume_public_enquiry_rate_limit");
-  const honeypotReturn = source.indexOf("if (validation.value.website)");
-  const catchBlock = source.indexOf("} catch {", honeypotReturn);
-  const unavailableResponse = source.indexOf('response(503, { error: "submission_temporarily_unavailable" }, origin)', catchBlock);
+Deno.test("rate-limit RPC failure fails closed for honeypot requests", async () => {
+  let inserts = 0;
+  const handler = createPublicEnquiryHandler(handlerConfig, async () => {
+    return new Response("unavailable", { status: 503 });
+  });
 
-  assertEquals(rateLimitRpc >= 0, true);
-  assertEquals(honeypotReturn > rateLimitRpc, true);
-  assertEquals(catchBlock > honeypotReturn, true);
-  assertEquals(unavailableResponse > catchBlock, true);
+  const response = await handler(makeRequest({ ...valid, website: "bot trap" }));
+  assertEquals(response.status, 503);
+  assertEquals(await response.json(), { error: "submission_temporarily_unavailable" });
+  assertEquals(inserts, 0);
+});
+
+Deno.test("normal valid enquiry retains its rate-limit then insert flow", async () => {
+  const calls: string[] = [];
+  const handler = createPublicEnquiryHandler(handlerConfig, async (input) => {
+    const url = new URL(String(input));
+    calls.push(url.pathname);
+    if (url.pathname.endsWith("/consume_public_enquiry_rate_limit")) return Response.json(true);
+    if (url.pathname.endsWith("/public_enquiries")) return new Response(null, { status: 201 });
+    throw new Error("Unexpected mocked endpoint");
+  });
+
+  const response = await handler(makeRequest(valid));
+  assertEquals(response.status, 202);
+  assertEquals(await response.json(), { accepted: true });
+  assertEquals(calls, [
+    "/rest/v1/rpc/consume_public_enquiry_rate_limit",
+    "/rest/v1/public_enquiries",
+  ]);
 });
