@@ -7,9 +7,9 @@ This harness exercises real Supabase Auth, PostgREST RLS, and Storage API behavi
 - Run only against a newly created, disposable, non-production Supabase project.
 - Never use the ORVANIA production project.
 - The script rejects the known production project reference and requires `ORVANIA_DISPOSABLE_SUPABASE=true`.
-- Use only a Supabase publishable key (`sb_publishable_...`) or legacy anon JWT whose decoded role is exactly `anon`, plus two dedicated synthetic author accounts. The harness rejects `sb_secret_...` keys and JWTs with any role other than `anon` before making network requests. Never use a service-role key.
+- Use only a Supabase publishable key (`sb_publishable_...`) or legacy anon JWT whose decoded role is exactly `anon`, plus four separate synthetic Auth accounts: Author A, Author B, Editor and Admin. The harness rejects `sb_secret_...` keys and JWTs with any role other than `anon` before making network requests. Never use a service-role key.
 - Do not put credentials in Git, source files, issue comments, or logs. Supply them through the local shell environment or a private CI secret store.
-- The project must contain the baseline `supabase-schema.sql` plus only the separately reviewed and owner-approved disposable migration subset, and two distinct active `author_accounts` mappings to two distinct author profiles. Do not apply `20261216000100_quarantine_first_metadata_draft.sql` or its dependent `20261216000200_manuscript_cross_row_integrity_draft.sql`; both are explicitly excluded from hosted runs.
+- The project must contain the baseline `supabase-schema.sql` plus only the separately reviewed and owner-approved disposable migration subset, four separate synthetic Auth users (Author A, Author B, Editor, Admin), and two distinct active `author_accounts` mappings to two distinct author profiles. Do not apply `20261216000100_quarantine_first_metadata_draft.sql` or its dependent `20261216000200_manuscript_cross_row_integrity_draft.sql`; both are explicitly excluded from hosted runs.
 - The operator must independently confirm the exact `ORVANIA_LEGACY_OBJECT_PATH` exists before the run (for example, by checking the disposable project's Storage dashboard or trusted SQL). The anon-key harness cannot independently prove object existence when RLS hides the object; therefore a denied download alone is not proof that the seeded object existed.
 - Apply migrations manually only in the disposable project, after review. The script does not apply migrations, create Auth users, seed mappings, or change Storage policies.
 - The script creates one manuscript project under Author A and intentionally retains it for audit. It does not delete project data.
@@ -23,6 +23,8 @@ Required:
 - `SUPABASE_ANON_KEY`
 - `AUTHOR_A_EMAIL`, `AUTHOR_A_PASSWORD`
 - `AUTHOR_B_EMAIL`, `AUTHOR_B_PASSWORD`
+- `EDITOR_EMAIL`, `EDITOR_PASSWORD`
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD`
 
 Required:
 - `ORVANIA_LEGACY_OBJECT_PATH`: a known object path pre-seeded by trusted SQL in the disposable legacy bucket. A known existing object is required so a missing-object response cannot be mistaken for an access-denial success.
@@ -43,12 +45,13 @@ $env:ORVANIA_LEGACY_OBJECT_PATH = "test-fixtures/legacy-existing-object.txt"
 npm run test:supabase-live
 ```
 
-Use real, provisioned test accounts instead of the example.invalid placeholders. Do not share passwords in chat.
+Use four real, provisioned synthetic test accounts instead of the example.invalid placeholders. Do not share passwords in chat.
 
 ## Coverage
 
-- Both Auth accounts sign in independently.
-- Each account can read only its own active author mapping.
+- All four Auth accounts sign in independently and resolve to four distinct Auth user IDs.
+- Author A and Author B each have a distinct active author mapping; each can read only its own mapping.
+- Editor has the `editor` staff grant and Admin has the `admin` staff grant.
 - An author cannot change their own `author_id` mapping or set their own `account_status` to `suspended`; the mapping is re-read to confirm both values remain unchanged.
 - Author A can create and read its own manuscript project.
 - Author B and anonymous clients cannot read Author A's project.
