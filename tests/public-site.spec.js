@@ -22,6 +22,22 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
+ test('all public pages have working local navigation targets', async ({ page, baseURL }) => {
+  const pages = ['index.html','publishing-services.html','about.html','pricing.html','privacy-policy.html','terms-of-use.html','publishing-agreement.html','404.html'];
+  const checked = new Set();
+  for (const sourcePage of pages) {
+   await page.goto(sourcePage);
+   const hrefs = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')).filter(h => h && !h.startsWith('#') && !h.startsWith('mailto:') && !h.startsWith('tel:') && !h.startsWith('http') && !h.startsWith('javascript:')));
+   for (const href of hrefs) {
+    const target = new URL(href, new URL(sourcePage, baseURL));
+    const pathname = target.pathname;
+    if (checked.has(pathname)) continue;
+    checked.add(pathname);
+    const response = await page.request.get(target.toString());
+    expect(response.ok(), sourcePage + ' contains broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
+   }
+  }
+ });
  test('publishing services page loads', async ({ page }) => {
   const response = await page.goto('publishing-services.html');
   expect(response, 'Publishing services navigation returned no HTTP response').toBeTruthy();
