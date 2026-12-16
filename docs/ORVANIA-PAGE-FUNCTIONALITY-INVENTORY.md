@@ -79,7 +79,7 @@ The checked-in `supabase-schema.sql` defines:
 
 ## 7. Current automated test evidence
 
-PR #47 exact head `94eca84e0089f6085a7f8df4d3c664840ca96454` completed GitHub Actions run #49719230163 with **26/26 Playwright tests passing** across Chromium desktop and mobile.
+PR #47 latest reviewed head `9a85774259fb84d35cecf588141f79a341c048a9` completed GitHub Actions run #49721038134 with **26/26 Playwright tests passing** across Chromium desktop and mobile. Tests use mocked Supabase data; they do not verify hosted Auth or RLS. The login test verifies the form hides after sign-in and reappears after logout; Chromium autofill can restore a previously entered email, so empty-field assertions are not used as a browser-level acceptance test.
 
 Covered source tests include:
 - Admin vs Editor UI visibility in mocked data.
@@ -119,3 +119,8 @@ This inventory does not claim that the live website was comprehensively crawled 
 ## Mandatory Supabase private-data review
 
 Before adding or changing any Supabase-backed feature, enumerate every table, view, RPC/function and Storage bucket touched by the feature. For each object, document whether it contains private author, order, payment, manuscript, identity, contact or royalty data; confirm RLS is enabled on private tables; review grants and policies; and run role-based allow/deny tests including cross-author ID substitution. Never put the `service_role` key in frontend code or client bundles. Any privileged server-side credential must remain in a protected server environment. A UI-only permission check does not count as authorization evidence. Use synthetic data in a disposable hosted project, and do not mark the issue closed based only on mocks or local SQL.
+
+
+## Latest Admin UI regression evidence — 16 December 2026
+
+PR #47 remains Draft/open at head `9a85774259fb84d35cecf588141f79a341c048a9`. Exact-head workflow run [#49721038134](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49721038134) passed **26/26** Playwright tests across Chromium desktop and mobile. Coverage includes mocked Admin/Editor UI visibility, Books and Authors CRUD, one-confirmation Delete behaviour, login panel transitions and read-only public page checks. This is repository CI evidence only; no hosted Supabase or production verification is implied.
