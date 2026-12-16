@@ -125,3 +125,13 @@ This register separates observed source/repository facts from unverified hosted 
 - PR #33 run [#49722091714](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722091714): **success**, all 21 workflow steps completed successfully, including full synthetic migration-chain/RLS and Playwright.
 - PR #38 run [#49722157109](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722157109): **success**, disposable PostgreSQL RLS regression passed with the baseline schema applied twice.
 - These are automated synthetic CI results. No hosted Supabase project was used; no production migration or deployment occurred.
+
+
+### Expanded disposable live RLS harness — 16 December 2026
+
+- PR #33 now extends the manually gated live harness to four separate synthetic identities: Author A, Author B, Editor and Admin.
+- New live checks cover Editor's inability to enumerate/provision `author_accounts`, Editor catalogue UPDATE allowed but DELETE denied for Authors/Books, Admin mapping visibility and Admin-only deletion of temporary QA rows. Cleanup is attempted in a `finally` block.
+- The protected GitHub Environment now requires eleven secrets: disposable project URL, publishable/anon key, four synthetic identities' email/password pairs, and the exact pre-seeded legacy object path. No service-role or secret key is accepted.
+- The setup and release-gate documents now require independent confirmation that the legacy object exists before interpreting a 404 as an access denial.
+- Earlier intermediate CI attempts failed because the safety-gate fixture had not yet been updated with the new Editor/Admin environment variables. The fixture and workflow-contract expected-secret list have since been updated. Latest exact-head run [#49722615757](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722615757) is running; do not mark the expanded harness validated until it completes.
+- Hosted testing remains blocked: no disposable Supabase project, test identities, or protected GitHub Environment secrets are confirmed as created. Production project `oorbdbpjfzypqhvjimfy` is excluded from all test paths.
