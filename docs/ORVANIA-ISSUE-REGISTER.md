@@ -151,3 +151,10 @@ A fresh read-only audit compared each available open PR head SHA with GitHub com
 - <strong>Release boundary unchanged:</strong> exact-head CI does not prove hosted Supabase Auth/JWT/RLS/Storage behavior, Edge Function gateway IP-header provenance, staging/live website parity, or end-to-end manuscript quarantine/scanning/promotion. No hosted project credentials were available. Keep public enquiry intake disabled until the exact deployed route's client-IP trust is proven; keep manuscript upload disabled until the full quarantine lifecycle is implemented and tested. No merge, production migration, or deployment was performed.
 
 Audit note: earlier workflow/run identifiers in the tables above may refer to prior attempts or PR heads. Use the exact commit SHA and run linked in the individual PR for current evidence.
+
+
+## Client-IP provenance runbook — PR #44
+
+- PR #44 adds `docs/qa/DISPOSABLE-SUPABASE-IP-PROVENANCE-VERIFICATION.md`, a documentation-only operator runbook stacked on PR #43. It separates direct Supabase project URL, Supabase custom API domain, and externally proxied website ingress; defines baseline, forged candidate, forged XFF, duplicate, malformed, IPv6 and repeatability cases; requires independently established egress-IP ground truth, boolean-only probe responses, no raw IP/header logging, and explicit cleanup.
+- Exact head `4b6c8933dabe3490f2d220dc9dda62799231d160`; workflow run #49711468897 completed successfully. Deno validation, disposable workflow safety contracts, migration fixture/order checks, PostgreSQL cross-row and full migration-chain/RLS tests, and Playwright website tests passed. The explanatory deferred-validation step was skipped by design; the actual full migration-chain/RLS step passed.
+- Scope limit: PR #44 does not deploy the echo-only probe, provision a disposable project, test any real ingress route, configure Cloudflare, or establish client-IP trust. No formal independent review was present at audit time. Keep `CLIENT_IP_HEADER_TRUST_CONFIRMED` unset and the enquiry intake disconnected until the exact deployed route passes the runbook with reviewed evidence.
