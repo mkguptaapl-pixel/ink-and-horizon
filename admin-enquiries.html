@@ -96,7 +96,11 @@ async function loadEnquiries(){
  const {data,error}=await client.from('public_enquiries')
   .select('id,created_at,author_name,author_email,book_title,publishing_type,message,status')
   .order('created_at',{ascending:false}).limit(500);
- if(error){notice('inboxMessage','Unable to load enquiries. Confirm the Admin inbox migration is applied in the connected Supabase project.','error');$('enquiryRows').append(cell('No enquiry data available.'));return;}
+ if(error){
+  notice('inboxMessage','Unable to load enquiries. Confirm the Admin inbox migration is applied in the connected Supabase project.','error');
+  const row=document.createElement('tr'),message=cell('No enquiry data available.');
+  message.colSpan=6;row.append(message);$('enquiryRows').append(row);return;
+ }
  allRows=data||[];renderRows();
 }
 function renderRows(){

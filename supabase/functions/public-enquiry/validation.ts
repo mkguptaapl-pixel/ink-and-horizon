@@ -16,6 +16,39 @@ export type EnquiryInput = {
   website?: string;
 };
 
+/**
+ * Extract a candidate address from the Cloudflare header. This header is not
+ * a universal Supabase Edge Function trust contract: only enable it after a
+ * disposable probe confirms gateway overwrite behaviour on the exact route.
+ * Never fall back to caller-controlled X-Forwarded-For.
+ */
+function isIpLiteral(value: string): boolean {
+  if (value.includes(":")) {
+    try {
+      new URL(`http://[${value}]/`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const octets = value.split(".");
+  return octets.length === 4 && octets.every((octet) =>
+    /^\d{1,3}$/.test(octet) && Number(octet) >= 0 && Number(octet) <= 255
+  );
+}
+
+export function isClientIpTrustEnabled(value: string | null): boolean {
+  return value === "true";
+}
+
+export function trustedClientIp(headers: Headers): string | null {
+  const candidate = (headers.get("cf-connecting-ip") ?? "").trim();
+  if (!candidate || candidate.length > 64 || candidate.includes(",") || !isIpLiteral(candidate)) {
+    return null;
+  }
+  return candidate;
+}
+
 export function validateEnquiry(value: unknown):
   | { ok: true; value: EnquiryInput }
   | { ok: false; reason: string } {
