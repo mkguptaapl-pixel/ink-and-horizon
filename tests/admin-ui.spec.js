@@ -86,4 +86,48 @@ test.describe('ORVANIA Admin UI - isolated mock data only', () => {
     await expect(page.locator('#loginPanel')).toBeVisible();
     await expect(page.locator('#loginMessage')).toContainText('not authorised');
   });
+
+  test('Admin can create a book and it appears in the catalogue', async ({ page }) => {
+    await openMockAdmin(page, 'admin');
+    await expect(page.locator('#appPanel')).toBeVisible();
+    await page.locator('#bookTitle').fill('New QA Test Book');
+    await page.locator('#bookGenre').fill('Non-fiction');
+    await page.locator('#saveBtn').click();
+    await expect(page.locator('#formMessage')).toContainText('Saved successfully.');
+    await expect(page.locator('#records')).toContainText('New QA Test Book');
+    await expect(page.locator('#records')).toContainText('Non-fiction');
+  });
+
+  test('Admin can create, update and delete an author using isolated mock data', async ({ page }) => {
+    let confirmations = 0;
+    page.on('dialog', async dialog => {
+      confirmations += 1;
+      await dialog.accept();
+    });
+    await openMockAdmin(page, 'admin');
+    await expect(page.locator('#appPanel')).toBeVisible();
+
+    await page.locator('[data-tab="authors"]').click();
+    await expect(page.locator('#authorName')).toBeVisible();
+    await page.locator('#authorName').fill('New QA Test Author');
+    await page.locator('#authorBio').fill('Created by automated test');
+    await page.locator('#authorVisible').selectOption('true');
+    await page.locator('#saveBtn').click();
+    await expect(page.locator('#formMessage')).toContainText('Saved successfully.');
+    await expect(page.locator('#records')).toContainText('New QA Test Author');
+
+    const newAuthor = page.locator('.item').filter({ hasText: 'New QA Test Author' });
+    await newAuthor.locator('[data-edit-index]').click();
+    await page.locator('#authorName').fill('Updated QA Test Author');
+    await page.locator('#authorBio').fill('Updated biography');
+    await page.locator('#saveBtn').click();
+    await expect(page.locator('#formMessage')).toContainText('Saved successfully.');
+    await expect(page.locator('#records')).toContainText('Updated QA Test Author');
+
+    const updatedAuthor = page.locator('.item').filter({ hasText: 'Updated QA Test Author' });
+    await updatedAuthor.locator('[data-delete-index]').click();
+    await expect(page.locator('#records')).not.toContainText('Updated QA Test Author');
+    expect(confirmations).toBe(1);
+  });
+
 });
