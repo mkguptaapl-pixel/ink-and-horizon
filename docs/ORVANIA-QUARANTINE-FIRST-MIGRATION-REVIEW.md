@@ -3,7 +3,7 @@
 **Status: draft for independent review only. Never apply this migration to production.**
 
 ## Files
-- Migration draft: `supabase/migrations/20261216_quarantine_first_metadata_draft.sql`
+- Migration draft: `supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql`
 - Related ADR: `docs/ADR-001-MANUSCRIPT-PROCESSING-RUNTIME.md`
 - Control-plane contract: `docs/ORVANIA-MANUSCRIPT-CONTROL-PLANE-SECURITY-CONTRACT.md`
 

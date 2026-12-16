@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,6 +48,8 @@ jobs:
         run: node scripts/test-supabase-live-safety-gates.mjs
       - name: Check Supabase migration fixture contracts
         run: npm run test:migration-fixture
+      - name: Check Supabase migration filename and dependency order
+        run: npm run test:migration-order
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -67,10 +70,10 @@ jobs:
           PGPASSWORD: postgres
         run: createdb orvania_chain_test
       - name: Explain deferred migration-chain validation
-        if: ${{ hashFiles('supabase/migrations/20261215_manuscript_storage_foundation.sql') == '' }}
-        run: echo "Full manuscript migration-chain validation is deferred until the downstream foundation migration is present (PR #28)."
+        if: ${{ hashFiles('supabase/migrations/20261215000100_manuscript_storage_foundation.sql') == '' }}
+        run: echo "Full manuscript migration-chain validation is deferred until the downstream foundation migration is present."
       - name: Test full Supabase migration chain and RLS isolation
-        if: ${{ hashFiles('supabase/migrations/20261215_manuscript_storage_foundation.sql') != '' }}
+        if: ${{ hashFiles('supabase/migrations/20261215000100_manuscript_storage_foundation.sql') != '' }}
         env:
           PGHOST: 127.0.0.1
           PGPORT: 5432

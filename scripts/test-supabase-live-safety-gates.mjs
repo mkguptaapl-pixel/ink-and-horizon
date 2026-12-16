@@ -10,6 +10,10 @@ const common = {
   AUTHOR_A_PASSWORD: 'not-a-real-password',
   AUTHOR_B_EMAIL: 'author-b@example.invalid',
   AUTHOR_B_PASSWORD: 'not-a-real-password',
+  EDITOR_EMAIL: 'editor@example.invalid',
+  EDITOR_PASSWORD: 'not-a-real-password',
+  ADMIN_EMAIL: 'admin@example.invalid',
+  ADMIN_PASSWORD: 'not-a-real-password',
   ORVANIA_LEGACY_OBJECT_PATH: 'fixtures/legacy-object.txt',
 };
 

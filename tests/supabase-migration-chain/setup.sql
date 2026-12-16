@@ -71,6 +71,24 @@ grant usage on schema public to anon, authenticated;
 
 \ir ../../supabase-schema.sql
 
+-- The baseline schema is an operator-facing setup script. Re-running it must not
+-- fail on already-created policies or remove existing synthetic data.
+\ir ../../supabase-schema.sql
+
+-- Recreate the vulnerable pre-migration Editor-inclusive DELETE policies.
+-- The next migration must close this path, including against later broad policies.
+drop policy if exists "Only Admin may delete authors" on public.authors;
+drop policy if exists "Only Admin may delete books" on public.books;
+drop policy if exists "Admins can delete authors" on public.authors;
+create policy "Admins can delete authors"
+on public.authors for delete to authenticated
+using (public.is_orvania_admin());
+drop policy if exists "Admins can delete books" on public.books;
+create policy "Admins can delete books"
+on public.books for delete to authenticated
+using (public.is_orvania_admin());
+
+
 insert into auth.users(id,email) values
 ('00000000-0000-4000-8000-000000000001','author-a@example.test'),
 ('00000000-0000-4000-8000-000000000002','author-b@example.test'),
@@ -89,19 +107,47 @@ insert into public.authors(id,name,is_public) values
 
 insert into public.books(id,title,author_id,status) values
 ('21000000-0000-4000-8000-000000000001','Author A private title','20000000-0000-4000-8000-000000000001','draft'),
-('21000000-0000-4000-8000-000000000002','Author B private title','20000000-0000-4000-8000-000000000002','draft');
+('21000000-0000-4000-8000-000000000002','Author B private title','20000000-0000-4000-8000-000000000002','draft'),
+('21000000-0000-4000-8000-000000000003','Delete guard test book','20000000-0000-4000-8000-000000000003','draft');
 
-\ir ../../supabase/migrations/20261215_author_accounts_foundation.sql
+\ir ../../supabase/migrations/20261215000000_author_accounts_foundation.sql
 
 insert into public.author_accounts(id,auth_user_id,author_id,account_status) values
 ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','active'),
 ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','active'),
 ('10000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000003','suspended');
 
-\ir ../../supabase/migrations/20261215_manuscript_storage_foundation.sql
-\ir ../../supabase/migrations/20261216_quarantine_first_metadata_draft.sql
-\ir ../../supabase/migrations/20261216_manuscript_cross_row_integrity_draft.sql
-\ir ../../supabase/migrations/20261216_disable_legacy_manuscript_client_storage.sql
+\ir ../../supabase/migrations/20261215000100_manuscript_storage_foundation.sql
+
+-- The foundation migration must already close legacy browser access atomically.
+do $orvania_lock_check$
+begin
+  if (select public from storage.buckets where id = 'orvania-manuscripts') then
+    raise exception 'Legacy manuscript bucket must be private immediately after foundation migration';
+  end if;
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'ORVANIA block legacy manuscript client access'
+      and permissive = 'RESTRICTIVE'
+      and roles @> array['anon','authenticated']::name[]
+  ) then
+    raise exception 'Restrictive legacy manuscript Storage lockdown must exist immediately after foundation migration';
+  end if;
+end;
+$orvania_lock_check$;
+\ir ../../supabase/migrations/20261216000000_disable_legacy_manuscript_client_storage.sql
+\ir ../../supabase/migrations/20261216000100_quarantine_first_metadata_draft.sql
+\ir ../../supabase/migrations/20261216000200_manuscript_cross_row_integrity_draft.sql
+
+\ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
+
+-- Simulate unexpected broad permissive policies after the security migration.
+create policy "Fixture broad author delete"
+on public.authors for delete to authenticated using (true);
+create policy "Fixture broad book delete"
+on public.books for delete to authenticated using (true);
 
 insert into public.manuscript_projects(id,author_id,title) values
 ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','A existing project'),

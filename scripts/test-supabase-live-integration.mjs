@@ -11,6 +11,10 @@ const required = [
   'AUTHOR_A_PASSWORD',
   'AUTHOR_B_EMAIL',
   'AUTHOR_B_PASSWORD',
+  'EDITOR_EMAIL',
+  'EDITOR_PASSWORD',
+  'ADMIN_EMAIL',
+  'ADMIN_PASSWORD',
   'ORVANIA_LEGACY_OBJECT_PATH',
 ];
 for (const name of required) {
@@ -46,8 +50,9 @@ const projectRef = url.hostname.split('.')[0];
 if (!url.hostname.endsWith('.supabase.co') || projectRef === 'oorbdbpjfzypqhvjimfy') {
   throw new Error('Refusing non-disposable or unrecognized Supabase project URL.');
 }
-assert.notEqual(process.env.AUTHOR_A_EMAIL.toLowerCase(), process.env.AUTHOR_B_EMAIL.toLowerCase(),
-  'Author A and B must be separate test accounts.');
+const identityEmails = [process.env.AUTHOR_A_EMAIL, process.env.AUTHOR_B_EMAIL, process.env.EDITOR_EMAIL, process.env.ADMIN_EMAIL]
+  .map((email) => email.toLowerCase());
+assert.equal(new Set(identityEmails).size, 4, 'Author A, Author B, Editor and Admin must be separate test accounts.');
 
 const anon = createClient(url.origin, process.env.SUPABASE_ANON_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -58,12 +63,33 @@ const authorA = createClient(url.origin, process.env.SUPABASE_ANON_KEY, {
 const authorB = createClient(url.origin, process.env.SUPABASE_ANON_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+const editor = createClient(url.origin, process.env.SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+const admin = createClient(url.origin, process.env.SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 async function signIn(client, email, password, label) {
   const { data, error } = await client.auth.signInWithPassword({ email, password });
   assert.ifError(error, label + ' sign-in failed');
   assert.ok(data.user?.id, label + ' did not return an authenticated user');
   return data.user.id;
+}
+async function assertStaffRole(client, userId, expectedRole) {
+  const { data, error } = await client.from('admin_users')
+    .select('role').eq('user_id', userId).single();
+  assert.ifError(error, expectedRole + ' staff grant lookup failed');
+  assert.equal(data.role, expectedRole, 'Staff identity has the wrong role');
+}
+function assertRlsDeleteDenied(result, label) {
+  if (result.error) {
+    const status = Number(result.error.status ?? result.error.statusCode);
+    assert.ok(result.error.code === '42501' || [401, 403].includes(status),
+      label + ' returned an unexpected error instead of an RLS denial');
+    return;
+  }
+  assert.deepEqual(result.data, [], label + ' unexpectedly deleted a protected row');
 }
 async function activeAuthorId(client, userId, label) {
   const { data, error } = await client.from('author_accounts')
@@ -86,10 +112,74 @@ async function expectStorageUploadDenied(client, label) {
 
 const userA = await signIn(authorA, process.env.AUTHOR_A_EMAIL, process.env.AUTHOR_A_PASSWORD, 'Author A');
 const userB = await signIn(authorB, process.env.AUTHOR_B_EMAIL, process.env.AUTHOR_B_PASSWORD, 'Author B');
-assert.notEqual(userA, userB, 'Test accounts unexpectedly resolve to the same Auth user');
+const userEditor = await signIn(editor, process.env.EDITOR_EMAIL, process.env.EDITOR_PASSWORD, 'Editor');
+const userAdmin = await signIn(admin, process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD, 'Admin');
+assert.equal(new Set([userA, userB, userEditor, userAdmin]).size, 4,
+  'Author A, Author B, Editor and Admin must resolve to four separate Auth users.');
+await assertStaffRole(editor, userEditor, 'editor');
+await assertStaffRole(admin, userAdmin, 'admin');
 const authorIdA = await activeAuthorId(authorA, userA, 'Author A');
 const authorIdB = await activeAuthorId(authorB, userB, 'Author B');
 assert.notEqual(authorIdA, authorIdB, 'Test accounts must map to different author profiles');
+
+// Create private draft catalogue rows through Admin, then test real PostgREST
+// visibility for both authors (including guessed cross-owner row IDs).
+let privateBookAId;
+let privateBookBId;
+try {
+  const { data: privateBookA, error: privateBookAError } = await admin.from('books')
+    .insert({ title: 'ORVANIA PRIVATE A ' + randomUUID(), author_id: authorIdA, status: 'draft' })
+    .select('id').single();
+  assert.ifError(privateBookAError, 'Admin could not create Author A private test book');
+  privateBookAId = privateBookA.id;
+  const { data: privateBookB, error: privateBookBError } = await admin.from('books')
+    .insert({ title: 'ORVANIA PRIVATE B ' + randomUUID(), author_id: authorIdB, status: 'draft' })
+    .select('id').single();
+  assert.ifError(privateBookBError, 'Admin could not create Author B private test book');
+  privateBookBId = privateBookB.id;
+
+  const { data: booksSeenByA, error: booksSeenByAError } = await authorA.from('books')
+    .select('id').in('id', [privateBookAId, privateBookBId]);
+  assert.ifError(booksSeenByAError, 'Author A private book query failed');
+  assert.deepEqual(booksSeenByA.map((row) => row.id), [privateBookAId],
+    'Author A must see only Author A private book, not Author B book');
+
+  const { data: booksSeenByB, error: booksSeenByBError } = await authorB.from('books')
+    .select('id').in('id', [privateBookAId, privateBookBId]);
+  assert.ifError(booksSeenByBError, 'Author B private book query failed');
+  assert.deepEqual(booksSeenByB.map((row) => row.id), [privateBookBId],
+    'Author B must see only Author B private book, not Author A book');
+
+  const { data: guessedBookB, error: guessedBookBError } = await authorA.from('books')
+    .select('id').eq('id', privateBookBId).maybeSingle();
+  assert.ifError(guessedBookBError, 'Author A guessed-ID book query failed');
+  assert.equal(guessedBookB, null, 'Author A can access Author B private book by guessed ID');
+} finally {
+  if (privateBookAId) await admin.from('books').delete().eq('id', privateBookAId);
+  if (privateBookBId) await admin.from('books').delete().eq('id', privateBookBId);
+}
+
+// The Editor role must not enumerate or provision author mappings; Admin can manage them.
+const { data: editorMappings, error: editorMappingsError } = await editor.from('author_accounts')
+  .select('auth_user_id');
+assert.ifError(editorMappingsError, 'Editor mapping query failed unexpectedly');
+assert.deepEqual(editorMappings, [], 'Editor can enumerate private author mappings');
+const { data: adminMappings, error: adminMappingsError } = await admin.from('author_accounts')
+  .select('auth_user_id');
+assert.ifError(adminMappingsError, 'Admin mapping query failed');
+assert.ok(adminMappings.length >= 2, 'Admin cannot view all synthetic author mappings');
+const { error: editorProvisionError } = await editor.from('author_accounts').insert({
+  auth_user_id: userEditor,
+  author_id: authorIdA,
+  account_status: 'active',
+});
+assert.ok(editorProvisionError, 'Editor unexpectedly provisioned an author mapping');
+assert.ok(editorProvisionError.code === '42501' || [401, 403].includes(Number(editorProvisionError.status ?? editorProvisionError.statusCode)),
+  'Editor mapping insert failed for a reason other than an authorization denial');
+const { data: editorMappingAfter, error: editorMappingAfterError } = await admin.from('author_accounts')
+  .select('id').eq('auth_user_id', userEditor).maybeSingle();
+assert.ifError(editorMappingAfterError, 'Admin could not verify Editor mapping state');
+assert.equal(editorMappingAfter, null, 'Editor mapping was created despite the denial test');
 
 // An author must not be able to reassign their identity mapping to another
 // author profile or change their own account status. RLS should affect zero rows.
@@ -154,5 +244,58 @@ for (const [client, label] of [[authorA, 'Authenticated author'], [anon, 'Anonym
   assert.equal(data, null, label + ' download should not return an object');
 }
 
-console.log('Live disposable Supabase checks passed: Auth mapping, owner project access, cross-author isolation, anonymous isolation, cross-owner insert denial, and legacy Storage upload denial.');
+// Exercise Editor's intended catalogue update access while proving that DELETE remains Admin-only.
+let qaAuthorId;
+let qaBookId;
+try {
+  const { data: qaAuthor, error: qaAuthorError } = await admin.from('authors')
+    .insert({ name: 'ORVANIA QA DELETE ' + randomUUID(), bio: null, is_public: false })
+    .select('id').single();
+  assert.ifError(qaAuthorError, 'Admin could not create temporary QA author');
+  qaAuthorId = qaAuthor.id;
+  const { data: qaBook, error: qaBookError } = await admin.from('books')
+    .insert({ title: 'ORVANIA QA DELETE ' + randomUUID(), author_id: qaAuthorId, status: 'draft' })
+    .select('id').single();
+  assert.ifError(qaBookError, 'Admin could not create temporary QA book');
+  qaBookId = qaBook.id;
+
+  const { data: editorAuthorUpdate, error: editorAuthorUpdateError } = await editor.from('authors')
+    .update({ bio: 'Editor update allowed in disposable test' }).eq('id', qaAuthorId).select('id');
+  assert.ifError(editorAuthorUpdateError, 'Editor author UPDATE failed');
+  assert.deepEqual(editorAuthorUpdate, [{ id: qaAuthorId }], 'Editor author UPDATE was not applied');
+  const { data: editorBookUpdate, error: editorBookUpdateError } = await editor.from('books')
+    .update({ genre: 'Editor update allowed in disposable test' }).eq('id', qaBookId).select('id');
+  assert.ifError(editorBookUpdateError, 'Editor book UPDATE failed');
+  assert.deepEqual(editorBookUpdate, [{ id: qaBookId }], 'Editor book UPDATE was not applied');
+
+  const editorBookDelete = await editor.from('books').delete().eq('id', qaBookId).select('id');
+  assertRlsDeleteDenied(editorBookDelete, 'Editor DELETE on Books');
+  const editorAuthorDelete = await editor.from('authors').delete().eq('id', qaAuthorId).select('id');
+  assertRlsDeleteDenied(editorAuthorDelete, 'Editor DELETE on Authors');
+
+  const { data: bookStillExists, error: bookStillExistsError } = await admin.from('books')
+    .select('id').eq('id', qaBookId).maybeSingle();
+  assert.ifError(bookStillExistsError, 'Admin could not verify the Editor DELETE result for Books');
+  assert.equal(bookStillExists?.id, qaBookId, 'Editor deleted a protected Book row');
+  const { data: authorStillExists, error: authorStillExistsError } = await admin.from('authors')
+    .select('id').eq('id', qaAuthorId).maybeSingle();
+  assert.ifError(authorStillExistsError, 'Admin could not verify the Editor DELETE result for Authors');
+  assert.equal(authorStillExists?.id, qaAuthorId, 'Editor deleted a protected Author row');
+
+  const { data: adminBookDelete, error: adminBookDeleteError } = await admin.from('books')
+    .delete().eq('id', qaBookId).select('id');
+  assert.ifError(adminBookDeleteError, 'Admin DELETE on Books failed');
+  assert.deepEqual(adminBookDelete, [{ id: qaBookId }], 'Admin could not delete its temporary QA Book');
+  qaBookId = null;
+  const { data: adminAuthorDelete, error: adminAuthorDeleteError } = await admin.from('authors')
+    .delete().eq('id', qaAuthorId).select('id');
+  assert.ifError(adminAuthorDeleteError, 'Admin DELETE on Authors failed');
+  assert.deepEqual(adminAuthorDelete, [{ id: qaAuthorId }], 'Admin could not delete its temporary QA Author');
+  qaAuthorId = null;
+} finally {
+  if (qaBookId) await admin.from('books').delete().eq('id', qaBookId);
+  if (qaAuthorId) await admin.from('authors').delete().eq('id', qaAuthorId);
+}
+
+console.log('Live disposable Supabase checks passed: Author A/B isolation, anonymous denial, Editor mapping and DELETE denial, Editor catalogue UPDATE, Admin mapping access and DELETE, and legacy Storage upload denial.');
 console.log('A test project row was intentionally retained for audit: ' + created.id);

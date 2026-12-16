@@ -114,7 +114,8 @@ let client=null,authGeneration=0;
 function showMessage(id,text,type){const el=$(id);el.textContent=text;el.className='notice'+(type?' '+type:'');}
 function showLogin(){ $('loginPanel').classList.remove('hidden');$('workspace').classList.add('hidden'); }
 function showWorkspace(user){ $('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('accountLabel').textContent=user.email||'Authenticated author'; }
-let activeAuthorId=null;
+let activeAuthorId=null,activeAuthUserId=null;
+function clearAuthorWorkspace(){activeAuthorId=null;activeAuthUserId=null;$('booksList').replaceChildren();showLogin();}
 function renderBooks(rows){
  const list=$('booksList');list.replaceChildren();
  if(!rows||rows.length===0){showMessage('booksStatus','No books are currently linked to your author account. If you expected to see a title, please contact ORVANIA support.','');return;}
@@ -145,25 +146,26 @@ async function verifyAuthorAccount(session,generation){
   // A sign-out or newer session may occur while the lookup is pending.
   if(generation!==authGeneration)return;
   if(error){
-   showLogin();
+   clearAuthorWorkspace();
    showMessage('loginMessage','Author account verification is not available yet. Please contact ORVANIA support; do not create a second account.','error');
    await client.auth.signOut();
    return;
   }
   if(!data||data.account_status!=='active'){
-   showLogin();
+   clearAuthorWorkspace();
    showMessage('loginMessage','This login is not linked to an active ORVANIA author account. Please contact ORVANIA support.','error');
    await client.auth.signOut();
    return;
   }
   if(generation!==authGeneration)return;
   activeAuthorId=data.author_id;
+  activeAuthUserId=session.user.id;
   showWorkspace(session.user);
   showMessage('workspaceMessage','Your author identity is verified. Your book list is loaded from records linked to your author profile. Manuscript uploads, submissions, sales, and royalties will appear only when their secure modules are released.','success');
   await loadAuthorBooks(generation);
  }catch(_){
   if(generation!==authGeneration)return;
-  showLogin();
+  clearAuthorWorkspace();
   showMessage('loginMessage','Author account verification failed. Please contact ORVANIA support.','error');
   await client.auth.signOut();
  }
@@ -185,11 +187,13 @@ if(!configured||!window.supabase){
  client.auth.onAuthStateChange((event,session)=>{
   if(!session){
    authGeneration++;
-   if(event==='SIGNED_OUT'){activeAuthorId=null;$('booksList').replaceChildren();showLogin();}
+   if(event==='SIGNED_OUT'||activeAuthUserId){clearAuthorWorkspace();}
    return;
   }
   if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'){
+   const identityChanged=activeAuthUserId!==null&&activeAuthUserId!==session.user.id;
    const generation=++authGeneration;
+   if(identityChanged||event==='TOKEN_REFRESHED')clearAuthorWorkspace();
    queueMicrotask(()=>verifyAuthorAccount(session,generation));
   }
  });

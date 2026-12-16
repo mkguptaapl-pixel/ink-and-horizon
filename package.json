@@ -8,7 +8,8 @@
     "test:manuscript-isolation": "node scripts/test-manuscript-isolation.mjs",
     "test:migration-fixture": "node scripts/check-supabase-migration-fixture.mjs",
     "test:supabase-live": "node scripts/test-supabase-live-integration.mjs",
-    "test:disposable-workflow-contract": "node scripts/check-disposable-workflow-contract.mjs"
+    "test:disposable-workflow-contract": "node scripts/check-disposable-workflow-contract.mjs",
+    "test:migration-order": "node scripts/check-migration-order.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

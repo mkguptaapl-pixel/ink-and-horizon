@@ -1,5 +1,9 @@
 -- ORVANIA Phase 2 / Slice B-C
 -- Draft additive migration: private manuscript project/version metadata and Storage bucket.
+-- CRITICAL: NEVER APPLY THIS FILE BY ITSELF. It creates permissive author Storage
+-- policies for the legacy bucket. The immediately following legacy-client-lockdown
+-- migration is mandatory and must be applied in the same reviewed chain before any
+-- browser client can access the project. Keep manuscript upload UI disabled.
 -- Apply ONLY to a disposable/non-production Supabase project after reviewing the release checklist.
 -- This migration is not applied automatically and does not modify existing author/book records.
 
@@ -163,6 +167,23 @@ values (
   ]
 )
 on conflict (id) do nothing;
+
+-- Fail closed in THIS transaction: the later lockdown migration reasserts this
+-- policy, but there must be no interval after this migration in which browser
+-- roles can use the legacy bucket. Force private even if the bucket pre-existed.
+update storage.buckets
+set public = false
+where id = 'orvania-manuscripts';
+
+drop policy if exists "ORVANIA block legacy manuscript client access" on storage.objects;
+create policy "ORVANIA block legacy manuscript client access"
+on storage.objects
+as restrictive
+for all
+to anon, authenticated
+using (bucket_id <> 'orvania-manuscripts')
+with check (bucket_id <> 'orvania-manuscripts');
+
 
 -- Object path convention: {auth.uid()}/{project_uuid}/{version_uuid}/original.{ext}
 -- Reads additionally require a matching version metadata row. Upload is allowed only

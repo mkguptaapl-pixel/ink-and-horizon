@@ -53,10 +53,14 @@ jobs:
           AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
           AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
           AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
+          EDITOR_EMAIL: ${{ secrets.ORVANIA_TEST_EDITOR_EMAIL }}
+          EDITOR_PASSWORD: ${{ secrets.ORVANIA_TEST_EDITOR_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.ORVANIA_TEST_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ORVANIA_TEST_ADMIN_PASSWORD }}
           ORVANIA_LEGACY_OBJECT_PATH: ${{ secrets.ORVANIA_TEST_LEGACY_OBJECT_PATH }}
         run: |
           set -euo pipefail
-          for name in SUPABASE_URL SUPABASE_ANON_KEY AUTHOR_A_EMAIL AUTHOR_A_PASSWORD AUTHOR_B_EMAIL AUTHOR_B_PASSWORD ORVANIA_LEGACY_OBJECT_PATH; do
+          for name in SUPABASE_URL SUPABASE_ANON_KEY AUTHOR_A_EMAIL AUTHOR_A_PASSWORD AUTHOR_B_EMAIL AUTHOR_B_PASSWORD EDITOR_EMAIL EDITOR_PASSWORD ADMIN_EMAIL ADMIN_PASSWORD ORVANIA_LEGACY_OBJECT_PATH; do
             if [[ -z "${!name:-}" ]]; then
               echo "Missing required GitHub Environment secret: $name" >&2
               exit 1
@@ -72,5 +76,9 @@ jobs:
           AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
           AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
           AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
+          EDITOR_EMAIL: ${{ secrets.ORVANIA_TEST_EDITOR_EMAIL }}
+          EDITOR_PASSWORD: ${{ secrets.ORVANIA_TEST_EDITOR_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.ORVANIA_TEST_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ORVANIA_TEST_ADMIN_PASSWORD }}
           ORVANIA_LEGACY_OBJECT_PATH: ${{ secrets.ORVANIA_TEST_LEGACY_OBJECT_PATH }}
         run: npm run test:supabase-live

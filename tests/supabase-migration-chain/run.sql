@@ -23,8 +23,8 @@ end $$;
 -- Author A can create own project, but cannot assign another author's identity.
 insert into public.manuscript_projects(author_id,title)
 values ('20000000-0000-4000-8000-000000000001','A new project')
-returning id as project_a_new_id \gset
-select set_config('orvania.test.project_a_new_id', :'project_a_new_id', false);
+returning id as new_project_id \gset
+select set_config('orvania.project_a_new_id', :'new_project_id', false);
 do $$
 begin
   begin
@@ -38,8 +38,8 @@ end $$;
 insert into public.manuscript_versions
 (id,project_id,version_number,storage_path,original_filename,media_type,byte_size,uploaded_by)
 values
-('40000000-0000-4000-8000-000000000011',:'project_a_new_id'::uuid,1,
- '00000000-0000-4000-8000-000000000001/' || current_setting('orvania.test.project_a_new_id') || '/40000000-0000-4000-8000-000000000011/original.txt',
+('40000000-0000-4000-8000-000000000011', :'new_project_id',1,
+ '00000000-0000-4000-8000-000000000001/' || current_setting('orvania.project_a_new_id') || '/40000000-0000-4000-8000-000000000011/original.txt',
  'draft.txt','text/plain',10,'00000000-0000-4000-8000-000000000001');
 do $$
 begin
@@ -59,7 +59,7 @@ begin
   end if;
   begin
     insert into storage.objects(bucket_id,name) values
-    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/' || current_setting('orvania.test.project_a_new_id') || '/49999999-0000-4000-8000-000000000011/original.txt');
+    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000011/49999999-0000-4000-8000-000000000011/original.txt');
     raise exception 'Legacy direct upload unexpectedly succeeded';
   exception when insufficient_privilege then null; end;
 end $block$;
@@ -85,10 +85,10 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
 do $$
 begin
-  if (select count(*) from public.manuscript_projects where id=current_setting('orvania.test.project_a_new_id')::uuid) <> 0 then raise exception 'Author B can see Author A project'; end if;
+  if (select count(*) from public.manuscript_projects where id=current_setting('orvania.project_a_new_id')::uuid) <> 0 then raise exception 'Author B can see Author A project'; end if;
   begin
     insert into storage.objects(bucket_id,name) values
-    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/' || current_setting('orvania.test.project_a_new_id') || '/49999999-0000-4000-8000-000000000012/original.txt');
+    ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/' || current_setting('orvania.project_a_new_id') || '/49999999-0000-4000-8000-000000000012/original.txt');
     raise exception 'Cross-author Storage insert unexpectedly succeeded';
   exception when insufficient_privilege then null; end;
 end $$;
@@ -113,6 +113,7 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000004',false);
 do $$
+declare affected integer;
 begin
   if (select count(*) from public.author_accounts) <> 0 then raise exception 'Editor can enumerate author mappings'; end if;
   begin
@@ -120,15 +121,42 @@ begin
     values ('00000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-000000000003','active');
     raise exception 'Editor provisioned author mapping';
   exception when insufficient_privilege then null; end;
+
+  delete from public.authors where id='20000000-0000-4000-8000-000000000003';
+  get diagnostics affected = row_count;
+  if affected <> 0 then raise exception 'Editor DELETE on authors must be denied'; end if;
+
+  delete from public.books where id='21000000-0000-4000-8000-000000000003';
+  get diagnostics affected = row_count;
+  if affected <> 0 then raise exception 'Editor DELETE on books must be denied'; end if;
 end $$;
 reset role;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
 do $$
+declare affected integer;
 begin
   if (select count(*) from public.author_accounts) <> 3 then raise exception 'Admin cannot view all author mappings'; end if;
+
+  delete from public.books where id='21000000-0000-4000-8000-000000000003';
+  get diagnostics affected = row_count;
+  if affected <> 1 then raise exception 'Admin DELETE on books should be allowed'; end if;
+
+  delete from public.authors where id='20000000-0000-4000-8000-000000000003';
+  get diagnostics affected = row_count;
+  if affected <> 1 then raise exception 'Admin DELETE on authors should be allowed'; end if;
 end $$;
 reset role;
+
+do $$
+begin
+  if exists (select 1 from public.authors where id='20000000-0000-4000-8000-000000000003') then
+    raise exception 'Admin DELETE did not remove author row';
+  end if;
+  if exists (select 1 from public.books where id='21000000-0000-4000-8000-000000000003') then
+    raise exception 'Admin DELETE did not remove book row';
+  end if;
+end $$;
 
 select 'Supabase migration-chain and RLS integration tests passed; legacy client Storage access blocked.' as result;
