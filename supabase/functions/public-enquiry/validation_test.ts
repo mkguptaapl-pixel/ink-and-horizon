@@ -171,7 +171,11 @@ Deno.test("handler rejects unapproved origins before calling Supabase", async ()
   const request = makeRequest(valid);
   const headers = new Headers(request.headers);
   headers.set("origin", "https://attacker.example");
-  const response = await handler(new Request(request, { headers }));
+  const response = await handler(new Request(request.url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(valid),
+  }));
   assertEquals(response.status, 403);
   assertEquals(calls, 0);
 });
@@ -183,12 +187,12 @@ Deno.test("handler rejects unsupported methods and content types", async () => {
     return new Response(null, { status: 201 });
   });
   const base = makeRequest(valid);
-  const getRequest = new Request(base, { method: "GET", body: null });
+  const getRequest = new Request(base.url, { method: "GET", headers: base.headers });
   assertEquals((await handler(getRequest)).status, 405);
 
   const headers = new Headers(base.headers);
   headers.set("content-type", "text/plain");
-  const wrongType = new Request(base, { headers });
+  const wrongType = new Request(base.url, { method: "POST", headers, body: JSON.stringify(valid) });
   assertEquals((await handler(wrongType)).status, 415);
   assertEquals(calls, 0);
 });
