@@ -47,6 +47,25 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: psql -v ON_ERROR_STOP=1 -f tests/manuscript-integrity/run.sql
+      - name: Create isolated database for Supabase migration-chain tests
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: createdb orvania_chain_test
+      - name: Explain deferred migration-chain validation
+        if: ${{ hashFiles('supabase/migrations/20261215_manuscript_storage_foundation.sql') == '' }}
+        run: echo "Full manuscript migration-chain validation is deferred until the downstream foundation migration is present (PR #28)."
+      - name: Test full Supabase migration chain and RLS isolation
+        if: ${{ hashFiles('supabase/migrations/20261215_manuscript_storage_foundation.sql') != '' }}
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGDATABASE: orvania_chain_test
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: psql -v ON_ERROR_STOP=1 -f tests/supabase-migration-chain/run.sql
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
