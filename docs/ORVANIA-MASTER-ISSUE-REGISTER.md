@@ -104,3 +104,11 @@ This register separates observed source/repository facts from unverified hosted 
 - The setup runbook on PR #33 explicitly states no disposable project, synthetic Auth users, or GitHub Environment secrets have been created. Do not assume this prerequisite is complete.
 - Static review note: the live test accepts HTTP 404 as a possible Storage denial for the legacy-object download. A 404 must only count as a denial when the exact object path has been independently confirmed to exist before the run; otherwise the result is ambiguous. The release-gate document already requires this independent seeded-object evidence.
 - Author manuscript upload and clean download remain disabled. No migration has been applied to any hosted Supabase project; production remains untouched.
+
+
+### Baseline schema idempotency hardening — 16 December 2026
+
+- Static review found that the two new restrictive Admin-only DELETE policies in `supabase-schema.sql` lacked `DROP POLICY IF EXISTS` guards, unlike the surrounding policies. Re-running the documented baseline schema could therefore fail with a duplicate-policy error.
+- Added the missing guards for both Authors and Books in the Phase 2 canonical chain branch (PR #33) and the focused Admin-only DELETE branch (PR #38).
+- Updated both synthetic PostgreSQL fixtures to execute the complete baseline schema twice before applying the intentionally vulnerable legacy-policy setup. This tests repeatability without touching hosted Supabase.
+- Exact-head CI is running for PR #33 run [#49722091714](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722091714) and PR #38 run [#49722142510](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722142510). Do not mark this correction validated until both jobs complete successfully.
