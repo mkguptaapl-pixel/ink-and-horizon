@@ -218,3 +218,12 @@ PR #45 documents the confirmed honeypot ordering issue in the PR #43 integration
 - Exact new head `d5de4dc06fdb7e38f51f76bf8e31bbc818dcb20f` has a GitHub Actions test job running (run #49734102598 at audit time). Do not mark PASS until that exact head's job completes successfully. Earlier runs on intermediate commits are not evidence for this head.
 - Remaining review limitation: author cards are still deduplicated by display name alone. Distinct authors who share a display name may be collapsed; a stable author-identity/duplicate policy remains to be decided and tested. Book editions with the same title and same author also need an ISBN/edition identity if the data model later supports multiple editions.
 - PR #49 remains Draft/open/unmerged. No merge, production deployment, Supabase migration, or production data change.
+
+
+## PR #49 CI failure and corrective follow-up
+
+- Exact head `d5de4dc06fdb7e38f51f76bf8e31bbc818dcb20f` failed its Playwright run #49734102598: 18 tests passed, 2 failed (desktop and mobile). Both failures were in the new catalogue regression test. The failing assertion expected one matching `The Salt Pan Letters` card but Playwright resolved two; do not treat that head as passing.
+- Root cause in the rendering loop: when multiple published database records shared a title but had different authors, the title-based cleanup could remove a previously rendered database card. Static sample cards and database-rendered cards need to be distinguished.
+- Corrective head `cd71157f96d0ec260f7a113ffaec820a878fa255`: database-rendered book cards now receive `data-public-catalogue-record="true"`; duplicate cleanup removes only matching static sample cards and preserves prior database records. The Playwright test locators were changed to scoped CSS `:has(h3:text-is(...))` selectors so assertions count the intended cards rather than relying on a page-level nested locator.
+- Exact-head CI for `cd71157f96d0ec260f7a113ffaec820a878fa255` has started (runs #49744884094 and #49744878812 were queued/in progress at audit time). Do not mark PASS until the run completes successfully.
+- PR #49 remains Draft/open/unmerged. No production deployment, Supabase change, or merge was performed.
