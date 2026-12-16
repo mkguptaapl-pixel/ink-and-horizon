@@ -23,15 +23,24 @@ export type EnquiryInput = {
  * closed; hosted gateway behaviour must still be verified in a disposable
  * Supabase project before enabling public submissions.
  */
+function isIpLiteral(value: string): boolean {
+  if (value.includes(":")) {
+    try {
+      new URL(`http://[${value}]/`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const octets = value.split(".");
+  return octets.length === 4 && octets.every((octet) =>
+    /^\\d{1,3}$/.test(octet) && Number(octet) >= 0 && Number(octet) <= 255
+  );
+}
+
 export function trustedClientIp(headers: Headers): string | null {
   const candidate = (headers.get("cf-connecting-ip") ?? "").trim();
-  if (
-    !candidate ||
-    candidate.length > 64 ||
-    candidate.includes(",") ||
-    !/^[0-9a-fA-F:.]+$/.test(candidate) ||
-    (!candidate.includes(".") && !candidate.includes(":"))
-  ) {
+  if (!candidate || candidate.length > 64 || candidate.includes(",") || !isIpLiteral(candidate)) {
     return null;
   }
   return candidate;
