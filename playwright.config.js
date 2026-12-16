@@ -1,27 +1,10 @@
 const { defineConfig, devices } = require('@playwright/test');
-
+const externalBaseURL = process.env.BASE_URL;
+const localBaseURL = 'http://127.0.0.1:4173';
 module.exports = defineConfig({
- testDir: './tests',
- fullyParallel: true,
- forbidOnly: !!process.env.CI,
- retries: process.env.CI ? 1 : 0,
- reporter: [['list'], ['html', { open: 'never' }]],
- use: {
-  // Test the exact checked-out PR files, not the currently deployed live site.
-  baseURL: process.env.BASE_URL || 'http://127.0.0.1:4173/',
-  trace: 'retain-on-failure',
-  screenshot: 'only-on-failure',
-  video: 'retain-on-failure'
- },
- webServer: {
-  command: 'python3 -m http.server 4173 --bind 127.0.0.1',
-  url: 'http://127.0.0.1:4173/',
-  reuseExistingServer: !process.env.CI,
-  timeout: 30000
- },
- projects: [
-  { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
-  // Pixel 7 uses Chromium, which is installed by the workflow.
-  { name: 'chromium-mobile', use: { ...devices['Pixel 7'] } }
- ]
+ testDir: './tests', fullyParallel: true, forbidOnly: !!process.env.CI,
+ retries: process.env.CI ? 1 : 0, reporter: [['list'], ['html', { open: 'never' }]],
+ use: { baseURL: externalBaseURL || localBaseURL, trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'retain-on-failure' },
+ webServer: externalBaseURL ? undefined : { command: 'node scripts/serve-static.mjs', url: localBaseURL, reuseExistingServer: !process.env.CI, timeout: 10_000 },
+ projects: [{ name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } }, { name: 'chromium-mobile', use: { ...devices['Pixel 7'] } }]
 });
