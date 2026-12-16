@@ -29,3 +29,15 @@ drop policy if exists "Admins can delete books" on public.books;
 create policy "Admins can delete books"
 on public.books for delete to authenticated
 using (public.is_orvania_admin_only());
+
+-- Restrictive policies are ANDed with every permissive DELETE policy.
+-- This prevents an additional broad permissive policy from reopening deletes.
+drop policy if exists "Only Admin may delete authors" on public.authors;
+create policy "Only Admin may delete authors"
+on public.authors as restrictive for delete to authenticated
+using (public.is_orvania_admin_only());
+
+drop policy if exists "Only Admin may delete books" on public.books;
+create policy "Only Admin may delete books"
+on public.books as restrictive for delete to authenticated
+using (public.is_orvania_admin_only());
