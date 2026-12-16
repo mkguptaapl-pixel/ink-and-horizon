@@ -49,6 +49,24 @@ $$;
 revoke all on function public.is_orvania_admin() from public;
 grant execute on function public.is_orvania_admin() to anon, authenticated;
 
+-- Destructive catalogue operations are restricted to Admin, not Editor.
+create or replace function public.is_orvania_admin_only()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.admin_users
+    where user_id = (select auth.uid())
+      and role = 'admin'
+  );
+$;
+
+revoke all on function public.is_orvania_admin_only() from public, anon;
+grant execute on function public.is_orvania_admin_only() to authenticated;
+
 alter table public.admin_users enable row level security;
 alter table public.authors enable row level security;
 alter table public.books enable row level security;
@@ -77,7 +95,11 @@ with check (public.is_orvania_admin());
 drop policy if exists "Admins can delete authors" on public.authors;
 create policy "Admins can delete authors"
 on public.authors for delete to authenticated
-using (public.is_orvania_admin());
+using (public.is_orvania_admin_only());
+
+create policy "Only Admin may delete authors"
+on public.authors as restrictive for delete to authenticated
+using (public.is_orvania_admin_only());
 
 drop policy if exists "Public can read published books" on public.books;
 create policy "Public can read published books"
@@ -98,7 +120,11 @@ with check (public.is_orvania_admin());
 drop policy if exists "Admins can delete books" on public.books;
 create policy "Admins can delete books"
 on public.books for delete to authenticated
-using (public.is_orvania_admin());
+using (public.is_orvania_admin_only());
+
+create policy "Only Admin may delete books"
+on public.books as restrictive for delete to authenticated
+using (public.is_orvania_admin_only());
 
 grant select on public.admin_users, public.authors, public.books to anon, authenticated;
 grant insert, update, delete on public.authors, public.books to authenticated;
