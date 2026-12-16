@@ -23,7 +23,7 @@ end $$;
 -- Author A can create own project, but cannot assign another author's identity.
 insert into public.manuscript_projects(author_id,title)
 values ('20000000-0000-4000-8000-000000000001','A new project')
-returning id as new_project_id \\gset
+returning id as new_project_id \gset
 select set_config('orvania.project_a_new_id', :'new_project_id', false);
 do $$
 begin
@@ -39,7 +39,7 @@ insert into public.manuscript_versions
 (id,project_id,version_number,storage_path,original_filename,media_type,byte_size,uploaded_by)
 values
 ('40000000-0000-4000-8000-000000000011', :'new_project_id',1,
- '00000000-0000-4000-8000-000000000001/' || :'new_project_id' || '/40000000-0000-4000-8000-000000000011/original.txt',
+ '00000000-0000-4000-8000-000000000001/' || current_setting('orvania.project_a_new_id') || '/40000000-0000-4000-8000-000000000011/original.txt',
  'draft.txt','text/plain',10,'00000000-0000-4000-8000-000000000001');
 do $$
 begin
