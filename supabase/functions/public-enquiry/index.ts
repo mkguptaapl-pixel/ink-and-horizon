@@ -1,10 +1,11 @@
-import { parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
+import { isClientIpTrustEnabled, parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
 
 const jsonHeaders = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const origins = parseAllowedOrigins(Deno.env.get("ALLOWED_ORIGINS") ?? "");
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const hmacSecret = Deno.env.get("RATE_LIMIT_HMAC_SECRET") ?? "";
+const clientIpTrustConfirmed = isClientIpTrustEnabled(Deno.env.get("CLIENT_IP_HEADER_TRUST_CONFIRMED"));
 
 function response(status: number, body: Record<string, unknown>, origin?: string) {
   const headers = new Headers(jsonHeaders);
@@ -80,7 +81,7 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return response(204, {}, origin);
   if (request.method !== "POST") return response(405, { error: "method_not_allowed" }, origin);
 
-  if (!supabaseUrl || !serviceKey || !hmacSecret || origins.size === 0) {
+  if (!supabaseUrl || !serviceKey || !hmacSecret || origins.size === 0 || !clientIpTrustConfirmed) {
     return response(503, { error: "service_unavailable" }, origin);
   }
 
