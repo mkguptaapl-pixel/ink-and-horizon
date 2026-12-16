@@ -123,6 +123,7 @@ Issues #2–#9 are workstream assignments rather than confirmed software defects
 - PR #39 adds specialist workstream specifications for UX, backend/security, AI platform, publishing operations, QA and integration. Issues #2–#9 were updated with links; issue #4 still requires frontend implementation. PR #39 is Draft/docs-only.
 - PR #41 exact-head CI run #49702746205 passed on commit `bc99789e9579b7a599fadc6cf81c953cdabe52c7`; public enquiry validation, full PostgreSQL migration chain/RLS, rate-limit assertions and Playwright passed.
 - PR #42 exact-head CI run #49703618591 passed on commit `924dbaeda490c5630768b51e9f9158d5c7f5b072`; Admin-only enquiry inbox migration, Editor/anonymous denial, status-only update and Playwright tests passed. PR #42 is based on PR #41 and remains Draft.
+- PR #43 is a Draft follow-on to PR #42. It removes the first `X-Forwarded-For` value from the rate-limit trust path, uses a single `cf-connecting-ip` value with fail-closed validation, adds spoofing/malformed-header tests, fixes an Admin inbox table error state, and documents a provider-neutral notification outbox design. Exact-head CI and hosted gateway-header verification are pending; no email provider is selected and no email is sent.
 - The public enquiry form is not connected; neither PR #41 nor #42 has been applied to hosted Supabase or deployed. Email notifications and hosted Auth/JWT verification remain open gates.
 - All PRs remain Draft/open. No production migration, deployment, or merge has occurred.
 
