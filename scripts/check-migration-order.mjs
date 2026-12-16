@@ -38,12 +38,12 @@ assert.doesNotMatch(
 );
 assert.doesNotMatch(
   manuscriptStorageMigration,
-  /grant\\s+insert(?:\\s*\\([^)]*\\))?\\s+on\\s+table\\s+public\\.manuscript_versions\\s+to\\s+(?:authenticated|anon|public)/i,
+  /grant\s+insert(?:\s*\([^)]*\))?\s+on\s+table\s+public\.manuscript_versions\s+to\s+(?:authenticated|anon|public)/i,
   'Browser roles must not receive manuscript_versions INSERT privileges'
 );
 assert.match(
   manuscriptStorageMigration,
-  /grant select on table public\\.manuscript_versions to authenticated/i,
+  /grant select on table public\.manuscript_versions to authenticated/i,
   'Authors must retain SELECT access subject to row-level security'
 );
 
