@@ -1,5 +1,6 @@
 -- Supabase-compatible disposable PostgreSQL fixture for migration-chain/RLS tests.
 -- Synthetic schema only. This is not a production database snapshot.
+-- Keep psql include directives to exactly one leading backslash so migration-order checks and psql execute the same fixture.
 
 do $$
 begin
