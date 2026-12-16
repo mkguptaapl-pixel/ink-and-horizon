@@ -38,6 +38,13 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
    }
   }
  });
+ test('publishing services footer links to all key legal information', async ({ page }) => {
+  await page.goto('publishing-services.html');
+  const footer = page.locator('footer');
+  for (const [label, href] of [['Privacy','privacy-policy.html'],['Terms','terms-of-use.html'],['Publishing agreement','publishing-agreement.html']]) {
+   await expect(footer.getByRole('link', { name: label })).toHaveAttribute('href', href);
+  }
+ });
  test('publishing services page loads', async ({ page }) => {
   const response = await page.goto('publishing-services.html');
   expect(response, 'Publishing services navigation returned no HTTP response').toBeTruthy();
