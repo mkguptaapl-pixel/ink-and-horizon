@@ -157,3 +157,13 @@ This register separates observed source/repository facts from unverified hosted 
 - Each run completed successfully. The latest run passed all workflow steps, including the full synthetic PostgreSQL migration-chain/RLS suite and Playwright website tests.
 - This is CI validation of code and synthetic fixtures only. No hosted Supabase test was run; no disposable project, synthetic Auth accounts, or protected GitHub Environment secrets are confirmed available. The hosted workflow remains gated to `main` and requires owner-reviewed merge plus explicit disposable-project setup.
 - PR #33 remains Draft/open. No merge, production migration, deployment or production data change was made.
+
+
+
+### Latest Phase 2 CI confirmation — 16 December 2026
+
+- Rechecked PR #33 current head `4ce5c641ca5bb3d34daf4bbf3273824e3a4415d6` and exact-head run [#49723009757](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49723009757). The single test job completed with conclusion **success**; all 21 workflow steps completed successfully, including the synthetic migration-chain/RLS suite and Playwright website tests.
+- Rechecked prior run [#49722615757](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49722615757); it also completed successfully.
+- PR #33 remains Draft/open and targets `phase-2/manual-disposable-supabase-workflow`, not `main`. No merge, hosted migration, production deployment or production data change occurred.
+- Rechecked PR #47: it remains Draft/open at head `9a85774259fb84d35cecf588141f79a341c048a9`. The earlier run [#49720612900](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49720612900) failed at the website-test step and is not evidence for the current head; the previously recorded exact-head run #49721038134 remains the recorded 26/26 Playwright pass. Manual browser verification is still required.
+- Hosted Supabase Auth/JWT/RLS/Storage behaviour remains unverified because no separate disposable project, synthetic accounts or protected GitHub Environment secrets are confirmed. Production project remains excluded.
