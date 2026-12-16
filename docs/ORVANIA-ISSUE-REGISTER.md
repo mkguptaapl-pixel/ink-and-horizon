@@ -207,3 +207,14 @@ PR #45 documents the confirmed honeypot ordering issue in the PR #43 integration
 - PR #48 head advanced to `214d6a68c9827fab3a2846edbdf3ebca0d7ad2d7` (base PR #46 head `df1238dcd3ea5832fbe04e3c7f433a5dce8db38f`). This is newer than the previously recorded `b280b66...`; the earlier run must not be used as evidence for the updated head.
 - Exact-head GitHub Actions check run #49732155705 completed successfully on `214d6a68c9827fab3a2846edbdf3ebca0d7ad2d7`. The job completed Deno public-enquiry validation, disposable workflow safety checks, migration fixture/order checks, isolated PostgreSQL full migration-chain/RLS tests, and Playwright website tests. The deferred explanatory validation step was skipped by design; the full migration-chain/RLS step passed.
 - PR #48 remains Draft/open/unmerged. This CI result does not verify hosted Supabase, client-IP gateway provenance, production load, or public-form activation.
+
+
+## PR #49 follow-up implementation — exact head pending CI
+
+- PR #49 was updated from head `ef700410835ce4013c87a5d336e6f7250600b251` to `d5de4dc06fdb7e38f51f76bf8e31bbc818dcb20f`.
+- Catalogue book deduplication now uses normalized title plus normalized author display name as its duplicate key. This preserves two same-title catalogue entries when they have different author names, while suppressing repeated rows for the same title/author pair. Static sample replacement remains title-based.
+- Playwright fixture now includes both a repeated same-title/same-author row and a same-title/different-author row; assertions require one duplicate pair to collapse while both distinct author entries remain.
+- Workflow trigger was expanded to run on pushes to feature branches and to pull requests targeting main, in addition to main pushes and manual dispatch. This makes branch pushes testable before merge; pull-request triggering becomes active once the workflow definition is present on the base branch.
+- Exact new head `d5de4dc06fdb7e38f51f76bf8e31bbc818dcb20f` has a GitHub Actions test job running (run #49734102598 at audit time). Do not mark PASS until that exact head's job completes successfully. Earlier runs on intermediate commits are not evidence for this head.
+- Remaining review limitation: author cards are still deduplicated by display name alone. Distinct authors who share a display name may be collapsed; a stable author-identity/duplicate policy remains to be decided and tested. Book editions with the same title and same author also need an ISBN/edition identity if the data model later supports multiple editions.
+- PR #49 remains Draft/open/unmerged. No merge, production deployment, Supabase migration, or production data change.
