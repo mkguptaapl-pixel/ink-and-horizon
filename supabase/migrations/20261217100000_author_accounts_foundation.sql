@@ -17,6 +17,26 @@ create table if not exists public.author_accounts (
 create index if not exists author_accounts_author_id_idx
   on public.author_accounts(author_id);
 
+-- Harden the existing Admin/Editor helper before relying on it from new policies.
+-- The empty search_path prevents object-shadowing in this SECURITY DEFINER function.
+create or replace function public.is_orvania_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.admin_users
+    where user_id = (select auth.uid())
+      and role in ('admin', 'editor')
+  );
+$;
+
+revoke all on function public.is_orvania_admin() from public;
+grant execute on function public.is_orvania_admin() to anon, authenticated;
+
 create or replace function public.is_orvania_account_manager()
 returns boolean
 language sql
