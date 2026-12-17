@@ -62,14 +62,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1
     from public.author_accounts aa
     where aa.auth_user_id = (select auth.uid())
       and aa.account_status = 'active'
   );
-$;
+$$;
 
 revoke all on function public.is_active_orvania_author() from public;
 grant execute on function public.is_active_orvania_author() to anon, authenticated;
