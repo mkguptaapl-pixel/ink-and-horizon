@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Run author migration static security checks
+        run: npm run test:security:static
       - name: Install dependencies
         run: npm install
       - name: Install Playwright browser
