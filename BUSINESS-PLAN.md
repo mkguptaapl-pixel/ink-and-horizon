@@ -41,4 +41,4 @@ This is currently a front-end website, not a live ecommerce or publishing-manage
 - Obtain professional legal/tax review for India and target international territories before accepting payments or manuscripts.
 
 ## Deployment
-Enable GitHub Pages for this repository and select the `main` branch and root folder. Add a custom domain later if desired.
+The repository contains a `CNAME` entry for `orvaniaglobal.com`. Verify GitHub Pages domain settings, DNS and HTTPS before announcing the live website. Keep the visible company name as **ORVANIA PUBLISHING**.
