@@ -52,3 +52,41 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 });
+
+
+ test('published catalogue replaces matching sample cards without duplicates', async ({ page }) => {
+  await page.route('**/supabase-config.js', route => route.fulfill({
+   contentType: 'application/javascript',
+   body: 'window.ORVANIA_SUPABASE_CONFIG={url:"https://example.supabase.co",anonKey:"test-publishable-key"};'
+  }));
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+   contentType: 'application/javascript',
+   body: `
+    window.supabase={createClient:function(){
+     return {from:function(table){return {select:function(){
+      return {eq:function(){return {order:function(){
+       if(table==='books')return Promise.resolve({error:null,data:[
+        {id:'book-1',title:'The Salt Pan Letters',genre:'Literary Fiction',authors:{name:'Database Author'}},
+        {id:'book-2',title:'A New Published Title',genre:'Fantasy',authors:{name:'Another Author'}},
+        {id:'book-3',title:'A New Published Title',genre:'Fantasy',authors:{name:'Another Author'}},
+        {id:'book-4',title:'A New Published Title',genre:'Fantasy',authors:{name:'Different Author'}}
+       ]});
+       return Promise.resolve({error:null,data:table==='authors' ? [
+        {id:'author-1',name:'Duplicate Author',bio:'First record'},
+        {id:'author-2',name:'Duplicate Author',bio:'Duplicate record'}
+       ] : []});
+      }}}};
+     }}}};
+    }};
+    `
+  }));
+  await page.goto('./');
+  const matching = page.locator('#bookGrid .book-card:has(h3:text-is("The Salt Pan Letters"))');
+  await expect(matching).toHaveCount(1);
+  await expect(matching.locator('.by')).toHaveText('Database Author');
+  const sameTitleBooks = page.locator('#bookGrid .book-card:has(h3:text-is("A New Published Title"))');
+  await expect(sameTitleBooks).toHaveCount(2);
+  await expect(sameTitleBooks.locator('.by')).toHaveText(['Another Author', 'Different Author']);
+  const duplicateAuthors = page.locator('.author-grid .author-card:has(h3:text-is("Duplicate Author"))');
+  await expect(duplicateAuthors).toHaveCount(1);
+ });
