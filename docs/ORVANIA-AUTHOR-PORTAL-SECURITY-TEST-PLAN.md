@@ -27,6 +27,10 @@ On commit `715119f91d8465ef23c079d20dde365b15f13288`, GitHub Actions run [#50099
 
 This verifies the current mocked browser journeys and static migration assertions. It does not establish live Supabase/PostgreSQL behavior, production response headers, accessibility conformance, or storage isolation.
 
+## CI hardening added (17 December 2026)
+
+The workflow has now been extended to run `npm audit --audit-level=high` and repeat the full Playwright suite three times per project via `npm run test:e2e:stable`. The first 48-test run on commit `715119f` passed. The repeat-run and explicit audit workflow changes are committed on the active branch; their result must be confirmed by a run on the latest branch head before treating those additional gates as passed.
+
 ## Current CI evidence (17 December 2026)
 
 The Author Portal branch's GitHub Actions Playwright workflow completed successfully: **48 tests passed** across desktop Chromium and mobile Chromium. The nine Author Portal test cases ran in both projects. These tests use mocked Supabase responses and prove browser behavior only; they do not validate PostgreSQL RLS or a live Supabase project.
