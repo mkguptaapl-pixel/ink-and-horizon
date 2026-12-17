@@ -14,11 +14,16 @@ jobs:
     env:
       SUPABASE_URL: ${{ secrets.ORVANIA_TEST_SUPABASE_URL }}
       SUPABASE_ANON_KEY: ${{ secrets.ORVANIA_TEST_SUPABASE_ANON_KEY }}
-      ORVANIA_JWT_ADMIN: ${{ secrets.ORVANIA_TEST_JWT_ADMIN }}
-      ORVANIA_JWT_EDITOR: ${{ secrets.ORVANIA_TEST_JWT_EDITOR }}
-      ORVANIA_JWT_AUTHOR_A: ${{ secrets.ORVANIA_TEST_JWT_AUTHOR_A }}
-      ORVANIA_JWT_AUTHOR_B: ${{ secrets.ORVANIA_TEST_JWT_AUTHOR_B }}
-      ORVANIA_JWT_SUSPENDED: ${{ secrets.ORVANIA_TEST_JWT_SUSPENDED }}
+      ORVANIA_TEST_ADMIN_EMAIL: ${{ secrets.ORVANIA_TEST_ADMIN_EMAIL }}
+      ORVANIA_TEST_ADMIN_PASSWORD: ${{ secrets.ORVANIA_TEST_ADMIN_PASSWORD }}
+      ORVANIA_TEST_EDITOR_EMAIL: ${{ secrets.ORVANIA_TEST_EDITOR_EMAIL }}
+      ORVANIA_TEST_EDITOR_PASSWORD: ${{ secrets.ORVANIA_TEST_EDITOR_PASSWORD }}
+      ORVANIA_TEST_AUTHOR_A_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_A_EMAIL }}
+      ORVANIA_TEST_AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
+      ORVANIA_TEST_AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
+      ORVANIA_TEST_AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
+      ORVANIA_TEST_SUSPENDED_EMAIL: ${{ secrets.ORVANIA_TEST_SUSPENDED_EMAIL }}
+      ORVANIA_TEST_SUSPENDED_PASSWORD: ${{ secrets.ORVANIA_TEST_SUSPENDED_PASSWORD }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -28,11 +33,16 @@ jobs:
           set -euo pipefail
           test -n "$SUPABASE_URL"
           test -n "$SUPABASE_ANON_KEY"
-          test -n "$ORVANIA_JWT_ADMIN"
-          test -n "$ORVANIA_JWT_EDITOR"
-          test -n "$ORVANIA_JWT_AUTHOR_A"
-          test -n "$ORVANIA_JWT_AUTHOR_B"
-          test -n "$ORVANIA_JWT_SUSPENDED"
+          test -n "$ORVANIA_TEST_ADMIN_EMAIL"
+          test -n "$ORVANIA_TEST_ADMIN_PASSWORD"
+          test -n "$ORVANIA_TEST_EDITOR_EMAIL"
+          test -n "$ORVANIA_TEST_EDITOR_PASSWORD"
+          test -n "$ORVANIA_TEST_AUTHOR_A_EMAIL"
+          test -n "$ORVANIA_TEST_AUTHOR_A_PASSWORD"
+          test -n "$ORVANIA_TEST_AUTHOR_B_EMAIL"
+          test -n "$ORVANIA_TEST_AUTHOR_B_PASSWORD"
+          test -n "$ORVANIA_TEST_SUSPENDED_EMAIL"
+          test -n "$ORVANIA_TEST_SUSPENDED_PASSWORD"
           expected_host="amxedgyomoyylifblzxv.supabase.co"
           actual_host="$(node -e "console.log(new URL(process.env.SUPABASE_URL).hostname)")"
           if [ "$actual_host" != "$expected_host" ]; then
