@@ -23,7 +23,7 @@ const activeAuthor = functionBody('is_active_orvania_author');
 assert.ok(activeAuthor.includes('select exists') && activeAuthor.includes('public.author_accounts') && activeAuthor.includes("account_status = 'active'"), 'Active-author helper must check the active mapping');
 assert.ok(sql.includes('alter table public.author_accounts enable row level security'));
 assert.ok(sql.includes('revoke all on table public.author_accounts from public, anon, authenticated'));
-assert.ok(sql.includes('grant select, insert, update, delete on table public.author_accounts to authenticated'));
+assert.ok(sql.includes('grant select, insert, update, delete on public.author_accounts to authenticated'));
 assert.ok(sql.includes('grant execute on function public.is_active_orvania_author() to anon, authenticated'));
 assert.ok(sql.includes("role = 'admin'"), 'Account manager must be admin-only');
 
