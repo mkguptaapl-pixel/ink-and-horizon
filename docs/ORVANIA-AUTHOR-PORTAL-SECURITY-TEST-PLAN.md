@@ -102,6 +102,18 @@ Required environment variables (supply locally; never commit values or paste tok
 
 The disposable project must contain two active author mappings and one suspended mapping, at least one draft book for each active author, and at least one published catalogue book. The Admin and Editor identities must have the corresponding `admin_users.role` values. Obtain user JWTs through normal Supabase Auth test sign-ins; do not use a service-role key.
 
+A manually triggered GitHub Actions workflow is also available at `.github/workflows/author-rls.yml`. Before dispatching it, add these repository Actions secrets using credentials from the disposable test project only:
+
+- `ORVANIA_TEST_SUPABASE_URL`
+- `ORVANIA_TEST_SUPABASE_ANON_KEY`
+- `ORVANIA_TEST_JWT_ADMIN`
+- `ORVANIA_TEST_JWT_EDITOR`
+- `ORVANIA_TEST_JWT_AUTHOR_A`
+- `ORVANIA_TEST_JWT_AUTHOR_B`
+- `ORVANIA_TEST_JWT_SUSPENDED`
+
+The workflow hard-checks the Supabase hostname against the approved disposable project ref `amxedgyomoyylifblzxv` before using any token. It is manual-only and read-only. Never add production credentials or a service-role key to these secrets. Dispatch the workflow from the Actions tab only after all disposable fixtures and secrets have been prepared.
+
 The harness verifies anonymous denial from `author_accounts`, Admin mapping visibility, Editor mapping denial, per-author mapping isolation, per-author book isolation including drafts, Admin/Editor catalogue parity, anonymous published-only visibility, and suspended-user behavior. A suspended account is treated as a normal public reader: it may see the public published catalogue but must not see author-workspace drafts.
 
 This harness is read-only and does not validate mapping/book INSERT, UPDATE or DELETE denial, storage isolation, signed URL expiry, or production headers. Those remain separate release gates. CI syntax-checks the harness but does not execute it without disposable-project credentials.
