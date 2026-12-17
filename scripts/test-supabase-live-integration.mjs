@@ -43,8 +43,8 @@ if (process.env.ORVANIA_DISPOSABLE_SUPABASE !== 'true') {
 
 const url = new URL(process.env.SUPABASE_URL);
 const projectRef = url.hostname.split('.')[0];
-if (!url.hostname.endsWith('.supabase.co') || projectRef === 'oorbdbpjfzypqhvjimfy') {
-  throw new Error('Refusing non-disposable or unrecognized Supabase project URL.');
+if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co') || projectRef !== 'amxedgyomoyylifblzxv') {
+  throw new Error('Refusing: live integration tests are allowed only on ORVANIA-IP-TEST (amxedgyomoyylifblzxv).');
 }
 assert.notEqual(process.env.AUTHOR_A_EMAIL.toLowerCase(), process.env.AUTHOR_B_EMAIL.toLowerCase(),
   'Author A and B must be separate test accounts.');
