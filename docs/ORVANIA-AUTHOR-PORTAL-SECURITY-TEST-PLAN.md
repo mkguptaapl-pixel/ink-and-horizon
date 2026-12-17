@@ -17,6 +17,14 @@ This plan validates author identity mapping and private-data isolation before an
 - Missing mapping, suspended mapping, and mapping-query errors must fail closed.
 - No manuscript, private file, royalty or sales data is exposed in this release slice.
 
+## Current CI evidence (17 December 2026)
+
+The Author Portal branch's GitHub Actions Playwright workflow completed successfully: **48 tests passed** across desktop Chromium and mobile Chromium. The nine Author Portal test cases ran in both projects. These tests use mocked Supabase responses and prove browser behavior only; they do not validate PostgreSQL RLS or a live Supabase project.
+
+The repository currently keeps the original baseline schema in the root-level `supabase-schema.sql`; it is not yet a timestamped migration under `supabase/migrations/`. For the disposable-project exercise, apply that baseline schema to a clean disposable project first, then apply `supabase/migrations/20261217100000_author_accounts_foundation.sql`. Do not assume the new migration is independently runnable against an empty database.
+
+No Supabase database connector is available in this development session, so no live database migration or RLS test has been executed. The migration remains a draft until a real disposable-project test is recorded.
+
 ## Required database test identities
 
 Create the following in a disposable Supabase project only:
