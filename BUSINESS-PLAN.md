@@ -4,6 +4,13 @@
 
 A bilingual (English/Hindi) publishing-house and bookstore website for India and international readers.
 
+## Official brand identity
+
+- Company / publishing brand: **ORVANIA PUBLISHING**.
+- Official website domain: `orvaniaglobal.com`.
+- The domain is an address only; do not use ORVANIA GLOBAL as a second company or customer-facing brand.
+- Keep the company name identical across the public website, Admin Portal, Author Portal, documents and communications.
+
 ## Business model
 - Traditional publishing: selective manuscript review; rights, royalty and responsibilities defined in a signed agreement.
 - Paid self-publishing: author-funded services with written scope, deliverables, timeline and quotation.
