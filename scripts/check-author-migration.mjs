@@ -14,23 +14,24 @@ function functionBody(name) {
 
 for (const name of ['is_orvania_admin', 'is_orvania_account_manager', 'is_active_orvania_author']) {
   const body = functionBody(name);
-  assert.match(body, /security definer/i, `${name} must be SECURITY DEFINER`);
-  assert.match(body, /set search_path = ''/i, `${name} must use an empty search_path`);
-  assert.match(body, /as \$\$[\\s\\S]*\n\$\$;/, `${name} must use paired dollar quotes`);
+  assert.ok(body.toLowerCase().includes('security definer'), `${name} must be SECURITY DEFINER`);
+  assert.ok(body.includes("set search_path = ''"), `${name} must use an empty search_path`);
+  assert.ok(body.includes('as $$') && body.includes('$$;'), `${name} must use paired dollar quotes`);
 }
 
-assert.match(functionBody('is_active_orvania_author'), /grant execute/i.test(sql) ? /select exists[\\s\\S]*author_accounts[\\s\\S]*account_status = 'active'/i : /$^/);
-assert.match(sql, /alter table public\\.author_accounts enable row level security/i);
-assert.match(sql, /revoke all on table public\\.author_accounts from public, anon, authenticated/i);
-assert.match(sql, /grant select, insert, update, delete on table public\\.author_accounts to authenticated/i);
-assert.match(sql, /grant execute on function public\\.is_active_orvania_author\\(\\) to anon, authenticated/i);
-assert.match(sql, /role = 'admin'/i);
+const activeAuthor = functionBody('is_active_orvania_author');
+assert.ok(activeAuthor.includes('select exists') && activeAuthor.includes('public.author_accounts') && activeAuthor.includes("account_status = 'active'"), 'Active-author helper must check the active mapping');
+assert.ok(sql.includes('alter table public.author_accounts enable row level security'));
+assert.ok(sql.includes('revoke all on table public.author_accounts from public, anon, authenticated'));
+assert.ok(sql.includes('grant select, insert, update, delete on table public.author_accounts to authenticated'));
+assert.ok(sql.includes('grant execute on function public.is_active_orvania_author() to anon, authenticated'));
+assert.ok(sql.includes("role = 'admin'"), 'Account manager must be admin-only');
 
 const publicPolicyStart = sql.indexOf('create policy "Public can read published books"');
 const authorPolicyStart = sql.indexOf('create policy "Authors can read own books"');
 assert.ok(publicPolicyStart >= 0 && authorPolicyStart > publicPolicyStart, 'Expected public and author book policies');
 const publicPolicy = sql.slice(publicPolicyStart, authorPolicyStart);
-assert.match(publicPolicy, /not public\\.is_active_orvania_author\\(\\)/i);
-assert.doesNotMatch(publicPolicy, /from public\\.author_accounts/i, 'Public policy must not query private mapping table directly');
+assert.ok(publicPolicy.includes('not public.is_active_orvania_author()'));
+assert.ok(!publicPolicy.includes('from public.author_accounts'), 'Public policy must not query private mapping table directly');
 
 console.log('Author migration static security checks passed.');
