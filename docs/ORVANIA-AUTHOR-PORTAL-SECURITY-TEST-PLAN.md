@@ -25,7 +25,7 @@ The repository currently keeps the original baseline schema in the root-level `s
 
 No Supabase database connector is available in this development session, so no live database migration or RLS test has been executed. The migration remains a draft until a real disposable-project test is recorded.
 
-A static SQL review identified and corrected a malformed dollar-quote delimiter in the `public.is_orvania_admin()` function on the development branch (commit `ce52570dc43c71c5bff9cc6fd138147e0fb9956f`). This is a source-level correction only; it has not yet been validated by applying the migration to PostgreSQL. Live disposable-project validation remains mandatory.
+A static SQL review identified and corrected a malformed dollar-quote delimiter in the `public.is_orvania_admin()` function on the development branch (commit `ce52570dc43c71c5bff9cc6fd138147e0fb9956f`). A second review found that the public catalogue policy queried the private `author_accounts` table directly, which could fail for anonymous callers without table privileges. The migration now uses the narrowly scoped `public.is_active_orvania_author()` SECURITY DEFINER predicate instead (commit `f5c7bcaf387ac1801043511415ed9bcfbc17ff0a`); anonymous users receive EXECUTE on this boolean helper, not SELECT access to the mapping table. Both are source-level corrections only; neither has been validated by applying the migration to PostgreSQL. Live disposable-project validation remains mandatory.
 
 ## Required database test identities
 
