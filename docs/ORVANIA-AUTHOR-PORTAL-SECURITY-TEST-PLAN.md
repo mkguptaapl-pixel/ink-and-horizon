@@ -29,7 +29,7 @@ This verifies the current mocked browser journeys and static migration assertion
 
 ## CI hardening added (17 December 2026)
 
-The workflow has now been extended to run `npm audit --audit-level=high` and repeat the full Playwright suite three times per project via `npm run test:e2e:stable`. The first 48-test run on commit `715119f` passed. The repeat-run and explicit audit workflow changes are committed on the active branch; their result must be confirmed by a run on the latest branch head before treating those additional gates as passed.
+The workflow has now been extended to run `npm audit --audit-level=high` and repeat the full Playwright suite three times per project via `npm run test:e2e:stable`. The first 48-test run on commit `715119f` passed. The repeat-run and explicit audit gates passed in GitHub Actions run [#50099999477](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50099999477) on commit `953a497ea5d7e7d85343594253a55a86b4cdfc40`: **144/144 Playwright executions passed** (48 test cases repeated three times across desktop and mobile Chromium), static migration assertions passed, and `npm audit --audit-level=high` reported 0 vulnerabilities. A later documentation-only commit records the same evidence.
 
 ## Current CI evidence (17 December 2026)
 
