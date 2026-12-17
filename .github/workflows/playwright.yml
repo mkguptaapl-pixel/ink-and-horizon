@@ -1,7 +1,7 @@
 name: ORVANIA Website Tests
 on:
   push:
-    branches: [main, "**"]
+    branches: [main, orvania/phase-0-platform-audit]
   pull_request:
     branches: [main]
   workflow_dispatch:
