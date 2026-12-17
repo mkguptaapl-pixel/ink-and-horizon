@@ -43,10 +43,10 @@ Never use production customer data or copy real passwords into test fixtures.
 
 | Actor | Read own mapping | Read other mapping | Read catalogue books | Insert/update/delete mappings |
 |---|---:|---:|---:|
-| Anonymous | Denied | Denied | Denied |
+| Anonymous | Denied | Denied | Published books only | Denied |
 | Author A | Allowed | Denied | Own books only | Denied |
 | Author B | Allowed | Denied | Own books only | Denied |
-| Editor | Denied | Denied | Published public books only | Denied |
+| Editor | Denied | Denied | All books (existing admin/editor catalogue helper) | Denied |
 | Admin | Allowed | Allowed | All books | Allowed |
 
 The author-account migration uses a dedicated is_orvania_account_manager() check that permits only role = admin to enumerate or provision mappings. This is intentionally stricter than the existing book/author catalogue permissions, where editors have management access.
