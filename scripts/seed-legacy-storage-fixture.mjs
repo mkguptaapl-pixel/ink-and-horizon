@@ -18,8 +18,8 @@ if (process.env.ORVANIA_DISPOSABLE_SUPABASE !== 'true') {
 const url = new URL(process.env.SUPABASE_URL);
 const projectRef = url.hostname.split('.')[0];
 if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co') ||
-    projectRef === 'oorbdbpjfzypqhvjimfy') {
-  throw new Error('Refusing non-disposable or unrecognized Supabase project URL.');
+    projectRef !== 'amxedgyomoyylifblzxv') {
+  throw new Error('Refusing: fixture seeding is allowed only on ORVANIA-IP-TEST (amxedgyomoyylifblzxv).');
 }
 
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
