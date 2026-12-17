@@ -3,11 +3,16 @@ import assert from 'node:assert/strict';
 const required = [
   'SUPABASE_URL',
   'SUPABASE_ANON_KEY',
-  'ORVANIA_JWT_ADMIN',
-  'ORVANIA_JWT_EDITOR',
-  'ORVANIA_JWT_AUTHOR_A',
-  'ORVANIA_JWT_AUTHOR_B',
-  'ORVANIA_JWT_SUSPENDED'
+  'ORVANIA_TEST_ADMIN_EMAIL',
+  'ORVANIA_TEST_ADMIN_PASSWORD',
+  'ORVANIA_TEST_EDITOR_EMAIL',
+  'ORVANIA_TEST_EDITOR_PASSWORD',
+  'ORVANIA_TEST_AUTHOR_A_EMAIL',
+  'ORVANIA_TEST_AUTHOR_A_PASSWORD',
+  'ORVANIA_TEST_AUTHOR_B_EMAIL',
+  'ORVANIA_TEST_AUTHOR_B_PASSWORD',
+  'ORVANIA_TEST_SUSPENDED_EMAIL',
+  'ORVANIA_TEST_SUSPENDED_PASSWORD'
 ];
 for (const key of required) {
   assert.ok(process.env[key], `Missing required environment variable: ${key}`);
@@ -15,6 +20,28 @@ for (const key of required) {
 
 const baseUrl = process.env.SUPABASE_URL.replace(/\/$/, '');
 const anonKey = process.env.SUPABASE_ANON_KEY;
+
+async function signIn(label, email, password) {
+  const response = await fetch(
+    new URL('/auth/v1/token?grant_type=password', baseUrl),
+    {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({ email, password })
+    }
+  );
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`Auth sign-in failed for ${label} (HTTP ${response.status}): ${body}`);
+  }
+  const data = JSON.parse(body);
+  assert.ok(data.access_token, `Auth sign-in for ${label} returned no access token`);
+  return data.access_token;
+}
 
 async function getRows(table, token, select) {
   const url = new URL(`/rest/v1/${table}`, baseUrl);
@@ -52,12 +79,20 @@ function assertOwnOnly(rows, authorId, actor) {
 async function main() {
   await expectNoTableAccess();
 
+  // Obtain short-lived JWTs at runtime; never store JWTs as long-lived GitHub secrets.
+  const [adminToken, editorToken, authorAToken, authorBToken, suspendedToken] = await Promise.all([
+    signIn('Admin', process.env.ORVANIA_TEST_ADMIN_EMAIL, process.env.ORVANIA_TEST_ADMIN_PASSWORD),
+    signIn('Editor', process.env.ORVANIA_TEST_EDITOR_EMAIL, process.env.ORVANIA_TEST_EDITOR_PASSWORD),
+    signIn('Author A', process.env.ORVANIA_TEST_AUTHOR_A_EMAIL, process.env.ORVANIA_TEST_AUTHOR_A_PASSWORD),
+    signIn('Author B', process.env.ORVANIA_TEST_AUTHOR_B_EMAIL, process.env.ORVANIA_TEST_AUTHOR_B_PASSWORD),
+    signIn('Suspended Author', process.env.ORVANIA_TEST_SUSPENDED_EMAIL, process.env.ORVANIA_TEST_SUSPENDED_PASSWORD)
+  ]);
   const tokens = {
-    admin: process.env.ORVANIA_JWT_ADMIN,
-    editor: process.env.ORVANIA_JWT_EDITOR,
-    authorA: process.env.ORVANIA_JWT_AUTHOR_A,
-    authorB: process.env.ORVANIA_JWT_AUTHOR_B,
-    suspended: process.env.ORVANIA_JWT_SUSPENDED
+    admin: adminToken,
+    editor: editorToken,
+    authorA: authorAToken,
+    authorB: authorBToken,
+    suspended: suspendedToken
   };
 
   const [adminMappings, editorMappings, mappingA, mappingB, suspendedMapping] = await Promise.all([
