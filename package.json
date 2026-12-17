@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test:security:static": "node scripts/check-author-migration.mjs",
+    "test:security:static": "node --check scripts/test-author-rls.mjs && node scripts/check-author-migration.mjs",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "test:e2e:stable": "playwright test --repeat-each=3"
+    "test:e2e:stable": "playwright test --repeat-each=3",
+    "test:security:rls": "node scripts/test-author-rls.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0"
