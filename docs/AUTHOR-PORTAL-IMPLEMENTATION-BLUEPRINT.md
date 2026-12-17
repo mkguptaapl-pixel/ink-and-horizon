@@ -1,6 +1,6 @@
 # ORVANIA PUBLISHING — Author Portal Implementation Blueprint
 
-**Status:** Design only; no database migration or production change is authorised by this document.
+**Status:** Author Portal UI foundation, Playwright mock tests, and an additive database migration draft have been added on the development branch. The migration has NOT been applied to any Supabase project; no production change is authorised by this document.
 **Branch:** `orvania/phase-0-platform-audit`
 
 ## 1. Current verified foundation
@@ -73,6 +73,17 @@ Before enabling file upload:
 6. Add Playwright tests for sign-in, profile, submission creation, status visibility, error states and mobile layout.
 7. Conduct privacy/security review; only then prepare a production release proposal.
 
-## 7. Explicit non-goals
+## 7. Current development artifacts
+
+- `author-portal.html`: Supabase Auth sign-in, admin-provisioned mapping verification, fail-closed handling, sign-out and author-scoped book display.
+- `tests/author-portal.spec.js`: mocked Playwright coverage for sign-in, missing/suspended mappings, lookup errors, sign-out, account switching and safe text rendering.
+- `supabase/migrations/20261217100000_author_accounts_foundation.sql`: additive draft for `author_accounts`, admin-only account mapping management, active-author book access and author-aware public catalogue policy.
+- `docs/ORVANIA-AUTHOR-PORTAL-SECURITY-TEST-PLAN.md`: disposable-project RLS test matrix and release criteria.
+
+The migration's account-manager helper uses an empty search path and schema-qualified objects. The author-aware public-book policy preserves public published-catalogue access for anonymous/ordinary readers while preventing active author accounts from receiving other authors' published rows through the public policy.
+
+The current portal is not linked from the public homepage and must not be opened to real authors until the migration is reviewed and validated against the disposable Supabase project. Playwright mocks are UI tests, not proof of live RLS isolation.
+
+## 8. Explicit non-goals
 
 This blueprint does not claim that an author portal, manuscript upload, payments, royalties, AI review or distribution is currently operational. It does not authorise production SQL, storage configuration, account creation, payment processing or deployment.
