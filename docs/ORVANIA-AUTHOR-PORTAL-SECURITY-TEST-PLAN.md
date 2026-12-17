@@ -17,6 +17,16 @@ This plan validates author identity mapping and private-data isolation before an
 - Missing mapping, suspended mapping, and mapping-query errors must fail closed.
 - No manuscript, private file, royalty or sales data is exposed in this release slice.
 
+## Latest automated verification (17 December 2026)
+
+On commit `715119f91d8465ef23c079d20dde365b15f13288`, GitHub Actions run [#50099581929](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50099581929) completed successfully:
+- Static author-migration security assertions: passed.
+- Dependency installation audit: 0 vulnerabilities reported across 4 audited packages.
+- Playwright: **48/48 tests passed**, with 24 desktop Chromium and 24 mobile Chromium executions.
+- HTML test report uploaded as the `orvania-playwright-report` workflow artifact.
+
+This verifies the current mocked browser journeys and static migration assertions. It does not establish live Supabase/PostgreSQL behavior, production response headers, accessibility conformance, or storage isolation.
+
 ## Current CI evidence (17 December 2026)
 
 The Author Portal branch's GitHub Actions Playwright workflow completed successfully: **48 tests passed** across desktop Chromium and mobile Chromium. The nine Author Portal test cases ran in both projects. These tests use mocked Supabase responses and prove browser behavior only; they do not validate PostgreSQL RLS or a live Supabase project.
