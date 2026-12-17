@@ -5,7 +5,8 @@
   "scripts": {
     "test:security:static": "node scripts/check-author-migration.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:stable": "playwright test --repeat-each=3"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0"
