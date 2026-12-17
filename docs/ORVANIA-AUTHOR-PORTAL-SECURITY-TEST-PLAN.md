@@ -82,7 +82,7 @@ The author-account migration uses a dedicated is_orvania_account_manager() check
 
 ## Automated live Supabase read-only RLS harness
 
-A credential-driven REST harness is available at `scripts/test-author-rls.mjs`. It uses Node's built-in `fetch` and a Supabase anon key plus short-lived JWTs for the disposable project's test identities. It never uses a service-role key and performs GET requests only.
+A credential-driven REST harness is available at `scripts/test-author-rls.mjs`. It uses Node's built-in `fetch`, the disposable project's publishable/anon key, and test-user email/password credentials. It signs each test user in at runtime to obtain short-lived JWTs; JWTs are never stored as long-lived GitHub secrets. It never uses a service-role key and performs GET requests only after authentication.
 
 Run it only against the disposable project after the baseline schema and author-account migration have been applied:
 
@@ -94,11 +94,11 @@ Required environment variables (supply locally; never commit values or paste tok
 
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
-- `ORVANIA_JWT_ADMIN`
-- `ORVANIA_JWT_EDITOR`
-- `ORVANIA_JWT_AUTHOR_A`
-- `ORVANIA_JWT_AUTHOR_B`
-- `ORVANIA_JWT_SUSPENDED`
+- `ORVANIA_TEST_ADMIN_EMAIL` and `ORVANIA_TEST_ADMIN_PASSWORD`
+- `ORVANIA_TEST_EDITOR_EMAIL` and `ORVANIA_TEST_EDITOR_PASSWORD`
+- `ORVANIA_TEST_AUTHOR_A_EMAIL` and `ORVANIA_TEST_AUTHOR_A_PASSWORD`
+- `ORVANIA_TEST_AUTHOR_B_EMAIL` and `ORVANIA_TEST_AUTHOR_B_PASSWORD`
+- `ORVANIA_TEST_SUSPENDED_EMAIL` and `ORVANIA_TEST_SUSPENDED_PASSWORD`
 
 The disposable project must contain two active author mappings and one suspended mapping, at least one draft book for each active author, and at least one published catalogue book. The Admin and Editor identities must have the corresponding `admin_users.role` values. Obtain user JWTs through normal Supabase Auth test sign-ins; do not use a service-role key.
 
@@ -106,11 +106,16 @@ A manually triggered GitHub Actions workflow is also available at `.github/workf
 
 - `ORVANIA_TEST_SUPABASE_URL`
 - `ORVANIA_TEST_SUPABASE_ANON_KEY`
-- `ORVANIA_TEST_JWT_ADMIN`
-- `ORVANIA_TEST_JWT_EDITOR`
-- `ORVANIA_TEST_JWT_AUTHOR_A`
-- `ORVANIA_TEST_JWT_AUTHOR_B`
-- `ORVANIA_TEST_JWT_SUSPENDED`
+- `ORVANIA_TEST_ADMIN_EMAIL`
+- `ORVANIA_TEST_ADMIN_PASSWORD`
+- `ORVANIA_TEST_EDITOR_EMAIL`
+- `ORVANIA_TEST_EDITOR_PASSWORD`
+- `ORVANIA_TEST_AUTHOR_A_EMAIL`
+- `ORVANIA_TEST_AUTHOR_A_PASSWORD`
+- `ORVANIA_TEST_AUTHOR_B_EMAIL`
+- `ORVANIA_TEST_AUTHOR_B_PASSWORD`
+- `ORVANIA_TEST_SUSPENDED_EMAIL`
+- `ORVANIA_TEST_SUSPENDED_PASSWORD`
 
 The workflow hard-checks the Supabase hostname against the approved disposable project ref `amxedgyomoyylifblzxv` before using any token. It is manual-only and read-only. Never add production credentials or a service-role key to these secrets. Dispatch the workflow from the Actions tab only after all disposable fixtures and secrets have been prepared.
 
