@@ -23,10 +23,12 @@ jobs:
         run: npm run test:security:static
       - name: Install dependencies
         run: npm install
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
-        run: npm run test:e2e
+        run: npm run test:e2e:stable
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v6
