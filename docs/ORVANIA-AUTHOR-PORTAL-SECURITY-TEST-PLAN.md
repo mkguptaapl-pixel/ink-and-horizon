@@ -25,6 +25,8 @@ The repository currently keeps the original baseline schema in the root-level `s
 
 No Supabase database connector is available in this development session, so no live database migration or RLS test has been executed. The migration remains a draft until a real disposable-project test is recorded.
 
+A static SQL review identified and corrected a malformed dollar-quote delimiter in the `public.is_orvania_admin()` function on the development branch (commit `ce52570dc43c71c5bff9cc6fd138147e0fb9956f`). This is a source-level correction only; it has not yet been validated by applying the migration to PostgreSQL. Live disposable-project validation remains mandatory.
+
 ## Required database test identities
 
 Create the following in a disposable Supabase project only:
