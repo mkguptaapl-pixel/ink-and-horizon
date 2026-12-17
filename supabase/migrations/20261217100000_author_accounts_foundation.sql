@@ -54,6 +54,26 @@ $$;
 revoke all on function public.is_orvania_account_manager() from public;
 grant execute on function public.is_orvania_account_manager() to authenticated;
 
+-- Public catalogue policies need to know whether the caller is an active author
+-- without granting anonymous visitors direct SELECT access to author_accounts.
+create or replace function public.is_active_orvania_author()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.author_accounts aa
+    where aa.auth_user_id = (select auth.uid())
+      and aa.account_status = 'active'
+  );
+$;
+
+revoke all on function public.is_active_orvania_author() from public;
+grant execute on function public.is_active_orvania_author() to anon, authenticated;
+
 alter table public.author_accounts enable row level security;
 
 drop policy if exists "Authors can read own account mapping" on public.author_accounts;
@@ -101,12 +121,7 @@ to anon, authenticated
 using (
   (
     status = 'published'
-    and not exists (
-      select 1
-      from public.author_accounts aa
-      where aa.auth_user_id = (select auth.uid())
-        and aa.account_status = 'active'
-    )
+    and not public.is_active_orvania_author()
   )
   or public.is_orvania_admin()
 );
