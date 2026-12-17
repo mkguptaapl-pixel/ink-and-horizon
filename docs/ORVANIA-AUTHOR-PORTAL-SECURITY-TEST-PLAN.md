@@ -80,6 +80,32 @@ The author-account migration uses a dedicated is_orvania_account_manager() check
 11. Attempt to read mappings while signed out; no rows must be returned.
 12. Suspend Author A and confirm the portal rejects access and the author-owned book policy no longer returns their rows. Restore the test fixture only after capturing the result.
 
+## Automated live Supabase read-only RLS harness
+
+A credential-driven REST harness is available at `scripts/test-author-rls.mjs`. It uses Node's built-in `fetch` and a Supabase anon key plus short-lived JWTs for the disposable project's test identities. It never uses a service-role key and performs GET requests only.
+
+Run it only against the disposable project after the baseline schema and author-account migration have been applied:
+
+```bash
+npm run test:security:rls
+```
+
+Required environment variables (supply locally; never commit values or paste tokens into chat):
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `ORVANIA_JWT_ADMIN`
+- `ORVANIA_JWT_EDITOR`
+- `ORVANIA_JWT_AUTHOR_A`
+- `ORVANIA_JWT_AUTHOR_B`
+- `ORVANIA_JWT_SUSPENDED`
+
+The disposable project must contain two active author mappings and one suspended mapping, at least one draft book for each active author, and at least one published catalogue book. The Admin and Editor identities must have the corresponding `admin_users.role` values. Obtain user JWTs through normal Supabase Auth test sign-ins; do not use a service-role key.
+
+The harness verifies anonymous denial from `author_accounts`, Admin mapping visibility, Editor mapping denial, per-author mapping isolation, per-author book isolation including drafts, Admin/Editor catalogue parity, anonymous published-only visibility, and suspended-user behavior. A suspended account is treated as a normal public reader: it may see the public published catalogue but must not see author-workspace drafts.
+
+This harness is read-only and does not validate mapping/book INSERT, UPDATE or DELETE denial, storage isolation, signed URL expiry, or production headers. Those remain separate release gates. CI syntax-checks the harness but does not execute it without disposable-project credentials.
+
 ## Required browser regression tests
 
 The Playwright suite in tests/author-portal.spec.js covers mocked UI behavior:
