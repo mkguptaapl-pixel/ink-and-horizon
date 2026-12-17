@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "test:security:static": "node scripts/check-author-migration.mjs",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report"
   },
