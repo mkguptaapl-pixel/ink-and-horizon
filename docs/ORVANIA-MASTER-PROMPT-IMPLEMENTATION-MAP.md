@@ -73,6 +73,12 @@ Before merging any stack, compare its full diff against the current base, resolv
 - Latest fully green evidence before the current stricter MIME/public-bucket regression additions: 60/60 Playwright tests and all ephemeral PostgreSQL security checks passed on commit `fdf0dba572d394fc1ec60a671a8adb8f27b2f16f`. The exact current PR head must pass its own CI before claiming the latest state is verified.
 - This is still a Draft PR. The author config remains disabled; no hosted Storage migration, live manuscript intake, malware scanning/quarantine, document processing, or staff file access is enabled. Existing hosted Storage policies must be reviewed before any disposable hosted validation.
 
+### PR #60 author account administration update
+
+- Admin Portal includes an Author Accounts tab for viewing account-to-author mappings and changing account status among invited, active and suspended.
+- The fifth migration adds account-status audit actor/timestamp fields and a database trigger. Existing account-manager RLS policies restrict changes to Admin accounts; Editors and Authors cannot activate or suspend accounts.
+- Ephemeral PostgreSQL CI verifies role boundaries and database audit stamping. The feature remains in Draft PR #60 pending exact-head CI and hosted disposable validation.
+
 ### PR #55 capability boundary
 
 - Public author enquiry UI and a server-side Supabase Edge Function are present on the Draft branch.
