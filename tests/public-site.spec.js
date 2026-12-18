@@ -273,7 +273,9 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     expect(robots).toContain('Disallow: /admin.html');
     expect(robots).toContain('Disallow: /author-account.html');
     expect(robots).toContain('Disallow: /author-dashboard.html');
-    expect(robots).toContain('Disallow: /privacy.html');
+    expect(robots).not.toContain('Disallow: /privacy.html');
+    await page.goto('privacy.html');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
     expect(robots).toContain('Sitemap: https://orvaniaglobal.com/sitemap.xml');
   });
 
