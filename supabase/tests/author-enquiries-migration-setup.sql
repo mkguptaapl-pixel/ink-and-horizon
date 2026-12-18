@@ -1,14 +1,18 @@
--- Local PostgreSQL fixture used only by CI to parse and verify the author-enquiry migration.
--- This is not a production schema script.
-
+-- Ephemeral PostgreSQL fixtures for CI only. Never run against a hosted Supabase project.
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
 
-create or replace function public.is_orvania_admin()
-returns boolean
+create extension if not exists pgcrypto;
+create schema auth;
+create table auth.users (
+  id uuid primary key default gen_random_uuid(),
+  raw_user_meta_data jsonb not null default '{}'::jsonb
+);
+create or replace function auth.uid()
+returns uuid
 language sql
 stable
 as $$
-  select false;
+  select nullif(pg_catalog.current_setting('request.jwt.claim.sub', true), '')::uuid;
 $$;
