@@ -43,3 +43,12 @@ The RLS script performs read-only checks and obtains short-lived JWTs at runtime
 - The existing Playwright suite does not prove all production Supabase roles or payment flows work.
 - No always-on laptop is required for GitHub-hosted Actions. Scheduled checks use hosted runners within the account's available Actions allowance.
 - A green CI run is not equivalent to a complete production security audit or launch approval.
+
+
+## ORVANIA skill registry
+- Canonical profile-to-skill mapping: `config/orvania-agent-skill-registry.json`.
+- Skill playbooks: `.agents/skills/<skill-id>/SKILL.md`.
+- Coverage matrix: `docs/ORVANIA-AGENT-SKILL-MATRIX.md`.
+- Run `npm run agents:check` locally and in CI to detect missing/unregistered skills or profiles.
+- The registry contains specialist skills for AI platform, publishing operations, finance/royalties, editorial/manuscript, media/rights/distribution and customer support, in addition to core engineering, security, QA, SEO, analytics and release roles.
+- Profiles remain reusable instructions. They do not launch autonomous workers. A real runtime needs approved tool permissions, bounded queues, spend limits, monitoring and human approval gates.
