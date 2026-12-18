@@ -30,6 +30,14 @@ begin
 end;
 $$;
 
+-- A public-bucket fixture proves unrelated public assets remain readable.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('public-assets','public-assets',true,1048576,array['image/png']::text[]);
+create policy "Fixture public asset read" on storage.objects for select to anon
+using (bucket_id='public-assets');
+insert into storage.objects(bucket_id,name,owner_id,metadata)
+values ('public-assets','logo.png',null,'{"mimetype":"image/png","size":128}'::jsonb);
+
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
@@ -96,14 +104,12 @@ commit;
 
 begin;
 set local role anon;
-do $$ declare v_count integer; begin
- begin
-  select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
-  if v_count<>0 then raise exception 'Anonymous visitor can read private manuscripts'; end if;
- exception when insufficient_privilege then
-  null; -- No table grant is also a valid deny-by-default outcome.
- end;
-end; $$;
+do $ declare v_count integer; begin
+ select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
+ if v_count<>0 then raise exception 'Anonymous visitor can read private manuscripts'; end if;
+ select count(*) into v_count from storage.objects where bucket_id='public-assets';
+ if v_count<>1 then raise exception 'Unrelated public-bucket access must remain available'; end if;
+end; $;
 commit;
 
 select 'PASS' as result, 'Bucket is private, limited to 25 MiB and allowlisted document types; active authors can access only their own path; suspended and anonymous users cannot read files.' as verification;
