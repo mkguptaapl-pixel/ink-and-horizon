@@ -28,6 +28,14 @@
 @media(max-width:540px){section{padding:60px 0}.container{width:91%}.announcement{font-size:8px;letter-spacing:1px}.proof-grid{gap:13px}.proof-item{font-size:9px}.proof-icon{width:29px;height:29px;flex-basis:29px;font-size:12px}.book-tools{align-items:stretch}.book-search{max-width:none}.book-grid,.path-grid,.service-grid,.author-grid{grid-template-columns:1fr}.book-art{height:205px}.steps-grid{grid-template-columns:1fr 1fr;gap:20px 13px}.step-card h3{font-size:17px}.principle-grid{grid-template-columns:1fr}.enquiry-card{padding:20px}.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}.footer-bottom{display:block}.footer-bottom span{display:block;margin-top:7px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 .account-link,.account-create{font-size:10px;font-weight:700;white-space:nowrap}.account-link{color:var(--ink);padding:9px 2px}.account-create{border:1px solid var(--gold);border-radius:6px;padding:10px 12px;color:var(--ink)}.account-create:hover{background:#f0e4d0}.why-section{padding:76px 0;background:#eee9df}.why-heading{max-width:720px;margin-bottom:30px}.why-heading h2{font:500 clamp(32px,4vw,46px)/1.15 var(--serif);margin:9px 0}.why-heading p{color:var(--muted);font-size:13px}.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.why-card{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:22px}.why-card span{font:26px var(--serif);color:var(--gold)}.why-card h3{font:500 20px var(--serif);margin:8px 0}.why-card p{font-size:11px;color:var(--muted);margin:0}.why-note{margin-top:18px;font-size:10px;color:var(--muted)}@media(max-width:980px){.nav-links{gap:12px}.account-link,.account-create{display:none}}@media(max-width:700px){.why-grid{grid-template-columns:1fr}.why-section{padding:54px 0}}</style>
+<style>
+/* Keep interactive sections above the later decorative "Why ORVANIA" cards.
+   Preserve the sticky header as the highest layer. */
+#why-orvania{position:relative;z-index:1}
+#books,#publishing,#contact{position:relative;z-index:30;isolation:isolate}
+#books [data-filter],#publishing form,#contact form{position:relative;z-index:1}
+.site-header{z-index:100}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main" data-en="Skip to content" data-hi="मुख्य सामग्री पर जाएँ">Skip to content</a>
