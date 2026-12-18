@@ -5,9 +5,14 @@ declare v_bucket storage.buckets%rowtype;
 begin
   select * into v_bucket from storage.buckets where id='author-manuscripts';
   if not found then raise exception 'Private manuscript bucket missing'; end if;
+  if v_bucket.name is distinct from 'author-manuscripts' then raise exception 'Unexpected manuscript bucket name'; end if;
   if v_bucket.public is distinct from false then raise exception 'Manuscript bucket must not be public'; end if;
   if v_bucket.file_size_limit <> 26214400 then raise exception 'Unexpected manuscript upload size limit'; end if;
-  if not (v_bucket.allowed_mime_types @> array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document']::text[]) then raise exception 'Required manuscript MIME types are missing'; end if;
+  if v_bucket.allowed_mime_types is null
+     or not (v_bucket.allowed_mime_types <@ array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/vnd.oasis.opendocument.text','application/rtf','text/rtf','text/plain']::text[])
+     or not (array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/vnd.oasis.opendocument.text','application/rtf','text/rtf','text/plain']::text[] <@ v_bucket.allowed_mime_types) then
+    raise exception 'Manuscript MIME allowlist must exactly match the approved document-only set';
+  end if;
   if not (select relrowsecurity from pg_class where oid='storage.objects'::regclass) then raise exception 'Storage object RLS is disabled'; end if;
   if not has_table_privilege('anon','storage.objects','SELECT') then
     raise exception 'Fixture should model anonymous SELECT for unrelated public buckets';
