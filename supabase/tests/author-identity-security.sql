@@ -88,7 +88,12 @@ insert into auth.users(id,raw_user_meta_data) values
  ('11111111-1111-4111-8111-111111111111','{"full_name":"Author A","account_type":"author"}'),
  ('22222222-2222-4222-8222-222222222222','{"full_name":"Author B","account_type":"author"}'),
  ('33333333-3333-4333-8333-333333333333','{"full_name":"Suspended Author","account_type":"author"}'),
- ('44444444-4444-4444-8444-444444444444','{"full_name":"Staff Editor","account_type":"staff"}');
+ ('44444444-4444-4444-8444-444444444444','{"full_name":"Staff Editor","account_type":"staff"}'),
+ ('55555555-5555-4555-8555-555555555555','{"full_name":"Staff Admin","account_type":"staff"}');
+
+insert into public.admin_users(user_id,role) values
+ ('44444444-4444-4444-8444-444444444444','editor'),
+ ('55555555-5555-4555-8555-555555555555','admin');
 
 do $$
 declare
