@@ -76,6 +76,38 @@ class ScannerWorkerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             worker.download_object(row)
 
+    def test_rejects_path_traversal_and_encoded_path_segments(self):
+        base = {
+            "auth_user_id": "123e4567-e89b-12d3-a456-426614174000",
+            "bucket_id": "author-manuscripts",
+            "file_size_bytes": 100,
+        }
+        for path in (
+            "123e4567-e89b-12d3-a456-426614174000/../other/file.pdf",
+            "123e4567-e89b-12d3-a456-426614174000/%2e%2e/other.pdf",
+            "123e4567-e89b-12d3-a456-426614174000//file.pdf",
+            "123e4567-e89b-12d3-a456-426614174000\\\\other.pdf",
+        ):
+            row = {**base, "object_path": path}
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                worker.download_object(row)
+
+    def test_rejects_non_uuid_owner(self):
+        row = {
+            "auth_user_id": "not-a-uuid",
+            "bucket_id": "author-manuscripts",
+            "object_path": "not-a-uuid/book.pdf",
+            "file_size_bytes": 100,
+        }
+        with self.assertRaises(ValueError):
+            worker.download_object(row)
+
+    def test_rejects_truncated_clamd_response(self):
+        fake = FakeSocket(b"stream: OK")
+        with patch.object(worker.socket, "create_connection", return_value=fake):
+            with self.assertRaises(RuntimeError):
+                worker.clamd_scan(b"safe test bytes")
+
     def test_rejects_oversized_metadata_before_download(self):
         row = {
             "auth_user_id": "author-uuid",
