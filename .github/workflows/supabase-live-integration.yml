@@ -12,29 +12,48 @@ concurrency:
 
 jobs:
   live-integration:
-    name: Disposable Supabase security checks
+    name: Disposable Supabase read-only RLS checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-      ORVANIA_DISPOSABLE_SUPABASE: ${{ secrets.ORVANIA_DISPOSABLE_SUPABASE }}
-      AUTHOR_A_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_A_EMAIL }}
-      AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
-      AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
-      AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
-      ORVANIA_LEGACY_OBJECT_PATH: integration-test/legacy-existing-object.txt
+      SUPABASE_URL: ${{ secrets.ORVANIA_TEST_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.ORVANIA_TEST_SUPABASE_ANON_KEY }}
+      ORVANIA_TEST_ADMIN_EMAIL: ${{ secrets.ORVANIA_TEST_ADMIN_EMAIL }}
+      ORVANIA_TEST_ADMIN_PASSWORD: ${{ secrets.ORVANIA_TEST_ADMIN_PASSWORD }}
+      ORVANIA_TEST_EDITOR_EMAIL: ${{ secrets.ORVANIA_TEST_EDITOR_EMAIL }}
+      ORVANIA_TEST_EDITOR_PASSWORD: ${{ secrets.ORVANIA_TEST_EDITOR_PASSWORD }}
+      ORVANIA_TEST_AUTHOR_A_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_A_EMAIL }}
+      ORVANIA_TEST_AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
+      ORVANIA_TEST_AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
+      ORVANIA_TEST_AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
+      ORVANIA_TEST_SUSPENDED_EMAIL: ${{ secrets.ORVANIA_TEST_SUSPENDED_EMAIL }}
+      ORVANIA_TEST_SUSPENDED_PASSWORD: ${{ secrets.ORVANIA_TEST_SUSPENDED_PASSWORD }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+          package-manager-cache: false
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Verify disposable project target and required secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in SUPABASE_URL SUPABASE_ANON_KEY ORVANIA_TEST_ADMIN_EMAIL ORVANIA_TEST_ADMIN_PASSWORD ORVANIA_TEST_EDITOR_EMAIL ORVANIA_TEST_EDITOR_PASSWORD ORVANIA_TEST_AUTHOR_A_EMAIL ORVANIA_TEST_AUTHOR_A_PASSWORD ORVANIA_TEST_AUTHOR_B_EMAIL ORVANIA_TEST_AUTHOR_B_PASSWORD ORVANIA_TEST_SUSPENDED_EMAIL ORVANIA_TEST_SUSPENDED_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required disposable test secret: $name"
+              exit 1
+            fi
+          done
+          expected_host="amxedgyomoyylifblzxv.supabase.co"
+          actual_host="$(node -e "console.log(new URL(process.env.SUPABASE_URL).hostname)")"
+          if [ "$actual_host" != "$expected_host" ]; then
+            echo "::error::Refusing to run: URL is not the approved disposable ORVANIA test project."
+            exit 1
+          fi
 
-      - name: Run author isolation and Storage security tests
-        run: npm run test:supabase-live
+      - name: Run read-only author RLS checks
+        run: node scripts/test-author-rls.mjs
