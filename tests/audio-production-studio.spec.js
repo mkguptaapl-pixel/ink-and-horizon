@@ -37,7 +37,9 @@ test.describe('ORVANIA Audio Production Studio — local planning prototype', ()
 
   test('adds and removes chapter production cues', async ({ page }) => {
     await page.goto('audio-production-studio.html');
-    await page.getByRole('button', { name: 'Load sample project' }).click();
+    await page.locator('#chapterName').fill('Chapter One');
+    await page.locator('#chapterWords').fill('1200');
+    await page.getByRole('button', { name: 'Add chapter session' }).click();
     await page.locator('#cueChapter').selectOption('0');
     await page.locator('#cueText').fill('Keep the opening intimate.');
     await page.getByRole('button', { name: 'Add production cue' }).click();
