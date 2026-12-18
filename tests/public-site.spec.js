@@ -178,6 +178,24 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await page.locator('#bookSearch').fill('Mock Published');
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(1);
     await page.locator('#bookSearch').fill('');
+    const mobileLayout = await page.evaluate(() => {
+      const target = document.querySelector('[data-filter="fiction"]');
+      const rect = target.getBoundingClientRect();
+      const pointX = rect.left + rect.width / 2;
+      const pointY = rect.top + rect.height / 2;
+      const hit = document.elementsFromPoint(pointX, pointY).slice(0, 6).map(el => ({
+        tag: el.tagName, id: el.id, className: typeof el.className === 'string' ? el.className : ''
+      }));
+      const wide = [...document.querySelectorAll('body *')].map(el => {
+        const r = el.getBoundingClientRect();
+        return {tag:el.tagName,id:el.id,className:typeof el.className === 'string' ? el.className : '',
+          left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width)};
+      }).filter(x => x.width && (x.left < -2 || x.right > window.innerWidth + 2)).sort((a,b)=>b.right-a.right).slice(0,12);
+      return {innerWidth:window.innerWidth,clientWidth:document.documentElement.clientWidth,
+        documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+        scrollX:window.scrollX,filterRect:{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom},hit,wide};
+    });
+    console.log('ORVANIA_MOBILE_LAYOUT ' + JSON.stringify(mobileLayout));
     await page.locator('[data-filter="fiction"]').click();
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(2);
     await expect(page.locator('[data-filter="fiction"]')).toHaveAttribute('aria-pressed', 'true');
