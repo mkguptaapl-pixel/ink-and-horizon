@@ -19,10 +19,10 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
       ORVANIA_DISPOSABLE_SUPABASE: ${{ secrets.ORVANIA_DISPOSABLE_SUPABASE }}
-      AUTHOR_A_EMAIL: ${{ secrets.AUTHOR_A_EMAIL }}
-      AUTHOR_A_PASSWORD: ${{ secrets.AUTHOR_A_PASSWORD }}
-      AUTHOR_B_EMAIL: ${{ secrets.AUTHOR_B_EMAIL }}
-      AUTHOR_B_PASSWORD: ${{ secrets.AUTHOR_B_PASSWORD }}
+      AUTHOR_A_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_A_EMAIL }}
+      AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
+      AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
+      AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
       ORVANIA_LEGACY_OBJECT_PATH: integration-test/actions-${{ github.run_id }}-${{ github.run_attempt }}.txt
 
     steps:
