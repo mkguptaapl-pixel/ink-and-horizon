@@ -13,6 +13,8 @@ create table if not exists public.author_manuscript_submissions (
   object_path text not null unique,
   original_filename text not null
     check (char_length(original_filename) between 1 and 255),
+  author_display_name text not null
+    check (char_length(author_display_name) between 1 and 140),
   file_size_bytes bigint not null
     check (file_size_bytes between 1 and 26214400),
   declared_mime_type text not null check (declared_mime_type in (
@@ -51,6 +53,34 @@ revoke all on public.author_manuscript_submissions from anon;
 revoke all on public.author_manuscript_submissions from authenticated;
 grant select, insert on public.author_manuscript_submissions to authenticated;
 grant all on public.author_manuscript_submissions to service_role;
+
+-- Populate the author name server-side so a browser cannot spoof the staff queue label.
+create or replace function public.set_orvania_manuscript_author_label()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $
+begin
+  select a.name into new.author_display_name
+  from public.author_accounts aa
+  join public.authors a on a.id=aa.author_id
+  where aa.id=new.author_account_id
+    and aa.auth_user_id=(select auth.uid())
+    and aa.account_status='active';
+  if new.author_display_name is null then
+    raise exception 'Active author account required for manuscript submission'
+      using errcode='42501';
+  end if;
+  return new;
+end;
+$;
+
+revoke all on function public.set_orvania_manuscript_author_label() from public, anon, authenticated;
+drop trigger if exists on_orvania_manuscript_author_label on public.author_manuscript_submissions;
+create trigger on_orvania_manuscript_author_label
+before insert on public.author_manuscript_submissions
+for each row execute function public.set_orvania_manuscript_author_label();
 
 -- Authors can create metadata only for an object already uploaded to their own
 -- private Storage path. Staff can see workflow metadata, never manuscript bytes.
