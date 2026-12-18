@@ -45,6 +45,22 @@ test.describe('ORVANIA Rights, Licensing & Translation Studio — local prototyp
     await expect(page.locator('#translationList')).toContainText('already exists');
   });
 
+
+  test('keeps translation totals separated when projects use different currencies', async ({ page }) => {
+    await page.goto('rights-translation-localization-studio.html');
+    await page.locator('#targetLanguage').selectOption('Hindi');
+    await page.locator('#sourceWords').fill('1000');
+    await page.locator('#rate').fill('2');
+    await page.getByRole('button', { name: 'Add translation project' }).click();
+    await page.locator('#currency').selectOption('USD');
+    await page.locator('#targetLanguage').selectOption('English');
+    await page.locator('#sourceWords').fill('1000');
+    await page.locator('#rate').fill('3');
+    await page.getByRole('button', { name: 'Add translation project' }).click();
+    await expect(page.locator('#translationCount')).toHaveText('2');
+    await expect(page.locator('#translationEstimate')).toHaveText('₹2,000 · $3,000');
+  });
+
   test('adds approved terminology and prevents duplicate source terms', async ({ page }) => {
     await page.goto('rights-translation-localization-studio.html');
     await page.locator('#sourceTerm').fill('salt road');
