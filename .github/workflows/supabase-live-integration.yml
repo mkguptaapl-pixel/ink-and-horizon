@@ -23,7 +23,7 @@ jobs:
       AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
       AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
       AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
-      ORVANIA_LEGACY_OBJECT_PATH: ORVANIA_LEGACY_OBJECT_PATH: ORVANIA_LEGACY_OBJECT_PATH: integration-test/legacy-existing-object.txt
+      ORVANIA_LEGACY_OBJECT_PATH: integration-test/legacy-existing-object.txting-object.txt
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
