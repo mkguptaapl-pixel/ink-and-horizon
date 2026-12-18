@@ -142,7 +142,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
 
   test('homepage exposes author account and differentiation paths', async ({ page }) => {
     await openPublicHomepage(page);
-    await expect(page.getByRole('link', { name: 'Log in' }).first()).toHaveAttribute('href', 'author-account.html');
+    await expect(page.getByRole('link', { name: 'Author login' }).first()).toHaveAttribute('href', 'author-account.html');
     await expect(page.getByRole('link', { name: 'Create account' }).first()).toHaveAttribute('href', 'author-account.html#signup');
     await expect(page.locator('#why-orvania')).toContainText('Written scope before payment');
     await expect(page.locator('#why-orvania')).toContainText('No guaranteed sales claims');
