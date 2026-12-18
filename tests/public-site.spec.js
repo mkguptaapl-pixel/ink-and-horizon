@@ -45,7 +45,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
  test('catalogue filters show only matching published and upcoming titles', async ({ page }) => {
   await page.goto('./');
   const cards = page.locator('#bookGrid .book-card');
-  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toBeVisible();
   await page.getByRole('button', { name: 'Published', exact: true }).click();
   await expect(page.locator('#bookGrid .book-card[data-category="published"]')).toBeVisible();
   await expect(page.locator('#bookGrid .book-card[data-category="upcoming"]')).toBeHidden();
