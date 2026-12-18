@@ -552,6 +552,16 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     });
   });
 
+  test('publishing services page exposes canonical social metadata and publisher identity', async ({ page }) => {
+    await page.goto('publishing-services.html');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://orvaniaglobal.com/publishing-services.html');
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://orvaniaglobal.com/publishing-services.html');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /orvania-logo\.svg/);
+    const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(schemas.length).toBeGreaterThan(0);
+    expect(JSON.parse(schemas[0])).toMatchObject({ '@type': 'Organization', name: 'ORVANIA PUBLISHING' });
+  });
+
   test('AI discovery guide contains only public canonical destinations', async ({ page }) => {
     await page.goto('/');
     const response = await page.request.get(new URL('llms.txt', page.url()).toString());
