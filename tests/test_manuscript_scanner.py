@@ -45,21 +45,21 @@ class ScannerWorkerTests(unittest.TestCase):
         return result, fake
 
     def test_only_explicit_ok_is_clean(self):
-        result, _ = self.scan_with_response(b"stream: OK\\0")
+        result, _ = self.scan_with_response(b"stream: OK\0")
         self.assertEqual(result, "clean")
 
     def test_found_is_infected(self):
-        result, _ = self.scan_with_response(b"stream: Eicar-Test-Signature FOUND\\0")
+        result, _ = self.scan_with_response(b"stream: Eicar-Test-Signature FOUND\0")
         self.assertEqual(result, "infected")
 
     def test_ambiguous_response_fails_closed(self):
         with self.assertRaises(RuntimeError):
-            self.scan_with_response(b"stream: ERROR\\0")
+            self.scan_with_response(b"stream: ERROR\0")
 
     def test_stream_uses_terminating_zero_length_chunk(self):
-        _, fake = self.scan_with_response(b"stream: OK\\0")
-        self.assertTrue(fake.sent[0].startswith(b"zINSTREAM\\0"))
-        self.assertEqual(fake.sent[-1], b"\\0\\0\\0\\0")
+        _, fake = self.scan_with_response(b"stream: OK\0")
+        self.assertTrue(fake.sent[0].startswith(b"zINSTREAM\0"))
+        self.assertEqual(fake.sent[-1], b"\0\0\0\0")
 
     def test_rejects_wrong_bucket_and_owner_path(self):
         row = {
