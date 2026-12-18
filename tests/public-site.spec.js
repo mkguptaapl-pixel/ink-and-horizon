@@ -140,6 +140,10 @@ async function openAuthorWorkspace(page) {
   await page.goto('author-dashboard.html');
 }
 async function openPublicHomepage(page) {
+  // The public site intentionally uses smooth scrolling. Disable it in browser
+  // automation so locator auto-scroll settles before pointer interactions,
+  // especially in the mobile viewport.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
     route.fulfill({
       status: 200,
