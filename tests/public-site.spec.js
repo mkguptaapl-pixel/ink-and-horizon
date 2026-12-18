@@ -36,6 +36,10 @@ window.supabase = {
 const MOCK_AUTHOR_WORKSPACE = `(() => {
   const user = { id: '11111111-1111-4111-8111-111111111111', email: 'author@example.com', email_confirmed_at: '2026-12-18T10:00:00Z' };
   const files = [];
+  const milestones = [
+    { id: 'milestone-1', book_id: 'book-a', milestone_key: 'manuscript_received', title: 'Manuscript received', status: 'completed', books: { title: 'Mock Author Book' } },
+    { id: 'milestone-2', book_id: 'book-a', milestone_key: 'editing', title: 'Editing and development', status: 'in_progress', books: { title: 'Mock Author Book' } }
+  ];
   window.__ORVANIA_STORAGE_CALLS__ = [];
   window.supabase = {
     createClient() {
@@ -52,7 +56,7 @@ const MOCK_AUTHOR_WORKSPACE = `(() => {
             order() { return this; },
             limit() { return Promise.resolve({ data: [], error: null }); },
             async maybeSingle() { return { data: { author_id: 'author-a', account_status: 'active', authors: { name: 'Mock Author', bio: 'Private profile' } }, error: null }; },
-            then(resolve, reject) { return Promise.resolve({ data: [], error: null }).then(resolve, reject); }
+            then(resolve, reject) { return Promise.resolve({ data: table === 'project_milestones' ? milestones : [], error: null }).then(resolve, reject); }
           };
           return query;
         },
@@ -399,6 +403,15 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     const calls = await page.evaluate(() => window.__ORVANIA_STORAGE_CALLS__);
     expect(calls.some(call => call.method === 'download' && call.path.startsWith('11111111-1111-4111-8111-111111111111/'))).toBe(true);
     expect(calls.some(call => call.method === 'remove' && call.paths[0].startsWith('11111111-1111-4111-8111-111111111111/'))).toBe(true);
+  });
+
+  test('author sees read-only project milestones and progress summary', async ({ page }) => {
+    await openAuthorWorkspace(page);
+    await expect(page.locator('#milestoneList')).toContainText('Mock Author Book');
+    await expect(page.locator('#milestoneList')).toContainText('1 of 2 milestones completed');
+    await expect(page.locator('#milestoneList')).toContainText('Editing and development');
+    await expect(page.locator('#milestoneList')).toContainText('in progress');
+    await expect(page.locator('#milestoneList button, #milestoneList select')).toHaveCount(0);
   });
 
   test('author manuscript upload rejects unsupported file types before Storage access', async ({ page }) => {
