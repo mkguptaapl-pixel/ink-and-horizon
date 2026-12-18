@@ -76,7 +76,7 @@ async function activeAuthorId(client, userId, label) {
 async function expectStorageUploadDenied(client, label) {
   const objectName = 'integration-test/' + randomUUID() + '/original.txt';
   const { data, error } = await client.storage.from('orvania-manuscripts')
-    .upload(objectName, new Blob(['ORVANIA disposable integration test']), {
+    .upload(objectName, new Blob(['ORVANIA disposable integration test'], { type: 'text/plain' }), {
       contentType: 'text/plain',
       upsert: false,
     });
