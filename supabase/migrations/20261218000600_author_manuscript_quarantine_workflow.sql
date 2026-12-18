@@ -199,7 +199,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare v_updated integer;
 begin
   update public.author_manuscript_submissions
@@ -218,7 +218,7 @@ begin
   get diagnostics v_updated = row_count;
   return v_updated = 1;
 end;
-$;
+$$;
 
 revoke all on function public.request_orvania_manuscript_review(uuid) from public, anon;
 grant execute on function public.request_orvania_manuscript_review(uuid) to authenticated;
