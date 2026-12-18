@@ -1,0 +1,58 @@
+name: ORVANIA Disposable Supabase RLS Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rls-read-only:
+    name: Read-only RLS validation (disposable project only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.ORVANIA_TEST_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.ORVANIA_TEST_SUPABASE_ANON_KEY }}
+      ORVANIA_TEST_ADMIN_EMAIL: ${{ secrets.ORVANIA_TEST_ADMIN_EMAIL }}
+      ORVANIA_TEST_ADMIN_PASSWORD: ${{ secrets.ORVANIA_TEST_ADMIN_PASSWORD }}
+      ORVANIA_TEST_EDITOR_EMAIL: ${{ secrets.ORVANIA_TEST_EDITOR_EMAIL }}
+      ORVANIA_TEST_EDITOR_PASSWORD: ${{ secrets.ORVANIA_TEST_EDITOR_PASSWORD }}
+      ORVANIA_TEST_AUTHOR_A_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_A_EMAIL }}
+      ORVANIA_TEST_AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
+      ORVANIA_TEST_AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
+      ORVANIA_TEST_AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
+      ORVANIA_TEST_SUSPENDED_EMAIL: ${{ secrets.ORVANIA_TEST_SUSPENDED_EMAIL }}
+      ORVANIA_TEST_SUSPENDED_PASSWORD: ${{ secrets.ORVANIA_TEST_SUSPENDED_PASSWORD }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Verify disposable project target and required secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_ANON_KEY"
+          test -n "$ORVANIA_TEST_ADMIN_EMAIL"
+          test -n "$ORVANIA_TEST_ADMIN_PASSWORD"
+          test -n "$ORVANIA_TEST_EDITOR_EMAIL"
+          test -n "$ORVANIA_TEST_EDITOR_PASSWORD"
+          test -n "$ORVANIA_TEST_AUTHOR_A_EMAIL"
+          test -n "$ORVANIA_TEST_AUTHOR_A_PASSWORD"
+          test -n "$ORVANIA_TEST_AUTHOR_B_EMAIL"
+          test -n "$ORVANIA_TEST_AUTHOR_B_PASSWORD"
+          test -n "$ORVANIA_TEST_SUSPENDED_EMAIL"
+          test -n "$ORVANIA_TEST_SUSPENDED_PASSWORD"
+          expected_host="amxedgyomoyylifblzxv.supabase.co"
+          actual_host="$(node -e "console.log(new URL(process.env.SUPABASE_URL).hostname)")"
+          if [ "$actual_host" != "$expected_host" ]; then
+            echo "::error::Refusing to run: URL is not the approved disposable ORVANIA-IP-TEST project."
+            exit 1
+          fi
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run read-only author RLS checks
+        run: node scripts/test-author-rls.mjs
