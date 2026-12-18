@@ -103,6 +103,27 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(await sitemap.text()).toContain('https://orvaniaglobal.com/publishing-services.html');
  });
 
+ test('publishing enquiry form validates required fields without sending', async ({ page }) => {
+  await page.goto('./');
+  const form = page.locator('#submissionForm');
+  await expect(form).toBeAttached();
+  expect(await form.evaluate(el => el.checkValidity())).toBeFalsy();
+  await page.locator('#authorName').fill('Test Author');
+  await page.locator('#authorEmail').fill('not-an-email');
+  await page.locator('#bookTitle').fill('Test Book');
+  expect(await form.evaluate(el => el.checkValidity())).toBeFalsy();
+  await page.locator('#authorEmail').fill('author@example.com');
+  expect(await form.evaluate(el => el.checkValidity())).toBeTruthy();
+ });
+
+ test('public page scripts have no uncaught browser errors', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('./');
+  await page.goto('publishing-services.html');
+  expect(errors).toEqual([]);
+ });
+
  test('signed-out visitor sees admin login, not dashboard', async ({ page }) => {
   const response = await page.goto('admin.html');
   expect(response, 'Admin page navigation returned no HTTP response').toBeTruthy();
