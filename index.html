@@ -29,14 +29,29 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 .account-link,.account-create{font-size:10px;font-weight:700;white-space:nowrap}.account-link{color:var(--ink);padding:9px 2px}.account-create{border:1px solid var(--gold);border-radius:6px;padding:10px 12px;color:var(--ink)}.account-create:hover{background:#f0e4d0}.why-section{padding:76px 0;background:#eee9df}.why-heading{max-width:720px;margin-bottom:30px}.why-heading h2{font:500 clamp(32px,4vw,46px)/1.15 var(--serif);margin:9px 0}.why-heading p{color:var(--muted);font-size:13px}.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.why-card{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:22px}.why-card span{font:26px var(--serif);color:var(--gold)}.why-card h3{font:500 20px var(--serif);margin:8px 0}.why-card p{font-size:11px;color:var(--muted);margin:0}.why-note{margin-top:18px;font-size:10px;color:var(--muted)}@media(max-width:980px){.nav-links{gap:12px}.account-link,.account-create{display:none}}@media(max-width:700px){.why-grid{grid-template-columns:1fr}.why-section{padding:54px 0}}</style>
 <style>
-/* Isolate interactive catalogue and author-enquiry sections above adjacent cards. */
-#main{pointer-events:none!important}
-#main>section,#main>section *{pointer-events:auto!important}
-#main #why-orvania,#main #why-orvania *{pointer-events:none!important}
-#main #authors,#main #authors *{pointer-events:none!important}
-#books,#publishing,#contact{position:relative!important;z-index:999!important;isolation:isolate}
-#books .book-tools,#books .filter-button,#publishing form,#contact form{position:relative;z-index:1000;pointer-events:auto!important}
-.site-header{position:sticky;z-index:2000}
+/* Non-interactive editorial sections must never cover catalogue or enquiry controls. */
+#why-orvania,#why-orvania *{pointer-events:none!important}
+#authors,#authors *{pointer-events:none!important}
+#books,#publishing,#contact{position:relative;z-index:10;isolation:isolate}
+.site-header{position:sticky;z-index:40}
+/* The mobile/tablet content width is sometimes wider than the physical handset viewport. */
+@media(max-width:980px){
+ #books .section-heading{display:block;min-width:0;max-width:100%}
+ #books .section-heading>div{min-width:0;max-width:100%}
+ #books .section-heading .text-link{display:inline-block;white-space:normal;margin-top:12px;max-width:100%}
+ #books .book-tools{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;max-width:100%}
+ #books .book-search{width:100%;max-width:none;min-width:0}
+ #books .book-filters{width:100%;min-width:0;flex-wrap:wrap}
+ #books .book-grid{grid-template-columns:minmax(0,1fr);width:100%;min-width:0;max-width:100%}
+ #books .book-card{width:100%;min-width:0;max-width:100%}
+ .publishing-grid{grid-template-columns:minmax(0,1fr);gap:26px}
+ .publishing-grid>*{min-width:0;max-width:100%}
+ .enquiry-card{width:100%;min-width:0;max-width:100%}
+ .enquiry-card form,.enquiry-card .field,.enquiry-card input,.enquiry-card select,.enquiry-card textarea{min-width:0;max-width:100%}
+}
+@media(max-width:540px){
+ #books .container{width:91%;max-width:100%}
+}
 </style>
 </head>
 <body>
