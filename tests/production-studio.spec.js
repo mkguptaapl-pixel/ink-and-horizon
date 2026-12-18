@@ -25,13 +25,13 @@ test.describe('ORVANIA Publishing Production Studio — browser-only prototype',
 
   test('calculates estimate only from explicit supplier quote inputs', async ({ page }) => {
     await page.goto('production-studio.html');
+    await page.locator('#quantity').fill('10');
     await page.getByRole('button', { name: 'Supplier estimate' }).click();
     await page.locator('#supplier').fill('Synthetic Supplier');
     await page.locator('#unitCost').fill('100');
     await page.locator('#setupCost').fill('500');
     await page.locator('#shippingCost').fill('200');
     await page.locator('#taxRate').fill('18');
-    await page.locator('#quantity').fill('10');
     await page.getByRole('button', { name: 'Calculate estimate' }).click();
     await expect(page.locator('#resultSubtotal')).toContainText('1,700');
     await expect(page.locator('#resultTax')).toContainText('306');
