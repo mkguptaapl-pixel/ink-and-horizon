@@ -208,9 +208,20 @@ def process(row):
         status = clamd_scan(content)
         write_scan_result(submission_id, status)
         print(json.dumps({"event": "scan_completed", "submission_id": submission_id, "status": status}))
+    except urllib.error.HTTPError as exc:
+        # Retry rate limits, auth/configuration and server-side failures. Missing
+        # objects or rejected requests are permanent for this submission.
+        if exc.code in {400, 404, 410, 422}:
+            try:
+                write_scan_result(submission_id, "error")
+            except Exception as update_exc:
+                print(json.dumps({"event": "scan_result_write_failed", "submission_id": submission_id, "reason": type(update_exc).__name__}))
+            print(json.dumps({"event": "scan_error", "submission_id": submission_id, "reason": "HTTPError", "http_status": exc.code}))
+        else:
+            print(json.dumps({"event": "scan_deferred", "submission_id": submission_id, "reason": "HTTPError", "http_status": exc.code}))
     except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError) as exc:
-        # Infrastructure outages must never become a clean result. Leave pending
-        # so a later poll can retry after connectivity or the daemon recovers.
+        # Connectivity outages must never become a clean result; leave pending
+        # so a later poll can retry after the network or daemon recovers.
         print(json.dumps({"event": "scan_deferred", "submission_id": submission_id, "reason": type(exc).__name__}))
     except Exception as exc:
         # Ambiguous scanner output and integrity failures are fail-closed.
