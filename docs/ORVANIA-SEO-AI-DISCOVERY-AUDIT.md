@@ -105,7 +105,12 @@ These are tool-checked colour pairs, not a complete manual WCAG audit. Keyboard 
 - Sitemap inventory of the branch-supplied XML: two valid canonical page URLs, zero duplicates, zero invalid/external entries and zero observed canonical/noindex/robots conflicts. Independent full discovery was not supplied, so the inventory remains coverage-limited.
 - WCAG contrast checker: all sampled final foreground/background pairs passed normal-text AA.
 - Nu HTML Checker was temporarily unavailable during the final raw-HTML validation attempt. HTML validation therefore remains unverified by that checker.
-- Playwright, agent-skill registry, PostgreSQL and ClamAV checks are scheduled to run on the Draft PR's exact commit through GitHub Actions. Their result must be read from the exact-head CI run before this branch is called fully validated.
+- Exact-head GitHub Actions run [#50378144757](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50378144757) on commit `8ef09a35b8194fcecd5083ed5ae004c29b960e28`: all three jobs succeeded.
+  - Playwright: desktop and mobile Chromium suite passed; HTML report artifact uploaded.
+  - Agent skill registry, Python scanner unit tests and Supabase Edge Function type-check passed.
+  - Disposable PostgreSQL suite applied the author enquiry, identity, private Storage, quarantine, milestone and admin-control migrations; all associated RLS/grant/runtime checks passed in the ephemeral database.
+  - Disposable real-ClamAV EICAR integration passed using the in-memory fixture.
+- This is repository CI and ephemeral-database evidence. It does not prove hosted disposable Supabase credentials/redirects, production deployment, hosted scanner operations, Google indexing or a full manual accessibility audit.
 
 The public-site scan and repository source are different evidence sources. A green branch CI run does not make the production domain reflect this branch.
 
