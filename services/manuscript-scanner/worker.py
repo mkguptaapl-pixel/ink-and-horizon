@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
@@ -58,8 +59,23 @@ def download_object(row):
     path = row["object_path"]
     if row["bucket_id"] != "author-manuscripts":
         raise ValueError("Unexpected bucket")
-    if not isinstance(owner, str) or not path.startswith(owner + "/"):
-        raise ValueError("Object path is not scoped to the submission owner")
+    if not isinstance(owner, str) or not isinstance(path, str):
+        raise ValueError("Owner and object path must be strings")
+    try:
+        if str(uuid.UUID(owner)) != owner.lower():
+            raise ValueError("Owner ID is not a canonical UUID")
+    except (ValueError, AttributeError) as exc:
+        raise ValueError("Owner ID is not a valid UUID") from exc
+    # Reject encoded separators, traversal segments, empty segments and
+    # backslashes before constructing the Storage API URL.
+    if urllib.parse.unquote(path) != path or "\\" in path:
+        raise ValueError("Object path contains encoded or unsafe characters")
+    segments = path.split("/")
+    if len(segments) < 2 or segments[0] != owner or any(
+        segment in {"", ".", ".."} or any(ord(char) < 32 for char in segment)
+        for segment in segments
+    ):
+        raise ValueError("Object path is not safely scoped to the submission owner")
     expected_size = int(row["file_size_bytes"])
     if expected_size < 1 or expected_size > MAX_BYTES:
         raise ValueError("Submission size is outside the approved limit")
