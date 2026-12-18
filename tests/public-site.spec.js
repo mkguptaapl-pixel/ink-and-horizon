@@ -178,6 +178,8 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await page.locator('#bookSearch').fill('Mock Published');
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(1);
     await page.locator('#bookSearch').fill('');
+    const fictionFilter = page.locator('[data-filter="fiction"]');
+    await fictionFilter.scrollIntoViewIfNeeded();
     const mobileLayout = await page.evaluate(() => {
       const target = document.querySelector('[data-filter="fiction"]');
       const rect = target.getBoundingClientRect();
@@ -200,7 +202,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     expect(mobileLayout.filterRect.left).toBeGreaterThanOrEqual(0);
     expect(mobileLayout.filterRect.right).toBeLessThanOrEqual(mobileLayout.innerWidth);
     expect(mobileLayout.hit[0]?.tag).toBe('BUTTON');
-    await page.locator('[data-filter="fiction"]').click();
+    await fictionFilter.click();
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(2);
     await expect(page.locator('[data-filter="fiction"]')).toHaveAttribute('aria-pressed', 'true');
   });
@@ -210,10 +212,10 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await openPublicHomepage(page);
     const menu = page.locator('#menuBtn');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
-    await menu.dispatchEvent('click');
+    await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#navLinks')).toHaveClass(/open/);
-    await page.locator('#navLinks a[href="#books"]').dispatchEvent('click');
+    await page.locator('#navLinks a[href="#books"]').click();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#navLinks')).not.toHaveClass(/open/);
   });
