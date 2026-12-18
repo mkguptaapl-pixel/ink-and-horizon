@@ -48,6 +48,29 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+  clamav-eicar-integration:
+    name: Disposable ClamAV EICAR integration test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      clamav:
+        image: clamav/clamav:stable
+        ports:
+          - 3310:3310
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Scan in-memory EICAR test pattern with real ClamAV
+        env:
+          SUPABASE_URL: https://disposable.invalid
+          SUPABASE_SERVICE_ROLE_KEY: test-only-not-a-real-key
+          CLAMD_HOST: 127.0.0.1
+          CLAMD_PORT: "3310"
+        run: python tests/test_clamav_eicar_integration.py
   migration-check:
     name: Author enquiry migration security checks
     runs-on: ubuntu-latest
