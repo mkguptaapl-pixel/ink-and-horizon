@@ -73,7 +73,7 @@ begin
     raise exception 'RLS must remain enabled on authors and books';
   end if;
 
-  if not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can read their own books' and cmd='SELECT') then
+  if not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can read own books' and cmd='SELECT') then
     raise exception 'Author-owned book read policy is missing';
   end if;
   if exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname in ('Authors can create their own books','Authors can update their own books','Authors can delete their own books')) then
