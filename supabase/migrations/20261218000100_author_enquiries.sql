@@ -80,7 +80,143 @@ declare
   v_window_started_at timestamptz;
   v_request_count integer;
 begin
-  if p_key_hash is null or p_key_hash !~ '^[0-9a-f]{64}
+  if p_key_hash is null or p_key_hash !~ '^[0-9a-f]{64} < 1 or p_limit > 100
+     or p_window_seconds < 60 or p_window_seconds > 86400 then
+    raise exception 'Invalid rate limit parameters';
+  end if;
+
+  insert into public.author_enquiry_rate_limits as rate_limit
+    (key_hash, window_started_at, request_count, updated_at)
+  values
+    (p_key_hash, v_now, 1, v_now)
+  on conflict (key_hash) do update
+    set window_started_at = case
+          when rate_limit.window_started_at + pg_catalog.make_interval(secs => p_window_seconds) <= v_now
+          then v_now else rate_limit.window_started_at end,
+        request_count = case
+          when rate_limit.window_started_at + pg_catalog.make_interval(secs => p_window_seconds) <= v_now
+          then 1 else least(rate_limit.request_count + 1, p_limit + 1) end,
+        updated_at = v_now
+  returning rate_limit.window_started_at, rate_limit.request_count
+  into v_window_started_at, v_request_count;
+
+  -- Bound the lifetime of old hashed identifiers without persisting raw identifiers.
+  delete from public.author_enquiry_rate_limits
+  where updated_at < v_now - interval '7 days';
+
+  if v_request_count <= p_limit then
+    return query select true, 0;
+  else
+    return query
+      select false,
+        greatest(
+          1,
+          pg_catalog.ceil(extract(epoch from (
+            v_window_started_at + pg_catalog.make_interval(secs => p_window_seconds) - v_now
+          )))::integer
+        );
+  end if;
+end;
+$$;
+
+revoke all on function public.consume_author_enquiry_rate_limit(text, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.consume_author_enquiry_rate_limit(text, integer, integer)
+  to service_role;
+
+comment on table public.author_enquiries is
+  'Private author publishing enquiries. Inserts are server-side only; staff can view and change status.';
+comment on table public.author_enquiry_rate_limits is
+  'Salted one-way hashes used for public author enquiry rate limiting. No raw IP or email values.';
+
+ 
+create or replace function public.set_author_enquiry_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = pg_catalog.clock_timestamp();
+  return new;
+end;
+$$;
+
+revoke all on function public.set_author_enquiry_updated_at() from public, anon, authenticated, service_role;
+grant execute on function public.set_author_enquiry_updated_at() to authenticated, service_role;
+
+drop trigger if exists author_enquiries_set_updated_at on public.author_enquiries;
+create trigger author_enquiries_set_updated_at
+before update on public.author_enquiries
+for each row execute function public.set_author_enquiry_updated_at();
+
+     or p_limit < 1 or p_limit > 100
+     or p_window_seconds < 60 or p_window_seconds > 86400 then
+    raise exception 'Invalid rate limit parameters';
+  end if;
+
+  insert into public.author_enquiry_rate_limits as rate_limit
+    (key_hash, window_started_at, request_count, updated_at)
+  values
+    (p_key_hash, v_now, 1, v_now)
+  on conflict (key_hash) do update
+    set window_started_at = case
+          when rate_limit.window_started_at + pg_catalog.make_interval(secs => p_window_seconds) <= v_now
+          then v_now else rate_limit.window_started_at end,
+        request_count = case
+          when rate_limit.window_started_at + pg_catalog.make_interval(secs => p_window_seconds) <= v_now
+          then 1 else least(rate_limit.request_count + 1, p_limit + 1) end,
+        updated_at = v_now
+  returning rate_limit.window_started_at, rate_limit.request_count
+  into v_window_started_at, v_request_count;
+
+  -- Bound the lifetime of old hashed identifiers without persisting raw identifiers.
+  delete from public.author_enquiry_rate_limits
+  where updated_at < v_now - interval '7 days';
+
+  if v_request_count <= p_limit then
+    return query select true, 0;
+  else
+    return query
+      select false,
+        greatest(
+          1,
+          pg_catalog.ceil(extract(epoch from (
+            v_window_started_at + pg_catalog.make_interval(secs => p_window_seconds) - v_now
+          )))::integer
+        );
+  end if;
+end;
+$$;
+
+revoke all on function public.consume_author_enquiry_rate_limit(text, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.consume_author_enquiry_rate_limit(text, integer, integer)
+  to service_role;
+
+comment on table public.author_enquiries is
+  'Private author publishing enquiries. Inserts are server-side only; staff can view and change status.';
+comment on table public.author_enquiry_rate_limits is
+  'Salted one-way hashes used for public author enquiry rate limiting. No raw IP or email values.';
+
+ 
+create or replace function public.set_author_enquiry_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = clock_timestamp();
+  return new;
+end;
+$$;
+
+revoke all on function public.set_author_enquiry_updated_at() from public, anon, authenticated, service_role;
+
+drop trigger if exists author_enquiries_set_updated_at on public.author_enquiries;
+create trigger author_enquiries_set_updated_at
+before update on public.author_enquiries
+for each row execute function public.set_author_enquiry_updated_at();
+
      or p_limit < 1 or p_limit > 100
      or p_window_seconds < 60 or p_window_seconds > 86400 then
     raise exception 'Invalid rate limit parameters';
