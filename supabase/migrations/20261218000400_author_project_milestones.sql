@@ -39,6 +39,11 @@ using (exists (
     and aa.account_status='active'
 ));
 
+drop policy if exists "Staff read project milestones" on public.project_milestones;
+create policy "Staff read project milestones"
+on public.project_milestones for select to authenticated
+using (public.is_orvania_admin());
+
 drop policy if exists "Staff update project milestones" on public.project_milestones;
 create policy "Staff update project milestones"
 on public.project_milestones for update to authenticated
@@ -59,6 +64,25 @@ cross join (values
 ) as m(milestone_key,title)
 where b.author_id is not null
 on conflict (book_id,milestone_key) do nothing;
+
+create or replace function public.audit_orvania_project_milestone_update()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $
+begin
+  new.updated_at := pg_catalog.now();
+  new.updated_by := (select auth.uid());
+  return new;
+end;
+$;
+
+revoke all on function public.audit_orvania_project_milestone_update() from public,anon,authenticated;
+drop trigger if exists on_orvania_project_milestone_update on public.project_milestones;
+create trigger on_orvania_project_milestone_update
+before update on public.project_milestones
+for each row execute function public.audit_orvania_project_milestone_update();
 
 create or replace function public.seed_orvania_project_milestones()
 returns trigger
