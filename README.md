@@ -26,6 +26,13 @@ Preliminary Privacy Policy, Terms of Use, and Publishing Agreement information p
 
 The public website is built with HTML, CSS, and JavaScript. Supabase is used for selected authentication and catalogue functionality. Never commit passwords, service-role keys, private tokens, or other secrets.
 
+## Product and delivery plans
+
+- [Master Prompt implementation map](docs/ORVANIA-MASTER-PROMPT-IMPLEMENTATION-MAP.md)
+- [Master development roadmap](docs/ORVANIA-MASTER-DEVELOPMENT-ROADMAP.md)
+- [Opportunity register and execution plan](docs/ORVANIA-OPPORTUNITY-REGISTER-AND-PLAN.md)
+- [Legal and policy review checklist](docs/ORVANIA-LEGAL-REVIEW-CHECKLIST.md)
+
 ## Branding
 
 The public-facing brand is **ORVANIA PUBLISHING**. The GitHub repository slug is a technical identifier and may be renamed separately after deployment and link dependencies are checked.
