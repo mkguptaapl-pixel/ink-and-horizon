@@ -52,6 +52,22 @@
 @media(max-width:540px){
  #books .container{width:91%;max-width:100%}
 }
+/* Collapse navigation before the flex links can force a narrow layout sideways. */
+@media(max-width:980px){
+ html,body{max-width:100%;overflow-x:clip}
+ #main{max-width:100%;overflow-x:clip}
+ .navbar{position:relative;min-height:70px}
+ .brand{min-width:0}
+ .brand-mark{width:42px;height:42px}
+ .brand-name{font-size:13px;letter-spacing:1.6px}
+ .brand-tag{font-size:8px}
+ .menu-button{display:inline-flex;align-items:center;justify-content:center}
+ .nav-actions{gap:5px}
+ .account-nav-link,.account-nav-create{display:none}
+ .nav-links{display:none;position:absolute;left:0;right:0;top:70px;flex-direction:column;align-items:stretch;gap:0;padding:10px 5% 17px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 14px 22px #142b3410}
+ .nav-links.open{display:flex}
+ .nav-links a{padding:11px 2px;border-bottom:1px solid #e9e3d9;font-size:12px}
+}
 </style>
 </head>
 <body>
