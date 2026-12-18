@@ -26,7 +26,7 @@ test.describe('ORVANIA Author Project & Contract Workflow — local prototype', 
     await page.locator('#unitPrice').fill('1500');
     await page.getByRole('button', { name: 'Add scope line' }).click();
     await expect(page.locator('#scopeItems')).toHaveText('1');
-    await expect(page.locator('#estimateTotal')).toHaveText('₹3,000.00');
+    await expect(page.locator('#estimateTotal')).toHaveText('₹3,000');
     await expect(page.locator('#quoteLines')).toContainText('Proofreading');
   });
 
