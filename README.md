@@ -15,7 +15,7 @@ Explore the public catalogue, discover authors, compare publishing routes, and s
 - Separate admin portal with role-checked access for catalogue and enquiry operations.
 - Author registration, email verification, sign-in, recovery, and a private workspace are implemented in the development branch and remain disabled until the approved Supabase environment and operational release checks are complete.
 - A private manuscript upload/list/download/delete workflow and owner-scoped Storage migration are now implemented in draft PR #60; they are not live and remain gated on CI, disposable hosted Storage/RLS validation, and review of existing Storage policies.
-- Malware scanning/quarantine, staff access to uploaded manuscripts, contracts, invoices, milestone editing beyond the seven project stages, and royalty statements are not implemented. A seven-stage author-visible project tracker and Admin/Editor status updates are implemented in draft PR #60 and await exact-head CI and hosted disposable validation.
+- Malware scanning/quarantine, staff access to uploaded manuscripts, contracts, invoices, milestone editing beyond the seven project stages, and royalty statements are not implemented. A seven-stage author-visible project tracker with Admin/Editor status updates, plus Admin-only author account activation/suspension controls with database audit fields, are implemented in draft PR #60 and await exact-head CI and hosted disposable validation.
 
 ## Current development status
 
