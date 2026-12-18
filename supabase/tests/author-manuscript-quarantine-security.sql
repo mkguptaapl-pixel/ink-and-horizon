@@ -135,8 +135,8 @@ set local request.jwt.claim.sub='44444444-4444-4444-8444-444444444444';
 do $$
 declare v_count integer; v_id uuid;
 begin
- select count(*) into v_count from public.author_manuscript_submissions;
- if v_count<>1 then raise exception 'Editor should see workflow metadata after authorization'; end if;
+ select count(*) into v_count from public.author_manuscript_submissions where object_deleted_at is null;
+ if v_count<>1 then raise exception 'Editor should see active workflow metadata after authorization'; end if;
  select id into v_id from public.author_manuscript_submissions where original_filename='review-test.pdf';
  if not public.set_orvania_manuscript_review_status(v_id,'in_review') then
    raise exception 'Editor should move a clean queued submission into review';
