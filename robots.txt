@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /author-account.html
+Disallow: /author-dashboard.html
+Disallow: /privacy.html
+
+Sitemap: https://orvaniaglobal.com/sitemap.xml
