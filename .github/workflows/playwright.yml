@@ -29,6 +29,8 @@ jobs:
           package-manager-cache: false
       - name: Install dependencies
         run: npm install
+      - name: Validate ORVANIA agent skill registry
+        run: npm run agents:check
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
