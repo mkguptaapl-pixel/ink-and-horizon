@@ -49,11 +49,11 @@ begin
     raise exception 'RLS must remain enabled on authors and books';
   end if;
 
-  if not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can read their own books' and cmd='SELECT')
-     or not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can create their own books' and cmd='INSERT')
-     or not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can update their own books' and cmd='UPDATE')
-     or not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can delete their own books' and cmd='DELETE') then
-    raise exception 'One or more author-owned book policies are missing';
+  if not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can read their own books' and cmd='SELECT') then
+    raise exception 'Author-owned book read policy is missing';
+  end if;
+  if exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname in ('Authors can create their own books','Authors can update their own books','Authors can delete their own books')) then
+    raise exception 'Authors must not create, publish, update or delete catalogue books in this release';
   end if;
 end;
 $$;
