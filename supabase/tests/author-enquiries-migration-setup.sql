@@ -44,3 +44,4 @@ as $$
 $$;
 
 grant usage on schema storage to anon, authenticated;
+grant select on storage.objects to anon;
