@@ -1,4 +1,6 @@
 import importlib.util
+import io
+import zipfile
 import os
 import pathlib
 import unittest
@@ -128,6 +130,38 @@ class ScannerWorkerTests(unittest.TestCase):
             worker.validate_file_content(b"not a zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "sample.docx")
         with self.assertRaises(ValueError):
             worker.validate_file_content(b"not a zip", "application/vnd.oasis.opendocument.text", "sample.odt")
+    def test_valid_docx_container_is_accepted(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("[Content_Types].xml", "<Types/>")
+            archive.writestr("word/document.xml", "<document/>")
+        worker.validate_file_content(data.getvalue(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "sample.docx")
+
+    def test_valid_odt_container_is_accepted(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as archive:
+            info = zipfile.ZipInfo("mimetype")
+            info.compress_type = zipfile.ZIP_STORED
+            archive.writestr(info, "application/vnd.oasis.opendocument.text")
+            archive.writestr("content.xml", "<document/>")
+        worker.validate_file_content(data.getvalue(), "application/vnd.oasis.opendocument.text", "sample.odt")
+
+    def test_docx_archive_expansion_limit_fails_closed(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("[Content_Types].xml", "<Types/>")
+            archive.writestr("word/document.xml", "A" * 200000)
+        with self.assertRaises(ValueError):
+            worker.validate_file_content(data.getvalue(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "sample.docx")
+
+    def test_archive_path_traversal_is_rejected(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("[Content_Types].xml", "<Types/>")
+            archive.writestr("word/document.xml", "<document/>")
+            archive.writestr("../outside.txt", "bad")
+        with self.assertRaises(ValueError):
+            worker.validate_file_content(data.getvalue(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "sample.docx")
     def test_rejects_oversized_metadata_before_download(self):
         row = {
             "auth_user_id": "123e4567-e89b-12d3-a456-426614174000",
