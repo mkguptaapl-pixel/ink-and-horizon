@@ -62,6 +62,9 @@ create table if not exists public.author_enquiry_rate_limits (
   updated_at timestamptz not null default now()
 );
 
+create index if not exists author_enquiry_rate_limits_updated_at_idx
+  on public.author_enquiry_rate_limits (updated_at);
+
 alter table public.author_enquiry_rate_limits enable row level security;
 revoke all on table public.author_enquiry_rate_limits from public, anon, authenticated, service_role;
 
