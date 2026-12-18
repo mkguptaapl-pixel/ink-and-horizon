@@ -47,11 +47,11 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   const cards = page.locator('#bookGrid .book-card');
   await expect(cards.first()).toBeVisible();
   await page.getByRole('button', { name: 'Published', exact: true }).click();
-  await expect(page.locator('#bookGrid .book-card[data-category="published"]')).toBeVisible();
-  await expect(page.locator('#bookGrid .book-card[data-category="upcoming"]')).toBeHidden();
+  await expect(page.locator('#bookGrid .book-card[data-category="published"]').first()).toBeVisible();
+  await expect(page.locator('#bookGrid .book-card[data-category="upcoming"]').first()).toBeHidden();
   await page.getByRole('button', { name: 'Coming soon', exact: true }).click();
-  await expect(page.locator('#bookGrid .book-card[data-category="published"]')).toBeHidden();
-  await expect(page.locator('#bookGrid .book-card[data-category="upcoming"]')).toBeVisible();
+  await expect(page.locator('#bookGrid .book-card[data-category="published"]').first()).toBeHidden();
+  await expect(page.locator('#bookGrid .book-card[data-category="upcoming"]').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Coming soon', exact: true })).toHaveAttribute('aria-pressed', 'true');
  });
 
@@ -90,6 +90,17 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await page.goto('./');
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
+ });
+
+ test('branded not-found page and sitemap are available', async ({ page, request }) => {
+  const notFound = await page.goto('404.html');
+  expect(notFound).toBeTruthy();
+  expect(notFound.status()).toBeLessThan(400);
+  await expect(page.getByRole('heading', { name: 'This page seems to have wandered off.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Return to homepage' })).toHaveAttribute('href', 'index.html');
+  const sitemap = await request.get(new URL('sitemap.xml', page.url()).toString());
+  expect(sitemap.ok()).toBeTruthy();
+  expect(await sitemap.text()).toContain('https://orvaniaglobal.com/publishing-services.html');
  });
 
  test('signed-out visitor sees admin login, not dashboard', async ({ page }) => {
