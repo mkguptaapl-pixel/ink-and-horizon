@@ -54,14 +54,14 @@ function setTab(next){
  if(next==='accounts'&&currentRole!=='admin')next='books';
  tab=next;editing=null;
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- const enquiries=tab==='enquiries', milestonesTab=tab==='milestones';
- $('recordFormPanel').classList.toggle('hidden',enquiries||milestonesTab);
- $('recordsPanel').classList.toggle('full-width',enquiries||milestonesTab);
+ const enquiries=tab==='enquiries', milestonesTab=tab==='milestones', accountsTab=tab==='accounts';
+ $('recordFormPanel').classList.toggle('hidden',enquiries||milestonesTab||accountsTab);
+ $('recordsPanel').classList.toggle('full-width',enquiries||milestonesTab||accountsTab);
  $('bookFields').classList.toggle('hidden',tab!=='books');
  $('authorFields').classList.toggle('hidden',tab!=='authors');
  $('bookTitle').required=tab==='books';$('authorName').required=tab==='authors';
  $('formTitle').textContent=tab==='books'?'Add a book':'Add an author';
- $('listTitle').textContent=tab==='books'?'Books':tab==='authors'?'Authors':enquiries?'Author enquiries':'Publishing milestones';
+ $('listTitle').textContent=tab==='books'?'Books':tab==='authors'?'Authors':enquiries?'Author enquiries':milestonesTab?'Publishing milestones':'Author accounts';
  $('saveBtn').textContent=tab==='books'?'Save book':'Save author';
  $('cancelEdit').classList.add('hidden');$('recordForm').reset();$('formMessage').textContent='';
  loadRecords();
