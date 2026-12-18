@@ -20,14 +20,26 @@
 }
 </style>
 <style>
-/* Let the actual homepage sections receive clicks; the main wrapper is only a container. */
-#main{pointer-events:none!important}
-#main>section,#main>section *{pointer-events:auto!important}
-#main #why-orvania,#main #why-orvania *{pointer-events:none!important}
-#main #authors,#main #authors *{pointer-events:none!important}
-#books,#publishing,#contact{position:relative!important;z-index:999!important;isolation:isolate}
-#books .book-tools,#books .filter-button,#publishing form,#contact form{position:relative;z-index:1000;pointer-events:auto!important}
-.site-header{position:sticky;z-index:2000}
+/* Non-interactive editorial sections must never cover catalogue or enquiry controls. */
+#why-orvania,#why-orvania *{pointer-events:none!important}
+#authors,#authors *{pointer-events:none!important}
+#books,#publishing,#contact{position:relative;z-index:10;isolation:isolate}
+.site-header{position:sticky;z-index:40}
+@media(max-width:980px){
+ #books .section-heading{display:block;min-width:0;max-width:100%}
+ #books .section-heading>div{min-width:0;max-width:100%}
+ #books .section-heading .text-link{display:inline-block;white-space:normal;margin-top:12px;max-width:100%}
+ #books .book-tools{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;max-width:100%}
+ #books .book-search{width:100%;max-width:none;min-width:0}
+ #books .book-filters{width:100%;min-width:0;flex-wrap:wrap}
+ #books .book-grid{grid-template-columns:minmax(0,1fr);width:100%;min-width:0;max-width:100%}
+ #books .book-card{width:100%;min-width:0;max-width:100%}
+ .publishing-grid{grid-template-columns:minmax(0,1fr);gap:26px}
+ .publishing-grid>*{min-width:0;max-width:100%}
+ .enquiry-card{width:100%;min-width:0;max-width:100%}
+ .enquiry-card form,.enquiry-card .field,.enquiry-card input,.enquiry-card select,.enquiry-card textarea{min-width:0;max-width:100%}
+}
+@media(max-width:540px){#books .container{width:91%;max-width:100%}}
 </style>
 </head>
 <body>
