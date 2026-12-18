@@ -80,7 +80,8 @@ declare
   v_window_started_at timestamptz;
   v_request_count integer;
 begin
-  if p_key_hash is null or p_key_hash !~ '^[0-9a-f]{64} < 1 or p_limit > 100
+  if p_key_hash is null or p_key_hash !~ '^[0-9a-f]{64}$'
+     or p_limit < 1 or p_limit > 100
      or p_window_seconds < 60 or p_window_seconds > 86400 then
     raise exception 'Invalid rate limit parameters';
   end if;
