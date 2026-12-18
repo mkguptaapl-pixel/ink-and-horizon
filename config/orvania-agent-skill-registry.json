@@ -23,7 +23,7 @@
     "customer-support-operations"
   ],
   "agents": {
-    "orvania-ai-platform.md": [
+    "orvania-ai-platform.agent.md": [
       "ai-platform",
       "application-security",
       "quality-assurance"
@@ -33,12 +33,12 @@
       "performance",
       "application-security"
     ],
-    "orvania-backend-security.md": [
+    "orvania-backend-security.agent.md": [
       "supabase-backend",
       "application-security",
       "quality-assurance"
     ],
-    "orvania-coordinator.md": [
+    "orvania-coordinator.agent.md": [
       "command-orchestrator",
       "product-manager",
       "release-auditor"
@@ -53,10 +53,6 @@
       "ui-ux-accessibility",
       "quality-assurance"
     ],
-    "orvania-frontend.md": [
-      "frontend-engineering",
-      "ui-ux-accessibility"
-    ],
     "orvania-orchestrator.agent.md": [
       "command-orchestrator",
       "release-auditor"
@@ -69,12 +65,12 @@
       "product-manager",
       "command-orchestrator"
     ],
-    "orvania-publishing-ops.md": [
+    "orvania-publishing-ops.agent.md": [
       "publishing-operations",
       "finance-royalties",
       "media-rights-distribution"
     ],
-    "orvania-qa-devsecops.md": [
+    "orvania-qa-devsecops.agent.md": [
       "quality-assurance",
       "application-security",
       "release-auditor"
@@ -107,7 +103,7 @@
       "frontend-engineering",
       "quality-assurance"
     ],
-    "orvania-ux.md": [
+    "orvania-ux.agent.md": [
       "ui-ux-accessibility",
       "product-manager"
     ],
