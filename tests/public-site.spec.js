@@ -124,6 +124,13 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(errors).toEqual([]);
  });
 
+ test('admin portal also provides a keyboard skip link', async ({ page }) => {
+  await page.goto('admin.html');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await expect(page.locator('#main-content')).toHaveAttribute('tabindex', '-1');
+ });
+
  test('signed-out visitor sees admin login, not dashboard', async ({ page }) => {
   const response = await page.goto('admin.html');
   expect(response, 'Admin page navigation returned no HTTP response').toBeTruthy();
