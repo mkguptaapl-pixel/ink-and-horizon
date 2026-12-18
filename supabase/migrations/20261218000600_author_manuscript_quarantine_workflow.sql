@@ -60,7 +60,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 begin
   select a.name into new.author_display_name
   from public.author_accounts aa
@@ -74,7 +74,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.set_orvania_manuscript_author_label() from public, anon, authenticated;
 drop trigger if exists on_orvania_manuscript_author_label on public.author_manuscript_submissions;
