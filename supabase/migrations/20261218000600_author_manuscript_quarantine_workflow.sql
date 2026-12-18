@@ -56,7 +56,9 @@ alter table public.author_manuscript_submissions enable row level security;
 revoke all on public.author_manuscript_submissions from anon;
 revoke all on public.author_manuscript_submissions from authenticated;
 grant select, insert on public.author_manuscript_submissions to authenticated;
-grant all on public.author_manuscript_submissions to service_role;
+revoke all on public.author_manuscript_submissions from service_role;
+grant select on public.author_manuscript_submissions to service_role;
+grant update (scan_status, scanned_at, scanner_name) on public.author_manuscript_submissions to service_role;
 
 -- Populate the author name server-side so a browser cannot spoof the staff queue label.
 create or replace function public.set_orvania_manuscript_author_label()
