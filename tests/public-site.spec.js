@@ -178,7 +178,30 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await page.locator('#bookSearch').fill('Mock Published');
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(1);
     await page.locator('#bookSearch').fill('');
-    await page.locator('[data-filter="fiction"]').click();
+    const fictionFilter = page.locator('[data-filter="fiction"]');
+    // Bring the filter into the viewport before hit-testing. elementsFromPoint()
+    // returns an empty stack for off-viewport coordinates; that is not evidence
+    // of a layout or overlay defect.
+    await fictionFilter.scrollIntoViewIfNeeded();
+    const layout = await page.evaluate(() => {
+      const target = document.querySelector('[data-filter="fiction"]');
+      const rect = target.getBoundingClientRect();
+      const hit = document.elementsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+        .slice(0, 6).map(el => ({ tag: el.tagName, id: el.id, className: typeof el.className === 'string' ? el.className : '' }));
+      return {
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        filter: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom },
+        hit
+      };
+    });
+    expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.filter.left).toBeGreaterThanOrEqual(0);
+    expect(layout.filter.right).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.filter.top).toBeGreaterThanOrEqual(0);
+    expect(layout.filter.bottom).toBeLessThanOrEqual(await page.evaluate(() => window.innerHeight));
+    expect(layout.hit[0]?.tag).toBe('BUTTON');
+    await fictionFilter.click();
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(2);
     await expect(page.locator('[data-filter="fiction"]')).toHaveAttribute('aria-pressed', 'true');
   });
@@ -188,10 +211,10 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await openPublicHomepage(page);
     const menu = page.locator('#menuBtn');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
-    await menu.dispatchEvent('click');
+    await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#navLinks')).toHaveClass(/open/);
-    await page.locator('#navLinks a[href="#books"]').dispatchEvent('click');
+    await page.locator('#navLinks a[href="#books"]').click();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#navLinks')).not.toHaveClass(/open/);
   });
