@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import io
 import os
 import socket
 import struct
@@ -10,6 +11,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 import uuid
 from datetime import datetime, timezone
 
@@ -86,8 +88,49 @@ def download_object(row):
     )
     if len(raw) != expected_size:
         raise ValueError("Stored object size does not match submission metadata")
+    validate_file_content(raw, row["declared_mime_type"], row["original_filename"])
     return raw
 
+
+def validate_file_content(data: bytes, mime: str, filename: str) -> None:
+    suffix = os.path.splitext(filename.lower())[1]
+    allowed = {"application/pdf": ".pdf", "application/msword": ".doc", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx", "application/vnd.oasis.opendocument.text": ".odt", "application/rtf": ".rtf", "text/rtf": ".rtf", "text/plain": ".txt"}
+    if mime not in allowed or suffix != allowed[mime]: raise ValueError("Filename extension and MIME type mismatch")
+    if mime == "application/pdf":
+        if not data.startswith(b"%PDF-"): raise ValueError("Invalid PDF signature")
+        return
+    if mime == "application/msword":
+        if not data.startswith(bytes.fromhex("D0CF11E0A1B11AE1")): raise ValueError("Invalid DOC signature")
+        return
+    if mime in {"application/rtf", "text/rtf"}:
+        if not data.lstrip().startswith(bytes([123, 92, 114, 116, 102])): raise ValueError("Invalid RTF signature")
+        return
+    if mime == "text/plain":
+        if bytes([0]) in data: raise ValueError("NUL byte in text file")
+        data.decode("utf-8", "strict")
+        return
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries = archive.infolist()
+            if not entries or len(entries) > 5000: raise ValueError("Invalid archive entry count")
+            names = set()
+            expanded = 0
+            for entry in entries:
+                name = entry.filename
+                if not name or name.startswith("/") or chr(92) in name or any(part in {"", ".", ".."} for part in name.rstrip("/").split("/")): raise ValueError("Unsafe archive path")
+                if name in names or entry.flag_bits & 1: raise ValueError("Duplicate or encrypted archive entry")
+                names.add(name)
+                if entry.file_size > 67108864: raise ValueError("Archive entry too large")
+                expanded += entry.file_size
+                if expanded > 104857600: raise ValueError("Archive expanded size too large")
+                if entry.file_size and (entry.compress_size == 0 or entry.file_size > max(entry.compress_size, 1) * 200): raise ValueError("Unsafe compression ratio")
+            if mime.endswith("wordprocessingml.document"):
+                if "[Content_Types].xml" not in names or "word/document.xml" not in names: raise ValueError("Invalid DOCX package")
+            else:
+                if entries[0].filename != "mimetype" or entries[0].compress_type != zipfile.ZIP_STORED: raise ValueError("Invalid ODT mimetype entry")
+                if archive.read("mimetype") != b"application/vnd.oasis.opendocument.text": raise ValueError("Invalid ODT mimetype")
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError) as exc:
+        raise ValueError("Corrupt document archive") from exc
 
 def clamd_scan(data: bytes) -> str:
     """Return exactly OK or FOUND; raise on daemon errors or protocol ambiguity."""
