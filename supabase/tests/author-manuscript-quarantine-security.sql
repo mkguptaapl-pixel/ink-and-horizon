@@ -64,7 +64,8 @@ declare v_count integer;
 begin
  select count(*) into v_count from public.author_manuscript_submissions
  where auth_user_id='11111111-1111-4111-8111-111111111111'
-   and scan_status='pending' and review_status='blocked';
+   and scan_status='pending' and review_status='blocked'
+   and author_display_name='Author A';
  if v_count<>1 then raise exception 'New submissions must remain pending and blocked'; end if;
  if public.request_orvania_manuscript_review(
    (select id from public.author_manuscript_submissions where original_filename='review-test.pdf')
@@ -106,6 +107,34 @@ begin
  if v_count<>0 then raise exception 'Author B can see Author A manuscript metadata'; end if;
 end;
 $$;
+commit;
+
+-- Staff may see pending workflow metadata but cannot start review before a clean scan.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='44444444-4444-4444-8444-444444444444';
+do $
+declare v_id uuid;
+begin
+ select id into v_id from public.author_manuscript_submissions where original_filename='review-test.pdf';
+ if public.set_orvania_manuscript_review_status(v_id,'in_review') then
+   raise exception 'Staff must not start review before a clean scan';
+ end if;
+end;
+$;
+commit;
+
+-- Suspended authors lose access to their own manuscript workflow metadata.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $
+declare v_count integer;
+begin
+ select count(*) into v_count from public.author_manuscript_submissions;
+ if v_count<>0 then raise exception 'Suspended author must not read manuscript metadata'; end if;
+end;
+$;
 commit;
 
 -- Only a trusted server role can mark the scan clean. This fixture represents
