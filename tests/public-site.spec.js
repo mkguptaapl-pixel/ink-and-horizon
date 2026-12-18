@@ -254,6 +254,38 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#dashboard')).toBeHidden();
   });
 
+  test('public sitemap contains only canonical discoverable pages', async ({ page }) => {
+    const response = await page.goto('sitemap.xml');
+    expect(response).toBeTruthy();
+    expect(response.status()).toBe(200);
+    const xml = await page.locator('body').innerText();
+    expect(xml).toContain('https://orvaniaglobal.com/');
+    expect(xml).toContain('https://orvaniaglobal.com/publishing-services.html');
+    expect(xml).not.toContain('author-dashboard.html');
+    expect(xml).not.toContain('admin.html');
+  });
+
+  test('robots policy keeps private and draft pages out of search indexing', async ({ page }) => {
+    const response = await page.goto('robots.txt');
+    expect(response).toBeTruthy();
+    expect(response.status()).toBe(200);
+    const robots = await page.locator('body').innerText();
+    expect(robots).toContain('Disallow: /admin.html');
+    expect(robots).toContain('Disallow: /author-account.html');
+    expect(robots).toContain('Disallow: /author-dashboard.html');
+    expect(robots).toContain('Disallow: /privacy.html');
+    expect(robots).toContain('Sitemap: https://orvaniaglobal.com/sitemap.xml');
+  });
+
+  test('branded 404 page offers clear return paths', async ({ page }) => {
+    const response = await page.goto('404.html');
+    expect(response).toBeTruthy();
+    expect(response.status()).toBe(200);
+    await expect(page.getByRole('heading', { name: /This page seems to have turned a page/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+    await expect(page.getByRole('link', { name: 'Publishing services' })).toHaveAttribute('href', '/publishing-services.html');
+  });
+
   test('publishing packages show three distinct service pathways', async ({ page }) => {
     await page.goto('publishing-services.html#packages');
     await expect(page.locator('#packages .package-card')).toHaveCount(3);
