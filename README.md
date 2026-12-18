@@ -30,6 +30,7 @@ The public website is built with HTML, CSS, and JavaScript. Supabase is used for
 
 - [Cost-controlled hosting and hybrid operations architecture](docs/ORVANIA-COST-CONTROLLED-HOSTING-ARCHITECTURE.md)
 - [Master Prompt implementation map](docs/ORVANIA-MASTER-PROMPT-IMPLEMENTATION-MAP.md)
+- [Author authentication and private workspace setup](docs/ORVANIA-AUTHOR-AUTHENTICATION-SETUP.md)
 - [Master development roadmap](docs/ORVANIA-MASTER-DEVELOPMENT-ROADMAP.md)
 - [Opportunity register and execution plan](docs/ORVANIA-OPPORTUNITY-REGISTER-AND-PLAN.md)
 - [Legal and policy review checklist](docs/ORVANIA-LEGAL-REVIEW-CHECKLIST.md)
