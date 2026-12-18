@@ -196,6 +196,10 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
         scrollX:window.scrollX,filterRect:{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom},hit,wide};
     });
     console.log('ORVANIA_MOBILE_LAYOUT ' + JSON.stringify(mobileLayout));
+    expect(mobileLayout.documentWidth).toBeLessThanOrEqual(mobileLayout.innerWidth);
+    expect(mobileLayout.filterRect.left).toBeGreaterThanOrEqual(0);
+    expect(mobileLayout.filterRect.right).toBeLessThanOrEqual(mobileLayout.innerWidth);
+    expect(mobileLayout.hit[0]?.tag).toBe('BUTTON');
     await page.locator('[data-filter="fiction"]').click();
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(2);
     await expect(page.locator('[data-filter="fiction"]')).toHaveAttribute('aria-pressed', 'true');
