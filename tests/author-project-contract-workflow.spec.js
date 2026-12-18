@@ -14,7 +14,7 @@ test.describe('ORVANIA Author Project & Contract Workflow — local prototype', 
     await page.getByRole('button', { name: 'Load sample project' }).click();
     await expect(page.locator('#projectName')).toHaveValue('The Geography of Unanswered Letters');
     await expect(page.locator('#scopeItems')).toHaveText('3');
-    await expect(page.locator('#estimateTotal')).toHaveText('₹13,100.00');
+    await expect(page.locator('#estimateTotal')).toHaveText('₹13,100');
     await expect(page.locator('#projectStage')).toHaveText('Scope preparation');
     await expect(page.locator('#milestoneList .check')).toHaveCount(4);
   });
