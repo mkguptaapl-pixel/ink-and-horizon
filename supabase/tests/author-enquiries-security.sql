@@ -47,6 +47,41 @@ begin
     raise exception 'FAIL: service_role cannot insert from the Edge Function';
   end if;
 
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname = 'public'
+      and tablename = 'author_enquiries'
+      and policyname = 'ORVANIA staff can read author enquiries'
+      and cmd = 'SELECT'
+      and 'authenticated' = any(roles)
+      and coalesce(qual, '') like '%is_orvania_admin%'
+  ) then
+    raise exception 'FAIL: admin/editor SELECT RLS policy is missing or incorrect';
+  end if;
+
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname = 'public'
+      and tablename = 'author_enquiries'
+      and policyname = 'ORVANIA staff can update enquiry status'
+      and cmd = 'UPDATE'
+      and 'authenticated' = any(roles)
+      and coalesce(qual, '') like '%is_orvania_admin%'
+      and coalesce(with_check, '') like '%is_orvania_admin%'
+  ) then
+    raise exception 'FAIL: admin/editor UPDATE RLS policy is missing or incorrect';
+  end if;
+
+  if exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname = 'public'
+      and tablename = 'author_enquiries'
+      and ('anon' = any(roles) or 'public' = any(roles))
+  ) then
+    raise exception 'FAIL: a public/anon RLS policy exists on author_enquiries';
+  end if;
+
+
   if has_table_privilege('anon', 'public.author_enquiry_rate_limits', 'SELECT')
      or has_table_privilege('authenticated', 'public.author_enquiry_rate_limits', 'SELECT')
      or has_table_privilege('service_role', 'public.author_enquiry_rate_limits', 'SELECT') then
