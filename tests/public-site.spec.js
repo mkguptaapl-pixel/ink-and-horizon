@@ -9,7 +9,7 @@ window.supabase = {
     return {
       auth: {
         async getSession() { return { data: { session: null }, error: null }; },
-        onAuthStateChange() {},
+        onAuthStateChange(callback) { window.__ORVANIA_AUTH_STATE_CALLBACK__ = callback; },
         async signUp({ email, password, options }) {
           window.__ORVANIA_AUTH_CALLS__.push({
             method: 'signUp', email, passwordLength: password.length, options
@@ -228,6 +228,37 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#loginStatus')).not.toContainText('Invalid login credentials');
     const calls = await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__);
     expect(calls).toEqual([{ method: 'signInWithPassword', email: 'mock.author@example.com' }]);
+  });
+
+  test('author password recovery uses a generic response and a same-site redirect', async ({ page }) => {
+    await openConfiguredAuthorAccount(page);
+    await page.locator('#loginEmail').fill('mock.author@example.com');
+    await page.locator('#forgotForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#loginStatus')).toContainText('If an account exists for this address');
+    const calls = await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].method).toBe('resetPasswordForEmail');
+    expect(calls[0].email).toBe('mock.author@example.com');
+    expect(calls[0].options.redirectTo).toContain('/author-account.html');
+  });
+
+  test('author recovery form enforces matching strong passwords before updating', async ({ page }) => {
+    await openConfiguredAuthorAccount(page);
+    await page.evaluate(() => window.__ORVANIA_AUTH_STATE_CALLBACK__?.('PASSWORD_RECOVERY', null));
+    await expect(page.locator('#recoveryPanel')).toBeVisible();
+    await page.locator('#newPassword').fill('short');
+    await page.locator('#newPasswordConfirm').fill('different');
+    await page.locator('#recoveryForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#recoveryStatus')).toContainText('Use at least 12 characters');
+    expect(await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__)).toHaveLength(0);
+
+    await page.locator('#newPassword').fill('A-new-secure-test-passphrase');
+    await page.locator('#newPasswordConfirm').fill('A-new-secure-test-passphrase');
+    await page.locator('#recoveryForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#recoveryStatus')).toContainText('Password updated');
+    const calls = await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__);
+    expect(calls).toEqual([{ method: 'updateUser', passwordLength: 29 }]);
+    await expect(page.locator('#recoveryPanel')).toBeHidden();
   });
 
   test('author account preview is clearly inactive and does not collect credentials', async ({ page }) => {
