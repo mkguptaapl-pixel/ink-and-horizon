@@ -495,7 +495,11 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     expect(xml).toContain('https://orvaniaglobal.com/');
     expect(xml).toContain('https://orvaniaglobal.com/publishing-services.html');
     expect(xml).not.toContain('author-dashboard.html');
+    expect(xml).not.toContain('author-account.html');
     expect(xml).not.toContain('admin.html');
+    expect(xml).not.toContain('privacy.html');
+    expect(xml).not.toContain('reader-bookshop-library.html');
+    expect(xml).not.toContain('help-support-center.html');
   });
 
   test('robots policy keeps private and draft pages out of search indexing', async ({ page }) => {
@@ -506,10 +510,13 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     expect(robots).toContain('Disallow: /admin.html');
     expect(robots).toContain('Disallow: /author-account.html');
     expect(robots).toContain('Disallow: /author-dashboard.html');
+    expect(robots).toContain('Disallow: /api/');
+    expect(robots).toContain('User-agent: OAI-SearchBot');
+    expect(robots).toContain('User-agent: GPTBot');
+    expect(robots).toContain('Sitemap: https://orvaniaglobal.com/sitemap.xml');
     expect(robots).not.toContain('Disallow: /privacy.html');
     await page.goto('privacy.html');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
-    expect(robots).toContain('Sitemap: https://orvaniaglobal.com/sitemap.xml');
   });
 
   test('branded 404 page offers clear return paths', async ({ page }) => {
@@ -528,6 +535,33 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#packages')).toContainText('Author Complete');
     await expect(page.locator('#packages')).toContainText('Author Signature');
     await expect(page.locator('#packages')).toContainText('Custom quotation');
+  });
+
+
+  test('homepage provides canonical social metadata and publisher Organization schema', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://orvaniaglobal.com/');
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /ORVANIA PUBLISHING/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /orvania-logo\.svg/);
+    const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+    expect(schema).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'ORVANIA PUBLISHING',
+      url: 'https://orvaniaglobal.com/'
+    });
+  });
+
+  test('AI discovery guide contains only public canonical destinations', async ({ page }) => {
+    await page.goto('/');
+    const response = await page.request.get(new URL('llms.txt', page.url()).toString());
+    expect(response.status()).toBe(200);
+    const guide = await response.text();
+    expect(guide).toContain('# ORVANIA PUBLISHING');
+    expect(guide).toContain('https://orvaniaglobal.com/');
+    expect(guide).toContain('https://orvaniaglobal.com/publishing-services.html');
+    expect(guide).not.toContain('author-dashboard.html');
+    expect(guide).not.toContain('admin.html');
   });
 
 });
