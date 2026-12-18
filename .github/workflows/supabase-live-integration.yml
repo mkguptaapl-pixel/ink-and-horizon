@@ -1,0 +1,40 @@
+name: ORVANIA Disposable Supabase Live Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orvania-supabase-live-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live-integration:
+    name: Disposable Supabase security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      ORVANIA_DISPOSABLE_SUPABASE: ${{ secrets.ORVANIA_DISPOSABLE_SUPABASE }}
+      AUTHOR_A_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_A_EMAIL }}
+      AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
+      AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
+      AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
+      ORVANIA_LEGACY_OBJECT_PATH: integration-test/legacy-existing-object.txt
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run author isolation and Storage security tests
+        run: npm run test:supabase-live

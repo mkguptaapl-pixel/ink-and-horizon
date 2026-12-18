@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+import { assertStorageAccessDenied } from './assert-storage-access-denied.mjs';
+
+const required = [
+  'SUPABASE_URL',
+  'SUPABASE_ANON_KEY',
+  'ORVANIA_DISPOSABLE_SUPABASE',
+  'AUTHOR_A_EMAIL',
+  'AUTHOR_A_PASSWORD',
+  'AUTHOR_B_EMAIL',
+  'AUTHOR_B_PASSWORD',
+  'ORVANIA_LEGACY_OBJECT_PATH',
+];
+for (const name of required) {
+  if (!process.env[name]) throw new Error('Missing required environment variable: ' + name);
+}
+if (process.env.SUPABASE_ANON_KEY.startsWith('sb_secret_')) {
+  throw new Error('Refusing secret API key: use only a Supabase publishable or legacy anon key.');
+}
+if (process.env.SUPABASE_ANON_KEY.startsWith('sb_publishable_')) {
+  // Supabase publishable keys are explicitly intended for untrusted client use.
+} else {
+  const keyParts = process.env.SUPABASE_ANON_KEY.split('.');
+  if (keyParts.length !== 3) {
+    throw new Error('Unrecognized API key format: use only a Supabase publishable or legacy anon key.');
+  }
+  let claims;
+  try {
+    claims = JSON.parse(Buffer.from(keyParts[1], 'base64url').toString('utf8'));
+  } catch {
+    throw new Error('Could not inspect API key role; refusing to continue.');
+  }
+  if (claims.role !== 'anon') {
+    throw new Error('Refusing API key with role "' + String(claims.role) + '": only the anon role is allowed.');
+  }
+}
+
+if (process.env.ORVANIA_DISPOSABLE_SUPABASE !== 'true') {
+  throw new Error('Refusing to run: set ORVANIA_DISPOSABLE_SUPABASE=true only for a disposable test project.');
+}
+
+const url = new URL(process.env.SUPABASE_URL);
+const projectRef = url.hostname.split('.')[0];
+if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co') || projectRef !== 'amxedgyomoyylifblzxv') {
+  throw new Error('Refusing: live integration tests are allowed only on ORVANIA-IP-TEST (amxedgyomoyylifblzxv).');
+}
+assert.notEqual(process.env.AUTHOR_A_EMAIL.toLowerCase(), process.env.AUTHOR_B_EMAIL.toLowerCase(),
+  'Author A and B must be separate test accounts.');
+
+const anon = createClient(url.origin, process.env.SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+const authorA = createClient(url.origin, process.env.SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+const authorB = createClient(url.origin, process.env.SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+async function signIn(client, email, password, label) {
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  assert.ifError(error, label + ' sign-in failed');
+  assert.ok(data.user?.id, label + ' did not return an authenticated user');
+  return data.user.id;
+}
+async function activeAuthorId(client, userId, label) {
+  const { data, error } = await client.from('author_accounts')
+    .select('author_id,account_status').eq('auth_user_id', userId).maybeSingle();
+  assert.ifError(error, label + ' account mapping lookup failed');
+  assert.ok(data, label + ' has no author_accounts mapping');
+  assert.equal(data.account_status, 'active', label + ' mapping is not active');
+  return data.author_id;
+}
+async function expectStorageUploadDenied(client, label) {
+  const objectName = 'integration-test/' + randomUUID() + '/original.txt';
+  const { data, error } = await client.storage.from('orvania-manuscripts')
+    .upload(objectName, new Blob(['ORVANIA disposable integration test'], { type: 'text/plain' }), {
+      contentType: 'text/plain',
+      upsert: false,
+    });
+  assertStorageAccessDenied(error, label + ' legacy-bucket upload', [400, 403]);
+  assert.equal(data, null, label + ' upload should not return an object');
+}
+
+const userA = await signIn(authorA, process.env.AUTHOR_A_EMAIL, process.env.AUTHOR_A_PASSWORD, 'Author A');
+const userB = await signIn(authorB, process.env.AUTHOR_B_EMAIL, process.env.AUTHOR_B_PASSWORD, 'Author B');
+assert.notEqual(userA, userB, 'Test accounts unexpectedly resolve to the same Auth user');
+const authorIdA = await activeAuthorId(authorA, userA, 'Author A');
+const authorIdB = await activeAuthorId(authorB, userB, 'Author B');
+assert.notEqual(authorIdA, authorIdB, 'Test accounts must map to different author profiles');
+
+// An author must not be able to reassign their identity mapping to another
+// author profile or change their own account status. RLS should affect zero rows.
+for (const [field, attemptedValue] of [
+  ['author_id', authorIdB],
+  ['account_status', 'suspended'],
+]) {
+  const { data: changed, error: changeError } = await authorA.from('author_accounts')
+    .update({ [field]: attemptedValue })
+    .eq('auth_user_id', userA)
+    .select('auth_user_id');
+  assert.ifError(changeError, 'Author A mapping self-update request failed unexpectedly');
+  assert.deepEqual(changed, [], 'Author A unexpectedly changed own ' + field);
+}
+const { data: unchangedMapping, error: unchangedError } = await authorA.from('author_accounts')
+  .select('author_id,account_status').eq('auth_user_id', userA).single();
+assert.ifError(unchangedError, 'Author A mapping could not be re-read after denied self-update');
+assert.equal(unchangedMapping.author_id, authorIdA, 'Author A mapping author_id was modified');
+assert.equal(unchangedMapping.account_status, 'active', 'Author A account_status was modified');
+
+// Author A creates a project; the database, not the browser, generates its UUID.
+const marker = 'ORVANIA LIVE ISOLATION ' + randomUUID();
+const { data: created, error: createError } = await authorA.from('manuscript_projects')
+  .insert({ author_id: authorIdA, title: marker })
+  .select('id,title,author_id')
+  .single();
+assert.ifError(createError, 'Author A could not create an owned manuscript project');
+assert.ok(created?.id, 'Project UUID was not generated by the database');
+assert.equal(created.author_id, authorIdA);
+
+// Author A can read its own project.
+const { data: own, error: ownError } = await authorA.from('manuscript_projects')
+  .select('id').eq('id', created.id).maybeSingle();
+assert.ifError(ownError, 'Author A own-project read failed');
+assert.equal(own?.id, created.id, 'Author A cannot read its own project');
+
+// Author B and anonymous clients cannot see Author A's project.
+const { data: cross, error: crossError } = await authorB.from('manuscript_projects')
+  .select('id').eq('id', created.id).maybeSingle();
+assert.ifError(crossError, 'Author B cross-owner query returned an unexpected API error');
+assert.equal(cross, null, 'Author B can see Author A project');
+const { data: anonymous, error: anonymousError } = await anon.from('manuscript_projects')
+  .select('id').eq('id', created.id).maybeSingle();
+assert.ok(anonymousError || anonymous === null, 'Anonymous client can see an author project');
+
+// Author B cannot create a project under Author A's author profile.
+const { error: crossInsertError } = await authorB.from('manuscript_projects')
+  .insert({ author_id: authorIdA, title: 'FORBIDDEN cross-owner project ' + randomUUID() });
+assert.ok(crossInsertError, 'Author B unexpectedly created a project under Author A');
+
+// The old direct browser Storage path must remain blocked for both roles.
+await expectStorageUploadDenied(authorA, 'Authenticated author');
+await expectStorageUploadDenied(anon, 'Anonymous client');
+
+// This object must be seeded through trusted SQL before running the test.
+// Requiring a known existing object prevents a missing-object 404 from being
+// mistaken for successful legacy-bucket access denial.
+for (const [client, label] of [[authorA, 'Authenticated author'], [anon, 'Anonymous client']]) {
+  const { data, error } = await client.storage.from('orvania-manuscripts')
+    .download(process.env.ORVANIA_LEGACY_OBJECT_PATH);
+  assertStorageAccessDenied(error, label + ' legacy-object download', [400, 403]);
+  assert.equal(data, null, label + ' download should not return an object');
+}
+
+console.log('Live disposable Supabase checks passed: Auth mapping, owner project access, cross-author isolation, anonymous isolation, cross-owner insert denial, and legacy Storage upload denial.');
+console.log('A test project row was intentionally retained for audit: ' + created.id);
