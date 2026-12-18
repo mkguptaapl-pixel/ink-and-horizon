@@ -38,7 +38,7 @@ $$;
 alter table storage.objects enable row level security;
 grant usage on schema storage to authenticated;
 grant select, insert, update, delete on table storage.objects to authenticated;
-revoke all on table storage.objects from anon;
+-- Keep existing anon grants intact for unrelated public buckets; this bucket has no anon policy.
 
 -- Object keys: <auth.uid()>/<random-id>-<sanitized-filename>.
 -- Only an active author may access objects beneath their own user-id path.
