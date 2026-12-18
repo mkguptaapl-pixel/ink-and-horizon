@@ -70,13 +70,13 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 begin
   new.updated_at := pg_catalog.now();
   new.updated_by := (select auth.uid());
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.audit_orvania_project_milestone_update() from public,anon,authenticated;
 drop trigger if exists on_orvania_project_milestone_update on public.project_milestones;
