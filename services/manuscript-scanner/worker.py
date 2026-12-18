@@ -158,6 +158,33 @@ def clamd_scan(data: bytes) -> str:
     raise RuntimeError(f"ClamAV returned an ambiguous/error response: {result[:200]}")
 
 
+def clamd_signature_age_hours() -> float:
+    """Read ClamAV signature build date and fail closed if stale/unparseable."""
+    with socket.create_connection((CLAMD_HOST, CLAMD_PORT), timeout=15) as sock:
+        sock.settimeout(15)
+        sock.sendall(b"zVERSION\\0")
+        response = bytearray()
+        while not response.endswith(bytes([0])) and len(response) < 1024:
+            part = sock.recv(256)
+            if not part: break
+            response.extend(part)
+    if not response.endswith(bytes([0])):
+        raise RuntimeError("ClamAV VERSION response was truncated")
+    version = bytes(response[:-1]).decode("utf-8", "strict")
+    pieces = version.split("/", 2)
+    if len(pieces) != 3:
+        raise RuntimeError("ClamAV VERSION response has no signature timestamp")
+    try:
+        built_at = datetime.strptime(pieces[2], "%a %b %d %H:%M:%S %Y").replace(tzinfo=timezone.utc)
+    except ValueError as exc:
+        raise RuntimeError("ClamAV signature timestamp is unrecognised") from exc
+    age = (datetime.now(timezone.utc) - built_at).total_seconds() / 3600
+    if age < -1:
+        raise RuntimeError("ClamAV signature timestamp is in the future")
+    max_age = max(1, int(os.getenv("MAX_SIGNATURE_AGE_HOURS", "48")))
+    if age > max_age:
+        raise RuntimeError(f"ClamAV signatures are stale: age_hours={age:.1f}, max_hours={max_age}")
+    return age
 def write_scan_result(submission_id: str, status: str):
     if status not in {"clean", "infected", "error"}:
         raise ValueError("Invalid scan status")
@@ -199,6 +226,8 @@ def main():
         raise SystemExit("SUPABASE_URL must use HTTPS")
     while True:
         try:
+            age = clamd_signature_age_hours()
+            print(json.dumps({"event": "scanner_health_ok", "signature_age_hours": round(age, 2)}))
             for row in fetch_pending():
                 process(row)
         except Exception as exc:
