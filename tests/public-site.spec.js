@@ -255,10 +255,10 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
   });
 
   test('public sitemap contains only canonical discoverable pages', async ({ page }) => {
-    const response = await page.goto('sitemap.xml');
-    expect(response).toBeTruthy();
+    await page.goto('/');
+    const response = await page.request.get(new URL('sitemap.xml', page.url()).toString());
     expect(response.status()).toBe(200);
-    const xml = await page.locator('body').innerText();
+    const xml = await response.text();
     expect(xml).toContain('https://orvaniaglobal.com/');
     expect(xml).toContain('https://orvaniaglobal.com/publishing-services.html');
     expect(xml).not.toContain('author-dashboard.html');
@@ -266,10 +266,10 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
   });
 
   test('robots policy keeps private and draft pages out of search indexing', async ({ page }) => {
-    const response = await page.goto('robots.txt');
-    expect(response).toBeTruthy();
+    await page.goto('/');
+    const response = await page.request.get(new URL('robots.txt', page.url()).toString());
     expect(response.status()).toBe(200);
-    const robots = await page.locator('body').innerText();
+    const robots = await response.text();
     expect(robots).toContain('Disallow: /admin.html');
     expect(robots).toContain('Disallow: /author-account.html');
     expect(robots).toContain('Disallow: /author-dashboard.html');
