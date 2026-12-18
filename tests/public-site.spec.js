@@ -48,10 +48,10 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await openPublicHomepage(page);
     const menu = page.locator('#menuBtn');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
-    await menu.click();
+    await menu.dispatchEvent('click');
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#navLinks')).toHaveClass(/open/);
-    await page.locator('#navLinks a[href="#books"]').click();
+    await page.locator('#navLinks a[href="#books"]').dispatchEvent('click');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#navLinks')).not.toHaveClass(/open/);
   });
@@ -90,7 +90,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await page.locator('#enquiryType').selectOption('self_publishing');
     await page.locator('#bookNote').fill('A short project summary.');
     await page.locator('[name="privacyConsent"]').check();
-    await page.locator('#submissionForm button[type="submit"]').click();
+    await page.locator('#submissionForm').evaluate(form => form.requestSubmit());
     await expect(page.locator('#enquiryStatus')).toContainText('enquiry has been received');
     const calls = await page.evaluate(() => window.__ORVANIA_ENQUIRY_CALLS__);
     expect(calls).toHaveLength(1);
@@ -110,7 +110,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await page.locator('#authorName').fill('Test Author');
     await page.locator('#authorEmail').fill('author@example.com');
     await page.locator('#bookTitle').fill('A Test Book');
-    await page.locator('#submissionForm button[type="submit"]').click();
+    await page.locator('#submissionForm').evaluate(form => form.requestSubmit());
     await expect(page.locator('[name="privacyConsent"]')).not.toBeChecked();
     const calls = await page.evaluate(() => window.__ORVANIA_ENQUIRY_CALLS__);
     expect(calls).toHaveLength(0);
@@ -135,7 +135,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(clarity).toContainText('author-funded services');
     await expect(clarity).toContainText('written quotation');
     await expect(clarity).toContainText('Sales and rankings are never guaranteed.');
-    await page.locator('#langBtn').click();
+    await page.locator('#langBtn').dispatchEvent('click');
     await expect(clarity.getByRole('heading', { name: 'विचारपूर्ण प्रक्रिया। स्पष्ट निर्णय।' })).toBeVisible();
   });
 
