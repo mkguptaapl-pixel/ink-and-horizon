@@ -9,15 +9,14 @@
 @media(max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.hero{display:block}}@media(max-width:700px){.metrics{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.ledger-row,.job-row{grid-template-columns:80px 1fr 80px}.ledger-row span:last-child,.job-row span:last-child{grid-column:2/-1}}
 </style>
 <style>
-/* Mobile/tablet: keep form actions in their own hit-test layer below the card. */
-@media(max-width:1100px){
- .layout{grid-template-columns:minmax(0,1fr)}
- .panel{position:relative;isolation:isolate}
- .notice{position:relative;z-index:0}
- .field,.row{position:relative;z-index:1}
- .actions{position:relative;z-index:5}
- .actions .button{position:relative;z-index:6}
-}
+/* Keep action buttons above form rows so they remain directly tappable at every width. */
+.panel{position:relative;isolation:isolate}
+.notice,.eyebrow,.muted,.status,.note{pointer-events:none}
+.field,.row{position:relative;z-index:0}
+.actions{position:relative;z-index:10;isolation:isolate;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions .button{position:relative;z-index:11;min-height:40px;touch-action:manipulation}
+@media(max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.hero{display:block}}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}.ledger-row,.job-row{grid-template-columns:80px minmax(0,1fr) 80px}.ledger-row span:last-child,.job-row span:last-child{grid-column:2/-1}}
 </style>
 </head>
 <body>
@@ -64,10 +63,12 @@ const $=id=>document.getElementById(id);
 let editions=[],jobs=[],ledger=[],counter=1;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const available=e=>e.onHand-e.reserved-e.damaged;
-function render(){const body=$("inventoryRows");body.innerHTML=editions.length?editions.map(e=>{const avail=available(e),low=avail<=e.reorderPoint;return '<tr><td><strong>'+esc(e.title)+'</strong><small>'+esc(e.sku)+' · '+esc(e.format)+'</small></td><td>'+esc(e.warehouse)+'</td><td>'+e.onHand+'</td><td>'+e.reserved+'</td><td>'+e.damaged+'</td><td>'+e.returnsHold+'</td><td>'+avail+'</td><td>'+e.reorderPoint+'</td><td><span class="tag '+(low?"low":"ok")+'">'+(low?"Reorder review":"In range")+'</span></td><td><button class="button" data-remove-edition="'+e.id+'" type="button">Remove</button></td></tr>';}).join(""):'<tr><td colspan="10" class="empty">No editions recorded.</td></tr>';
+function render(){const movementSelection=$("movementEdition").value,jobSelection=$("jobEdition").value;const body=$("inventoryRows");body.innerHTML=editions.length?editions.map(e=>{const avail=available(e),low=avail<=e.reorderPoint;return '<tr><td><strong>'+esc(e.title)+'</strong><small>'+esc(e.sku)+' · '+esc(e.format)+'</small></td><td>'+esc(e.warehouse)+'</td><td>'+e.onHand+'</td><td>'+e.reserved+'</td><td>'+e.damaged+'</td><td>'+e.returnsHold+'</td><td>'+avail+'</td><td>'+e.reorderPoint+'</td><td><span class="tag '+(low?"low":"ok")+'">'+(low?"Reorder review":"In range")+'</span></td><td><button class="button" data-remove-edition="'+e.id+'" type="button">Remove</button></td></tr>';}).join(""):'<tr><td colspan="10" class="empty">No editions recorded.</td></tr>';
 body.querySelectorAll("[data-remove-edition]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.removeEdition;if(jobs.some(j=>j.editionId===id)||ledger.some(m=>m.editionId===id)){$("inventoryStatus").textContent="This edition has job or movement history and cannot be removed in this prototype.";return;}editions=editions.filter(e=>e.id!==id);render();}));
 $("movementEdition").innerHTML='<option value="">Select an edition</option>'+editions.map(e=>'<option value="'+e.id+'">'+esc(e.title)+' · '+esc(e.sku)+'</option>').join("");
 $("jobEdition").innerHTML='<option value="">Select edition</option>'+editions.map(e=>'<option value="'+e.id+'">'+esc(e.title)+' · '+esc(e.sku)+'</option>').join("");
+$("movementEdition").value=editions.some(e=>e.id===movementSelection)?movementSelection:"";
+$("jobEdition").value=editions.some(e=>e.id===jobSelection)?jobSelection:"";
 $("editionCount").textContent=editions.length;$("availableUnits").textContent=editions.reduce((n,e)=>n+available(e),0);$("reservedUnits").textContent=editions.reduce((n,e)=>n+e.reserved,0);$("lowStockCount").textContent=editions.filter(e=>available(e)<=e.reorderPoint).length;
 renderJobs();renderLedger();}
 function renderJobs(){$("jobList").innerHTML=jobs.length?jobs.map(j=>{const e=editions.find(x=>x.id===j.editionId);return '<div class="job-row"><span><strong>'+esc(j.id)+'</strong><small>'+esc(j.due||"Due date not set")+'</small></span><span><strong>'+esc(e?.title||"Edition")+'</strong><small>'+j.quantity+' units · '+esc(j.supplier)+'</small></span><select aria-label="Print job status" data-job-status="'+j.id+'">'+["Quote / research","Awaiting approval","Approved","In production","Quality control","Ready for dispatch","Dispatched","Completed","On hold"].map(v=>'<option '+(v===j.status?"selected":"")+'>'+v+'</option>').join("")+'</select><span class="tag">'+esc(j.status)+'</span></div>';}).join(""):'<p class="empty">No print jobs created yet.</p>';$("jobList").querySelectorAll("[data-job-status]").forEach(el=>el.addEventListener("change",()=>{const job=jobs.find(x=>x.id===el.dataset.jobStatus);job.status=el.value;renderJobs();}));}
