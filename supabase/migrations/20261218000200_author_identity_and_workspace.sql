@@ -26,13 +26,13 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $owner$
   select exists (
     select 1 from public.admin_users
     where user_id = (select auth.uid())
       and role = 'admin'
   );
-$;
+$owner$;
 
 revoke all on function public.is_orvania_owner() from public, anon;
 grant execute on function public.is_orvania_owner() to authenticated;
