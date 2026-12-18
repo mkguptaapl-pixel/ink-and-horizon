@@ -44,7 +44,7 @@ def api_request(path: str, *, method: str = "GET", payload=None, max_response_by
 
 def fetch_pending():
     query = urllib.parse.urlencode({
-        "select": "id,auth_user_id,bucket_id,object_path,file_size_bytes,scan_status,object_deleted_at",
+        "select": "id,auth_user_id,bucket_id,object_path,file_size_bytes,declared_mime_type,original_filename,scan_status,object_deleted_at",
         "scan_status": "eq.pending",
         "object_deleted_at": "is.null",
         "order": "created_at.asc",
@@ -105,7 +105,7 @@ def clamd_scan(data: bytes) -> str:
             if not part:
                 break
             response.extend(part)
-    if not response.endswith(b"\\0"):
+    if not response.endswith(bytes([0])):
         raise RuntimeError("ClamAV response was empty, truncated or oversized")
     result = bytes(response[:-1]).decode("utf-8", "strict")
     if result == "stream: OK":
