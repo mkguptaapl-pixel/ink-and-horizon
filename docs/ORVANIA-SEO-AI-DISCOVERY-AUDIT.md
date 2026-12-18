@@ -99,7 +99,12 @@ These are tool-checked colour pairs, not a complete manual WCAG audit. Keyboard 
 - SEO metadata audit on homepage source: no errors or warnings; two informational notes before title/description shortening.
 - JSON-LD syntax audit: one block checked, zero issues.
 - Local CSS parsing: zero syntax errors on homepage CSS and publishing-services CSS.
+- Final SEO metadata audit on homepage and publishing-services HTML: zero actionable issues.
+- JSON-LD syntax audit: one Organization block checked on each page; zero syntax issues. This is JSON syntax validation, not a full Schema.org eligibility review.
+- Local CSS parsing: zero syntax errors on homepage CSS and publishing-services CSS.
+- Sitemap inventory of the branch-supplied XML: two valid canonical page URLs, zero duplicates, zero invalid/external entries and zero observed canonical/noindex/robots conflicts. Independent full discovery was not supplied, so the inventory remains coverage-limited.
 - WCAG contrast checker: all sampled final foreground/background pairs passed normal-text AA.
+- Nu HTML Checker was temporarily unavailable during the final raw-HTML validation attempt. HTML validation therefore remains unverified by that checker.
 - Playwright, agent-skill registry, PostgreSQL and ClamAV checks are scheduled to run on the Draft PR's exact commit through GitHub Actions. Their result must be read from the exact-head CI run before this branch is called fully validated.
 
 The public-site scan and repository source are different evidence sources. A green branch CI run does not make the production domain reflect this branch.
