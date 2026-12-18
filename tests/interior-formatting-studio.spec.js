@@ -20,7 +20,7 @@ test.describe('ORVANIA Interior Formatting Studio — browser-only prototype', (
   test('updates estimated word and page counts when sample text changes', async ({ page }) => {
     await page.goto('interior-formatting-studio.html');
     await page.locator('#manuscript').fill('A short sample paragraph for layout testing.');
-    await expect(page.locator('#wordCount')).toHaveText('8');
+    await expect(page.locator('#wordCount')).toHaveText('7');
     await expect(page.locator('#pageCount')).toHaveText('1');
     await expect(page.locator('.page-body')).toContainText('A short sample paragraph');
   });
