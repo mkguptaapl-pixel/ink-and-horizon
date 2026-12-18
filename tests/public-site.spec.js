@@ -139,4 +139,31 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(clarity.getByRole('heading', { name: 'विचारपूर्ण प्रक्रिया। स्पष्ट निर्णय।' })).toBeVisible();
   });
 
+
+  test('homepage exposes author account and differentiation paths', async ({ page }) => {
+    await openPublicHomepage(page);
+    await expect(page.getByRole('link', { name: 'Log in' }).first()).toHaveAttribute('href', 'author-account.html');
+    await expect(page.getByRole('link', { name: 'Create account' }).first()).toHaveAttribute('href', 'author-account.html#signup');
+    await expect(page.locator('#why-orvania')).toContainText('Written scope before payment');
+    await expect(page.locator('#why-orvania')).toContainText('No guaranteed sales claims');
+  });
+
+  test('author account preview is clearly inactive and does not collect credentials', async ({ page }) => {
+    const response = await page.goto('author-account.html');
+    expect(response).toBeTruthy();
+    expect(response.status()).toBeLessThan(400);
+    await expect(page.locator('.notice')).toContainText('Preview only');
+    await expect(page.getByRole('button', { name: 'Log in — coming soon' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Create account — coming soon' })).toBeDisabled();
+  });
+
+  test('publishing packages show three distinct service pathways', async ({ page }) => {
+    await page.goto('publishing-services.html#packages');
+    await expect(page.locator('#packages .package-card')).toHaveCount(3);
+    await expect(page.locator('#packages')).toContainText('Book Ready');
+    await expect(page.locator('#packages')).toContainText('Author Complete');
+    await expect(page.locator('#packages')).toContainText('Author Signature');
+    await expect(page.locator('#packages')).toContainText('Custom quotation');
+  });
+
 });
