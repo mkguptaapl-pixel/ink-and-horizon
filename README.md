@@ -14,11 +14,12 @@ Explore the public catalogue, discover authors, compare publishing routes, and s
 - Three indicative service pathways: Book Ready, Author Complete, and Author Signature. All fees are confirmed through a written, project-specific quotation; no unverified fixed prices are advertised.
 - Separate admin portal with role-checked access for catalogue and enquiry operations.
 - Author registration, email verification, sign-in, recovery, and a private workspace are implemented in the development branch and remain disabled until the approved Supabase environment and operational release checks are complete.
-- Manuscript upload, contracts, invoices, milestone tracking, and royalty statements are not yet live. They require separate secure workflows and testing.
+- A private manuscript upload/list/download/delete workflow and owner-scoped Storage migration are now implemented in draft PR #60; they are not live and remain gated on CI, disposable hosted Storage/RLS validation, and review of existing Storage policies.
+- Malware scanning/quarantine, staff access to uploaded manuscripts, contracts, invoices, milestone tracking, and royalty statements are not implemented.
 
 ## Current development status
 
-The author journey and package pages are in pull request #60. Its current browser suite and isolated PostgreSQL migration/security checks have passed. The branch also includes sitemap, robots policy, and a branded 404 page; their latest tests are running.
+The author journey and package pages are in pull request #60. Earlier browser and isolated PostgreSQL checks passed on their exact tested commits. The latest PR #60 changes add password recovery and private manuscript storage tests; the corresponding latest Actions run is in progress. The branch also includes sitemap, robots policy, and a branded 404 page.
 
 - [Author journey and packages — PR #60](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/60)
 - [Homepage refresh — PR #59](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/59)
