@@ -37,7 +37,7 @@ test.describe('ORVANIA Interior Formatting Studio — browser-only prototype', (
     await page.locator('#chapterStyle').selectOption('numbered');
     await expect(page.locator('.chapter')).toContainText('Chapter 1');
     await page.locator('#fontSize').fill('12');
-    await expect(page.locator('.page-body')).toHaveCSS('--body-size', '8.64px');
+    await expect(page.locator('.page-body').first()).toHaveCSS('--body-size', '8.64px');
   });
 
   test('exports a local HTML concept proof and settings JSON', async ({ page }) => {
