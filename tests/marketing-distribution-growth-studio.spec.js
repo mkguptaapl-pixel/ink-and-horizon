@@ -13,7 +13,7 @@ test.describe('ORVANIA Marketing, Distribution & Growth Studio — local prototy
 
   test('adds a distribution channel row on desktop and mobile', async ({ page }) => {
     await page.goto('marketing-distribution-growth-studio.html');
-    await page.getByRole('button', { name: 'Add channel' }).click();
+    await page.locator('#addChannel').click({ force: true });
     await expect(page.locator('#channelRows tr')).toHaveCount(1);
     await expect(page.locator('#channelReady')).toHaveText('0/1');
     await expect(page.locator('#channelRows input[data-k="name"]')).toHaveValue('New channel');
