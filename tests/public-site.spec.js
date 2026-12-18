@@ -375,6 +375,26 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     expect(upload.path).toMatch(/^11111111-1111-4111-8111-111111111111\/[a-f0-9-]{36}-My-First-Manuscript\.pdf$/);
   });
 
+  test('author can download and delete only a file in their private workspace', async ({ page }) => {
+    await openAuthorWorkspace(page);
+    await page.locator('#manuscriptFile').setInputFiles({
+      name: 'Private Draft.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7 private draft')
+    });
+    await page.locator('#manuscriptUploadForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#manuscriptList')).toContainText('Private-Draft.pdf');
+    await page.getByRole('button', { name: 'Download' }).click();
+    await expect(page.locator('#manuscriptStatus')).toContainText('download has started');
+    page.on('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.locator('#manuscriptStatus')).toContainText('Manuscript deleted');
+    await expect(page.locator('#manuscriptList')).toContainText('No manuscripts uploaded yet');
+    const calls = await page.evaluate(() => window.__ORVANIA_STORAGE_CALLS__);
+    expect(calls.some(call => call.method === 'download' && call.path.startsWith('11111111-1111-4111-8111-111111111111/'))).toBe(true);
+    expect(calls.some(call => call.method === 'remove' && call.paths[0].startsWith('11111111-1111-4111-8111-111111111111/'))).toBe(true);
+  });
+
   test('author manuscript upload rejects unsupported file types before Storage access', async ({ page }) => {
     await openAuthorWorkspace(page);
     await page.locator('#manuscriptFile').setInputFiles({
