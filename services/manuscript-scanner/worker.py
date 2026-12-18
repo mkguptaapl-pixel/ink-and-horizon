@@ -162,7 +162,7 @@ def clamd_signature_age_hours() -> float:
     """Read ClamAV signature build date and fail closed if stale/unparseable."""
     with socket.create_connection((CLAMD_HOST, CLAMD_PORT), timeout=15) as sock:
         sock.settimeout(15)
-        sock.sendall(b"zVERSION\\0")
+        sock.sendall(b"zVERSION\0")
         response = bytearray()
         while not response.endswith(bytes([0])) and len(response) < 1024:
             part = sock.recv(256)
