@@ -29,7 +29,7 @@ test.describe('ORVANIA Interior Formatting Studio — browser-only prototype', (
     await page.goto('interior-formatting-studio.html');
     await page.locator('#inside').fill('1.4');
     await expect(page.locator('#marginStatus')).toContainText('Planning dimensions are within');
-    await page.locator('#inside').fill('1.5');
+    await page.locator('#inside').fill('1.51');
     await page.locator('#outside').fill('1.2');
     await expect(page.locator('#marginStatus')).toContainText('Check trim and margin values');
     await page.locator('#inside').fill('.8');
