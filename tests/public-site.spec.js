@@ -36,6 +36,7 @@ window.supabase = {
 const MOCK_AUTHOR_WORKSPACE = `(() => {
   const user = { id: '11111111-1111-4111-8111-111111111111', email: 'author@example.com', email_confirmed_at: '2026-12-18T10:00:00Z' };
   const files = [];
+  const submissions = [];
   const milestones = [
     { id: 'milestone-1', book_id: 'book-a', milestone_key: 'manuscript_received', title: 'Manuscript received', status: 'completed', books: { title: 'Mock Author Book' } },
     { id: 'milestone-2', book_id: 'book-a', milestone_key: 'editing', title: 'Editing and development', status: 'in_progress', books: { title: 'Mock Author Book' } }
@@ -50,15 +51,33 @@ const MOCK_AUTHOR_WORKSPACE = `(() => {
           async signOut() { return { error: null }; }
         },
         from(table) {
+          let action = 'select', payload = null;
           const query = {
             select() { return this; },
+            insert(value) { action = 'insert'; payload = value; return this; },
             eq() { return this; },
+            is() { return this; },
             order() { return this; },
             limit() { return Promise.resolve({ data: [], error: null }); },
-            async maybeSingle() { return { data: { author_id: 'author-a', account_status: 'active', authors: { name: 'Mock Author', bio: 'Private profile' } }, error: null }; },
-            then(resolve, reject) { return Promise.resolve({ data: table === 'project_milestones' ? milestones : [], error: null }).then(resolve, reject); }
+            async maybeSingle() { return { data: { id: 'account-a', author_id: 'author-a', account_status: 'active', authors: { name: 'Mock Author', bio: 'Private profile' } }, error: null }; },
+            then(resolve, reject) {
+              let data = [];
+              if (table === 'project_milestones') data = milestones;
+              else if (table === 'author_manuscript_submissions' && action === 'insert') {
+                const row = { id: 'submission-' + (submissions.length + 1), scan_status: 'pending', review_status: 'blocked', object_deleted_at: null, ...payload };
+                submissions.push(row); data = [row];
+              } else if (table === 'author_manuscript_submissions') data = submissions;
+              return Promise.resolve({ data, error: null }).then(resolve, reject);
+            }
           };
           return query;
+        },
+        async rpc(name, args) {
+          if (name !== 'mark_orvania_manuscript_deleted') return { data: false, error: null };
+          const row = submissions.find(item => item.id === args.p_submission_id);
+          if (!row || row.scan_status !== 'pending' || row.review_status !== 'blocked') return { data: false, error: null };
+          row.object_deleted_at = new Date().toISOString();
+          return { data: true, error: null };
         },
         storage: {
           from(bucket) {
@@ -373,8 +392,8 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
       buffer: Buffer.from('%PDF-1.7 mock manuscript')
     });
     await page.locator('#manuscriptUploadForm').evaluate(form => form.requestSubmit());
-    await expect(page.locator('#manuscriptStatus')).toContainText('uploaded to your private workspace');
-    await expect(page.locator('#manuscriptList')).toContainText('My-First-Manuscript.pdf');
+    await expect(page.locator('#manuscriptStatus')).toContainText('uploaded to private quarantine');
+    await expect(page.locator('#manuscriptList')).toContainText('My First Manuscript.pdf');
     const calls = await page.evaluate(() => window.__ORVANIA_STORAGE_CALLS__);
     const upload = calls.find(call => call.method === 'upload');
     expect(upload).toMatchObject({
@@ -393,7 +412,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
       buffer: Buffer.from('%PDF-1.7 private draft')
     });
     await page.locator('#manuscriptUploadForm').evaluate(form => form.requestSubmit());
-    await expect(page.locator('#manuscriptList')).toContainText('Private-Draft.pdf');
+    await expect(page.locator('#manuscriptList')).toContainText('Private Draft.pdf');
     await page.getByRole('button', { name: 'Download' }).click();
     await expect(page.locator('#manuscriptStatus')).toContainText('download has started');
     page.on('dialog', dialog => dialog.accept());
