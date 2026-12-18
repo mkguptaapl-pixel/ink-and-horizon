@@ -9,7 +9,8 @@ test.describe('ORVANIA Manuscript Analysis & Editorial Review — local prototyp
     await page.goto('ai-editorial-review-studio.html');
     await expect(page.getByRole('heading', { name: 'Read deeper. Edit with purpose.' })).toBeVisible();
     await expect(page.getByText(/not an AI editorial opinion/i)).toBeVisible();
-    await expect(page.locator('#manuscriptText')).toContainText('Mira found the envelope');
+    await page.getByRole('button', { name: 'Load sample manuscript' }).click();
+    await expect(page.locator('#manuscriptText')).toHaveValue(/Mira found the envelope/);
     expect(externalRequests).toEqual([]);
   });
 
