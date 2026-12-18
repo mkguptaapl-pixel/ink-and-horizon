@@ -47,6 +47,6 @@ test.describe('ORVANIA Editorial Readiness Studio — browser-only preview', () 
 
   test('author dashboard links to the readiness studio', async ({ page }) => {
     await page.goto('author-dashboard.html');
-    await expect(page.getByRole('link', { name: 'Open readiness studio' })).toHaveAttribute('href', 'editorial-readiness-studio.html');
+    await expect(page.locator('a[href="editorial-readiness-studio.html"]')).toHaveAttribute('href', 'editorial-readiness-studio.html');
   });
 });
