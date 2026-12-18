@@ -21,6 +21,13 @@ begin
   end if;
   select count(*) into v_count from public.project_milestones;
   if v_count <> 21 then raise exception 'Expected 21 seeded milestones for 3 author books, got %',v_count; end if;
+  if not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='project_milestones' and policyname='Staff read project milestones' and cmd='SELECT')
+     or not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='project_milestones' and policyname='Staff update project milestones' and cmd='UPDATE') then
+    raise exception 'Staff milestone read/update policies are missing';
+  end if;
+  if not exists (select 1 from pg_catalog.pg_trigger where tgname='on_orvania_project_milestone_update' and not tgisinternal) then
+    raise exception 'Milestone audit trigger is missing';
+  end if;
   if not exists (select 1 from pg_catalog.pg_trigger where tgname='on_orvania_book_seed_milestones' and not tgisinternal) then
     raise exception 'New-book milestone seed trigger is missing';
   end if;
