@@ -85,7 +85,8 @@ Not implemented yet: manuscript uploads, contracts, invoices, milestone editing,
 
 - Apply and validate migrations in disposable Supabase only.
 - Run ephemeral PostgreSQL migration/RLS CI and manual live disposable RLS tests.
-- Test signup, confirmation, login, logout, recovery, expired links, duplicate signup, suspended accounts, and session expiry.
+- Test signup, confirmation, login, logout, recovery-email generic responses, same-site recovery redirects, password-strength/match validation, expired links, duplicate signup, suspended accounts, and session expiry.
+- Browser mocks cover author signup consent/metadata, generic login failures, recovery-email requests, and recovery password validation/update. These tests do not replace real email delivery or hosted Supabase RLS validation.
 - Verify one author cannot read or modify another author's records; verify editor/admin boundaries.
 - Configure custom SMTP, domain redirect allowlist, privacy notice, terms, retention and support process.
 - Add monitoring, abuse controls, backup/restore and incident response.
