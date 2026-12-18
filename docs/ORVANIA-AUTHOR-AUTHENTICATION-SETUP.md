@@ -9,6 +9,8 @@
 - A signup trigger that creates a private author profile only when signup metadata identifies the account as an author.
 - An author-to-auth-user mapping table with row-level security (RLS).
 - Private author dashboard that reads only the signed-in author's profile and book records.
+- Private manuscript Storage bucket with owner-path RLS, active-account checks, a 25 MiB limit and a document MIME allowlist.
+- Author upload, list, download and delete controls; files remain private and are not automatically scanned, edited or reviewed.
 - Suspended-account behavior: private workspace records are hidden; public catalogue visibility remains.
 - A hard project guard in the browser code: the author portal will connect only to the approved disposable project ref `amxedgyomoyylifblzxv`.
 - No service-role key is used in the browser.
@@ -29,10 +31,13 @@ On the disposable project only, inspect the existing schema before applying anyt
 
 1. `supabase/migrations/20261218000100_author_enquiries.sql`
 2. `supabase/migrations/20261218000200_author_identity_and_workspace.sql`
+3. `supabase/migrations/20261218000300_private_author_manuscripts.sql`
 
 Do not re-run the baseline schema blindly on a populated project. Back up and inspect existing schema/policies first.
 
 The second migration creates `public.author_accounts` only when absent, using the existing ORVANIA-compatible table shape; it preserves an existing table, its data, keys, constraints, administrator policies and grants. It creates `public.is_orvania_account_manager()`, the `auth.users` signup trigger and the missing private-profile read policy. Existing author-owned book and account-mapping policies are preserved. New self-service signups must include `account_type: "author"`; staff accounts are not automatically provisioned as authors and cannot grant themselves staff access. The migration does not revoke authenticated administrator CRUD grants; RLS policies continue to restrict those operations to account managers.
+
+The third migration creates a private `author-manuscripts` bucket (25 MiB maximum) and Storage object policies for active authors. Object keys must begin with the signed-in user's Auth UUID, and the Storage `owner_id` must match that user. Authors cannot list, read, overwrite, or delete another author's files; suspended accounts lose private-file access. The migration does not add staff access or any public file URL. Before hosted validation, inspect existing `storage.objects` policies and confirm no pre-existing permissive policy grants access to the new bucket; do not remove unrelated policies.
 
 ## Configure the disposable test project
 
@@ -77,14 +82,15 @@ The live RLS test obtains short-lived access tokens at runtime; do not store JWT
 
 ## What the author dashboard currently does — and does not do
 
-Currently implemented: authenticated access check, email-confirmed check, active author mapping check, private profile display, and read-only listing of up to 50 books linked to that author.
+Currently implemented in this Draft branch: authenticated access check, email-confirmed check, active author mapping check, private profile display, read-only listing of up to 50 books linked to that author, and author-scoped manuscript upload/list/download/delete UI. The file UI accepts PDF, DOC, DOCX, ODT, RTF and TXT up to 25 MiB and uses a private Storage bucket.
 
-Not implemented yet: manuscript uploads, contracts, invoices, milestone editing, payments, royalty calculations/statements, notifications, author-to-editor messaging, or file storage. The dashboard deliberately does not pretend those features are available.
+Not implemented yet: malware scanning/quarantine, document parsing, editorial review, staff access to uploaded files, contracts, invoices, milestone editing, payments, royalty calculations/statements, notifications, or author-to-editor messaging. A successful upload means only that the private object was stored; it does not mean ORVANIA has reviewed or approved it. The dashboard deliberately does not pretend those features are available.
 
 ## Release gates before real customers
 
 - Apply and validate migrations in disposable Supabase only.
-- Run ephemeral PostgreSQL migration/RLS CI and manual live disposable RLS tests.
+- Run ephemeral PostgreSQL migration/RLS CI, including private Storage owner-isolation tests, and manual live disposable RLS/Storage tests.
+- Verify private bucket settings and inspect all existing `storage.objects` policies for permissive overlaps.
 - Test signup, confirmation, login, logout, recovery-email generic responses, same-site recovery redirects, password-strength/match validation, expired links, duplicate signup, suspended accounts, and session expiry.
 - Browser mocks cover author signup consent/metadata, generic login failures, recovery-email requests, and recovery password validation/update. These tests do not replace real email delivery or hosted Supabase RLS validation.
 - Verify one author cannot read or modify another author's records; verify editor/admin boundaries.
