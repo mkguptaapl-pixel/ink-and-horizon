@@ -63,7 +63,7 @@ class ScannerWorkerTests(unittest.TestCase):
 
     def test_rejects_wrong_bucket_and_owner_path(self):
         row = {
-            "auth_user_id": "author-uuid",
+            "auth_user_id": "123e4567-e89b-12d3-a456-426614174000",
             "bucket_id": "public",
             "object_path": "author-uuid/book.pdf",
             "file_size_bytes": 100,
@@ -72,7 +72,7 @@ class ScannerWorkerTests(unittest.TestCase):
             worker.download_object(row)
 
         row["bucket_id"] = "author-manuscripts"
-        row["object_path"] = "another-author/book.pdf"
+        row["object_path"] = "123e4567-e89b-12d3-a456-426614174001/book.pdf"
         with self.assertRaises(ValueError):
             worker.download_object(row)
 
@@ -110,7 +110,7 @@ class ScannerWorkerTests(unittest.TestCase):
 
     def test_rejects_oversized_metadata_before_download(self):
         row = {
-            "auth_user_id": "author-uuid",
+            "auth_user_id": "123e4567-e89b-12d3-a456-426614174000",
             "bucket_id": "author-manuscripts",
             "object_path": "author-uuid/book.pdf",
             "file_size_bytes": worker.MAX_BYTES + 1,
