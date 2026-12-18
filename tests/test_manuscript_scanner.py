@@ -108,6 +108,26 @@ class ScannerWorkerTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 worker.clamd_scan(b"safe test bytes")
 
+    def test_pdf_signature_is_validated(self):
+        worker.validate_file_content(b"%PDF-1.7 test", "application/pdf", "sample.pdf")
+        with self.assertRaises(ValueError):
+            worker.validate_file_content(b"not a pdf", "application/pdf", "sample.pdf")
+
+    def test_extension_must_match_declared_mime(self):
+        with self.assertRaises(ValueError):
+            worker.validate_file_content(b"%PDF-1.7", "application/pdf", "sample.docx")
+
+    def test_plain_text_rejects_binary_and_invalid_utf8(self):
+        with self.assertRaises(ValueError):
+            worker.validate_file_content(bytes([65, 0, 66]), "text/plain", "sample.txt")
+        with self.assertRaises(UnicodeDecodeError):
+            worker.validate_file_content(bytes([255, 254]), "text/plain", "sample.txt")
+
+    def test_docx_and_odt_reject_corrupt_zip(self):
+        with self.assertRaises(ValueError):
+            worker.validate_file_content(b"not a zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "sample.docx")
+        with self.assertRaises(ValueError):
+            worker.validate_file_content(b"not a zip", "application/vnd.oasis.opendocument.text", "sample.odt")
     def test_rejects_oversized_metadata_before_download(self):
         row = {
             "auth_user_id": "123e4567-e89b-12d3-a456-426614174000",
