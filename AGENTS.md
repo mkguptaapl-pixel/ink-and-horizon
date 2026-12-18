@@ -40,3 +40,7 @@ For each task report: objective, files changed, implementation summary, tests ru
 
 ## Cost policy
 Use built-in browser/devtools, GitHub repository features and GitHub Actions free allowance where available; local Node.js, npm and Playwright for development; Supabase Free only within its current limits. Avoid always-on laptop requirements. Free tiers can change and are not guaranteed unlimited.
+
+
+## Canonical agent skill loading
+The canonical mapping is `config/orvania-agent-skill-registry.json`. Before assigning or executing a specialist task, identify the active profile in `.github/agents/` and load every mapped `.agents/skills/<skill-id>/SKILL.md`. Run `npm run agents:check` when the registry or profiles change. The mapping defines reusable instructions only; it does not start background workers.
