@@ -160,8 +160,36 @@ begin
 end;
 $$;
 
+create or replace function public.mark_orvania_manuscript_deleted(p_submission_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare v_updated integer;
+begin
+  update public.author_manuscript_submissions
+  set object_deleted_at=pg_catalog.now(), updated_at=pg_catalog.now()
+  where id=p_submission_id
+    and auth_user_id=(select auth.uid())
+    and scan_status='pending'
+    and review_status='blocked'
+    and object_deleted_at is null
+    and exists (
+      select 1 from public.author_accounts aa
+      where aa.id=author_manuscript_submissions.author_account_id
+        and aa.auth_user_id=(select auth.uid())
+        and aa.account_status='active'
+    );
+  get diagnostics v_updated = row_count;
+  return v_updated = 1;
+end;
+$;
+
 revoke all on function public.request_orvania_manuscript_review(uuid) from public, anon;
 grant execute on function public.request_orvania_manuscript_review(uuid) to authenticated;
+revoke all on function public.mark_orvania_manuscript_deleted(uuid) from public, anon;
+grant execute on function public.mark_orvania_manuscript_deleted(uuid) to authenticated;
 revoke all on function public.set_orvania_manuscript_review_status(uuid,text) from public, anon;
 grant execute on function public.set_orvania_manuscript_review_status(uuid,text) to authenticated;
 
