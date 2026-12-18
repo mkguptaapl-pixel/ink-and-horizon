@@ -4,27 +4,35 @@
 
 Official website and publishing platform for ORVANIA PUBLISHING — an author-first home for books, independent voices, and stories in print and digital formats.
 
-Explore the public catalogue, discover authors, learn about publishing services, and submit a publishing enquiry:
+Explore the public catalogue, discover authors, compare publishing routes, and start an author enquiry:
 [Visit the ORVANIA PUBLISHING website](https://orvaniaglobal.com/).
 
 ## Platform overview
 
-- Public book catalogue and author profiles.
-- Publishing services for traditional publishing consideration and paid self-publishing.
-- Information for print, ebook, audiobook, and video-book projects.
-- Separate, access-controlled administration and author-workspace development.
+- Responsive public homepage, book catalogue, author profiles, and bilingual English/Hindi interface.
+- Publishing routes for selective traditional publishing consideration and author-funded self-publishing.
+- Three indicative service pathways: Book Ready, Author Complete, and Author Signature. All fees are confirmed through a written, project-specific quotation; no unverified fixed prices are advertised.
+- Separate admin portal with role-checked access for catalogue and enquiry operations.
+- Author registration, email verification, sign-in, recovery, and a private workspace are implemented in the development branch and remain disabled until the approved Supabase environment and operational release checks are complete.
+- Manuscript upload, contracts, invoices, milestone tracking, and royalty statements are not yet live. They require separate secure workflows and testing.
 
-## Project status
+## Current development status
 
-This repository contains the ORVANIA PUBLISHING website and its supporting application code. Some platform capabilities are under development; a feature is not considered available until it is implemented, tested, and released.
+The author journey and package pages are in pull request #60. Its current browser suite and isolated PostgreSQL migration/security checks have passed. The branch also includes sitemap, robots policy, and a branded 404 page; their latest tests are running.
 
-## Legal information
+- [Author journey and packages — PR #60](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/60)
+- [Homepage refresh — PR #59](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/59)
+- [Website and secure enquiry foundation — PR #55](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/55)
 
-Preliminary Privacy Policy, Terms of Use, and Publishing Agreement information pages are included for review. They must be checked against actual operating practices and reviewed by qualified counsel before being treated as final legal documents. See [the legal review checklist](docs/ORVANIA-LEGAL-REVIEW-CHECKLIST.md).
+A feature is not considered live until its production configuration, security, operational process, and release checks are complete. Development-branch changes do not automatically mean the public domain has been updated.
+
+## Legal and operational readiness
+
+The Privacy Notice is a draft for operational and legal review, not a final policy. Confirm the operating entity, contact details, data retention, service providers, author agreements, rights, refunds, taxes, and fulfilment before accepting live enquiries or payments. See [the legal and launch checklist](docs/ORVANIA-LEGAL-REVIEW-CHECKLIST.md).
 
 ## Development
 
-The public website is built with HTML, CSS, and JavaScript. Supabase is used for selected authentication and catalogue functionality. Never commit passwords, service-role keys, private tokens, or other secrets.
+The public website is built with HTML, CSS, and JavaScript. Supabase is used for selected authentication, catalogue, and planned enquiry functionality. Browser tests use isolated fixtures; database migration/security tests run against ephemeral PostgreSQL in GitHub Actions. Never commit passwords, service-role keys, private tokens, or other secrets.
 
 ## Product and delivery plans
 
