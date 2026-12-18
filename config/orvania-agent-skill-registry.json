@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "policy": "Registry is authoritative for profile-to-skill loading. Profiles are instructions, not running workers.",
+  "skills": [
+    "command-orchestrator",
+    "product-manager",
+    "ui-ux-accessibility",
+    "frontend-engineering",
+    "supabase-backend",
+    "application-security",
+    "quality-assurance",
+    "seo-content",
+    "performance",
+    "devops-maintenance",
+    "analytics",
+    "release-auditor",
+    "free-toolkit",
+    "ai-platform",
+    "publishing-operations",
+    "finance-royalties",
+    "editorial-manuscript",
+    "media-rights-distribution",
+    "customer-support-operations"
+  ],
+  "agents": {
+    "orvania-ai-platform.md": [
+      "ai-platform",
+      "application-security",
+      "quality-assurance"
+    ],
+    "orvania-analytics.agent.md": [
+      "analytics",
+      "performance",
+      "application-security"
+    ],
+    "orvania-backend-security.md": [
+      "supabase-backend",
+      "application-security",
+      "quality-assurance"
+    ],
+    "orvania-coordinator.md": [
+      "command-orchestrator",
+      "product-manager",
+      "release-auditor"
+    ],
+    "orvania-devops.agent.md": [
+      "devops-maintenance",
+      "free-toolkit",
+      "application-security"
+    ],
+    "orvania-frontend.agent.md": [
+      "frontend-engineering",
+      "ui-ux-accessibility",
+      "quality-assurance"
+    ],
+    "orvania-frontend.md": [
+      "frontend-engineering",
+      "ui-ux-accessibility"
+    ],
+    "orvania-orchestrator.agent.md": [
+      "command-orchestrator",
+      "release-auditor"
+    ],
+    "orvania-performance.agent.md": [
+      "performance",
+      "frontend-engineering"
+    ],
+    "orvania-product-manager.agent.md": [
+      "product-manager",
+      "command-orchestrator"
+    ],
+    "orvania-publishing-ops.md": [
+      "publishing-operations",
+      "finance-royalties",
+      "media-rights-distribution"
+    ],
+    "orvania-qa-devsecops.md": [
+      "quality-assurance",
+      "application-security",
+      "release-auditor"
+    ],
+    "orvania-qa.agent.md": [
+      "quality-assurance",
+      "application-security"
+    ],
+    "orvania-release-auditor.agent.md": [
+      "release-auditor",
+      "application-security",
+      "devops-maintenance"
+    ],
+    "orvania-security.agent.md": [
+      "application-security",
+      "supabase-backend"
+    ],
+    "orvania-seo.agent.md": [
+      "seo-content",
+      "analytics",
+      "performance"
+    ],
+    "orvania-supabase.agent.md": [
+      "supabase-backend",
+      "application-security",
+      "quality-assurance"
+    ],
+    "orvania-ui-ux.agent.md": [
+      "ui-ux-accessibility",
+      "frontend-engineering",
+      "quality-assurance"
+    ],
+    "orvania-ux.md": [
+      "ui-ux-accessibility",
+      "product-manager"
+    ],
+    "orvania-finance-royalties.agent.md": [
+      "finance-royalties",
+      "application-security"
+    ],
+    "orvania-editorial-manuscript.agent.md": [
+      "editorial-manuscript",
+      "ai-platform",
+      "application-security"
+    ],
+    "orvania-media-rights.agent.md": [
+      "media-rights-distribution",
+      "publishing-operations",
+      "application-security"
+    ],
+    "orvania-customer-support.agent.md": [
+      "customer-support-operations",
+      "application-security",
+      "quality-assurance"
+    ]
+  }
+}
