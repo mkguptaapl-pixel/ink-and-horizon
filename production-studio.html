@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10232b"><meta name="robots" content="noindex,nofollow">
+<meta name="description" content="ORVANIA Publishing Production Studio prototype for book specifications, supplier quote estimates and production readiness.">
+<title>Production Studio | ORVANIA PUBLISHING</title>
+<link rel="icon" type="image/svg+xml" href="assets/orvania-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#142b34;--paper:#f8f6f0;--gold:#b88b4a;--line:#e3ddd1;--muted:#64747a;--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.7 var(--sans)}a{color:inherit}.top{background:#0d2028;color:#d9d2c5;padding:12px 5%;display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:1.2px}.top a{color:#e4c99c;text-decoration:none}.wrap{width:min(1120px,92%);margin:38px auto 70px}.eyebrow{font-size:10px;letter-spacing:2px;color:#9a7138;font-weight:700}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.hero h1{font:500 clamp(32px,5vw,46px)/1.12 var(--serif);margin:8px 0}.muted{color:var(--muted);font-size:12px}.notice{background:#fff6e8;border:1px solid #e4c99c;border-radius:9px;padding:13px 16px;color:#604c2d;font-size:11px;margin-bottom:18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);background:#fffefa;border-radius:7px;padding:10px 14px;font:600 11px var(--sans);cursor:pointer;color:var(--ink)}.tab[aria-selected=true]{background:var(--ink);color:white;border-color:var(--ink)}.panel{background:#fffefa;border:1px solid var(--line);border-radius:13px;padding:24px;margin-bottom:17px}.panel h2{font:500 24px var(--serif);margin:0 0 6px}.panel-intro{font-size:11px;color:var(--muted);margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:10px;font-weight:700;color:#52636a}.field input,.field select{width:100%;border:1px solid #d9d2c5;border-radius:7px;background:white;padding:10px 11px;color:var(--ink);font:12px var(--sans);min-height:40px}.field input:focus,.field select:focus,.tab:focus-visible,.button:focus-visible{outline:3px solid #d9bd8d;outline-offset:2px}.hint{font-size:9px;color:var(--muted)}.subhead{font:500 18px var(--serif);margin:23px 0 12px;border-top:1px solid var(--line);padding-top:17px}.button{border:1px solid var(--line);background:white;border-radius:7px;padding:10px 14px;font:600 10px var(--sans);cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.button.primary{background:var(--ink);border-color:var(--ink);color:white}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.status{background:#f2efe8;border:1px solid var(--line);padding:12px;border-radius:8px;font-size:11px;margin-top:14px}.status.good{background:#edf5ef;border-color:#bfd8c4;color:#28583a}.status.warn{background:#fff6e8;border-color:#e4c99c;color:#604c2d}.estimate{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:17px}.estimate div{background:#f6f3ec;border-radius:8px;padding:12px}.estimate span{display:block;color:var(--muted);font-size:9px}.estimate strong{font:500 19px var(--serif)}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.check{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:11px}.check input{margin-top:3px;accent-color:#28583a}.footnote{font-size:10px;color:var(--muted);margin-top:14px}.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:24px}[hidden]{display:none!important}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.estimate{grid-template-columns:repeat(2,1fr)}.hero{display:block}}@media(max-width:520px){.grid,.checks{grid-template-columns:1fr}.wrap{margin:26px auto}.panel{padding:17px}.top{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="top"><strong>ORVANIA PUBLISHING · PRODUCTION STUDIO</strong><a href="author-dashboard.html">Back to author dashboard</a></div>
+<main class="wrap">
+<header class="hero"><div><div class="eyebrow">BOOK PRODUCTION PLANNING</div><h1>From manuscript to finished book.</h1><p class="muted">Organise your book specification, review a supplier quote and check production readiness.</p></div></header>
+<div class="notice" role="note"><strong>Prototype only.</strong> Your entries stay in this browser session and are not uploaded or saved. This tool does not generate print-ready files, place supplier orders, issue ISBNs, approve proofs or release a book for printing. Supplier costs and tax assumptions must come from a current written quote.</div>
+<nav class="tabs" aria-label="Production studio sections">
+<button class="tab" type="button" data-tab="spec" aria-controls="spec" aria-selected="true">Book specification</button>
+<button class="tab" type="button" data-tab="estimate" aria-controls="estimate" aria-selected="false">Supplier estimate</button>
+<button class="tab" type="button" data-tab="readiness" aria-controls="readiness" aria-selected="false">Production checklist</button>
+</nav>
+<section class="panel" id="spec" data-panel>
+<div class="eyebrow">01 · EDITION DETAILS</div><h2>Book specification</h2><p class="panel-intro">Enter confirmed edition details. Dimensions are in millimetres; page count means the final interior page count confirmed for this edition.</p>
+<div class="grid">
+<div class="field"><label for="bookTitle">Book / project title</label><input id="bookTitle" maxlength="160" placeholder="Enter working title"></div>
+<div class="field"><label for="edition">Edition / version</label><input id="edition" maxlength="80" placeholder="e.g. First paperback edition"></div>
+<div class="field"><label for="format">Book format</label><select id="format"><option value="paperback">Paperback</option><option value="hardcover">Hardcover</option><option value="ebook">eBook</option><option value="audiobook">Audiobook</option></select></div>
+<div class="field"><label for="trimWidth">Trim width (mm)</label><input id="trimWidth" type="number" min="50" max="400" step="0.1" placeholder="e.g. 152.4"></div>
+<div class="field"><label for="trimHeight">Trim height (mm)</label><input id="trimHeight" type="number" min="80" max="500" step="0.1" placeholder="e.g. 228.6"></div>
+<div class="field"><label for="pageCount">Final interior pages</label><input id="pageCount" type="number" min="1" max="3000" step="1" placeholder="Confirmed page count"></div>
+<div class="field"><label for="paper">Interior paper</label><select id="paper"><option value="">Select paper</option><option>Uncoated white</option><option>Uncoated cream</option><option>Coated</option><option>Supplier specification pending</option></select></div>
+<div class="field"><label for="paperGsm">Paper weight (GSM)</label><input id="paperGsm" type="number" min="30" max="300" step="1" placeholder="Supplier-confirmed GSM"></div>
+<div class="field"><label for="interiorInk">Interior ink</label><select id="interiorInk"><option value="">Select ink</option><option>Black &amp; white</option><option>Colour</option><option>Mixed / section colour</option></select></div>
+<div class="field"><label for="binding">Binding</label><select id="binding"><option value="">Select binding</option><option>Perfect bound</option><option>Case bound</option><option>Saddle stitched</option><option>Other / supplier confirmation</option></select></div>
+<div class="field"><label for="quantity">Print quantity (copies)</label><input id="quantity" type="number" min="1" max="1000000" step="1" value="1"></div>
+<div class="field"><label for="isbnOwner">ISBN responsibility</label><select id="isbnOwner"><option value="">Confirm responsibility</option><option>Author / rights holder</option><option>Publisher (subject to agreement)</option><option>Not applicable / digital-only</option><option>Pending written agreement</option></select></div>
+</div>
+<div class="status" id="specStatus" role="status" aria-live="polite">Add the confirmed title, dimensions, page count and production choices. Incomplete fields are not treated as approved specifications.</div>
+</section>
+<section class="panel" id="estimate" data-panel hidden>
+<div class="eyebrow">02 · WRITTEN SUPPLIER QUOTE</div><h2>Supplier estimate calculator</h2><p class="panel-intro">Enter figures from a current supplier quotation. No market price, printing rate or tax rate is pre-filled or assumed.</p>
+<div class="grid">
+<div class="field"><label for="currency">Quote currency</label><select id="currency"><option value="INR">INR · Indian Rupee</option><option value="USD">USD · US Dollar</option><option value="GBP">GBP · Pound Sterling</option><option value="EUR">EUR · Euro</option></select></div>
+<div class="field"><label for="supplier">Supplier name</label><input id="supplier" maxlength="120" placeholder="Supplier on written quote"></div>
+<div class="field"><label for="quoteRef">Quote reference</label><input id="quoteRef" maxlength="80" placeholder="Reference number"></div>
+<div class="field"><label for="unitCost">Quoted cost per copy</label><input id="unitCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label for="setupCost">One-time setup / plate cost</label><input id="setupCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label for="shippingCost">Shipping / freight</label><input id="shippingCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label for="taxRate">Tax rate (%)</label><input id="taxRate" type="number" min="0" max="100" step="0.01" placeholder="As stated in quote"></div>
+<div class="field"><label for="quoteDate">Quote date</label><input id="quoteDate" type="date"></div>
+<div class="field"><label for="validUntil">Valid until</label><input id="validUntil" type="date"></div>
+</div>
+<div class="actions"><button class="button primary" type="button" id="calculateButton">Calculate estimate</button><button class="button" type="button" id="clearEstimateButton">Clear quote inputs</button></div>
+<div id="estimateStatus" class="status" role="status" aria-live="polite">Enter a supplier name, unit cost, fixed costs and the tax rate stated in the quote. All cost fields are required to calculate.</div>
+<div class="estimate" id="estimateResults" hidden>
+<div><span>Print quantity</span><strong id="resultQuantity">—</strong></div>
+<div><span>Pre-tax subtotal</span><strong id="resultSubtotal">—</strong></div>
+<div><span>Tax amount</span><strong id="resultTax">—</strong></div>
+<div><span>Estimated total</span><strong id="resultTotal">—</strong></div>
+</div>
+<p class="footnote">Calculation: (quoted unit cost × print quantity + setup + shipping) × (1 + quoted tax rate). This excludes any unentered charges, discounts, duties, warehousing or later supplier adjustments. It is not an invoice or binding quote.</p>
+</section>
+<section class="panel" id="readiness" data-panel hidden>
+<div class="eyebrow">03 · HUMAN APPROVAL GATES</div><h2>Production readiness checklist</h2><p class="panel-intro">Mark items only when evidence exists. Checklist completion is a planning aid, not a release authorisation.</p>
+<div class="checks">
+<label class="check"><input type="checkbox" data-check="manuscript"><span>Final manuscript and page count approved by the responsible editor / author.</span></label>
+<label class="check"><input type="checkbox" data-check="rights"><span>Text, images, fonts and other content rights have been checked for this edition.</span></label>
+<label class="check"><input type="checkbox" data-check="isbn"><span>ISBN and imprint responsibility confirmed in writing, where applicable.</span></label>
+<label class="check"><input type="checkbox" data-check="cover"><span>Cover dimensions and spine calculation confirmed against the selected supplier's template.</span></label>
+<label class="check"><input type="checkbox" data-check="proof"><span>Physical or digital proof reviewed and approved by the authorised rights holder.</span></label>
+<label class="check"><input type="checkbox" data-check="quote"><span>Supplier quote, quantity, tax, delivery and validity reviewed and accepted.</span></label>
+<label class="check"><input type="checkbox" data-check="payment"><span>Commercial terms and any required payment approval completed through authorised channels.</span></label>
+<label class="check"><input type="checkbox" data-check="release"><span>Separate written production release recorded by the authorised project owner.</span></label>
+</div>
+<div id="readinessStatus" class="status warn" role="status" aria-live="polite">0 of 8 checks marked. Production release has not been authorised.</div>
+<p class="footnote">Do not send files to a printer or distributor based solely on this checklist. The approved production system must retain proof versions, sign-offs, rights records and supplier instructions.</p>
+</section>
+<section class="panel">
+<div class="eyebrow">WORKING RECORD</div><h2>Export planning snapshot</h2><p class="panel-intro">Download a JSON copy of the values currently entered in this browser. The file is a planning snapshot, not a production order or approval.</p>
+<div class="actions"><button class="button primary" type="button" id="exportButton">Export planning JSON</button><a class="button" href="author-dashboard.html">Return to dashboard</a></div>
+<div id="exportStatus" class="footnote" role="status" aria-live="polite"></div>
+</section>
+<footer class="footer">ORVANIA PUBLISHING · Where Every Story Begins</footer>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const tabs = [...document.querySelectorAll('[data-tab]')];
+ const panels = [...document.querySelectorAll('[data-panel]')];
+ const fields = ['bookTitle','edition','format','trimWidth','trimHeight','pageCount','paper','paperGsm','interiorInk','binding','quantity','isbnOwner','currency','supplier','quoteRef','unitCost','setupCost','shippingCost','taxRate','quoteDate','validUntil'];
+ const number = id => { const raw=$(id).value.trim(); return raw===''?null:Number(raw); };
+ const money = (amount,currency) => new Intl.NumberFormat('en-IN',{style:'currency',currency,maximumFractionDigits:2}).format(amount);
+ function showTab(id) {
+  tabs.forEach(tab => { const selected=tab.dataset.tab===id; tab.setAttribute('aria-selected',String(selected)); });
+  panels.forEach(panel => { panel.hidden=panel.id!==id; });
+ }
+ tabs.forEach(tab => tab.addEventListener('click',()=>showTab(tab.dataset.tab)));
+ function specData() {
+  return {title:$('bookTitle').value.trim(),edition:$('edition').value.trim(),format:$('format').value,trimWidthMm:number('trimWidth'),trimHeightMm:number('trimHeight'),pageCount:number('pageCount'),paper:$('paper').value,paperGsm:number('paperGsm'),interiorInk:$('interiorInk').value,binding:$('binding').value,quantity:number('quantity'),isbnResponsibility:$('isbnOwner').value};
+ }
+ function updateSpec() {
+  const s=specData();
+  const valid=Boolean(s.title&&s.trimWidthMm>=50&&s.trimWidthMm<=400&&s.trimHeightMm>=80&&s.trimHeightMm<=500&&Number.isInteger(s.pageCount)&&s.pageCount>0&&s.pageCount<=3000&&Number.isInteger(s.quantity)&&s.quantity>0);
+  $('specStatus').className='status '+(valid?'good':'warn');
+  $('specStatus').textContent=valid?'Core title, dimensions, page count and quantity are present. Remaining print choices and approvals must still be confirmed.':'Core specification is incomplete or outside the allowed planning range. Check title, trim dimensions, page count and quantity.';
+  return valid;
+ }
+ fields.forEach(id=>$(id).addEventListener('input',()=>{updateSpec();$('estimateResults').hidden=true;}));
+ function quoteData() {
+  return {currency:$('currency').value,supplier:$('supplier').value.trim(),reference:$('quoteRef').value.trim(),unitCost:number('unitCost'),setupCost:number('setupCost'),shippingCost:number('shippingCost'),taxRatePercent:number('taxRate'),quoteDate:$('quoteDate').value||null,validUntil:$('validUntil').value||null};
+ }
+ function calculate() {
+  const q=quoteData(), qty=number('quantity');
+  const nums=[q.unitCost,q.setupCost,q.shippingCost,q.taxRatePercent];
+  const valid=q.supplier&&qty&&Number.isInteger(qty)&&qty>0&&nums.every(n=>n!==null&&Number.isFinite(n)&&n>=0)&&q.taxRatePercent<=100&&(!q.quoteDate||!q.validUntil||q.validUntil>=q.quoteDate);
+  if(!valid){$('estimateResults').hidden=true;$('estimateStatus').className='status warn';$('estimateStatus').textContent='Complete supplier, quantity, all cost fields and a valid tax rate. Entered values must be non-negative; tax cannot exceed 100%. Valid-until date cannot precede quote date.';return null;}
+  const subtotal=q.unitCost*qty+q.setupCost+q.shippingCost;
+  const tax=subtotal*q.taxRatePercent/100;
+  const total=subtotal+tax;
+  if(![subtotal,tax,total].every(Number.isFinite)){ $('estimateResults').hidden=true;$('estimateStatus').textContent='Values exceed the supported calculation range.';return null;}
+  $('resultQuantity').textContent=String(qty);
+  $('resultSubtotal').textContent=money(subtotal,q.currency);
+  $('resultTax').textContent=money(tax,q.currency);
+  $('resultTotal').textContent=money(total,q.currency);
+  $('estimateResults').hidden=false;
+  $('estimateStatus').className='status good';
+  $('estimateStatus').textContent='Illustrative estimate calculated from the values you entered. Verify every line against the supplier quote before making a decision.';
+  return {quantity:qty,subtotal,tax,total,currency:q.currency};
+ }
+ $('calculateButton').addEventListener('click',calculate);
+ $('clearEstimateButton').addEventListener('click',()=>{
+  ['supplier','quoteRef','unitCost','setupCost','shippingCost','taxRate','quoteDate','validUntil'].forEach(id=>$(id).value='');
+  $('estimateResults').hidden=true;$('estimateStatus').className='status';$('estimateStatus').textContent='Quote inputs cleared. No estimate is available.'; 
+ });
+ function updateReadiness(){
+  const count=document.querySelectorAll('[data-check]:checked').length;
+  $('readinessStatus').className='status '+(count===8?'good':'warn');
+  $('readinessStatus').textContent=count+' of 8 checks marked. '+(count===8?'All checklist items are marked, but this does not authorise production release.':'Production release has not been authorised.');
+ }
+ document.querySelectorAll('[data-check]').forEach(input=>input.addEventListener('change',updateReadiness));
+ $('exportButton').addEventListener('click',()=>{
+  const payload={documentType:'ORVANIA production planning snapshot',prototype:true,exportedAt:new Date().toISOString(),disclaimer:'Planning only. Not a print-ready file, supplier order, invoice, proof approval or production release.',specification:specData(),supplierQuote:quoteData(),estimate:calculate(),readiness:Object.fromEntries([...document.querySelectorAll('[data-check]')].map(el=>[el.dataset.check,el.checked]))};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='orvania-production-planning-snapshot.json';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+  $('exportStatus').textContent='Planning snapshot exported. Review it before sharing; it contains only the values entered in this browser.';
+ });
+ updateSpec();updateReadiness();
+})();
+</script>
+</body></html>
