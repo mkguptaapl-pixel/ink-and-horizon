@@ -21,6 +21,12 @@ jobs:
           package-manager-cache: false
       - name: Install dependencies
         run: npm install
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Function
+        run: deno check supabase/functions/submit-author-enquiry/index.ts
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
