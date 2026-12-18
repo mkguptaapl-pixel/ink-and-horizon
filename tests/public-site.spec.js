@@ -3,6 +3,50 @@ const { test, expect } = require('@playwright/test');
 const MOCK_PUBLIC_SUPABASE = "(function () {\n  const books = [\n    { id: 'existing-book', title: 'The Salt Pan Letters', genre: 'Fiction', authors: { name: 'Mayank K. Gupta' } },\n    { id: 'new-book', title: 'Mock Published Title', genre: 'Poetry', authors: { name: 'Mock Author' } }\n  ];\n  const authors = [\n    { id: 'author-mayank', name: 'Mayank K. Gupta', bio: 'Existing profile' },\n    { id: 'author-new', name: 'Mock Public Author', bio: 'A test profile only.' }\n  ];\n  window.__ORVANIA_ENQUIRY_CALLS__ = [];\n  window.supabase = {\n    createClient() {\n      return {\n        from(table) {\n          return {\n            select() { return this; },\n            eq() { return this; },\n            order() { return this; },\n            then(resolve, reject) {\n              const data = table === 'books' ? books : table === 'authors' ? authors : [];\n              return Promise.resolve({ data, error: null }).then(resolve, reject);\n            }\n          };\n        },\n        functions: {\n          async invoke(name, options) {\n            window.__ORVANIA_ENQUIRY_CALLS__.push({ name, body: options.body });\n            return { data: { ok: true, enquiryId: 'mock-enquiry-id' }, error: null };\n          }\n        }\n      };\n    }\n  };\n})();";
 const MOCK_SIGNED_OUT_SUPABASE = "window.supabase = { createClient() { return { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange() {} } }; } };";
 
+const MOCK_AUTHOR_AUTH = `window.__ORVANIA_AUTH_CALLS__ = [];
+window.supabase = {
+  createClient() {
+    return {
+      auth: {
+        async getSession() { return { data: { session: null }, error: null }; },
+        onAuthStateChange() {},
+        async signUp({ email, password, options }) {
+          window.__ORVANIA_AUTH_CALLS__.push({
+            method: 'signUp', email, passwordLength: password.length, options
+          });
+          return { data: { session: null, user: { id: 'mock-author-id' } }, error: null };
+        },
+        async signInWithPassword({ email }) {
+          window.__ORVANIA_AUTH_CALLS__.push({ method: 'signInWithPassword', email });
+          return { data: null, error: { message: 'Invalid login credentials' } };
+        },
+        async resetPasswordForEmail(email, options) {
+          window.__ORVANIA_AUTH_CALLS__.push({ method: 'resetPasswordForEmail', email, options });
+          return { data: {}, error: null };
+        },
+        async updateUser({ password }) {
+          window.__ORVANIA_AUTH_CALLS__.push({ method: 'updateUser', passwordLength: password.length });
+          return { data: { user: { id: 'mock-author-id' } }, error: null };
+        }
+      }
+    };
+  }
+};`;
+
+async function openConfiguredAuthorAccount(page) {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_AUTHOR_AUTH })
+  );
+  await page.route('**/author-auth-config.js', route =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: "window.ORVANIA_AUTHOR_AUTH_CONFIG = Object.freeze({ enabled: true, projectRef: 'amxedgyomoyylifblzxv', url: 'https://amxedgyomoyylifblzxv.supabase.co', publishableKey: 'sb_publishable_mock_test_key_123456789' });"
+    })
+  );
+  await page.goto('author-account.html');
+}
+
 async function openPublicHomepage(page) {
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
     route.fulfill({
@@ -150,6 +194,40 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#home-packages')).toContainText('Author Signature');
     await expect(page.locator('#why-orvania')).toContainText('Written scope before payment');
     await expect(page.locator('#why-orvania')).toContainText('No guaranteed sales claims');
+  });
+
+  test('configured author sign-up validates consent and sends author-only metadata', async ({ page }) => {
+    await openConfiguredAuthorAccount(page);
+    await expect(page.locator('#signupButton')).toBeEnabled();
+    await page.locator('#fullName').fill('Mock Author');
+    await page.locator('#signupEmail').fill('mock.author@example.com');
+    await page.locator('#signupPassword').fill('A-secure-test-passphrase');
+    await page.locator('#confirmPassword').fill('A-secure-test-passphrase');
+    await page.locator('#privacyConsent').check();
+    await page.locator('#signupForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#signupStatus')).toContainText('verify your email');
+    const calls = await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({
+      method: 'signUp',
+      email: 'mock.author@example.com',
+      passwordLength: 24,
+      options: {
+        data: { full_name: 'Mock Author', account_type: 'author' }
+      }
+    });
+    expect(calls[0].options.emailRedirectTo).toContain('/author-dashboard.html');
+  });
+
+  test('configured author login returns a generic error without exposing provider details', async ({ page }) => {
+    await openConfiguredAuthorAccount(page);
+    await page.locator('#loginEmail').fill('mock.author@example.com');
+    await page.locator('#loginPassword').fill('incorrect-test-password');
+    await page.locator('#loginForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#loginStatus')).toContainText('We could not complete that request');
+    await expect(page.locator('#loginStatus')).not.toContainText('Invalid login credentials');
+    const calls = await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__);
+    expect(calls).toEqual([{ method: 'signInWithPassword', email: 'mock.author@example.com' }]);
   });
 
   test('author account preview is clearly inactive and does not collect credentials', async ({ page }) => {
