@@ -140,10 +140,14 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
   });
 
 
-  test('homepage exposes author account and differentiation paths', async ({ page }) => {
+  test('homepage exposes prominent author access, package pathways and why-choose-us content', async ({ page }) => {
     await openPublicHomepage(page);
-    await expect(page.getByRole('link', { name: 'Author login' }).first()).toHaveAttribute('href', 'author-account.html');
-    await expect(page.getByRole('link', { name: 'Create account' }).first()).toHaveAttribute('href', 'author-account.html#signup');
+    await expect(page.locator('.nav-actions a[href="author-account.html"]')).toContainText('Log in');
+    await expect(page.locator('.nav-actions a[href="author-account.html#signup"]')).toContainText('Sign up');
+    await expect(page.locator('#home-packages .home-package-card')).toHaveCount(3);
+    await expect(page.locator('#home-packages')).toContainText('Book Ready');
+    await expect(page.locator('#home-packages')).toContainText('Author Complete');
+    await expect(page.locator('#home-packages')).toContainText('Author Signature');
     await expect(page.locator('#why-orvania')).toContainText('Written scope before payment');
     await expect(page.locator('#why-orvania')).toContainText('No guaranteed sales claims');
   });
