@@ -1,41 +1,49 @@
 # ORVANIA PUBLISHING — Supabase Admin Setup
 
-The repository contains a protected admin portal at /admin.html. It supports Supabase email/password sign-in and admin/editor access checks for catalogue records.
+The repository contains a protected admin portal at /admin.html. It supports Supabase email/password sign-in, catalogue management and (after the author-enquiry migration is deployed) a private author-enquiry inbox.
 
 ## Important security model
 - The browser uses only the Supabase project URL and anon/publishable key. These are public project identifiers, not passwords.
-- Never place a Supabase service_role key, secret, database password, or personal access token in GitHub files or browser code.
+- Never place a Supabase secret/service-role key, database password, or personal access token in GitHub files or browser code.
 - Database Row Level Security (RLS) controls access. A signed-in user must have an authorised row in public.admin_users to use the admin workspace.
-- The admin portal is not active until the Supabase project schema, policies and authorised admin account are configured.
-- The public homepage performs read-only queries for published books and public author profiles. UI tests use mock data and do not need to change production records.
+- Author enquiry records are inserted only by the server-side submit-author-enquiry Edge Function. The public browser cannot read the enquiry table.
+- The author-enquiry migration must be applied before its admin tab can work. It is not applied automatically by this repository update.
+- The public homepage reads published books and public author profiles. UI tests use mock data and do not change production records.
 
-## Setup (one time)
-1. Open https://supabase.com/ and create or select the intended project. Keep the database password private; do not send it in chat.
-2. In Supabase, open SQL Editor → New query. Review supabase-schema.sql, then apply it only to the intended project after confirming the target project reference.
-3. Open Authentication → Users → Add user. Create the admin account using a strong, unique password.
-4. Copy the user's UUID from Authentication → Users.
-5. In SQL Editor, add the user to public.admin_users with the intended role, replacing the placeholder UUID:
-   
-       insert into public.admin_users (user_id, role)
-       values ('PASTE-USER-UUID-HERE', 'admin');
+## Existing admin setup
+1. Confirm the exact Supabase project reference in the Dashboard before making any change.
+2. Review supabase-schema.sql. Do not re-run an initial schema script blindly on an existing database.
+3. Create the intended Auth user in Authentication → Users.
+4. Grant the user admin/editor role in public.admin_users using the SQL instructions in the schema/setup documentation.
+5. Configure supabase-config.js with the project URL and browser-safe anon/publishable key only.
+6. Open /admin.html and sign in with the authorised account.
 
-   This grant is intentionally manual. Visitors cannot grant themselves admin access.
-6. Open Project Settings → API (or Data API / API Keys, depending on the dashboard version). Copy only the Project URL and the anon / publishable key. Never copy a service-role or secret key.
-7. Configure supabase-config.js with the intended project URL and anon/publishable key. Do not commit private keys.
-8. Open https://orvaniaglobal.com/admin.html after deployment and sign in with the authorised admin account.
+## Author enquiry workflow — test project first
+Read docs/AUTHOR-ENQUIRY-WORKFLOW.md before deploying the new feature.
+
+- Apply supabase/migrations/20261218000100_author_enquiries.sql to the approved disposable ORVANIA-IP-TEST project first.
+- Deploy supabase/functions/submit-author-enquiry only after setting its server-side environment.
+- Configure ORVANIA_ALLOWED_ORIGINS with exact approved origins.
+- Configure ORVANIA_RATE_LIMIT_SALT as a private random value (at least 32 characters).
+- Supabase provides SUPABASE_URL and SUPABASE_SECRET_KEYS to hosted Edge Functions. Older projects may expose SUPABASE_SERVICE_ROLE_KEY. Never paste these values into chat or commit them.
+- The Edge Function checks the supplied apikey against the project's SUPABASE_PUBLISHABLE_KEYS (or legacy SUPABASE_ANON_KEY), validates the Origin, validates fields and consent, checks a honeypot, and applies rate limits.
+- Admin/editor roles can read enquiry records and update only the status. The database trigger updates updated_at. No client-side delete access is provided.
+- The enquiry feature does not upload manuscripts or send automated emails yet.
 
 ## Current portal scope
-- Admin login/logout via Supabase Auth.
+- Admin login/logout through Supabase Auth.
 - Checks the signed-in user's role through admin_users.
 - Books: add, edit and delete, subject to database grants and RLS.
 - Authors: add, edit and delete, subject to database grants and RLS.
-- Public visitors can read only published books and public author profiles through the read-only catalogue queries and database policies.
-- All writes are controlled by Supabase grants and RLS, not by hiding frontend buttons.
+- Author enquiries: view the latest 100 records and change their status (new, in review, responded, closed or spam), once the migration has been deployed.
+- Public visitors can read only published books and public author profiles through read-only catalogue queries and database policies.
 
-## Current limitations
-- The public enquiry form currently opens a pre-filled email draft. It does not submit to a backend, upload manuscripts or create a database record.
-- Manuscript upload, order/payment management, password-reset UI, MFA, audit history, staff invitations and royalty statements are not part of this basic portal.
-- GitHub Pages/custom static hosting serves the public interface. Supabase provides authentication and database services.
-- A website UI test or successful admin login does not replace a review of production RLS, storage policies and access grants.
+## Remaining limitations
+- The privacy notice at privacy.html is a draft and must receive business/legal review before the online enquiry endpoint is enabled for real authors.
+- Confirm ORVANIA's legal operating name, privacy contact, retention/deletion period, data processors and any cross-border processing disclosures before launch.
+- No CAPTCHA/Turnstile integration is included yet. Current anti-abuse controls are baseline protections, not a guarantee against sophisticated bots.
+- No automatic acknowledgement or notification email is sent. Staff must check the Admin Portal.
+- Manuscript upload, orders/payments, MFA, audit history, staff invitations and royalty statements are not part of this basic portal.
+- A successful UI test does not replace review of production RLS, storage policies, database grants or deployed Edge Function secrets.
 
-Do not paste service-role keys or account passwords into chat. Never run test fixture seeding or live security tests against the production project.
+Never paste service-role/secret keys or account passwords into chat. Do not run fixture seeding, migrations or live security tests against the production project without a separate reviewed change and explicit approval.
