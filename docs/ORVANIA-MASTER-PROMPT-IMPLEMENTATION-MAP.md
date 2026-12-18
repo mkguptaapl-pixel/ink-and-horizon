@@ -55,6 +55,15 @@ Before merging any stack, compare its full diff against the current base, resolv
 - Existing AI, security, publishing and analytics documents are specifications or proposals unless an exact implementation and test are cited.
 - The live custom domain could not be independently rendered in the browser inspection used for this review. Hosted appearance, DNS/HTTPS, live forms and deployed version remain unverified.
 
+### PR #60 author workspace, private manuscripts and project milestone tracking
+
+- PR #60 includes the draft author workspace with owner-scoped private manuscript upload, listing, download and deletion.
+- The draft migration creates a private 25 MiB bucket with an exact document MIME allowlist and author-owned Storage RLS policies.
+- The author dashboard now displays seven standard publishing milestones for each linked book, with a progress summary. Admin/Editor users update statuses from the Admin Portal; database RLS controls staff-only updates and stamps the authenticated actor and timestamp.
+- Migration CI now applies the milestone schema after author identity and private Storage migrations and tests owner-only read, suspended-account denial, staff update permissions, audit stamping and automatic seeding for new author-linked books.
+- The current PR head must pass its own CI before the new milestone feature is considered verified. Earlier green test runs do not cover subsequent commits.
+- This remains a Draft PR. Author auth configuration remains disabled; no hosted migration, live manuscript intake, malware scanning/quarantine, document processing or staff file access is enabled.
+
 ### PR #60 author workspace and private manuscript storage update
 
 - PR #60 now includes a draft author workspace with owner-scoped private manuscript upload, listing, download and deletion.
