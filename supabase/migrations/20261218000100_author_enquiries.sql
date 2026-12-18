@@ -134,8 +134,9 @@ comment on table public.author_enquiry_rate_limits is
 create or replace function public.set_author_enquiry_updated_at()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
-as $$
+as $
 begin
   new.updated_at = pg_catalog.clock_timestamp();
   return new;
