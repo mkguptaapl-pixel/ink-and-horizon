@@ -12,29 +12,53 @@ begin
 
   if has_table_privilege('anon','public.author_accounts','SELECT')
      or has_table_privilege('anon','public.author_accounts','INSERT')
-     or has_table_privilege('authenticated','public.author_accounts','INSERT')
-     or has_table_privilege('authenticated','public.author_accounts','UPDATE')
-     or has_table_privilege('authenticated','public.author_accounts','DELETE') then
-    raise exception 'Unexpected direct access privilege on author_accounts';
+     or has_table_privilege('anon','public.author_accounts','UPDATE')
+     or has_table_privilege('anon','public.author_accounts','DELETE') then
+    raise exception 'Anonymous role must not access author_accounts';
   end if;
-  if not has_table_privilege('authenticated','public.author_accounts','SELECT') then
-    raise exception 'Authenticated users need SELECT for their own mapping';
+  if not has_table_privilege('authenticated','public.author_accounts','SELECT')
+     or not has_table_privilege('authenticated','public.author_accounts','INSERT')
+     or not has_table_privilege('authenticated','public.author_accounts','UPDATE')
+     or not has_table_privilege('authenticated','public.author_accounts','DELETE') then
+    raise exception 'Authenticated role needs RLS-governed privileges for author-account administration';
   end if;
-  if has_function_privilege('anon','public.is_orvania_owner()','EXECUTE') then
-    raise exception 'Anonymous role must not execute is_orvania_owner';
+  if has_function_privilege('anon','public.is_orvania_account_manager()','EXECUTE') then
+    raise exception 'Anonymous role must not execute is_orvania_account_manager';
   end if;
-  if not has_function_privilege('authenticated','public.is_orvania_owner()','EXECUTE') then
-    raise exception 'Authenticated role is missing is_orvania_owner execution';
+  if not has_function_privilege('authenticated','public.is_orvania_account_manager()','EXECUTE') then
+    raise exception 'Authenticated role is missing account-manager function execution';
   end if;
 
   if not exists (
     select 1 from pg_catalog.pg_policies
     where schemaname='public' and tablename='author_accounts'
-      and policyname='Authors can read their own account mapping'
+      and policyname='Authors can read own account mapping'
       and cmd='SELECT'
       and coalesce(qual,'') like '%auth.uid%'
-      and coalesce(qual,'') like '%is_orvania_owner%'
+      and coalesce(qual,'') like '%is_orvania_account_manager%'
   ) then raise exception 'Own-account mapping SELECT policy missing'; end if;
+
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='author_accounts'
+      and policyname='Admins can insert author account mappings' and cmd='INSERT'
+  ) or not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='author_accounts'
+      and policyname='Admins can update author account mappings' and cmd='UPDATE'
+  ) or not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='author_accounts'
+      and policyname='Admins can delete author account mappings' and cmd='DELETE'
+  ) then
+    raise exception 'Administrator author-account management policies are missing';
+  end if;
+
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='authors'
+      and policyname='Authors can read their own profile' and cmd='SELECT'
+  ) then raise exception 'Own private author-profile policy missing'; end if;
 
   if not exists (
     select 1 from pg_catalog.pg_trigger t
