@@ -4,6 +4,7 @@ import zipfile
 import os
 import pathlib
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 os.environ.setdefault("SUPABASE_URL", "https://example.supabase.co")
@@ -46,6 +47,20 @@ class ScannerWorkerTests(unittest.TestCase):
             result = worker.clamd_scan(b"safe test bytes")
         return result, fake
 
+    def test_signature_timestamp_is_checked(self):
+        stamp = datetime.now(timezone.utc).strftime("%a %b %d %H:%M:%S %Y")
+        fake = FakeSocket(f"ClamAV 1.4.0/12345/{stamp}".encode() + bytes([0]))
+        with patch.object(worker.socket, "create_connection", return_value=fake):
+            with patch.dict(os.environ, {"MAX_SIGNATURE_AGE_HOURS": "48"}):
+                self.assertLess(worker.clamd_signature_age_hours(), 1)
+        self.assertEqual(fake.sent, [b"zVERSION" + bytes([0])])
+
+    def test_stale_signature_database_fails_closed(self):
+        fake = FakeSocket(b"ClamAV 1.4.0/12345/Mon Jan 01 00:00:00 2024" + bytes([0]))
+        with patch.object(worker.socket, "create_connection", return_value=fake):
+            with patch.dict(os.environ, {"MAX_SIGNATURE_AGE_HOURS": "48"}):
+                with self.assertRaises(RuntimeError):
+                    worker.clamd_signature_age_hours()
     def test_only_explicit_ok_is_clean(self):
         result, _ = self.scan_with_response(b"stream: OK\0")
         self.assertEqual(result, "clean")
