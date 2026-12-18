@@ -71,9 +71,15 @@ jobs:
           sudo apt-get install -y postgresql-client
       - name: Create local Supabase role/function fixtures
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-setup.sql
+      - name: Apply baseline author and catalogue schema to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase-schema.sql
       - name: Apply author enquiry migration to ephemeral PostgreSQL only
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000100_author_enquiries.sql
-      - name: Verify table grants and RLS policy definitions
+      - name: Apply author identity and workspace migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000200_author_identity_and_workspace.sql
+      - name: Verify author enquiry table grants and RLS policy definitions
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-security.sql
+      - name: Verify author identity trigger, grants and own-workspace RLS
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-identity-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql
