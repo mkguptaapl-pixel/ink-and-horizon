@@ -15,6 +15,7 @@ These are project-owned, reusable agent playbooks. Each skill is a `SKILL.md` wi
 - devops-maintenance
 - analytics
 - release-auditor
+- free-toolkit
 
 ## How to use
 1. Read `/AGENTS.md` first.
