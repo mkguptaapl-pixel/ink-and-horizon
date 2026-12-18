@@ -79,6 +79,15 @@ Before merging any stack, compare its full diff against the current base, resolv
 - The fifth migration adds account-status audit actor/timestamp fields and a database trigger. Existing account-manager RLS policies restrict changes to Admin accounts; Editors and Authors cannot activate or suspend accounts.
 - Ephemeral PostgreSQL CI verifies role boundaries and database audit stamping. The feature remains in Draft PR #60 pending exact-head CI and hosted disposable validation.
 
+### PR #60 manuscript quarantine and review workflow update
+
+- New migration `20261218000600_author_manuscript_quarantine_workflow.sql` registers uploaded private objects as scan-pending and review-blocked.
+- Authenticated authors can insert their own metadata only when a matching private Storage object exists under their own user-ID path. Authors can read only their own metadata; Admin/Editor staff can read workflow metadata only.
+- Only the trusted `service_role` can write scan outcomes. Authors can request review only after `scan_status=clean`; Admin/Editor review-state changes are audit-stamped and also require a clean scan.
+- No Storage read/download permission is granted to staff. This phase does not integrate an actual malware scanner, inspect file contents, or provide staff manuscript downloads. CI's synthetic scanner result is a test fixture only.
+- Author dashboard shows scan/review states and audits deletion of an unscanned, unqueued file.
+- Exact-head CI for this new phase is pending; hosted disposable Supabase validation remains required.
+
 ### PR #55 capability boundary
 
 - Public author enquiry UI and a server-side Supabase Edge Function are present on the Draft branch.
