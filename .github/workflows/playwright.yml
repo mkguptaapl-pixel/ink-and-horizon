@@ -81,5 +81,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-security.sql
       - name: Verify author identity trigger, grants and own-workspace RLS
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-identity-security.sql
+      - name: Apply private author manuscript storage migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000300_private_author_manuscripts.sql
+      - name: Verify private manuscript bucket and author storage isolation
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-manuscript-storage-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql
