@@ -22,7 +22,7 @@ test.describe('ORVANIA Interior Formatting Studio — browser-only prototype', (
     await page.locator('#manuscript').fill('A short sample paragraph for layout testing.');
     await expect(page.locator('#wordCount')).toHaveText('7');
     await expect(page.locator('#pageCount')).toHaveText('1');
-    await expect(page.locator('.page-body')).toContainText('A short sample paragraph');
+    await expect(page.locator('.page-body').first()).toContainText('A short sample paragraph');
   });
 
   test('validates margins and reflects typography and chapter styles', async ({ page }) => {
