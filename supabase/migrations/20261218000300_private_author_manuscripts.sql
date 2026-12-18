@@ -37,7 +37,6 @@ $$;
 
 alter table storage.objects enable row level security;
 grant usage on schema storage to authenticated;
-revoke all on schema storage from anon;
 grant select, insert, update, delete on table storage.objects to authenticated;
 revoke all on table storage.objects from anon;
 
