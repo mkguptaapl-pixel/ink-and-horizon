@@ -1,8 +1,9 @@
 # ORVANIA Agent Skills
 
-These are project-owned, reusable agent playbooks. Each skill is a `SKILL.md` with role boundaries, workflow, guardrails and completion evidence.
+Reusable project-owned skill playbooks for the ORVANIA AI-assisted development team. Each skill is stored at `.agents/skills/<skill-id>/SKILL.md`.
 
-## Skills
+## Skill library (19)
+### Engineering foundation
 - command-orchestrator
 - product-manager
 - ui-ux-accessibility
@@ -10,19 +11,35 @@ These are project-owned, reusable agent playbooks. Each skill is a `SKILL.md` wi
 - supabase-backend
 - application-security
 - quality-assurance
-- seo-content
-- performance
 - devops-maintenance
-- analytics
+- performance
 - release-auditor
 - free-toolkit
 
-## How to use
-1. Read `/AGENTS.md` first.
-2. Load only the role skill(s) relevant to the assigned task.
-3. Give each task a clear scope, files/tables allowed to change, acceptance criteria and test evidence required.
-4. Use a second role for independent review on security, database, payment, authentication and release changes.
-5. Do not claim an agent is deployed or continuously running. These are instructions for an AI coding assistant or a human using an AI assistant.
+### Publishing domain specialists
+- publishing-operations
+- finance-royalties
+- editorial-manuscript
+- media-rights-distribution
+- customer-support-operations
+- ai-platform
+
+### Growth and measurement
+- seo-content
+- analytics
+
+## Agent loading
+`config/orvania-agent-skill-registry.json` is the canonical mapping from every `.github/agents/*.md` profile to one or more skills. Load `AGENTS.md` first, then the mapped skills for the selected role. Use the smallest relevant set; use an independent reviewer for authentication, RLS, manuscript privacy, finance, rights and releases.
+
+## Validation
+Run `npm run agents:check` to verify:
+- every registered skill has a matching `SKILL.md` and correct frontmatter name;
+- every registered agent profile exists;
+- every profile references valid skill IDs;
+- no skill or agent profile is left unregistered.
 
 ## Free-first tool policy
-Prefer free/open-source tools already available in the repository or local machine. No skill may silently add paid services, paid APIs, paid themes, commercial SDKs or recurring costs. Confirm current free-tier limits before relying on a hosted service.
+Prefer tools already in the repository and free/open-source options: Git/GitHub, GitHub Actions within account limits, Node.js, Playwright, Python standard library, PostgreSQL disposable fixtures, Supabase CLI/local development, Lighthouse, axe-core and npm audit. Verify current licenses, privacy terms and free-tier limits before adoption. Free does not mean unlimited or production-suitable.
+
+## Runtime reality
+Agent profiles and skills do not start autonomous workers. Execution requires a supported coding-agent runtime, explicit permissions, bounded tasks, queues, monitoring and human approval for consequential actions. Never claim background agents are active without runtime evidence.
