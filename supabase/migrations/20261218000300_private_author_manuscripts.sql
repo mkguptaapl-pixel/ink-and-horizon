@@ -27,10 +27,13 @@ declare v_bucket storage.buckets%rowtype;
 begin
   select * into v_bucket from storage.buckets where id='author-manuscripts';
   if not found then raise exception 'Private author-manuscripts bucket was not created'; end if;
+  if v_bucket.name is distinct from 'author-manuscripts' then raise exception 'Unexpected author-manuscripts bucket name'; end if;
   if v_bucket.public is distinct from false then raise exception 'author-manuscripts bucket must remain private'; end if;
   if v_bucket.file_size_limit is distinct from 26214400 then raise exception 'author-manuscripts bucket has an unexpected size limit; review manually'; end if;
-  if not (v_bucket.allowed_mime_types @> array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document']::text[]) then
-    raise exception 'author-manuscripts bucket MIME allowlist is incomplete';
+  if v_bucket.allowed_mime_types is null
+     or not (v_bucket.allowed_mime_types <@ array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/vnd.oasis.opendocument.text','application/rtf','text/rtf','text/plain']::text[])
+     or not (array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/vnd.oasis.opendocument.text','application/rtf','text/rtf','text/plain']::text[] <@ v_bucket.allowed_mime_types) then
+    raise exception 'author-manuscripts bucket MIME allowlist differs from the approved document-only set';
   end if;
 end;
 $$;
