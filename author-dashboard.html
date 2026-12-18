@@ -65,7 +65,7 @@
    }
    const { data: account, error: accountError } = await client
      .from("author_accounts")
-     .select("author_id,account_status,authors(name,bio)")
+     .select("id,author_id,account_status,authors(name,bio)")
      .eq("auth_user_id", user.id)
      .maybeSingle();
    if (accountError || !account || account.account_status !== "active") {
@@ -161,6 +161,12 @@
        limit: 100, sortBy: { column: "created_at", order: "desc" }
      });
      if (error) throw error;
+     const { data: submissions, error: submissionsError } = await client
+       .from("author_manuscript_submissions")
+       .select("id,object_path,original_filename,scan_status,review_status,object_deleted_at")
+       .eq("auth_user_id", user.id);
+     if (submissionsError) throw submissionsError;
+     const submissionByPath = new Map((submissions || []).map(item => [item.object_path, item]));
      if (!files?.length) {
        const empty = document.createElement("p");
        empty.className = "empty";
@@ -175,10 +181,14 @@
        const details = document.createElement("div");
        const name = document.createElement("div");
        name.className = "file-name";
-       name.textContent = file.name;
+       const objectPath = user.id + "/" + file.name;
+       const submission = submissionByPath.get(objectPath);
+       name.textContent = submission?.original_filename || file.name.replace(/^[a-f0-9-]{36}-/i, "") || file.name;
        const meta = document.createElement("div");
        meta.className = "file-meta";
-       meta.textContent = formatBytes(Number(file.metadata?.size)) + " · Private";
+       const scanLabel = submission ? submission.scan_status === "pending" ? "Pending security scan" : "Scan: " + submission.scan_status : "Legacy upload · scan status unavailable";
+       const reviewLabel = submission ? "Review: " + submission.review_status.replace(/_/g, " ") : "Not submitted for review";
+       meta.textContent = formatBytes(Number(file.metadata?.size)) + " · Private · " + scanLabel + " · " + reviewLabel;
        details.append(name, meta);
        const actions = document.createElement("div");
        actions.className = "file-actions";
@@ -204,16 +214,23 @@
            fileStatus("We could not download that file. Please try again.", "error");
          } finally { download.disabled = false; }
        });
+       const canDelete = !submission || (submission.scan_status === "pending" && submission.review_status === "blocked" && !submission.object_deleted_at);
        const remove = document.createElement("button");
        remove.type = "button";
        remove.className = "button";
        remove.textContent = "Delete";
+       remove.disabled = !canDelete;
+       if (!canDelete) remove.title = "A manuscript cannot be deleted after security scanning or review has started.";
        remove.addEventListener("click", async () => {
          if (!window.confirm("Delete this manuscript from your private workspace? This cannot be undone.")) return;
          remove.disabled = true;
          try {
-           const { error: removeError } = await manuscriptBucket.remove([user.id + "/" + file.name]);
+           const { error: removeError } = await manuscriptBucket.remove([objectPath]);
            if (removeError) throw removeError;
+           if (submission) {
+             const { data: marked, error: auditError } = await client.rpc("mark_orvania_manuscript_deleted", { p_submission_id: submission.id });
+             if (auditError || !marked) throw auditError || new Error("Deletion audit could not be recorded");
+           }
            fileStatus("Manuscript deleted from your private workspace.", "success");
            await refreshManuscripts();
          } catch (_error) {
@@ -256,8 +273,20 @@
          cacheControl: "3600", upsert: false, contentType: expectedMime
        });
        if (uploadError) throw uploadError;
+       const { error: metadataError } = await client.from("author_manuscript_submissions").insert({
+         author_account_id: account.id,
+         auth_user_id: user.id,
+         object_path: objectPath,
+         original_filename: file.name.slice(0, 255),
+         file_size_bytes: file.size,
+         declared_mime_type: expectedMime
+       });
+       if (metadataError) {
+         await manuscriptBucket.remove([objectPath]);
+         throw metadataError;
+       }
        $("manuscriptUploadForm").reset();
-       fileStatus("Manuscript uploaded to your private workspace.", "success");
+       fileStatus("Manuscript uploaded to private quarantine. Automated malware scanning is not connected yet, so editorial review remains blocked.", "success");
        await refreshManuscripts();
      } catch (_error) {
        fileStatus("Upload could not be completed. Check your connection and try again.", "error");
