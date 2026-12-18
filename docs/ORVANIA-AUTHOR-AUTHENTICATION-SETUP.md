@@ -25,14 +25,14 @@ The author identity migration depends on the existing baseline schema:
 - `public.is_orvania_admin()`
 - `auth.users`
 
-On the disposable project only, inspect whether the baseline schema is already present. If it is not, apply `supabase-schema.sql` first after reviewing it. Then apply these migrations in order:
+On the disposable project only, inspect the existing schema before applying anything. If `authors`, `books` and `admin_users` are already present, do not re-run `supabase-schema.sql`. If the baseline is genuinely absent, review and apply it once. Then apply these migrations in order:
 
 1. `supabase/migrations/20261218000100_author_enquiries.sql`
 2. `supabase/migrations/20261218000200_author_identity_and_workspace.sql`
 
 Do not re-run the baseline schema blindly on a populated project. Back up and inspect existing schema/policies first.
 
-The second migration creates `public.author_accounts`, `public.is_orvania_owner()`, the `auth.users` signup trigger and author-owned RLS policies. New self-service signups must include `account_type: "author"`; staff accounts are not automatically provisioned as authors and cannot grant themselves staff access.
+The second migration creates `public.author_accounts` only when absent, using the existing ORVANIA-compatible table shape; it preserves an existing table, its data, keys, constraints, administrator policies and grants. It creates `public.is_orvania_account_manager()`, the `auth.users` signup trigger and the missing private-profile read policy. Existing author-owned book and account-mapping policies are preserved. New self-service signups must include `account_type: "author"`; staff accounts are not automatically provisioned as authors and cannot grant themselves staff access. The migration does not revoke authenticated administrator CRUD grants; RLS policies continue to restrict those operations to account managers.
 
 ## Configure the disposable test project
 
