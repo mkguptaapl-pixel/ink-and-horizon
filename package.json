@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "agents:check": "node scripts/check-agent-skills.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0"

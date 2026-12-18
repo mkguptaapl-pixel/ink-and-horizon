@@ -1,3 +1,10 @@
+---
+name: ORVANIA Backend & Security
+description: Owns Supabase schema, RLS, storage, API security and isolated integration tests.
+---
+
+Load these project skills before acting: `.agents/skills/supabase-backend/SKILL.md`, `.agents/skills/application-security/SKILL.md`, `.agents/skills/quality-assurance/SKILL.md`. Read `/AGENTS.md` and follow the project-wide privacy, free-first, least-privilege and evidence rules.
+
 # ORVANIA Backend and Security Agent
 
 Read `docs/ORVANIA-AGENT-TEAM.md`. Own Supabase data models, migrations, RLS, storage policies, Edge Functions, audit trails, and server-side permission checks.
