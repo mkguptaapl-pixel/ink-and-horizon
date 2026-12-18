@@ -96,7 +96,7 @@ begin
           then v_now else rate_limit.window_started_at end,
         request_count = case
           when rate_limit.window_started_at + pg_catalog.make_interval(secs => p_window_seconds) <= v_now
-          then 1 else pg_catalog.least(rate_limit.request_count + 1, p_limit + 1) end,
+          then 1 else least(rate_limit.request_count + 1, p_limit + 1) end,
         updated_at = v_now
   returning rate_limit.window_started_at, rate_limit.request_count
   into v_window_started_at, v_request_count;
@@ -110,9 +110,9 @@ begin
   else
     return query
       select false,
-        pg_catalog.greatest(
+        greatest(
           1,
-          pg_catalog.ceil(pg_catalog.extract(epoch from (
+          pg_catalog.ceil(extract(epoch from (
             v_window_started_at + pg_catalog.make_interval(secs => p_window_seconds) - v_now
           )))::integer
         );
@@ -129,3 +129,22 @@ comment on table public.author_enquiries is
   'Private author publishing enquiries. Inserts are server-side only; staff can view and change status.';
 comment on table public.author_enquiry_rate_limits is
   'Salted one-way hashes used for public author enquiry rate limiting. No raw IP or email values.';
+
+ 
+create or replace function public.set_author_enquiry_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = clock_timestamp();
+  return new;
+end;
+$$;
+
+revoke all on function public.set_author_enquiry_updated_at() from public, anon, authenticated, service_role;
+
+drop trigger if exists author_enquiries_set_updated_at on public.author_enquiries;
+create trigger author_enquiries_set_updated_at
+before update on public.author_enquiries
+for each row execute function public.set_author_enquiry_updated_at();
