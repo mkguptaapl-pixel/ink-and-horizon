@@ -20,11 +20,13 @@
 }
 </style>
 <style>
-/* Keep non-interactive editorial sections from intercepting catalogue/enquiry controls. */
-#why-orvania{position:relative;z-index:0;pointer-events:none}
-#authors{pointer-events:none}
-#books,#publishing,#contact{position:relative;z-index:999;isolation:isolate}
-#books .book-tools,#books .filter-button,#publishing form,#contact form{position:relative;z-index:1000;pointer-events:auto}
+/* Let the actual homepage sections receive clicks; the main wrapper is only a container. */
+#main{pointer-events:none!important}
+#main>section,#main>section *{pointer-events:auto!important}
+#main #why-orvania,#main #why-orvania *{pointer-events:none!important}
+#main #authors,#main #authors *{pointer-events:none!important}
+#books,#publishing,#contact{position:relative!important;z-index:999!important;isolation:isolate}
+#books .book-tools,#books .filter-button,#publishing form,#contact form{position:relative;z-index:1000;pointer-events:auto!important}
 .site-header{position:sticky;z-index:2000}
 </style>
 </head>
