@@ -1,0 +1,40 @@
+# Private scanner stack. Ports are not published to the host.
+# Configure clamd StreamMaxLength above 25 MiB and file/scan limits for archives.
+services:
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    expose:
+      - "3310"
+    networks:
+      - scanner-private
+
+  manuscript-scanner:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      - clamav
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL in the runtime environment}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?Set the service role key in the runtime environment}
+      CLAMD_HOST: clamav
+      CLAMD_PORT: "3310"
+      POLL_SECONDS: "15"
+      BATCH_SIZE: "5"
+      MAX_SIGNATURE_AGE_HOURS: "48"
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - scanner-private
+
+# A normal bridge network is required for the worker's outbound HTTPS calls
+# to Supabase. No clamd or worker host port is published.
+networks:
+  scanner-private:
+    driver: bridge
