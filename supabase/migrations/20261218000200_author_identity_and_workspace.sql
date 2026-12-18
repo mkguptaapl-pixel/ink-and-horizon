@@ -6,7 +6,7 @@ begin;
 
 create table if not exists public.author_accounts (
   auth_user_id uuid primary key references auth.users(id) on delete cascade,
-  author_id uuid not null unique references public.authors(id) on delete cascade,
+  author_id uuid not null unique references public.authors(id) on delete restrict,
   account_status text not null default 'active'
     check (account_status in ('active','suspended')),
   created_at timestamptz not null default now(),
@@ -20,10 +20,27 @@ alter table public.author_accounts enable row level security;
 revoke all on table public.author_accounts from public, anon, authenticated;
 grant select on table public.author_accounts to authenticated;
 
+create or replace function public.is_orvania_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.admin_users
+    where user_id = (select auth.uid())
+      and role = 'admin'
+  );
+$;
+
+revoke all on function public.is_orvania_owner() from public, anon;
+grant execute on function public.is_orvania_owner() to authenticated;
+
 drop policy if exists "Authors can read their own account mapping" on public.author_accounts;
 create policy "Authors can read their own account mapping"
 on public.author_accounts for select to authenticated
-using (auth_user_id = (select auth.uid()) or public.is_orvania_admin());
+using (auth_user_id = (select auth.uid()) or public.is_orvania_owner());
 
 -- A signup creates a private author profile and its account mapping.
 -- User-controlled metadata is bounded and never grants staff privileges.
@@ -37,6 +54,12 @@ declare
   v_name text;
   v_author_id uuid;
 begin
+  -- Only the public author-registration flow creates author workspaces.
+  -- Admin/editor Auth users remain staff identities unless explicitly registered as authors.
+  if coalesce(new.raw_user_meta_data ->> 'account_type', '') <> 'author' then
+    return new;
+  end if;
+
   v_name := pg_catalog.left(
     pg_catalog.btrim(coalesce(new.raw_user_meta_data ->> 'full_name', '')),
     140
