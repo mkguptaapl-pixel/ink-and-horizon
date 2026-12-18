@@ -36,8 +36,26 @@ commit;
 
 begin;
 set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+update storage.objects set metadata='{"mimetype":"application/pdf","size":2048}'::jsonb
+where bucket_id='author-manuscripts'
+  and name like '11111111-1111-4111-8111-111111111111/%';
+do $ declare v_count integer; begin
+ select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
+ if v_count<>1 then raise exception 'Author A must retain access to their own object after update'; end if;
+end; $;
+delete from storage.objects where bucket_id='author-manuscripts'
+ and name like '11111111-1111-4111-8111-111111111111/%';
+do $ declare v_count integer; begin
+ select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
+ if v_count<>0 then raise exception 'Author A must be able to delete their own object'; end if;
+end; $;
+commit;
+
+begin;
+set local role authenticated;
 set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
-do $$ declare v_count integer; begin
+do $ declare v_count integer; begin
  select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
  if v_count<>0 then raise exception 'Author B can see Author A manuscript'; end if;
 end; $$;
