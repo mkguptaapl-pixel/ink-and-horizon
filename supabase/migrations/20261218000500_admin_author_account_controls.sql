@@ -4,6 +4,7 @@
 begin;
 
 alter table public.author_accounts
+  add column if not exists updated_at timestamptz not null default now(),
   add column if not exists account_status_updated_by uuid references auth.users(id) on delete set null,
   add column if not exists account_status_updated_at timestamptz;
 
