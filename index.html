@@ -33,6 +33,7 @@
    catalogue controls remain the topmost interactive elements at their coordinates. */
 #books,#publishing,#contact{position:relative}
 .site-header{position:sticky;z-index:40}
+/* The mobile/tablet content width is sometimes wider than the physical handset viewport. */
 @media(max-width:980px){
  #books .section-heading{display:block;min-width:0;max-width:100%}
  #books .section-heading>div{min-width:0;max-width:100%}
@@ -47,7 +48,25 @@
  .enquiry-card{width:100%;min-width:0;max-width:100%}
  .enquiry-card form,.enquiry-card .field,.enquiry-card input,.enquiry-card select,.enquiry-card textarea{min-width:0;max-width:100%}
 }
-@media(max-width:540px){#books .container{width:91%;max-width:100%}}
+@media(max-width:540px){
+ #books .container{width:91%;max-width:100%}
+}
+/* Collapse navigation before the flex links can force a narrow layout sideways. */
+@media(max-width:980px){
+ html,body{max-width:100%;overflow-x:clip}
+ #main{max-width:100%;overflow-x:clip}
+ .navbar{position:relative;min-height:70px}
+ .brand{min-width:0}
+ .brand-mark{width:42px;height:42px}
+ .brand-name{font-size:13px;letter-spacing:1.6px}
+ .brand-tag{font-size:8px}
+ .menu-button{display:inline-flex;align-items:center;justify-content:center}
+ .nav-actions{gap:5px}
+ .account-nav-link,.account-nav-create{display:none}
+ .nav-links{display:none;position:absolute;left:0;right:0;top:70px;flex-direction:column;align-items:stretch;gap:0;padding:10px 5% 17px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 14px 22px #142b3410}
+ .nav-links.open{display:flex}
+ .nav-links a{padding:11px 2px;border-bottom:1px solid #e9e3d9;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -55,7 +74,7 @@
 <div class="announcement" data-en="INDEPENDENT PUBLISHING · CLEARER CHOICES · STORIES IN EVERY FORMAT" data-hi="स्वतंत्र प्रकाशन · स्पष्ट विकल्प · हर फॉर्मेट में कहानियाँ">INDEPENDENT PUBLISHING · CLEARER CHOICES · STORIES IN EVERY FORMAT</div>
 <header class="site-header"><div class="container navbar">
  <a class="brand" href="#home" aria-label="ORVANIA PUBLISHING home"><img class="brand-mark" src="assets/orvania-logo.svg" alt="" width="49" height="49"><span><span class="brand-name">ORVANIA PUBLISHING</span><br><span class="brand-tag" data-en="Where Every Story Begins" data-hi="जहाँ हर कहानी शुरू होती है">Where Every Story Begins</span></span></a>
- <nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#books" data-en="Books" data-hi="किताबें">Books</a><a href="reader-bookshop-library.html" data-en="Bookshop" data-hi="बुकशॉप">Bookshop</a><a href="help-support-center.html" data-en="Help & Support" data-hi="सहायता">Help &amp; Support</a><a href="publishing-services.html#packages" data-en="Packages" data-hi="पैकेज">Packages</a><a href="#process" data-en="How it works" data-hi="प्रक्रिया">How it works</a><a href="publishing-services.html" data-en="Services" data-hi="सेवाएँ">Services</a><a href="#why-orvania" data-en="Why ORVANIA" data-hi="ORVANIA क्यों">Why ORVANIA</a><a href="#contact" data-en="Contact" data-hi="संपर्क">Contact</a></nav>
+ <nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#books" data-en="Books" data-hi="किताबें">Books</a><a href="reader-bookshop-library.html" data-en="Bookshop" data-hi="बुकशॉप">Bookshop</a><a href="help-support-center.html" data-en="Help &amp; Support" data-hi="सहायता">Help &amp; Support</a><a href="publishing-services.html#packages" data-en="Packages" data-hi="पैकेज">Packages</a><a href="#process" data-en="How it works" data-hi="प्रक्रिया">How it works</a><a href="publishing-services.html" data-en="Services" data-hi="सेवाएँ">Services</a><a href="#why-orvania" data-en="Why ORVANIA" data-hi="ORVANIA क्यों">Why ORVANIA</a><a href="#contact" data-en="Contact" data-hi="संपर्क">Contact</a></nav>
  <div class="nav-actions"><button class="language-button" id="langBtn" type="button" aria-label="Switch language">हिन्दी</button><a class="account-nav-link" href="author-account.html" data-en="Log in" data-hi="लॉग इन">Log in</a><a class="account-nav-create" href="author-account.html#signup" data-en="Sign up" data-hi="साइन अप">Sign up</a><button class="menu-button" id="menuBtn" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false">☰</button></div>
 </div></header>
 <main id="main">
