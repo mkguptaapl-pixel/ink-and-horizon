@@ -113,7 +113,7 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='44444444-4444-4444-8444-444444444444';
-do $
+do $$
 declare v_id uuid;
 begin
  select id into v_id from public.author_manuscript_submissions where original_filename='review-test.pdf';
@@ -121,20 +121,20 @@ begin
    raise exception 'Staff must not start review before a clean scan';
  end if;
 end;
-$;
+$$;
 commit;
 
 -- Suspended authors lose access to their own manuscript workflow metadata.
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
-do $
+do $$
 declare v_count integer;
 begin
  select count(*) into v_count from public.author_manuscript_submissions;
  if v_count<>0 then raise exception 'Suspended author must not read manuscript metadata'; end if;
 end;
-$;
+$$;
 commit;
 
 -- Only a trusted server role can mark the scan clean. This fixture represents
