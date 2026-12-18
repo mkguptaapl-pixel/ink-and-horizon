@@ -126,4 +126,17 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#loginPanel')).toBeVisible();
     await expect(page.locator('#appPanel')).toBeHidden();
   });
+
+  test('homepage explains publishing choices, scope and transparent expectations', async ({ page }) => {
+    await openPublicHomepage(page);
+    const clarity = page.locator('.clarity-section');
+    await expect(clarity.getByRole('heading', { name: 'A thoughtful process. Clear decisions.' })).toBeVisible();
+    await expect(clarity.locator('.clarity-card')).toHaveCount(3);
+    await expect(clarity).toContainText('author-funded services');
+    await expect(clarity).toContainText('written quotation');
+    await expect(clarity).toContainText('Sales and rankings are never guaranteed.');
+    await page.locator('#langBtn').click();
+    await expect(clarity.getByRole('heading', { name: 'विचारपूर्ण प्रक्रिया। स्पष्ट निर्णय।' })).toBeVisible();
+  });
+
 });
