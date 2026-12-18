@@ -105,10 +105,12 @@ def clamd_scan(data: bytes) -> str:
             if not part:
                 break
             response.extend(part)
-    result = bytes(response).rstrip(b"\0").decode("utf-8", "replace")
-    if result.endswith(": OK"):
+    if not response.endswith(b"\\0"):
+        raise RuntimeError("ClamAV response was empty, truncated or oversized")
+    result = bytes(response[:-1]).decode("utf-8", "strict")
+    if result == "stream: OK":
         return "clean"
-    if result.endswith(" FOUND"):
+    if result.startswith("stream: ") and result.endswith(" FOUND"):
         return "infected"
     raise RuntimeError(f"ClamAV returned an ambiguous/error response: {result[:200]}")
 
