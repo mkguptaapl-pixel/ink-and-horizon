@@ -1,6 +1,5 @@
-# Private, self-hosted scanner stack. Do not publish either container port.
-# Configure ClamAV's clamd.conf so StreamMaxLength is greater than 25 MiB,
-# and MaxFileSize/MaxScanSize cover the accepted manuscript size and archives.
+# Private scanner stack. Ports are not published to the host.
+# Configure clamd StreamMaxLength above 25 MiB and file/scan limits for archives.
 services:
   clamav:
     image: clamav/clamav:stable
@@ -33,6 +32,8 @@ services:
     networks:
       - scanner-private
 
+# A normal bridge network is required for the worker's outbound HTTPS calls
+# to Supabase. No clamd or worker host port is published.
 networks:
   scanner-private:
-    internal: true
+    driver: bridge
