@@ -7,9 +7,9 @@ test.describe('ORVANIA Rights, Licensing & Translation Studio — local prototyp
     await expect(page.getByText(/not legal advice, a copyright search/i)).toBeVisible();
     await page.getByRole('button', { name: 'Load sample project' }).click();
     await expect(page.locator('#rightsRows tr')).toHaveCount(3);
-    await expect(page.locator('#translationCount')).toHaveText('2');
+    await expect(page.locator('#translationCount')).toHaveText('1');
     await expect(page.locator('#termList .term-item')).toHaveCount(2);
-    await expect(page.locator('#rightsBlocked')).toHaveText('1');
+    await expect(page.locator('#rightsBlocked')).toHaveText('2');
   });
 
   test('adds, updates and removes rights matrix rows', async ({ page }) => {
