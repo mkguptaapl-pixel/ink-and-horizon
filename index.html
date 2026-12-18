@@ -126,7 +126,6 @@
      if(alreadyListed)return;
      var card=document.createElement('article');card.className='book-card';
      var genre=(book.genre||'').trim();
-     var normalized=genre.toLowerCase().replace(/[^a-z0-9]+/g,' ');
      var categories='published';
      card.setAttribute('data-category',categories);
      var cover=document.createElement('div');cover.className='mini-cover tone4';
