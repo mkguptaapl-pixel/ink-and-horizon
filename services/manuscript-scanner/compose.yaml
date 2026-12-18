@@ -22,6 +22,7 @@ services:
       CLAMD_PORT: "3310"
       POLL_SECONDS: "15"
       BATCH_SIZE: "5"
+      MAX_SIGNATURE_AGE_HOURS: "48"
     read_only: true
     tmpfs:
       - /tmp:size=32m,noexec,nosuid,nodev
