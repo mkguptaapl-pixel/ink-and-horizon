@@ -33,6 +33,62 @@ window.supabase = {
   }
 };`;
 
+const MOCK_AUTHOR_WORKSPACE = `(() => {
+  const user = { id: '11111111-1111-4111-8111-111111111111', email: 'author@example.com', email_confirmed_at: '2026-12-18T10:00:00Z' };
+  const files = [];
+  window.__ORVANIA_STORAGE_CALLS__ = [];
+  window.supabase = {
+    createClient() {
+      return {
+        auth: {
+          async getSession() { return { data: { session: { user } }, error: null }; },
+          onAuthStateChange() {},
+          async signOut() { return { error: null }; }
+        },
+        from(table) {
+          const query = {
+            select() { return this; },
+            eq() { return this; },
+            order() { return this; },
+            limit() { return Promise.resolve({ data: [], error: null }); },
+            async maybeSingle() { return { data: { author_id: 'author-a', account_status: 'active', authors: { name: 'Mock Author', bio: 'Private profile' } }, error: null }; },
+            then(resolve, reject) { return Promise.resolve({ data: [], error: null }).then(resolve, reject); }
+          };
+          return query;
+        },
+        storage: {
+          from(bucket) {
+            return {
+              async list(prefix, options) {
+                window.__ORVANIA_STORAGE_CALLS__.push({ method: 'list', bucket, prefix, options });
+                return { data: files.map(file => ({ name: file.name, id: file.id, metadata: { size: file.size }, created_at: '2026-12-18T10:00:00Z' })), error: null };
+              },
+              async upload(path, file, options) {
+                window.__ORVANIA_STORAGE_CALLS__.push({ method: 'upload', bucket, path, size: file.size, type: options.contentType });
+                files.push({ name: path.slice(prefixLength(user.id)), id: 'file-' + files.length, size: file.size });
+                return { data: { path }, error: null };
+              },
+              async download(path) {
+                window.__ORVANIA_STORAGE_CALLS__.push({ method: 'download', bucket, path });
+                return { data: new Blob(['private manuscript']), error: null };
+              },
+              async remove(paths) {
+                window.__ORVANIA_STORAGE_CALLS__.push({ method: 'remove', bucket, paths });
+                for (const path of paths) {
+                  const name = path.slice(prefixLength(user.id));
+                  const index = files.findIndex(file => file.name === name);
+                  if (index >= 0) files.splice(index, 1);
+                }
+                return { data: [], error: null };
+              }
+            };
+          }
+        }
+      };
+    }
+  };
+  function prefixLength(id) { return id.length + 1; }
+})();`; 
 async function openConfiguredAuthorAccount(page) {
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
     route.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_AUTHOR_AUTH })
@@ -47,6 +103,19 @@ async function openConfiguredAuthorAccount(page) {
   await page.goto('author-account.html');
 }
 
+async function openAuthorWorkspace(page) {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_AUTHOR_WORKSPACE })
+  );
+  await page.route('**/author-auth-config.js', route =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: "window.ORVANIA_AUTHOR_AUTH_CONFIG = Object.freeze({ enabled: true, projectRef: 'amxedgyomoyylifblzxv', url: 'https://amxedgyomoyylifblzxv.supabase.co', publishableKey: 'sb_publishable_mock_test_key_123456789' });"
+    })
+  );
+  await page.goto('author-dashboard.html');
+}
 async function openPublicHomepage(page) {
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
     route.fulfill({
@@ -283,6 +352,53 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#blockedPanel')).toBeVisible();
     await expect(page.locator('#blockedMessage')).toContainText('isolated author authentication test environment is not enabled');
     await expect(page.locator('#dashboard')).toBeHidden();
+  });
+
+  test('active author can upload a private PDF manuscript into their own storage path', async ({ page }) => {
+    await openAuthorWorkspace(page);
+    await expect(page.locator('#dashboard')).toBeVisible();
+    await page.locator('#manuscriptFile').setInputFiles({
+      name: 'My First Manuscript.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7 mock manuscript')
+    });
+    await page.locator('#manuscriptUploadForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#manuscriptStatus')).toContainText('uploaded to your private workspace');
+    await expect(page.locator('#manuscriptList')).toContainText('My-First-Manuscript.pdf');
+    const calls = await page.evaluate(() => window.__ORVANIA_STORAGE_CALLS__);
+    const upload = calls.find(call => call.method === 'upload');
+    expect(upload).toMatchObject({
+      bucket: 'author-manuscripts',
+      type: 'application/pdf',
+      size: Buffer.byteLength('%PDF-1.7 mock manuscript')
+    });
+    expect(upload.path).toMatch(/^11111111-1111-4111-8111-111111111111\/[a-f0-9-]{36}-My-First-Manuscript\.pdf$/);
+  });
+
+  test('author manuscript upload rejects unsupported file types before Storage access', async ({ page }) => {
+    await openAuthorWorkspace(page);
+    await page.locator('#manuscriptFile').setInputFiles({
+      name: 'unsafe.exe',
+      mimeType: 'application/x-msdownload',
+      buffer: Buffer.from('not a manuscript')
+    });
+    await page.locator('#manuscriptUploadForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#manuscriptStatus')).toContainText('This file type is not supported');
+    const calls = await page.evaluate(() => window.__ORVANIA_STORAGE_CALLS__);
+    expect(calls.some(call => call.method === 'upload')).toBe(false);
+  });
+
+  test('author manuscript upload enforces the 25 MB size limit', async ({ page }) => {
+    await openAuthorWorkspace(page);
+    await page.locator('#manuscriptFile').setInputFiles({
+      name: 'oversized.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.alloc(25 * 1024 * 1024 + 1)
+    });
+    await page.locator('#manuscriptUploadForm').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#manuscriptStatus')).toContainText('no larger than 25 MB');
+    const calls = await page.evaluate(() => window.__ORVANIA_STORAGE_CALLS__);
+    expect(calls.some(call => call.method === 'upload')).toBe(false);
   });
 
   test('public sitemap contains only canonical discoverable pages', async ({ page }) => {
