@@ -65,7 +65,7 @@ class ScannerWorkerTests(unittest.TestCase):
         row = {
             "auth_user_id": "123e4567-e89b-12d3-a456-426614174000",
             "bucket_id": "public",
-            "object_path": "author-uuid/book.pdf",
+            "object_path": "123e4567-e89b-12d3-a456-426614174000/book.pdf",
             "file_size_bytes": 100,
         }
         with self.assertRaises(ValueError):
@@ -112,7 +112,7 @@ class ScannerWorkerTests(unittest.TestCase):
         row = {
             "auth_user_id": "123e4567-e89b-12d3-a456-426614174000",
             "bucket_id": "author-manuscripts",
-            "object_path": "author-uuid/book.pdf",
+            "object_path": "123e4567-e89b-12d3-a456-426614174000/book.pdf",
             "file_size_bytes": worker.MAX_BYTES + 1,
         }
         with self.assertRaises(ValueError):
