@@ -65,3 +65,30 @@ Purpose: translate proven public website patterns into an original ORVANIA custo
 - SaaS conversion patterns: https://www.suffdigital.com/resources/guides/best-saas-websites
 - Professional-services website examples: https://elementor.com/blog/professional-services-website-examples/
 - Pricing page guidance: https://www.broworks.net/blog/essential-website-page-types-for-business
+
+
+## 7. Additional cross-industry review — 18 December 2026
+
+Additional public references checked for this iteration:
+
+- **BookBaby** (https://www.bookbaby.com/): its public journey explains the publishing plan, production, distribution and direct-to-reader sales in a sequence. It also presents a specialist-assisted quote route. ORVANIA applies the lesson through a short homepage package overview that links to full package scope, while avoiding claims about sales channels that are not yet contracted.
+- **IngramSpark** (https://www.ingramspark.com/how-it-works): its onboarding explains the inputs an author needs and separates publishing, distribution and learning resources. ORVANIA should similarly explain what manuscript files and decisions are needed before quoting.
+- **Cambridge University Press Author Hub** (https://www.cambridge.org/authorhub/about-us): its author portal describes practical account value—sales information, royalty statements, resources and editorial contact. ORVANIA's planned author workspace should have real project and document value after secure authentication is implemented, not just a login form.
+- **SaaS conversion guidance** (https://saasassistant.co/blog/saas-homepage-design/): recommends a clear navigation path, visible pricing, trust evidence, FAQs and signup access. ORVANIA applies the navigation and next-step clarity, but must not manufacture customer logos, reviews or usage metrics.
+- **Professional-services website structure** (https://templates.webflow.com/html/webra-website-template): demonstrates a familiar sequence of service categories, process, case studies, pricing, testimonials, FAQs and contact. ORVANIA should add case studies and testimonials only when genuine, permissioned evidence exists.
+
+### Applied changes in this iteration
+
+1. Moved author **Log in** and **Sign up** links into visible header actions instead of leaving them as ordinary navigation links.
+2. Added a homepage overview of the three existing service pathways: Book Ready, Author Complete and Author Signature. Each links to the detailed packages page.
+3. Made the differentiation section's eyebrow explicit: **Why Choose ORVANIA**.
+4. Kept all package pricing as custom quotation until actual service costing, vendor charges, taxes and margin are validated.
+5. Kept author account controls clearly marked as inactive preview. No live sign-up is advertised until email verification, password recovery, RLS, ownership controls, abuse protection, privacy and end-to-end tests are completed.
+
+### Research sources
+
+- BookBaby public publishing journey: https://www.bookbaby.com/
+- IngramSpark how it works: https://www.ingramspark.com/how-it-works
+- Cambridge Author Hub: https://www.cambridge.org/authorhub/about-us
+- SaaS homepage patterns: https://saasassistant.co/blog/saas-homepage-design/
+- Professional-services template patterns: https://templates.webflow.com/html/webra-website-template
