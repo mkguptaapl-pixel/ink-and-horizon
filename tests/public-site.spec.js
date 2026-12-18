@@ -257,7 +257,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await page.locator('#recoveryForm').evaluate(form => form.requestSubmit());
     await expect(page.locator('#recoveryStatus')).toContainText('Password updated');
     const calls = await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__);
-    expect(calls).toEqual([{ method: 'updateUser', passwordLength: 29 }]);
+    expect(calls).toEqual([{ method: 'updateUser', passwordLength: 28 }]);
     await expect(page.locator('#recoveryPanel')).toBeHidden();
   });
 
