@@ -141,7 +141,8 @@ Deno.serve(async (request: Request) => {
   if (!suppliedApiKey || expectedApiKeys.length === 0 || !expectedApiKeys.includes(suppliedApiKey)) {
     return jsonResponse(origin, allowedOrigins, 401, { error: "A valid ORVANIA website API key is required." });
   }
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+  const requestContentType = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (requestContentType !== "application/json") {
     return jsonResponse(origin, allowedOrigins, 415, { error: "JSON requests are required." });
   }
 
@@ -166,6 +167,10 @@ Deno.serve(async (request: Request) => {
       return jsonResponse(origin, allowedOrigins, 413, { error: "The enquiry is too large." });
     }
     return jsonResponse(origin, allowedOrigins, 400, { error: "The enquiry could not be read." });
+  }
+
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return jsonResponse(origin, allowedOrigins, 400, { error: "The enquiry format is invalid." });
   }
 
   // Quietly accept honeypot submissions without storing them.
@@ -199,10 +204,10 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(origin, allowedOrigins, 400, { error: "Please review and accept the current privacy notice." });
   }
 
-  const forwardedIp = request.headers.get("cf-connecting-ip")
-    ?? request.headers.get("x-real-ip")
-    ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    ?? "";
+  const forwardedIp = request.headers.get("cf-connecting-ip")?.trim()
+    || request.headers.get("x-real-ip")?.trim()
+    || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    || "";
   if (!forwardedIp || forwardedIp.length > 128) {
     return jsonResponse(origin, allowedOrigins, 503, { error: "Online enquiries are temporarily unavailable." });
   }
