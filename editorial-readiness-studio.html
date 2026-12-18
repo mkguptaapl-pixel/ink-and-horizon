@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10232b"><meta name="robots" content="noindex,nofollow">
+<meta name="description" content="A private, browser-only editorial readiness preview for ORVANIA authors.">
+<title>Editorial Readiness Studio | ORVANIA PUBLISHING</title>
+<link rel="icon" type="image/svg+xml" href="assets/orvania-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#142b34;--paper:#f8f6f0;--gold:#b88b4a;--line:#e3ddd1;--muted:#64747a;--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.7 var(--sans)}a{color:inherit}.top{background:#0d2028;color:#d9d2c5;padding:13px 5%;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:10px;letter-spacing:1.1px}.top a{color:#e4c99c;text-decoration:none}.wrap{width:min(1120px,92%);margin:42px auto 70px}.eyebrow{font-size:10px;letter-spacing:2px;color:#9a7138;font-weight:700}.hero h1{font:500 clamp(34px,5vw,49px)/1.12 var(--serif);margin:8px 0}.muted{color:var(--muted);font-size:12px}.notice{background:#fff6e8;border:1px solid #e4c99c;border-radius:9px;padding:13px 16px;color:#604c2d;font-size:11px;margin:22px 0}.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:17px;align-items:start}.panel{background:#fffefa;border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:16px}.panel h2{font:500 23px var(--serif);margin:0 0 10px}.field{display:block;font-size:11px;font-weight:700;margin:13px 0 6px}input,textarea,select{width:100%;border:1px solid #d9d2c5;border-radius:7px;background:#fff;padding:11px;font:12px var(--sans);color:var(--ink)}textarea{min-height:270px;resize:vertical;line-height:1.7}input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:10px 14px;font:600 10px var(--sans);cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}.button.primary{background:var(--ink);border-color:var(--ink);color:#fff}.button:disabled{opacity:.5;cursor:not-allowed}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.metric{background:#f5f1e9;border-radius:8px;padding:12px}.metric b{display:block;font:500 24px var(--serif)}.metric span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}.check{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px;font-size:11px}.check:first-child{border-top:0}.state{font-size:9px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}.state.good{color:#28603c}.state.review{color:#986b24}.state.neutral{color:var(--muted)}.hint{font-size:10px;color:var(--muted);margin:12px 0 0}.empty{font-size:11px;color:var(--muted);padding:14px 0}.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:24px}.privacy{font-size:10px;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:760px){.wrap{margin:28px auto}.grid{grid-template-columns:1fr}.panel{padding:17px}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="top"><strong>ORVANIA PUBLISHING · EDITORIAL READINESS STUDIO</strong><a href="author-dashboard.html">Back to author workspace</a></div>
+<main class="wrap">
+<header class="hero"><div class="eyebrow">A FIRST LOOK AT YOUR MANUSCRIPT</div><h1>Prepare your story for its next chapter.</h1><p class="muted">Review basic manuscript structure and readability signals before requesting a professional editorial assessment.</p></header>
+<div class="notice"><strong>Prototype notice:</strong> This is a browser-only structural preview, not an AI review, plagiarism scan, grammar checker or editorial approval. No text is uploaded, saved or sent to ORVANIA by this page. Results are indicative and do not replace a human editor.</div>
+<div class="grid">
+<section class="panel" aria-labelledby="inputTitle">
+<div class="eyebrow">YOUR WORKING TEXT</div><h2 id="inputTitle">Paste a sample</h2>
+<label class="field" for="workTitle">Working title (optional)</label><input id="workTitle" maxlength="120" placeholder="Your book title">
+<label class="field" for="manuscriptText">Manuscript excerpt</label><textarea id="manuscriptText" maxlength="200000" placeholder="Paste a chapter or a representative excerpt here. For privacy, use text you are comfortable analysing locally in this browser."></textarea>
+<div class="actions"><button class="button primary" id="analyseButton" type="button">Run local structure check</button><button class="button" id="clearButton" type="button">Clear text</button><button class="button" id="downloadButton" type="button" disabled>Download report</button></div>
+<p class="hint" id="inputCount" aria-live="polite">0 characters · 0 words</p>
+<p class="privacy">Privacy: analysis runs in this page only. Do not use a shared/public computer for confidential manuscript text.</p>
+</section>
+<aside>
+<section class="panel" aria-labelledby="summaryTitle"><div class="eyebrow">STRUCTURE SNAPSHOT</div><h2 id="summaryTitle">Your overview</h2><div class="metrics"><div class="metric"><b id="wordMetric">—</b><span>Words</span></div><div class="metric"><b id="paragraphMetric">—</b><span>Paragraphs</span></div><div class="metric"><b id="sentenceMetric">—</b><span>Sentences</span></div><div class="metric"><b id="readingMetric">—</b><span>Avg. words / sentence</span></div></div><p class="muted" id="summaryMessage">Paste an excerpt and run the local check to see its structure.</p></section>
+<section class="panel" aria-labelledby="checksTitle"><div class="eyebrow">EDITORIAL PREPARATION</div><h2 id="checksTitle">Readiness prompts</h2><div id="checks"><p class="empty">Your preparation prompts will appear here after analysis.</p></div></section>
+</aside>
+</div>
+<div class="footer">ORVANIA PUBLISHING · Where Every Story Begins · Local preview only</div>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let latestReport = null;
+ const text = $('manuscriptText');
+ function wordsOf(value) { return value.trim() ? value.trim().split(/\s+/u) : []; }
+ function updateCount() {
+  const words = wordsOf(text.value);
+  $('inputCount').textContent = text.value.length.toLocaleString() + ' characters · ' + words.length.toLocaleString() + ' words';
+ }
+ function renderChecks(items) {
+  $('checks').replaceChildren();
+  for (const item of items) {
+   const row = document.createElement('div'); row.className = 'check';
+   const label = document.createElement('span'); label.textContent = item.label;
+   const state = document.createElement('strong'); state.className = 'state ' + item.state; state.textContent = item.status;
+   row.append(label,state); $('checks').append(row);
+  }
+ }
+ function analyse() {
+  const source = text.value.trim();
+  if (!source) { $('summaryMessage').textContent = 'Add a manuscript excerpt before running the check.'; text.focus(); return; }
+  const words = wordsOf(source);
+  const paragraphs = source.split(/\n\s*\n/u).map(p => p.trim()).filter(Boolean);
+  const sentences = source.split(/[.!?]+(?:["'”’)]*)\s+/u).map(s => s.trim()).filter(Boolean);
+  const sentenceCount = Math.max(sentences.length, /[.!?]["'”’)]*\s*$/u.test(source) ? 1 : 0);
+  const average = sentenceCount ? words.length / sentenceCount : 0;
+  const longParagraphs = paragraphs.filter(p => wordsOf(p).length > 180).length;
+  const repeated = words.map(w => w.toLocaleLowerCase().replace(/[^\p{L}\p{N}'’-]/gu,'')).filter(Boolean);
+  const frequencies = new Map();
+  for (const word of repeated) frequencies.set(word,(frequencies.get(word)||0)+1);
+  const repeatedWords = [...frequencies.entries()].filter(([w,n]) => w.length > 4 && n >= 8).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const checks = [
+   {label:'Excerpt contains enough text for a useful structural snapshot',ok:words.length>=100,good:'Sufficient sample',bad:'Short sample',detail:'A longer representative excerpt can provide more context.'},
+   {label:'Paragraph breaks are present',ok:paragraphs.length>=2,good:'Paragraphs detected',bad:'Review paragraphing',detail:'Consider breaking dense blocks into purposeful paragraphs.'},
+   {label:'Sentence endings are detectable',ok:sentenceCount>=3,good:'Sentence endings detected',bad:'Review punctuation',detail:'Check sentence boundaries and punctuation manually.'},
+   {label:'Average sentence length is within a broad reading range',ok:average>=8&&average<=30,good:'Within broad range',bad:'Review sentence rhythm',detail:'This is only a rough signal; intentional style may differ.'},
+   {label:'No unusually long paragraph blocks detected',ok:longParagraphs===0,good:'No long blocks flagged',bad:longParagraphs+' long block(s)',detail:'Paragraphs above 180 words may benefit from a readability review.'},
+   {label:'Potentially frequent words surfaced for human review',ok:repeatedWords.length===0,good:'No frequent terms flagged',bad:repeatedWords.map(x=>x[0]).join(', ')||'Review manually',detail:'Repeated terms may be intentional; inspect context before editing.'}
+  ];
+  $('wordMetric').textContent=words.length.toLocaleString();
+  $('paragraphMetric').textContent=paragraphs.length.toLocaleString();
+  $('sentenceMetric').textContent=sentenceCount.toLocaleString();
+  $('readingMetric').textContent=average ? average.toFixed(1) : '—';
+  $('summaryMessage').textContent='Local structural signals only. ' + checks.filter(c=>!c.ok).length + ' preparation prompt(s) may deserve a closer look.';
+  renderChecks(checks.map(c=>({label:c.label,state:c.ok?'good':'review',status:c.ok?c.good:c.bad})));
+  latestReport={title:$('workTitle').value.trim(),createdAt:new Date().toISOString(),words:words.length,paragraphs:paragraphs.length,sentences:sentenceCount,averageWordsPerSentence:Number(average.toFixed(1)),checks:checks.map(({label,ok,status,detail})=>({label,ok,status,detail})),frequentTerms:repeatedWords};
+  $('downloadButton').disabled=false;
+ }
+ $('analyseButton').addEventListener('click',analyse);
+ $('clearButton').addEventListener('click',()=>{text.value='';$('workTitle').value='';latestReport=null;$('downloadButton').disabled=true;$('wordMetric').textContent='—';$('paragraphMetric').textContent='—';$('sentenceMetric').textContent='—';$('readingMetric').textContent='—';$('summaryMessage').textContent='Paste an excerpt and run the local check to see its structure.';$('checks').innerHTML='<p class="empty">Your preparation prompts will appear here after analysis.</p>';updateCount();});
+ $('downloadButton').addEventListener('click',()=>{if(!latestReport)return;const blob=new Blob([JSON.stringify(latestReport,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='orvania-editorial-readiness-report.json';link.click();URL.revokeObjectURL(url);});
+ text.addEventListener('input',updateCount); updateCount();
+})();
+</script>
+</body></html>
