@@ -39,8 +39,12 @@ create table if not exists public.author_manuscript_submissions (
   updated_at timestamptz not null default now(),
   constraint manuscript_scan_timestamp_check
     check ((scan_status = 'pending' and scanned_at is null) or (scan_status <> 'pending' and scanned_at is not null)),
+  constraint manuscript_scanner_identity_check
+    check ((scan_status = 'pending' and scanner_name is null) or (scan_status <> 'pending' and nullif(pg_catalog.btrim(scanner_name),'') is not null)),
   constraint manuscript_review_requires_clean_scan
-    check (review_status = 'blocked' or scan_status = 'clean')
+    check (review_status = 'blocked' or scan_status = 'clean'),
+  constraint manuscript_deleted_state_check
+    check (object_deleted_at is null or (scan_status = 'pending' and review_status = 'blocked'))
 );
 
 create index if not exists author_manuscript_submissions_owner_idx
