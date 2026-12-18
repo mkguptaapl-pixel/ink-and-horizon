@@ -156,9 +156,23 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     const response = await page.goto('author-account.html');
     expect(response).toBeTruthy();
     expect(response.status()).toBeLessThan(400);
-    await expect(page.locator('.notice')).toContainText('Preview only');
+    await expect(page.locator('.notice')).toContainText('test preparation');
     await expect(page.getByRole('button', { name: 'Log in — coming soon' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Create account — coming soon' })).toBeDisabled();
+    await expect(page.locator('#loginEmail')).toBeDisabled();
+    await expect(page.locator('#signupPassword')).toBeDisabled();
+  });
+
+  test('author dashboard blocks access while disposable auth is disabled', async ({ page }) => {
+    await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.supabase = {};' })
+    );
+    const response = await page.goto('author-dashboard.html');
+    expect(response).toBeTruthy();
+    expect(response.status()).toBeLessThan(400);
+    await expect(page.locator('#blockedPanel')).toBeVisible();
+    await expect(page.locator('#blockedMessage')).toContainText('isolated author authentication test environment is not enabled');
+    await expect(page.locator('#dashboard')).toBeHidden();
   });
 
   test('publishing packages show three distinct service pathways', async ({ page }) => {
