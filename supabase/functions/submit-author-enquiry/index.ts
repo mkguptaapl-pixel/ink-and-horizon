@@ -46,9 +46,50 @@ async function sha256Hex(value: string): Promise<string> {
     .join("");
 }
 
-function cleanText(value: unknown, maxLength: number): string {
-  if (typeof value !== "string") return "";
-  return value.replace(/\u0000/g, "").trim().slice(0, maxLength);
+function cleanText(value: unknown, maxLength: number): string | null {
+  if (typeof value !== "string") return null;
+  const cleaned = value.replace(/\u0000/g, "").trim();
+  return cleaned.length <= maxLength ? cleaned : null;
+}
+
+async function readJsonBody(request: Request): Promise<EnquiryPayload> {
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("empty-body");
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new Error("body-too-large");
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(body)) as EnquiryPayload;
+}
+
+function getExpectedPublishableKeys(): string[] {
+  const keysJson = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  if (keysJson) {
+    try {
+      const parsed = JSON.parse(keysJson);
+      return Object.values(parsed).filter((value): value is string => typeof value === "string");
+    } catch {
+      // Fall through to the legacy anon key.
+    }
+  }
+  const legacyKey = Deno.env.get("SUPABASE_ANON_KEY");
+  return legacyKey ? [legacyKey] : [];
 }
 
 function getServerSecretKey(): string {
@@ -95,8 +136,10 @@ Deno.serve(async (request: Request) => {
   if (!origin || !allowedOrigins.includes(origin)) {
     return jsonResponse(origin, allowedOrigins, 403, { error: "This website origin is not allowed." });
   }
-  if (!request.headers.get("apikey")) {
-    return jsonResponse(origin, allowedOrigins, 401, { error: "A Supabase API key is required." });
+  const suppliedApiKey = request.headers.get("apikey") ?? "";
+  const expectedApiKeys = getExpectedPublishableKeys();
+  if (!suppliedApiKey || expectedApiKeys.length === 0 || !expectedApiKeys.includes(suppliedApiKey)) {
+    return jsonResponse(origin, allowedOrigins, 401, { error: "A valid ORVANIA website API key is required." });
   }
   if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
     return jsonResponse(origin, allowedOrigins, 415, { error: "JSON requests are required." });
@@ -117,8 +160,11 @@ Deno.serve(async (request: Request) => {
 
   let payload: EnquiryPayload;
   try {
-    payload = await request.json() as EnquiryPayload;
-  } catch {
+    payload = await readJsonBody(request);
+  } catch (error) {
+    if (error instanceof Error && error.message === "body-too-large") {
+      return jsonResponse(origin, allowedOrigins, 413, { error: "The enquiry is too large." });
+    }
     return jsonResponse(origin, allowedOrigins, 400, { error: "The enquiry could not be read." });
   }
 
@@ -127,12 +173,19 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(origin, allowedOrigins, 202, { ok: true });
   }
 
-  const name = cleanText(payload.name, 100);
-  const email = cleanText(payload.email, 254).toLowerCase();
-  const bookTitle = cleanText(payload.bookTitle, 160);
-  const summary = cleanText(payload.summary, 3000);
+  const nameValue = cleanText(payload.name, 100);
+  const emailValue = cleanText(payload.email, 254);
+  const bookTitleValue = cleanText(payload.bookTitle, 160);
+  const summaryValue = payload.summary === undefined ? "" : cleanText(payload.summary, 3000);
+  const name = nameValue ?? "";
+  const email = (emailValue ?? "").toLowerCase();
+  const bookTitle = bookTitleValue ?? "";
+  const summary = summaryValue ?? "";
   const enquiryType = typeof payload.type === "string" ? payload.type : "";
 
+  if (nameValue === null || bookTitleValue === null || emailValue === null || summaryValue === null) {
+    return jsonResponse(origin, allowedOrigins, 400, { error: "One or more enquiry fields exceed the allowed length or are invalid." });
+  }
   if (name.length < 1 || bookTitle.length < 1) {
     return jsonResponse(origin, allowedOrigins, 400, { error: "Please provide your name and book title." });
   }
