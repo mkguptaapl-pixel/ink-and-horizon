@@ -12,7 +12,7 @@ for (const id of skillIds) {
   const file = path.join(root, '.agents/skills', id, 'SKILL.md');
   if (!fs.existsSync(file)) { errors.push(`Missing skill file: ${file}`); continue; }
   const source = fs.readFileSync(file, 'utf8');
-  const match = source.match(/^---\\s*\\n[\\s\\S]*?^name:\\s*([^\\n]+)[\\s\\S]*?^---/m);
+  const match = source.match(/^---\s*\n[\s\S]*?^name:\s*([^\n]+)[\s\S]*?^---/m);
   if (!match || match[1].trim() !== id) errors.push(`Skill frontmatter name mismatch: ${id}`);
 }
 for (const [profile, required] of Object.entries(registry.agents || {})) {
