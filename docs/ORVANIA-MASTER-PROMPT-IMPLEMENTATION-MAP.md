@@ -55,6 +55,15 @@ Before merging any stack, compare its full diff against the current base, resolv
 - Existing AI, security, publishing and analytics documents are specifications or proposals unless an exact implementation and test are cited.
 - The live custom domain could not be independently rendered in the browser inspection used for this review. Hosted appearance, DNS/HTTPS, live forms and deployed version remain unverified.
 
+### PR #60 author workspace and private manuscript storage update
+
+- PR #60 now includes a draft author workspace with owner-scoped private manuscript upload, listing, download and deletion.
+- The draft migration creates a private 25 MiB bucket with an exact document MIME allowlist and author-owned Storage RLS policies.
+- Ephemeral PostgreSQL CI covers private bucket settings, active-author path ownership, cross-author read/write denial, suspended-account denial, and preservation of unrelated public-bucket access.
+- Playwright mocks cover upload, file listing, download/delete controls, unsupported MIME rejection and the 25 MiB client-side size guard.
+- Latest fully green evidence before the current stricter MIME/public-bucket regression additions: 60/60 Playwright tests and all ephemeral PostgreSQL security checks passed on commit `fdf0dba572d394fc1ec60a671a8adb8f27b2f16f`. The exact current PR head must pass its own CI before claiming the latest state is verified.
+- This is still a Draft PR. The author config remains disabled; no hosted Storage migration, live manuscript intake, malware scanning/quarantine, document processing, or staff file access is enabled. Existing hosted Storage policies must be reviewed before any disposable hosted validation.
+
 ### PR #55 capability boundary
 
 - Public author enquiry UI and a server-side Supabase Edge Function are present on the Draft branch.
@@ -217,7 +226,7 @@ Do not create hundreds of permanently running agents. Keep a small shared execut
 | P0 | Verify author enquiry security in a hosted disposable project | PR #55; issues #41–#48 | Deploy only after owner verifies disposable target and private function secrets; run live origin, rate-limit, anon-denial and admin/editor tests |
 | P1 | Complete website design/UX stack | PRs #55 and #56; issue #56 | Resolve stacked diffs and ensure the exact final head passes |
 | P1 | Consolidate product requirements and issue tracking | PRs #39 and #40; issue #2 | Review specialist specs, master issue register, functionality inventory, access matrix and delivery roadmap together |
-| P1 | Complete author identity/manuscript security sequence | Issues/PRs #10–#33 | Dependency review and hosted disposable validation; do not enable upload early |
+| P1 | Complete author identity/manuscript security sequence | PR #60 plus Issues/PRs #10–#33 | Private upload code and ephemeral tests exist in Draft PR #60; require exact-head CI, hosted disposable Storage/RLS validation and policy audit before enabling |
 | P2 | Define first sellable services and package rules | Issue #7; Publishing Operations spec | Approve service scope, fulfilment capacity, costs, price and refund/legal terms |
 | P2 | Define minimum AI service and cost envelope | Issue #6; AI Platform spec | Implement a diagnostic-only task with quota/cost and approval controls |
 | P3 | Royalty/payment security foundation | Publishing Operations and Backend Security specs | Data/contract model and tests before gateway or payouts |
@@ -243,6 +252,6 @@ The coordinator must maintain one canonical tracker. Existing PR #40's roadmap, 
 
 ## 9. Current decision
 
-Adopt the uploaded Complete Master Prompt as ORVANIA's long-term product and governance blueprint. Deliver it incrementally through the existing issue/PR structure. The immediate release focus remains website quality and safe author enquiry intake, followed by hosted disposable validation and the author/manuscript security foundation.
+Adopt the uploaded Complete Master Prompt as ORVANIA's long-term product and governance blueprint. Deliver it incrementally through the existing issue/PR structure. The immediate release focus remains website quality, safe author enquiry intake and the Draft author workspace/private manuscript storage foundation, followed by hosted disposable validation and independent security review.
 
-No automatic agent deployment, payment, royalty payout, manuscript upload, paid subscription, destructive database change, production migration or production release is authorized by this document.
+No automatic agent deployment, payment, royalty payout, production manuscript intake, paid subscription, destructive database change, production migration or production release is authorized by this document. PR #60's draft upload UI remains disabled pending hosted disposable validation and release approval.
