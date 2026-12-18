@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed ClamAV worker for ORVANIA private manuscript submissions.
-
-This process is intended for a private, isolated container network. It uses a
-Supabase service-role key, which must never be exposed to browsers or logs.
-"""
+"""Fail-closed ClamAV worker for ORVANIA private manuscript submissions."""
 from __future__ import annotations
 
 import json
@@ -26,20 +22,23 @@ MAX_BYTES = 25 * 1024 * 1024
 SCANNER_NAME = "clamav-clamd"
 
 
-def api_request(path: str, *, method: str = "GET", payload=None, binary=False):
+def api_request(path: str, *, method: str = "GET", payload=None, max_response_bytes=1_000_000):
     body = payload
     headers = {
         "apikey": SERVICE_ROLE_KEY,
         "Authorization": f"Bearer {SERVICE_ROLE_KEY}",
     }
-    if payload is not None and not binary:
+    if payload is not None:
         body = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(
         f"{SUPABASE_URL}{path}", data=body, headers=headers, method=method
     )
     with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read()
+        raw = response.read(max_response_bytes + 1)
+    if len(raw) > max_response_bytes:
+        raise ValueError("Supabase response exceeded the configured size limit")
+    return raw
 
 
 def fetch_pending():
@@ -61,13 +60,15 @@ def download_object(row):
         raise ValueError("Unexpected bucket")
     if not isinstance(owner, str) or not path.startswith(owner + "/"):
         raise ValueError("Object path is not scoped to the submission owner")
-    if int(row["file_size_bytes"]) < 1 or int(row["file_size_bytes"]) > MAX_BYTES:
+    expected_size = int(row["file_size_bytes"])
+    if expected_size < 1 or expected_size > MAX_BYTES:
         raise ValueError("Submission size is outside the approved limit")
     encoded = urllib.parse.quote(path, safe="/")
-    raw = api_request(f"/storage/v1/object/{row['bucket_id']}/{encoded}")
-    if len(raw) > MAX_BYTES:
-        raise ValueError("Downloaded object exceeds the approved size limit")
-    if len(raw) != int(row["file_size_bytes"]):
+    raw = api_request(
+        f"/storage/v1/object/{row['bucket_id']}/{encoded}",
+        max_response_bytes=MAX_BYTES,
+    )
+    if len(raw) != expected_size:
         raise ValueError("Stored object size does not match submission metadata")
     return raw
 
@@ -125,7 +126,6 @@ def process(row):
         print(json.dumps({"event": "scan_deferred", "submission_id": submission_id, "reason": type(exc).__name__}))
     except Exception as exc:
         # Ambiguous scanner output and integrity failures are fail-closed.
-        # The database constraint prevents editorial review unless status=clean.
         try:
             write_scan_result(submission_id, "error")
         except Exception as update_exc:
