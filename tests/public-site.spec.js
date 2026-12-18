@@ -161,6 +161,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.getByRole('button', { name: 'Create account — coming soon' })).toBeDisabled();
     await expect(page.locator('#loginEmail')).toBeDisabled();
     await expect(page.locator('#signupPassword')).toBeDisabled();
+    await expect(page.locator('#privacyConsent')).toBeDisabled();
   });
 
   test('author dashboard blocks access while disposable auth is disabled', async ({ page }) => {
