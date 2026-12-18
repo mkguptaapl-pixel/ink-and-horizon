@@ -18,6 +18,11 @@ for (const id of skillIds) {
 for (const [profile, required] of Object.entries(registry.agents || {})) {
   const file = path.join(root, '.github/agents', profile);
   if (!fs.existsSync(file)) errors.push(`Missing agent profile: ${file}`);
+  else {
+    const profileSource = fs.readFileSync(file, 'utf8');
+    const profileMeta = profileSource.match(/^---\\s*\\n[\\s\\S]*?^name:\\s*([^\\n]+)[\\s\\S]*?^description:\\s*([^\\n]+)[\\s\\S]*?^---/m);
+    if (!profileMeta) errors.push(`Agent profile is missing YAML name/description frontmatter: ${profile}`);
+  }
   for (const skill of required) if (!skillIds.has(skill)) errors.push(`Unknown skill '${skill}' mapped to ${profile}`);
 }
 function walk(dir) {
@@ -29,7 +34,7 @@ function walk(dir) {
 }
 const actualSkills = walk(path.join(root, '.agents/skills')).filter(file => path.basename(file) === 'SKILL.md').map(file => path.relative(path.join(root, '.agents/skills'), path.dirname(file)).split(path.sep).join('/'));
 for (const id of actualSkills) if (!skillIds.has(id)) errors.push(`Unregistered skill directory: ${id}`);
-const actualProfiles = fs.readdirSync(path.join(root, '.github/agents')).filter(name => name.endsWith('.md'));
+const actualProfiles = fs.readdirSync(path.join(root, '.github/agents')).filter(name => name.endsWith('.agent.md'));
 for (const profile of actualProfiles) if (!profilePaths.has(profile)) errors.push(`Unregistered agent profile: ${profile}`);
 
 if (errors.length) {
