@@ -101,6 +101,132 @@
        row.append(details, state); list.append(row);
      }
    }
+   // Private Storage access is scoped by Storage RLS to this verified active author.
+   const manuscriptBucket = client.storage.from("author-manuscripts");
+   const fileStatus = (message, kind = "") => {
+     const node = $("manuscriptStatus");
+     node.textContent = message;
+     node.className = "file-status" + (kind ? " " + kind : "");
+   };
+   const formatBytes = bytes => {
+     if (!Number.isFinite(bytes) || bytes < 0) return "Size unavailable";
+     return bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + " KB" : (bytes / (1024 * 1024)).toFixed(1) + " MB";
+   };
+   async function refreshManuscripts() {
+     const list = $("manuscriptList");
+     list.replaceChildren();
+     const { data: files, error } = await manuscriptBucket.list(user.id, {
+       limit: 100, sortBy: { column: "created_at", order: "desc" }
+     });
+     if (error) throw error;
+     if (!files?.length) {
+       const empty = document.createElement("p");
+       empty.className = "empty";
+       empty.textContent = "No manuscripts uploaded yet.";
+       list.append(empty);
+       return;
+     }
+     for (const file of files) {
+       if (!file.name || file.id === null) continue;
+       const row = document.createElement("div");
+       row.className = "file-row";
+       const details = document.createElement("div");
+       const name = document.createElement("div");
+       name.className = "file-name";
+       name.textContent = file.name;
+       const meta = document.createElement("div");
+       meta.className = "file-meta";
+       meta.textContent = formatBytes(Number(file.metadata?.size)) + " · Private";
+       details.append(name, meta);
+       const actions = document.createElement("div");
+       actions.className = "file-actions";
+       const download = document.createElement("button");
+       download.type = "button";
+       download.className = "button";
+       download.textContent = "Download";
+       download.addEventListener("click", async () => {
+         download.disabled = true;
+         try {
+           const { data, error: downloadError } = await manuscriptBucket.download(user.id + "/" + file.name);
+           if (downloadError || !data) throw downloadError || new Error("Download unavailable");
+           const url = URL.createObjectURL(data);
+           const anchor = document.createElement("a");
+           anchor.href = url;
+           anchor.download = file.name.replace(/^[a-f0-9-]{36}-/i, "") || "manuscript";
+           document.body.append(anchor);
+           anchor.click();
+           anchor.remove();
+           window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+           fileStatus("Your private file download has started.", "success");
+         } catch (_error) {
+           fileStatus("We could not download that file. Please try again.", "error");
+         } finally { download.disabled = false; }
+       });
+       const remove = document.createElement("button");
+       remove.type = "button";
+       remove.className = "button";
+       remove.textContent = "Delete";
+       remove.addEventListener("click", async () => {
+         if (!window.confirm("Delete this manuscript from your private workspace? This cannot be undone.")) return;
+         remove.disabled = true;
+         try {
+           const { error: removeError } = await manuscriptBucket.remove([user.id + "/" + file.name]);
+           if (removeError) throw removeError;
+           fileStatus("Manuscript deleted from your private workspace.", "success");
+           await refreshManuscripts();
+         } catch (_error) {
+           fileStatus("We could not delete that file. Please try again.", "error");
+           remove.disabled = false;
+         }
+       });
+       actions.append(download, remove);
+       row.append(details, actions);
+       list.append(row);
+     }
+   }
+   $("manuscriptUploadForm").addEventListener("submit", async event => {
+     event.preventDefault();
+     const file = $("manuscriptFile").files?.[0];
+     if (!file) return fileStatus("Choose a manuscript document first.", "error");
+     const extension = (file.name.split(".").pop() || "").toLowerCase();
+     const mimeByExtension = {
+       pdf: "application/pdf",
+       doc: "application/msword",
+       docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+       odt: "application/vnd.oasis.opendocument.text",
+       rtf: "application/rtf",
+       txt: "text/plain"
+     };
+     const expectedMime = mimeByExtension[extension];
+     if (!expectedMime || (file.type && file.type !== expectedMime && !(extension === "rtf" && file.type === "text/rtf"))) {
+       return fileStatus("This file type is not supported. Upload PDF, DOC, DOCX, ODT, RTF or TXT.", "error");
+     }
+     if (!file.size || file.size > 25 * 1024 * 1024) {
+       return fileStatus("Choose a non-empty file no larger than 25 MB.", "error");
+     }
+     const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(-100) || ("manuscript." + extension);
+     const objectPath = user.id + "/" + crypto.randomUUID() + "-" + safeName;
+     const button = $("uploadManuscriptButton");
+     button.disabled = true;
+     fileStatus("Uploading your manuscript securely…");
+     try {
+       const { error: uploadError } = await manuscriptBucket.upload(objectPath, file, {
+         cacheControl: "3600", upsert: false, contentType: expectedMime
+       });
+       if (uploadError) throw uploadError;
+       $("manuscriptUploadForm").reset();
+       fileStatus("Manuscript uploaded to your private workspace.", "success");
+       await refreshManuscripts();
+     } catch (_error) {
+       fileStatus("Upload could not be completed. Check your connection and try again.", "error");
+     } finally { button.disabled = false; }
+   });
+   try {
+     await refreshManuscripts();
+   } catch (_storageError) {
+     $("manuscriptList").textContent = "Private file storage is not configured for this account yet.";
+     fileStatus("Manuscript storage is currently unavailable.", "error");
+   }
    $("loadingPanel").hidden = true; $("dashboard").hidden = false;
    $("logoutButton").addEventListener("click", async () => {
      $("logoutButton").disabled = true;
