@@ -14,7 +14,7 @@
 
 ## Security boundaries
 
-- The Edge Function is public by design because prospective authors are not signed in. Its Supabase function config sets `verify_jwt = false` to support Supabase publishable keys; security is enforced in the handler through exact Origin allow-listing, input validation, honeypot and rate limiting. This does not make the endpoint an authenticated user API.
+- The Edge Function is public by design because prospective authors are not signed in. Its Supabase function config sets `verify_jwt = false` to support the project's publishable-key format; the handler validates the `apikey` against Supabase's server-provided publishable-key list, then enforces exact Origin allow-listing, input validation, a honeypot and rate limits. This does not make the endpoint an authenticated user API. Supabase documents this key/JWT configuration in its [Edge Function authentication guide](https://supabase.com/docs/guides/functions/auth-headers).
 - Never put `SUPABASE_SECRET_KEYS`, `SUPABASE_SERVICE_ROLE_KEY`, a database password or any other private secret in frontend code or GitHub files.
 - The database migration revokes table access from `anon`, grants only staff SELECT and status-only UPDATE, and grants privileged database access to the server-side role only.
 - No manuscript file upload is implemented. Do not ask authors to email their only manuscript copy.
