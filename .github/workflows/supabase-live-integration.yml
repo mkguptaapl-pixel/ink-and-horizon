@@ -23,8 +23,7 @@ jobs:
       AUTHOR_A_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_A_PASSWORD }}
       AUTHOR_B_EMAIL: ${{ secrets.ORVANIA_TEST_AUTHOR_B_EMAIL }}
       AUTHOR_B_PASSWORD: ${{ secrets.ORVANIA_TEST_AUTHOR_B_PASSWORD }}
-      ORVANIA_LEGACY_OBJECT_PATH: integration-test/actions-${{ github.run_id }}-${{ github.run_attempt }}.txt
-
+      ORVANIA_LEGACY_OBJECT_PATH: ORVANIA_LEGACY_OBJECT_PATH: integration-test/legacy-existing-object.txt
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -37,11 +36,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Create harmless Storage test fixture
-        env:
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: npm run seed:supabase-legacy-fixture
 
       - name: Run author isolation and Storage security tests
         run: npm run test:supabase-live
