@@ -19,7 +19,7 @@
 <form id="loginForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" maxlength="254" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required></div><button class="btn" type="submit" id="loginBtn">Sign in securely</button></form><div id="loginMessage" aria-live="polite"></div></section>
 <section id="appPanel" class="hidden">
 <div class="toolbar"><div><span class="status">● Authenticated admin</span><div class="muted" id="signedInAs"></div></div><button class="btn secondary" id="logoutBtn">Sign out</button></div>
-<div class="tabs"><button class="tab active" data-tab="books">Manage books</button><button class="tab" data-tab="authors">Manage authors</button><button class="tab" data-tab="enquiries">Author enquiries</button></div>
+<div class="tabs"><button class="tab active" data-tab="books">Manage books</button><button class="tab" data-tab="authors">Manage authors</button><button class="tab" data-tab="enquiries">Author enquiries</button><button class="tab" data-tab="milestones">Project milestones</button></div>
 <div class="grid">
 <section class="panel" id="recordFormPanel"><h2 id="formTitle">Add a book</h2><form id="recordForm"><div id="bookFields">
 <div class="field"><label for="bookTitle">Book title *</label><input id="bookTitle" maxlength="180" required></div>
@@ -39,11 +39,11 @@
 const $=id=>document.getElementById(id);
 const cfg=window.ORVANIA_SUPABASE_CONFIG||{};
 const ready=cfg.url&&cfg.anonKey&&!cfg.url.includes('YOUR-PROJECT')&&!cfg.anonKey.includes('YOUR_SUPABASE');
-let client=null,tab='books',editing=null,records=[],currentRole=null;
+let client=null,tab='books',editing=null,records=[],currentRole=null,currentUserId=null;
 function message(id,text,type){const el=$(id);el.textContent=text;el.className='notice '+(type||'');}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function showLogin(){ $('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');}
-function showApp(user,role){currentRole=role;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('signedInAs').textContent=(user.email||'')+' · '+role.toUpperCase();document.querySelector('.toolbar .status').textContent='● Authenticated '+role;}
+function showApp(user,role){currentRole=role;currentUserId=user.id;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('signedInAs').textContent=(user.email||'')+' · '+role.toUpperCase();document.querySelector('.toolbar .status').textContent='● Authenticated '+role;}
 async function checkAdmin(session){
  if(!session){showLogin();return;}
  const {data,error}=await client.from('admin_users').select('user_id,role').eq('user_id',session.user.id).maybeSingle();
@@ -53,20 +53,21 @@ async function checkAdmin(session){
 function setTab(next){
  tab=next;editing=null;
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- const enquiries=tab==='enquiries';
- $('recordFormPanel').classList.toggle('hidden',enquiries);
- $('recordsPanel').classList.toggle('full-width',enquiries);
+ const enquiries=tab==='enquiries', milestonesTab=tab==='milestones';
+ $('recordFormPanel').classList.toggle('hidden',enquiries||milestonesTab);
+ $('recordsPanel').classList.toggle('full-width',enquiries||milestonesTab);
  $('bookFields').classList.toggle('hidden',tab!=='books');
  $('authorFields').classList.toggle('hidden',tab!=='authors');
  $('bookTitle').required=tab==='books';$('authorName').required=tab==='authors';
  $('formTitle').textContent=tab==='books'?'Add a book':'Add an author';
- $('listTitle').textContent=tab==='books'?'Books':tab==='authors'?'Authors':'Author enquiries';
+ $('listTitle').textContent=tab==='books'?'Books':tab==='authors'?'Authors':enquiries?'Author enquiries':'Publishing milestones';
  $('saveBtn').textContent=tab==='books'?'Save book':'Save author';
  $('cancelEdit').classList.add('hidden');$('recordForm').reset();$('formMessage').textContent='';
  loadRecords();
 }
 async function loadRecords(){
  if(tab==='enquiries'){await loadEnquiries();return;}
+ if(tab==='milestones'){await loadMilestones();return;}
  $('records').textContent='Loading…';
  const table=tab==='books'?'books':'authors';
  let q=client.from(table).select('*').order('created_at',{ascending:false});
@@ -75,6 +76,39 @@ async function loadRecords(){
  records=data||[];
  if(tab==='books')await loadAuthorOptions();
  renderRecords();
+}
+async function loadMilestones(){
+ $('records').textContent='Loading project milestones…';
+ const {data,error}=await client.from('project_milestones')
+  .select('id,book_id,title,status,updated_at,books(title,authors(name))')
+  .order('created_at',{ascending:true});
+ if(error){$('records').textContent='Could not load milestones: '+error.message;return;}
+ records=data||[];
+ renderMilestones();
+}
+function renderMilestones(){
+ if(!records.length){$('records').textContent='No author-linked project milestones exist yet.';return;}
+ const statuses=['pending','in_progress','completed','on_hold'];
+ $('records').innerHTML=records.map((r,i)=>{
+  const book=Array.isArray(r.books)?r.books[0]:r.books;
+  const author=Array.isArray(book?.authors)?book.authors[0]:book?.authors;
+  const options=statuses.map(status=>'<option value="'+status+'"'+(r.status===status?' selected':'')+'>'+status.replace('_',' ')+'</option>').join('');
+  return '<div class="item"><div><strong>'+escapeHtml(r.title)+'</strong><span class="muted">'+escapeHtml(book?.title||'Untitled project')+' · '+escapeHtml(author?.name||'Author not linked')+'</span></div><div class="actions"><select aria-label="Update '+escapeHtml(r.title)+' status for '+escapeHtml(book?.title||'project')+'" data-milestone-index="'+i+'">'+options+'</select></div></div>';
+ }).join('');
+ $('records').querySelectorAll('[data-milestone-index]').forEach(select=>{
+  select.addEventListener('change',async function(){
+   const item=records[Number(this.getAttribute('data-milestone-index'))];
+   if(item)await updateMilestoneStatus(item.id,this.value);
+  });
+ });
+}
+async function updateMilestoneStatus(id,status){
+ const allowed=['pending','in_progress','completed','on_hold'];
+ if(!allowed.includes(status)){message('formMessage','Invalid milestone status.','error');return;}
+ const {error}=await client.from('project_milestones')
+  .update({status,updated_by:currentUserId}).eq('id',id);
+ if(error){$('records').textContent='Milestone update failed: '+error.message;return;}
+ await loadMilestones();
 }
 async function loadEnquiries(){
  $('records').textContent='Loading enquiries…';
