@@ -66,7 +66,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     );
     expect(links.length).toBeGreaterThan(0);
     for (const href of [...new Set(links)]) {
-      const relativeHref = href.replace(/^\\/+/, '');
+      const relativeHref = href.replace(/^[/]+/, '');
       const response = await page.request.get(new URL(relativeHref, baseURL).toString());
       expect(response.ok(), 'Broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
     }
