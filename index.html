@@ -29,10 +29,9 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 .account-link,.account-create{font-size:10px;font-weight:700;white-space:nowrap}.account-link{color:var(--ink);padding:9px 2px}.account-create{border:1px solid var(--gold);border-radius:6px;padding:10px 12px;color:var(--ink)}.account-create:hover{background:#f0e4d0}.why-section{padding:76px 0;background:#eee9df}.why-heading{max-width:720px;margin-bottom:30px}.why-heading h2{font:500 clamp(32px,4vw,46px)/1.15 var(--serif);margin:9px 0}.why-heading p{color:var(--muted);font-size:13px}.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.why-card{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:22px}.why-card span{font:26px var(--serif);color:var(--gold)}.why-card h3{font:500 20px var(--serif);margin:8px 0}.why-card p{font-size:11px;color:var(--muted);margin:0}.why-note{margin-top:18px;font-size:10px;color:var(--muted)}@media(max-width:980px){.nav-links{gap:12px}.account-link,.account-create{display:none}}@media(max-width:700px){.why-grid{grid-template-columns:1fr}.why-section{padding:54px 0}}</style>
 <style>
-/* Non-interactive editorial sections must never cover catalogue or enquiry controls. */
-#why-orvania,#why-orvania *{pointer-events:none!important}
-#authors,#authors *{pointer-events:none!important}
-#books,#publishing,#contact{position:relative;z-index:10;isolation:isolate}
+/* Keep editorial sections in normal document stacking order so later forms and
+   catalogue controls remain the topmost interactive elements at their coordinates. */
+#books,#publishing,#contact{position:relative}
 .site-header{position:sticky;z-index:40}
 /* The mobile/tablet content width is sometimes wider than the physical handset viewport. */
 @media(max-width:980px){
@@ -75,7 +74,7 @@
 <div class="announcement" data-en="INDEPENDENT PUBLISHING · CLEARER CHOICES · STORIES IN EVERY FORMAT" data-hi="स्वतंत्र प्रकाशन · स्पष्ट विकल्प · हर फॉर्मेट में कहानियाँ">INDEPENDENT PUBLISHING · CLEARER CHOICES · STORIES IN EVERY FORMAT</div>
 <header class="site-header"><div class="container navbar">
  <a class="brand" href="#home" aria-label="ORVANIA PUBLISHING home"><img class="brand-mark" src="assets/orvania-logo.svg" alt="" width="49" height="49"><span><span class="brand-name">ORVANIA PUBLISHING</span><br><span class="brand-tag" data-en="Where Every Story Begins" data-hi="जहाँ हर कहानी शुरू होती है">Where Every Story Begins</span></span></a>
- <nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#books" data-en="Books" data-hi="किताबें">Books</a><a href="reader-bookshop-library.html" data-en="Bookshop" data-hi="बुकशॉप">Bookshop</a><a href="publishing-services.html#packages" data-en="Packages" data-hi="पैकेज">Packages</a><a href="#process" data-en="How it works" data-hi="प्रक्रिया">How it works</a><a href="publishing-services.html" data-en="Services" data-hi="सेवाएँ">Services</a><a href="#why-orvania" data-en="Why ORVANIA" data-hi="ORVANIA क्यों">Why ORVANIA</a><a href="#contact" data-en="Contact" data-hi="संपर्क">Contact</a></nav>
+ <nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#books" data-en="Books" data-hi="किताबें">Books</a><a href="reader-bookshop-library.html" data-en="Bookshop" data-hi="बुकशॉप">Bookshop</a><a href="help-support-center.html" data-en="Help &amp; Support" data-hi="सहायता">Help &amp; Support</a><a href="publishing-services.html#packages" data-en="Packages" data-hi="पैकेज">Packages</a><a href="#process" data-en="How it works" data-hi="प्रक्रिया">How it works</a><a href="publishing-services.html" data-en="Services" data-hi="सेवाएँ">Services</a><a href="#why-orvania" data-en="Why ORVANIA" data-hi="ORVANIA क्यों">Why ORVANIA</a><a href="#contact" data-en="Contact" data-hi="संपर्क">Contact</a></nav>
  <div class="nav-actions"><button class="language-button" id="langBtn" type="button" aria-label="Switch language">हिन्दी</button><a class="account-nav-link" href="author-account.html" data-en="Log in" data-hi="लॉग इन">Log in</a><a class="account-nav-create" href="author-account.html#signup" data-en="Sign up" data-hi="साइन अप">Sign up</a><button class="menu-button" id="menuBtn" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false">☰</button></div>
 </div></header>
 <main id="main">
