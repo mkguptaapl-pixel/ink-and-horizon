@@ -1,0 +1,156 @@
+-- Author identity and own-workspace RLS checks.
+-- Runs only in the ephemeral PostgreSQL service created by CI.
+
+do $$
+declare
+  v_rls boolean;
+begin
+  select c.relrowsecurity into v_rls
+  from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='public' and c.relname='author_accounts';
+  if coalesce(v_rls,false) is not true then raise exception 'author_accounts RLS is not enabled'; end if;
+
+  if has_table_privilege('anon','public.author_accounts','SELECT')
+     or has_table_privilege('anon','public.author_accounts','INSERT')
+     or has_table_privilege('authenticated','public.author_accounts','INSERT')
+     or has_table_privilege('authenticated','public.author_accounts','UPDATE')
+     or has_table_privilege('authenticated','public.author_accounts','DELETE') then
+    raise exception 'Unexpected direct access privilege on author_accounts';
+  end if;
+  if not has_table_privilege('authenticated','public.author_accounts','SELECT') then
+    raise exception 'Authenticated users need SELECT for their own mapping';
+  end if;
+  if has_function_privilege('anon','public.is_orvania_owner()','EXECUTE') then
+    raise exception 'Anonymous role must not execute is_orvania_owner';
+  end if;
+  if not has_function_privilege('authenticated','public.is_orvania_owner()','EXECUTE') then
+    raise exception 'Authenticated role is missing is_orvania_owner execution';
+  end if;
+
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='author_accounts'
+      and policyname='Authors can read their own account mapping'
+      and cmd='SELECT'
+      and coalesce(qual,'') like '%auth.uid%'
+      and coalesce(qual,'') like '%is_orvania_owner%'
+  ) then raise exception 'Own-account mapping SELECT policy missing'; end if;
+
+  if not exists (
+    select 1 from pg_catalog.pg_trigger t
+    join pg_catalog.pg_class c on c.oid=t.tgrelid
+    join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='auth' and c.relname='users'
+      and t.tgname='on_orvania_author_signup' and not t.tgisinternal
+  ) then raise exception 'Author signup trigger missing'; end if;
+
+  foreach v_rls in array array[true,true] loop
+    null;
+  end loop;
+
+  if not exists (select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='authors' and c.relrowsecurity)
+     or not exists (select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='books' and c.relrowsecurity) then
+    raise exception 'RLS must remain enabled on authors and books';
+  end if;
+
+  if not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can read their own books' and cmd='SELECT')
+     or not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can create their own books' and cmd='INSERT')
+     or not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can update their own books' and cmd='UPDATE')
+     or not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='books' and policyname='Authors can delete their own books' and cmd='DELETE') then
+    raise exception 'One or more author-owned book policies are missing';
+  end if;
+end;
+$$;
+
+-- A signup with account_type=author gets a private profile. A staff account
+-- without that marker does not get an author mapping or any staff privileges.
+insert into auth.users(id,raw_user_meta_data) values
+ ('11111111-1111-4111-8111-111111111111','{"full_name":"Author A","account_type":"author"}'),
+ ('22222222-2222-4222-8222-222222222222','{"full_name":"Author B","account_type":"author"}'),
+ ('33333333-3333-4333-8333-333333333333','{"full_name":"Suspended Author","account_type":"author"}'),
+ ('44444444-4444-4444-8444-444444444444','{"full_name":"Staff Editor","account_type":"staff"}');
+
+do $$
+declare
+  v_count integer;
+begin
+  select count(*) into v_count from public.author_accounts;
+  if v_count <> 3 then raise exception 'Expected exactly 3 author mappings, got %',v_count; end if;
+  if exists (select 1 from public.author_accounts where auth_user_id='44444444-4444-4444-8444-444444444444') then
+    raise exception 'Staff identity must not receive an author mapping';
+  end if;
+  if exists (select 1 from public.authors a join public.author_accounts aa on aa.author_id=a.id where aa.auth_user_id='11111111-1111-4111-8111-111111111111' and a.is_public) then
+    raise exception 'New author profile must be private by default';
+  end if;
+end;
+$$;
+
+insert into public.books(title,author_id,genre,status)
+select 'Author A private draft',author_id,'Fiction','draft'
+from public.author_accounts where auth_user_id='11111111-1111-4111-8111-111111111111';
+insert into public.books(title,author_id,genre,status)
+select 'Author B private draft',author_id,'Poetry','draft'
+from public.author_accounts where auth_user_id='22222222-2222-4222-8222-222222222222';
+insert into public.books(title,author_id,genre,status)
+select 'Suspended author private draft',author_id,'Fiction','draft'
+from public.author_accounts where auth_user_id='33333333-3333-4333-8333-333333333333';
+insert into public.books(title,author_id,genre,status) values ('Public catalogue title',null,'Fiction','published');
+
+update public.author_accounts set account_status='suspended'
+where auth_user_id='33333333-3333-4333-8333-333333333333';
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.author_accounts;
+ if v_count<>1 then raise exception 'Author A should see only one account mapping'; end if;
+ select count(*) into v_count from public.books where status='draft';
+ if v_count<>1 then raise exception 'Author A should see only their own draft'; end if;
+ select count(*) into v_count from public.authors;
+ if v_count<>1 then raise exception 'Author A should see only their private profile'; end if;
+end;
+$$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.books where status='draft';
+ if v_count<>1 then raise exception 'Author B should see only their own draft'; end if;
+end;
+$$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.books where status='draft';
+ if v_count<>0 then raise exception 'Suspended author must not see private drafts'; end if;
+ select count(*) into v_count from public.books where status='published';
+ if v_count<>1 then raise exception 'Suspended author should retain public catalogue visibility'; end if;
+end;
+$$;
+commit;
+
+begin;
+set local role anon;
+do $$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.books;
+ if v_count<>1 then raise exception 'Anonymous visitor must see published catalogue only'; end if;
+end;
+$$;
+commit;
+
+select 'PASS' as result,
+ 'Signup creates private author profiles; staff are not auto-provisioned as authors; each author sees only their own private records; suspended accounts lose private workspace access.' as verification;
