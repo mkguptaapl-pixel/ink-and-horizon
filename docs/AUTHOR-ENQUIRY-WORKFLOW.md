@@ -40,7 +40,7 @@
    - `ORVANIA_RATE_LIMIT_SALT` — random private value of at least 32 characters. Never put it in Git.
    - Supabase supplies `SUPABASE_URL` and `SUPABASE_SECRET_KEYS` to hosted Edge Functions. For older projects the legacy `SUPABASE_SERVICE_ROLE_KEY` environment variable may be used.
 5. Deploy only `submit-author-enquiry` to the disposable project and run the endpoint/UI acceptance tests.
-6. Confirm signed-out users cannot SELECT or UPDATE `author_enquiries`; authorised admin/editor can SELECT and change status; other roles are denied.
+6. Run `supabase/tests/author-enquiries-security.sql` in the disposable project's SQL Editor. Confirm signed-out users cannot SELECT or UPDATE `author_enquiries`; authorised admin/editor can SELECT and change status; other roles are denied.
 7. Verify rate limiting, origin rejection, honeypot handling, invalid email, missing consent and success behaviour.
 8. Only after written approval, plan a separate production migration and deployment. Do not change the project link to production as part of test setup.
 
@@ -61,6 +61,7 @@ These commands are reference instructions, not an action performed by this pull 
 ## Acceptance checklist
 
 - [ ] Migration has been reviewed and applied only to the disposable project.
+- [ ] `supabase/tests/author-enquiries-security.sql` completes without an exception in the disposable project.
 - [ ] Edge Function deployed only to the disposable project.
 - [ ] New enquiry is saved with status `new`.
 - [ ] Invalid email, invalid type and missing consent are rejected.
