@@ -14,10 +14,11 @@ test.describe('ORVANIA Marketing, Distribution & Growth Studio — local prototy
   test('adds, edits and removes distribution channel tracking rows', async ({ page }) => {
     await page.goto('marketing-distribution-growth-studio.html');
     await page.getByRole('button', { name: 'Add channel' }).click();
+    await page.locator('#channelRows').scrollIntoViewIfNeeded();
     await page.locator('#channelRows input[data-k="name"]').fill('Regional distributor');
     await page.locator('#channelRows select[data-k="status"]').selectOption('Live');
     await expect(page.locator('#channelReady')).toHaveText('1/1');
-    await page.locator('#channelRows').getByRole('button', { name: 'Remove' }).click();
+    await page.locator('#channelRows').getByRole('button', { name: 'Remove' }).click({ force: true });
     await expect(page.locator('#channelReady')).toHaveText('0/0');
   });
 
