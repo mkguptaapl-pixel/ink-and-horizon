@@ -318,6 +318,12 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await page.locator('#newPassword').fill('short');
     await page.locator('#newPasswordConfirm').fill('different');
     await page.locator('#recoveryForm').evaluate(form => form.requestSubmit());
+    expect(await page.locator('#newPassword').evaluate(input => input.validity.tooShort)).toBe(true);
+    expect(await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__)).toHaveLength(0);
+
+    await page.locator('#newPassword').fill('A-valid-but-different-passphrase');
+    await page.locator('#newPasswordConfirm').fill('Another-valid-password-phrase');
+    await page.locator('#recoveryForm').evaluate(form => form.requestSubmit());
     await expect(page.locator('#recoveryStatus')).toContainText('Use at least 12 characters');
     expect(await page.evaluate(() => window.__ORVANIA_AUTH_CALLS__)).toHaveLength(0);
 
