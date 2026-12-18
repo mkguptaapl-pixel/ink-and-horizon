@@ -96,6 +96,59 @@ end;
 $$;
 commit;
 
+-- Infected submissions remain blocked for both author queue requests and staff review.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+insert into storage.objects(bucket_id,name,owner_id,metadata)
+values ('author-manuscripts',
+ '11111111-1111-4111-8111-111111111111/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee-infected-test.txt',
+ '11111111-1111-4111-8111-111111111111',
+ '{"mimetype":"text/plain","size":64}'::jsonb);
+insert into public.author_manuscript_submissions(
+ author_account_id,auth_user_id,object_path,original_filename,file_size_bytes,declared_mime_type
+)
+select id,auth_user_id,
+ '11111111-1111-4111-8111-111111111111/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee-infected-test.txt',
+ 'infected-test.txt',64,'text/plain'
+from public.author_accounts
+where auth_user_id='11111111-1111-4111-8111-111111111111';
+commit;
+
+begin;
+set local role service_role;
+update public.author_manuscript_submissions
+set scan_status='infected',scanned_at=now(),scanner_name='ci-test-scanner'
+where original_filename='infected-test.txt';
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $
+declare v_id uuid;
+begin
+ select id into v_id from public.author_manuscript_submissions where original_filename='infected-test.txt';
+ if public.request_orvania_manuscript_review(v_id) then
+   raise exception 'Infected manuscript must never enter the author review queue';
+ end if;
+end;
+$;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='44444444-4444-4444-8444-444444444444';
+do $
+declare v_id uuid;
+begin
+ select id into v_id from public.author_manuscript_submissions where original_filename='infected-test.txt';
+ if public.set_orvania_manuscript_review_status(v_id,'in_review') then
+   raise exception 'Staff must not review an infected manuscript';
+ end if;
+end;
+$;
+commit;
 -- Other authors cannot see or register metadata against another author's object.
 begin;
 set local role authenticated;
