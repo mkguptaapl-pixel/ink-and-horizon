@@ -97,7 +97,7 @@
    document.querySelectorAll('.filter').forEach(function(b){b.classList.remove('active');});
    btn.classList.add('active');var wanted=btn.getAttribute('data-filter');
    document.querySelectorAll('.filter').forEach(function(b){b.setAttribute('aria-pressed',String(b===btn));});
-   document.querySelectorAll('.book-card').forEach(function(card){card.hidden=!(wanted==='all'||(card.getAttribute('data-category')||'').split(/\\s+/).indexOf(wanted)!==-1);});
+   document.querySelectorAll('.book-card').forEach(function(card){card.hidden=!(wanted==='all'||(card.getAttribute('data-category')||'').split(' ').indexOf(wanted)!==-1);});
   });
  });
  document.getElementById('submissionForm').addEventListener('submit',function(e){
@@ -142,7 +142,7 @@
      bookGrid.appendChild(card);
     });
     var activeFilter=document.querySelector('.filter.active');
-    if(activeFilter){var wanted=activeFilter.getAttribute('data-filter');bookGrid.querySelectorAll('.book-card').forEach(function(card){card.hidden=!(wanted==='all'||(card.getAttribute('data-category')||'').split(/\\s+/).indexOf(wanted)!==-1);});}
+    if(activeFilter){var wanted=activeFilter.getAttribute('data-filter');bookGrid.querySelectorAll('.book-card').forEach(function(card){card.hidden=!(wanted==='all'||(card.getAttribute('data-category')||'').split(' ').indexOf(wanted)!==-1);});}
    }
    var authorResult=await client.from('authors').select('id,name,bio').eq('is_public',true).order('name');
    if(!authorResult.error&&authorGrid){
