@@ -44,10 +44,6 @@ begin
       and t.tgname='on_orvania_author_signup' and not t.tgisinternal
   ) then raise exception 'Author signup trigger missing'; end if;
 
-  foreach v_rls in array array[true,true] loop
-    null;
-  end loop;
-
   if not exists (select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='authors' and c.relrowsecurity)
      or not exists (select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='books' and c.relrowsecurity) then
     raise exception 'RLS must remain enabled on authors and books';
