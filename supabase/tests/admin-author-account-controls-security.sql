@@ -26,7 +26,8 @@ set local request.jwt.claim.sub='55555555-5555-4555-8555-555555555555';
 update public.author_accounts
 set account_status='suspended'
 where auth_user_id='22222222-2222-4222-8222-222222222222';
-do $$
+reset role;
+do $
 declare v_count integer;
 begin
  select count(*) into v_count from public.author_accounts
@@ -63,7 +64,8 @@ set local role authenticated;
 set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
 update public.author_accounts set account_status='suspended'
 where auth_user_id='11111111-1111-4111-8111-111111111111';
-do $$
+reset role;
+do $
 declare v_count integer;
 begin
  select count(*) into v_count from public.author_accounts
