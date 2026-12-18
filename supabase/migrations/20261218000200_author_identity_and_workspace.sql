@@ -115,48 +115,7 @@ using (
   )
 );
 
-drop policy if exists "Authors can create their own books" on public.books;
-create policy "Authors can create their own books"
-on public.books for insert to authenticated
-with check (
-  exists (
-    select 1 from public.author_accounts aa
-    where aa.auth_user_id = (select auth.uid())
-      and aa.author_id = books.author_id
-      and aa.account_status = 'active'
-  )
-);
-
-drop policy if exists "Authors can update their own books" on public.books;
-create policy "Authors can update their own books"
-on public.books for update to authenticated
-using (
-  exists (
-    select 1 from public.author_accounts aa
-    where aa.auth_user_id = (select auth.uid())
-      and aa.author_id = books.author_id
-      and aa.account_status = 'active'
-  )
-)
-with check (
-  exists (
-    select 1 from public.author_accounts aa
-    where aa.auth_user_id = (select auth.uid())
-      and aa.author_id = books.author_id
-      and aa.account_status = 'active'
-  )
-);
-
-drop policy if exists "Authors can delete their own books" on public.books;
-create policy "Authors can delete their own books"
-on public.books for delete to authenticated
-using (
-  exists (
-    select 1 from public.author_accounts aa
-    where aa.auth_user_id = (select auth.uid())
-      and aa.author_id = books.author_id
-      and aa.account_status = 'active'
-  )
-);
+-- Author workspace is read-only in this release. Authors cannot create, publish,
+-- edit or delete catalogue books until a reviewed submission workflow exists.
 
 commit;
