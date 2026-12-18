@@ -19,8 +19,12 @@ begin
      or has_table_privilege('authenticated','public.author_manuscript_submissions','DELETE') then
     raise exception 'Authors and staff must have metadata read/insert only; state changes use audited RPCs';
   end if;
-  if not has_table_privilege('service_role','public.author_manuscript_submissions','UPDATE') then
-    raise exception 'Trusted scanner service role needs controlled scan-result write access';
+  if not has_column_privilege('service_role','public.author_manuscript_submissions','scan_status','UPDATE')
+     or not has_column_privilege('service_role','public.author_manuscript_submissions','scanned_at','UPDATE')
+     or not has_column_privilege('service_role','public.author_manuscript_submissions','scanner_name','UPDATE')
+     or has_column_privilege('service_role','public.author_manuscript_submissions','review_status','UPDATE')
+     or has_column_privilege('service_role','public.author_manuscript_submissions','object_path','UPDATE') then
+    raise exception 'Trusted scanner role must update scan fields only, never editorial state or object paths';
   end if;
   if not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='author_manuscript_submissions' and policyname='Authors create own manuscript submission metadata' and cmd='INSERT')
      or not exists (select 1 from pg_catalog.pg_policies where schemaname='public' and tablename='author_manuscript_submissions' and policyname='Authors and staff read manuscript workflow metadata' and cmd='SELECT') then
