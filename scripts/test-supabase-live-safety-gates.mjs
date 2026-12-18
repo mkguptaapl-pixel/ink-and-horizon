@@ -27,7 +27,7 @@ const production = run({
   SUPABASE_URL: 'https://oorbdbpjfzypqhvjimfy.supabase.co',
 });
 assert.notEqual(production.status, 0, 'Production project URL was not rejected');
-assert.match(production.stderr, /Refusing non-disposable or unrecognized Supabase project URL/);
+assert.match(production.stderr, /Refusing: live integration tests are allowed only on ORVANIA-IP-TEST/);
 
 // Service-role JWTs must be rejected before any network activity.
 const serviceRolePayload = Buffer.from(JSON.stringify({ role: 'service_role' })).toString('base64url');
