@@ -20,7 +20,7 @@ for (const [profile, required] of Object.entries(registry.agents || {})) {
   if (!fs.existsSync(file)) errors.push(`Missing agent profile: ${file}`);
   else {
     const profileSource = fs.readFileSync(file, 'utf8');
-    const profileMeta = profileSource.match(/^---\\s*\\n[\\s\\S]*?^name:\\s*([^\\n]+)[\\s\\S]*?^description:\\s*([^\\n]+)[\\s\\S]*?^---/m);
+    const profileMeta = profileSource.match(/^---\s*\n[\s\S]*?^name:\s*([^\n]+)[\s\S]*?^description:\s*([^\n]+)[\s\S]*?^---/m);
     if (!profileMeta) errors.push(`Agent profile is missing YAML name/description frontmatter: ${profile}`);
   }
   for (const skill of required) if (!skillIds.has(skill)) errors.push(`Unknown skill '${skill}' mapped to ${profile}`);
