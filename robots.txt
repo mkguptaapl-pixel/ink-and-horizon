@@ -1,8 +1,9 @@
+# robots.txt is a crawl hint, not an access-control mechanism.
+# Private pages also enforce noindex and require authentication where applicable.
 User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /author-account.html
 Disallow: /author-dashboard.html
-Disallow: /privacy.html
 
 Sitemap: https://orvaniaglobal.com/sitemap.xml
