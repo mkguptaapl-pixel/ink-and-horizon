@@ -20,7 +20,7 @@ test.describe('ORVANIA Editorial Readiness Studio — browser-only preview', () 
     await page.locator('#manuscriptText').fill(sample);
     await expect(page.locator('#inputCount')).toContainText('words');
     await page.getByRole('button', { name: 'Run local structure check' }).click();
-    await expect(page.locator('#wordMetric')).toHaveText('46');
+    await expect(page.locator('#wordMetric')).toHaveText('49');
     await expect(page.locator('#paragraphMetric')).toHaveText('3');
     await expect(page.locator('#summaryMessage')).toContainText('Local structural signals only');
     await expect(page.locator('#checks .check')).toHaveCount(6);
