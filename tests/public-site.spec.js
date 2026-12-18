@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const MOCK_PUBLIC_SUPABASE = "(function () {\n  const books = [\n    { id: 'existing-book', title: 'The Salt Pan Letters', genre: 'Fiction', authors: { name: 'Mayank K. Gupta' } },\n    { id: 'new-book', title: 'Mock Published Title', genre: 'Poetry', authors: { name: 'Mock Author' } }\n  ];\n  const authors = [\n    { id: 'author-mayank', name: 'Mayank K. Gupta', bio: 'Existing profile' },\n    { id: 'author-new', name: 'Mock Public Author', bio: 'A test profile only.' }\n  ];\n  window.supabase = {\n    createClient() {\n      return {\n        from(table) {\n          return {\n            select() { return this; },\n            eq() { return this; },\n            order() { return this; },\n            then(resolve, reject) {\n              const data = table === 'books' ? books : table === 'authors' ? authors : [];\n              return Promise.resolve({ data, error: null }).then(resolve, reject);\n            }\n          };\n        }\n      };\n    }\n  };\n})();";
+const MOCK_PUBLIC_SUPABASE = "(function () {\n  const books = [\n    { id: 'existing-book', title: 'The Salt Pan Letters', genre: 'Fiction', authors: { name: 'Mayank K. Gupta' } },\n    { id: 'new-book', title: 'Mock Published Title', genre: 'Poetry', authors: { name: 'Mock Author' } }\n  ];\n  const authors = [\n    { id: 'author-mayank', name: 'Mayank K. Gupta', bio: 'Existing profile' },\n    { id: 'author-new', name: 'Mock Public Author', bio: 'A test profile only.' }\n  ];\n  window.__ORVANIA_ENQUIRY_CALLS__ = [];\n  window.supabase = {\n    createClient() {\n      return {\n        from(table) {\n          return {\n            select() { return this; },\n            eq() { return this; },\n            order() { return this; },\n            then(resolve, reject) {\n              const data = table === 'books' ? books : table === 'authors' ? authors : [];\n              return Promise.resolve({ data, error: null }).then(resolve, reject);\n            }\n          };\n        },\n        functions: {\n          async invoke(name, options) {\n            window.__ORVANIA_ENQUIRY_CALLS__.push({ name, body: options.body });\n            return { data: { ok: true, enquiryId: 'mock-enquiry-id' }, error: null };\n          }\n        }\n      };\n    }\n  };\n})();";
 const MOCK_SIGNED_OUT_SUPABASE = "window.supabase = { createClient() { return { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange() {} } }; } };";
 
 async function openPublicHomepage(page) {
@@ -66,7 +66,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     );
     expect(links.length).toBeGreaterThan(0);
     for (const href of [...new Set(links)]) {
-      const relativeHref = href.replace(/^\/+/, '');
+      const relativeHref = href.replace(/^\\/+/, '');
       const response = await page.request.get(new URL(relativeHref, baseURL).toString());
       expect(response.ok(), 'Broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
     }
@@ -82,6 +82,40 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#faq')).toContainText('cannot be guaranteed');
   });
 
+  test('author enquiry submits through the function and records consent', async ({ page }) => {
+    await openPublicHomepage(page);
+    await page.locator('#authorName').fill('Test Author');
+    await page.locator('#authorEmail').fill('author@example.com');
+    await page.locator('#bookTitle').fill('A Test Book');
+    await page.locator('#enquiryType').selectOption('self_publishing');
+    await page.locator('#bookNote').fill('A short project summary.');
+    await page.locator('[name="privacyConsent"]').check();
+    await page.locator('#submissionForm button[type="submit"]').click();
+    await expect(page.locator('#enquiryStatus')).toContainText('enquiry has been received');
+    const calls = await page.evaluate(() => window.__ORVANIA_ENQUIRY_CALLS__);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].name).toBe('submit-author-enquiry');
+    expect(calls[0].body).toMatchObject({
+      name: 'Test Author',
+      email: 'author@example.com',
+      bookTitle: 'A Test Book',
+      type: 'self_publishing',
+      privacyConsent: true,
+      privacyNoticeVersion: '2026-12-18-v1'
+    });
+  });
+
+  test('author enquiry cannot submit without privacy consent', async ({ page }) => {
+    await openPublicHomepage(page);
+    await page.locator('#authorName').fill('Test Author');
+    await page.locator('#authorEmail').fill('author@example.com');
+    await page.locator('#bookTitle').fill('A Test Book');
+    await page.locator('#submissionForm button[type="submit"]').click();
+    await expect(page.locator('[name="privacyConsent"]')).not.toBeChecked();
+    const calls = await page.evaluate(() => window.__ORVANIA_ENQUIRY_CALLS__);
+    expect(calls).toHaveLength(0);
+  });
+
   test('signed-out visitor sees admin login, not dashboard', async ({ page }) => {
     await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
       route.fulfill({ status: 200, contentType: 'application/javascript', body: MOCK_SIGNED_OUT_SUPABASE })
@@ -91,14 +125,5 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     expect(response.status(), 'Admin page HTTP status: ' + response.status()).toBeLessThan(400);
     await expect(page.locator('#loginPanel')).toBeVisible();
     await expect(page.locator('#appPanel')).toBeHidden();
-  });
-
-  test('enquiry form explains that it opens an email draft', async ({ page }) => {
-    await openPublicHomepage(page);
-    await expect(page.locator('#submissionForm')).toBeAttached();
-    for (const id of ['#authorName', '#authorEmail', '#bookTitle']) {
-      await expect(page.locator(id)).toHaveAttribute('required', '');
-    }
-    await expect(page.locator('.form-note')).toContainText('does not upload or store');
   });
 });
