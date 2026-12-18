@@ -37,6 +37,17 @@ do $$ declare v_count integer; begin
 end; $$;
 commit;
 
+
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$ declare v_count integer; begin
+ select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
+ if v_count<>0 then raise exception 'Author B can see Author A manuscript'; end if;
+end; $$;
+commit;
+
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
@@ -52,15 +63,6 @@ delete from storage.objects where bucket_id='author-manuscripts'
 do $$ declare v_count integer; begin
  select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
  if v_count<>0 then raise exception 'Author A must be able to delete their own object'; end if;
-end; $$;
-commit;
-
-begin;
-set local role authenticated;
-set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
-do $$ declare v_count integer; begin
- select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
- if v_count<>0 then raise exception 'Author B can see Author A manuscript'; end if;
 end; $$;
 commit;
 
