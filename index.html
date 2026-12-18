@@ -19,6 +19,14 @@
  .actions .button{position:relative;z-index:6}
 }
 </style>
+<style>
+/* Keep non-interactive editorial sections from intercepting catalogue/enquiry controls. */
+#why-orvania{position:relative;z-index:0;pointer-events:none}
+#authors{pointer-events:none}
+#books,#publishing,#contact{position:relative;z-index:999;isolation:isolate}
+#books .book-tools,#books .filter-button,#publishing form,#contact form{position:relative;z-index:1000;pointer-events:auto}
+.site-header{position:sticky;z-index:2000}
+</style>
 </head>
 <body>
 <div class="top"><strong>ORVANIA PUBLISHING · SALES & ROYALTY ANALYTICS</strong><a href="author-dashboard.html">Back to author dashboard</a></div>
