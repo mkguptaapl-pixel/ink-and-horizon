@@ -29,7 +29,9 @@ begin
   if not has_function_privilege('authenticated','public.request_orvania_manuscript_review(uuid)','EXECUTE')
      or not has_function_privilege('authenticated','public.set_orvania_manuscript_review_status(uuid,text)','EXECUTE')
      or has_function_privilege('anon','public.request_orvania_manuscript_review(uuid)','EXECUTE')
-     or has_function_privilege('anon','public.set_orvania_manuscript_review_status(uuid,text)','EXECUTE') then
+     or has_function_privilege('anon','public.set_orvania_manuscript_review_status(uuid,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.mark_orvania_manuscript_deleted(uuid)','EXECUTE')
+     or has_function_privilege('anon','public.mark_orvania_manuscript_deleted(uuid)','EXECUTE') then
     raise exception 'Review RPC grants are not restricted to authenticated users';
   end if;
 end;
@@ -63,6 +65,28 @@ begin
  if public.request_orvania_manuscript_review(
    (select id from public.author_manuscript_submissions where original_filename='review-test.pdf')
  ) then raise exception 'Author must not queue a manuscript before a clean scan'; end if;
+ insert into storage.objects(bucket_id,name,owner_id,metadata)
+ values ('author-manuscripts',
+  '11111111-1111-4111-8111-111111111111/dddddddd-dddd-4ddd-8ddd-dddddddddddd-delete-test.pdf',
+  '11111111-1111-4111-8111-111111111111',
+  '{"mimetype":"application/pdf","size":512}'::jsonb);
+ insert into public.author_manuscript_submissions(
+  author_account_id,auth_user_id,object_path,original_filename,file_size_bytes,declared_mime_type
+ )
+ select id,auth_user_id,
+  '11111111-1111-4111-8111-111111111111/dddddddd-dddd-4ddd-8ddd-dddddddddddd-delete-test.pdf',
+  'delete-test.pdf',512,'application/pdf'
+ from public.author_accounts
+ where auth_user_id='11111111-1111-4111-8111-111111111111';
+ delete from storage.objects
+ where bucket_id='author-manuscripts'
+   and name='11111111-1111-4111-8111-111111111111/dddddddd-dddd-4ddd-8ddd-dddddddddddd-delete-test.pdf';
+ if not public.mark_orvania_manuscript_deleted(
+  (select id from public.author_manuscript_submissions where original_filename='delete-test.pdf')
+ ) then raise exception 'Author should be able to audit deletion of an unscanned submission'; end if;
+ if not exists (select 1 from public.author_manuscript_submissions where original_filename='delete-test.pdf' and object_deleted_at is not null) then
+   raise exception 'Deleted submission audit timestamp missing';
+ end if;
 end;
 $$;
 commit;
