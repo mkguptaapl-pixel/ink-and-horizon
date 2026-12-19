@@ -141,3 +141,36 @@ No hosted worker, staging infrastructure, Supabase migration/function, productio
 - The existing Agent Office Edge Function contract has been inspected: it authenticates the signed-in Supabase user and exposes the canonical task, execution, runtime-event, runtime-health and audit datasets. It does not yet expose browser-session create/control actions or a browser-session persistence contract.
 - Therefore the browser worker is not yet wired into the Agent Office API or UI. The next safe integration step is a reviewed database migration and Owner-authorized control API, with tests proving task/session ownership and evidence access before any UI controls are added.
 - The expanded suite currently contains 17 expected unit/integration tests. The latest commit has not yet reported a GitHub Actions run/status; do not treat these new tests as CI-passed until a run completes.
+
+
+## Browser Session control-plane contract
+
+The control plane will extend the existing Agent Office and reuse its Owner grant, Agent directory, task assignment, runtime credentials, audit stream and signed runtime request protocol. It must not create a second Agent registry or dashboard.
+
+### Proposed persistence boundary (not yet a migration)
+
+- `agent_office_browser_sessions`: session UUID, task/Agent/department composite identity, lifecycle state, explicit allowed-host array, TTL/expiry, requesting Owner, worker claim/lease metadata, created/started/ended timestamps and bounded failure code.
+- `agent_office_browser_session_events`: append-only event UUID, session/Agent/task identity, allowlisted event type, bounded redacted summary, received timestamp and optional private evidence object key.
+- Composite foreign keys must prove that the selected task and Agent belong to the same department. A partial unique index should prevent more than one non-terminal browser session per task.
+- Both tables require RLS and no direct `anon` or `authenticated` table grants. Browser clients must never receive worker credentials or write runtime events directly.
+- Owner-facing create/control actions must call `agent_office_is_owner()` through the authenticated Agent Office Edge Function and create audit events in the same transaction.
+- Worker claim/heartbeat/event ingestion must use a separate machine-to-machine Edge Function, signed request verification and a one-time nonce. The worker may claim only a session whose Agent identity matches its runtime credential and whose task remains assigned and eligible.
+- A worker lease must expire automatically; duplicate event IDs must be idempotent. Session event history is append-only. Stop/revoke must take effect before asynchronous browser cleanup.
+- Screenshots, if enabled, must be stored in a private bucket with short-lived Owner-authorized retrieval. Do not store screenshot bytes or page HTML in public tables. Redact query strings, fragments, form values and credential-like data from event summaries.
+
+### Lifecycle contract
+
+The shared pure-JavaScript contract in `scripts/hosted-browser-lifecycle.mjs` defines:
+`requested -> awaiting_approval -> queued -> starting -> active <-> paused -> stopping -> completed`,
+with explicit failure, expiry and cancellation paths. Terminal states cannot be reopened. A session request requires valid task and Agent UUIDs, an explicit 1–20 host allowlist, a 30–900 second TTL, and explicit Owner approval.
+
+### Safe implementation order
+
+1. Create a migration through the repository's Supabase CLI workflow; review composite constraints, RLS, grants, RPC privileges and audit triggers.
+2. Add the Owner-only actions to the existing `agent-office` function and include browser sessions in its existing authenticated snapshot.
+3. Add a separate machine-to-machine browser worker endpoint reusing the signed nonce/HMAC pattern, but with session-specific authorization and idempotency.
+4. Add worker polling/claim/lease, screenshot evidence storage and stop/revoke propagation.
+5. Add a Browser Monitor section inside the existing Virtual Agent Office and end-to-end tests with synthetic task/Agent identities.
+6. Run Supabase security advisors and independent review in an isolated staging project before any hosted worker activation.
+
+**Not implemented yet:** no browser-session tables, RPCs, Edge Function actions, Storage bucket, worker polling, screenshot persistence or Browser Monitor UI have been created. The local worker remains disconnected from Supabase.
