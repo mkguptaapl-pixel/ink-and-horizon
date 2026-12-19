@@ -363,6 +363,12 @@ set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 update public.agent_office_agents set status='active'
 where id=(select agent_id from issued_before_l5_attempt);
 commit;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update public.agent_office_agents set status='idle'
+where id=(select agent_id from issued_before_l5_attempt);
+commit;
 
 -- L5 may edit profile fields but cannot forge operational Agent status.
 begin;
@@ -372,13 +378,13 @@ do $l5_operational_status_guard$
 declare v_agent uuid; v_status text;
 begin
   select agent_id into v_agent from issued_before_l5_attempt;
-  foreach v_status in array array['busy','idle','active','pending_approval'] loop
+  foreach v_status in array array['busy','active','pending_approval'] loop
     begin
       update public.agent_office_agents set status=v_status where id=v_agent;
       raise exception 'L5 unexpectedly changed Agent operational status to %',v_status;
     exception when insufficient_privilege then null;
     end;
-    if not exists(select 1 from public.agent_office_agents where id=v_agent and status='active') then
+    if not exists(select 1 from public.agent_office_agents where id=v_agent and status='idle') then
       raise exception 'Denied L5 operational-state mutation changed Agent status';
     end if;
   end loop;
