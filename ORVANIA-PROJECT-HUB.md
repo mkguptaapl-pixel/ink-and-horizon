@@ -138,3 +138,18 @@ A production release record must include:
 - Deployment operator, production target, smoke-test results and monitoring window.
 
 **Current release decision: NOT READY.** This is a coordination snapshot, not a request to merge or deploy.
+
+
+## 9. CI and public-static lane refresh — 19 December 2026, 13:31 UTC
+
+This addendum supersedes earlier in-progress labels above where the same PR/SHA is listed.
+
+| PR | Exact SHA / run | Latest verified result | Interpretation |
+|---|---|---|---|
+| #121 Central Project Hub | `491993d775ae3d854f577fc92d80cb98e9b49956` / run `50493155149` | Completed success; website test and report upload passed | Documentation-only Draft PR; no merge or release authorization |
+| #59 Homepage refresh | `96a6a833c834b25233b4a164310ff0f316cf896e` / run `50492661742` | Failed: 30 passed, 6 failed; Playwright job ran about 6.6 minutes | Six failures were 30-second timeouts affecting mobile navigation, search/filter, enquiry submission and consent, and homepage expectations. This does not prove all are product defects; inspect traces/report before changing code. Keep HOLD. |
+| #122 Public static foundation | `5c036e59187d432ba16fb2d5ec85a4081480457e` / run `50493352800` | In progress at refresh time | Test-first change adds branded 404/search-discovery regression coverage and static 404/robots/sitemap files on a branch directly from main. Await exact-head completion. |
+
+PR #122 is deliberately limited to four files: `404.html`, `robots.txt`, `sitemap.xml`, and `tests/public-site.spec.js`. It does not import PR #55's Supabase function/migration/admin inbox or PR #59's homepage/account preview. The first test-only commit `2220cfd436c7403ef5713dc89011afb6bdb43b75` was superseded by the implementation commit and its workflow was cancelled by GitHub concurrency; it is not a test result for the final implementation.
+
+**Updated release decision: NOT READY.** PR #59 has failed exact-head CI, PR #122's exact-head CI is pending, and no isolated hosted staging evidence or owner release approval is recorded.
