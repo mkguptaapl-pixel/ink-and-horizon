@@ -132,6 +132,14 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 - Added negative tests in `tests/test_manuscript_parser.py` and `tests/manuscript-worker.test.mjs` to assert rejection of legacy `.doc`, macro-enabled `.docm`, and `.dotm`; clarified `docs/ORVANIA-MANUSCRIPT-FORMAT-SUPPORT-DECISION.md`. No accepted formats or runtime behavior were broadened.
 - TXT, DOCX and ODT remain the only prototype formats; PDF, RTF and legacy/macro-enabled Office formats remain unsupported. No real uploads or manuscript data were used. Draft only.
 
+
+### Author identity / manuscript security branch reconciliation — PRs #31 and #51
+- Current PR #31 head: `a5c890f6aea6c8ceafd19befd229d9ef762beac8`; exact-head CI #50273243819 passed. PR #31's branch is 41 commits ahead of its base `phase-2/author-project-rLS-test-permission-fix` with no behind commits.
+- Current PR #51 head: `7742488d7c6eb81b88ae4d3178c9f9eca176a862`; exact-head CI #49804352605 passed. PR #51's branch is 26 commits ahead of its base `phase-2/fix-supabase-migration-order` with no behind commits.
+- Direct branch comparison remains **diverged: #31 is 129 commits ahead and 23 behind #51** (merge base `086fbdddca1eca7efe38bf182d77f1cd42d7a00c)). The branches also touch shared migration, workflow, harness, author portal and test files. Do not wholesale merge/rebase/copy either branch; owner-controlled canonical migration reconciliation is still required.
+- PR #97 is based on PR #31's current head and is 4 commits ahead / 0 behind. Its protected workflow changes passed exact-head CI #50459226702. It corrects workflow credential scoping but does not prove GitHub Environment protection settings have actually been configured.
+- No live Supabase workflow has been dispatched. No credentials, GitHub Environment settings, production schema/data or production Supabase configuration were changed.
+
 ## 6. Immediate priorities
 
 1. Reconcile the author identity and manuscript security migration sequence across PRs #11, #31, #51 and #92. Preserve one canonical migration path; do not wholesale merge the diverged #31/#51 branches.
