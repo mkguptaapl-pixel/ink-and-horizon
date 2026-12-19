@@ -80,3 +80,16 @@
 The known principal order remains Agent → grants → credentials → task → executions → approval. The final implementation must inspect and test foreign-key key-share locks, triggers, RLS helper reads, audit triggers, cascades, and every mutation path. Directionally consistent explicit `FOR UPDATE` clauses are not proof of deadlock freedom.
 
 PR #142 stays Draft until all stages intended for this PR have exact-head CI green and an independent security review clears the canonicalization trust boundary, direct-RPC bypass prevention, UI digest display and full lock graph. No hosted Supabase changes, production settings, credentials, workers, provider dispatch, one-time permits, merge or deployment are included.
+
+## 5. Interim fail-closed implementation (20 Dec 2026)
+
+The caller-JWT Edge Function cannot establish that a browser did not bypass raw-byte validation and digest computation by calling PostgREST directly. Therefore this branch must not implement a digest-accepting approval RPC under the current trust model.
+
+The interim security remediation is:
+- `request_approval` returns HTTP 503 with the stable code `approval_requests_disabled` and creates no row.
+- The legacy L3 direct INSERT RLS policy is dropped and authenticated/anon/public INSERT privilege is revoked from `agent_office_approval_requests`.
+- Existing approval rows remain readable and Owner-decidable for the current workflow; they are not upgraded into action envelopes and do not authorize connector execution.
+- Disposable PostgreSQL regression tests assert the direct INSERT privilege/policy is absent, an authenticated INSERT is denied, and synthetic Owner-decision fixtures are created only under `service_role` inside the ephemeral CI database.
+- No browser-visible service-role key, service-role Edge Function path, catalog seed, JCS parser, envelope schema, provider binding, execution permit or external dispatch is added.
+
+This closes the currently proven direct-insert bypass without pretending the canonicalization trust boundary exists. Re-enabling request creation requires a separately reviewed trusted server boundary, pinned JCS implementation, strict raw-byte parser, catalog and exact grant validation, Owner UI, runtime matching and concurrency/lock-order tests. Until then, request creation remains disabled by design.
