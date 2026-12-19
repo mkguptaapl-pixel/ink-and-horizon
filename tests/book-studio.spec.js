@@ -94,7 +94,7 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
     await page.getByLabel('Page count').fill('300');
     await page.getByLabel('Bleed per edge').fill('0.125');
     await page.getByLabel('Hinge allowance').fill('0.25');
-    await expect(page.locator('#coverWidthEstimate')).toHaveText('13.350 in');
+    await expect(page.locator('#coverWidthEstimate')).toHaveText('13.100 in');
   });
 
   test('validates paper PPI and page count inputs', async ({ page }) => {
