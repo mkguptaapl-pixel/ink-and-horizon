@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,4 +38,20 @@ test('deploy job uses only the tested artifact and a protected environment', () 
   assert.match(deploy, /wranglerVersion: "4\.175\.0"/);
   assert.match(deploy, /pages deploy dist-preview --project-name=orvania-preview --branch=preview/);
   assert.doesNotMatch(deploy, /--branch=main/);
+});
+
+test('Cloudflare project preflight shell block passes bash syntax validation', () => {
+  const step = workflow.indexOf('      - name: Verify or create the isolated Direct Upload project');
+  assert.notEqual(step, -1);
+  const runMarker = '        run: |\\n';
+  const start = workflow.indexOf(runMarker, step);
+  assert.notEqual(start, -1);
+  const bodyStart = start + runMarker.length;
+  const end = workflow.indexOf('\\n      - name:', bodyStart);
+  assert.notEqual(end, -1);
+  const script = workflow.slice(bodyStart, end)
+    .split('\\n')
+    .map(line => line.startsWith('          ') ? line.slice(10) : line)
+    .join('\\n');
+  execFileSync('bash', ['-n'], { input: script, encoding: 'utf8' });
 });
