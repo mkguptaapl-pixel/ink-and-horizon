@@ -32,7 +32,7 @@ test('build job checks fixed preview source and has no Cloudflare secrets', () =
 
 test('prepare mode creates or verifies the Direct Upload project but never deploys content', () => {
   const prepare = workflow.slice(workflow.indexOf('\n  prepare:'), workflow.indexOf('\n  build:'));
-  assert.match(prepare, /actions\\/setup-node@/);
+  assert.match(prepare, /actions\/setup-node@/);
   assert.match(prepare, /node-version: 24/);
   assert.match(prepare, /pages project create/);
   assert.match(prepare, /production-branch "\$PRODUCTION_BRANCH"/);
@@ -43,7 +43,7 @@ test('prepare mode creates or verifies the Direct Upload project but never deplo
 test('deploy mode uses only the tested artifact and a protected environment', () => {
   const deploy = workflow.slice(workflow.indexOf('\n  deploy:'));
   assert.match(deploy, /name: orvania-preview/);
-  assert.match(deploy, /actions\\/setup-node@/);
+  assert.match(deploy, /actions\/setup-node@/);
   assert.match(deploy, /node-version: 24/);
   assert.match(deploy, /actions\/download-artifact@/);
   assert.doesNotMatch(deploy, /actions\/checkout@/);
