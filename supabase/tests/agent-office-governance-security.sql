@@ -180,7 +180,7 @@ begin;
 set local role authenticated;
 set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
 do $$
-declare v_agent uuid; v_approval uuid; v_grant uuid;
+declare v_agent uuid; v_approval uuid; v_grant uuid; v_status text;
 begin
  select id into v_agent from public.agent_office_agents where agent_key='ORV-TEST-TECH-001';
  insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
@@ -215,19 +215,21 @@ begin
  if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='agent.busy') then
    raise exception 'Agent operational status changes must be audited';
  end if;
- -- L5 may change ordinary operational status, but Owner-only lifecycle states are reserved.
+ -- L5 may change ordinary operational status, but terminal lifecycle states are restricted.
  insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
  values(v_agent,'ops.status','department:technology',1,auth.uid());
- begin
-   update public.agent_office_agents set status='suspended' where id=v_agent;
-   raise exception 'L5 unexpectedly suspended an Agent; suspension must remain Owner-only';
- exception when insufficient_privilege then null;
- end;
- if not exists(select 1 from public.agent_office_agents where id=v_agent and status='busy')
-    or not exists(select 1 from public.agent_office_tool_grants
-      where agent_id=v_agent and tool_key='ops.status' and revoked_at is null) then
-   raise exception 'A department L5 status change unexpectedly suspended the Agent or revoked its tool grants';
- end if;
+ foreach v_status in array array['suspended','disabled','failed'] loop
+   begin
+     update public.agent_office_agents set status=v_status where id=v_agent;
+     raise exception 'L5 unexpectedly changed Agent status to %; terminal transitions are restricted',v_status;
+   exception when insufficient_privilege then null;
+   end;
+   if not exists(select 1 from public.agent_office_agents where id=v_agent and status='busy')
+      or not exists(select 1 from public.agent_office_tool_grants
+        where agent_id=v_agent and tool_key='ops.status' and revoked_at is null) then
+     raise exception 'A department L5 terminal status attempt unexpectedly changed the Agent or revoked its tool grants';
+   end if;
+ end loop;
  begin
    update public.agent_office_agents set verification_status='verified' where id=v_agent;
    raise exception 'L5 unexpectedly verified an Agent profile without Owner authority';
