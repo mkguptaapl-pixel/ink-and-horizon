@@ -12,7 +12,7 @@ This preview is intentionally limited to the current mainline public website. It
 - `404.html`
 - `assets/`
 
-It excludes author accounts, dashboards, admin pages, Supabase configuration, database migrations, functions, manuscripts, private data and repository internals. The builder removes canonical/OG URL metadata and Supabase SDK/config script tags, adds `noindex,nofollow` plus a visible preview banner, blocks form submissions and disables file uploads, including dynamically inserted upload and submit controls. It also blocks requests to Supabase hostnames through fetch, XHR and sendBeacon.
+It excludes author accounts, dashboards, admin pages, Supabase configuration, database migrations, functions, manuscripts, private data and repository internals. Navigation links to excluded admin pages are removed from the preview so the public-only artifact does not contain dead admin routes. The builder removes canonical/OG URL metadata and Supabase SDK/config script tags, adds `noindex,nofollow` plus a visible preview banner, blocks form submissions and disables file uploads, including dynamically inserted upload and submit controls. It also blocks requests to Supabase hostnames through fetch, XHR and sendBeacon.
 
 This is a visual review preview only. It has no backend, login, enquiry submission, manuscript upload, payment, royalty, or distribution capability. Use synthetic/public content only.
 
