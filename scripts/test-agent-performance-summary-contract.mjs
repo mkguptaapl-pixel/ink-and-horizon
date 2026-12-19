@@ -5,7 +5,7 @@ const migration = readFileSync("supabase/migrations/20261219001100_agent_perform
 for (const marker of [
   "agent_office_performance_summary", "security_invoker=true",
   "agent_office_executions", "execution_count_7d", "success_rate_percent",
-  "average_duration_seconds", "interval '7 days'",
+  "average_duration_seconds", "interval '7 days'", "agent_office_has_access(a.department_id,1)"",
 ]) assert.ok(migration.includes(marker), `Performance summary contract missing: ${marker}`);
 
 const office = readFileSync("supabase/functions/agent-office/index.ts", "utf8");
