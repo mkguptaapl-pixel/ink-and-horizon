@@ -109,13 +109,13 @@ end;
 $scan$;
 
 -- A fresh heartbeat after resolution starts a new stale period and may create a new incident.
-begin;
-set local role authenticated;
-set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
--- Backdate the synthetic resolution so the simulated new heartbeat can be both newer than resolution and stale.
+-- Backdate the synthetic resolution as the privileged test fixture, then model a later heartbeat.
 update public.agent_office_incidents
 set resolved_at=pg_catalog.now()-interval '10 minutes'
 where id=(select incident_id from stale_scan_ref);
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 update public.agent_office_agents set last_activity_at=pg_catalog.now()-interval '3 minutes',runtime_status='healthy'
 where id=(select agent_id from stale_scan_ref);
 update stale_scan_ref set new_stale_cycle_scan=public.agent_office_scan_stale_runtime_incidents(120);
