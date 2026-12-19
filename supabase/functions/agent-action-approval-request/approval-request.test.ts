@@ -23,7 +23,7 @@ const validRequest = {
   grantScope: "repository:repo/example",
   requestSummary: "Read repository metadata",
   payload: { operation: "read", limit: 10 },
-};
+} as const;
 const validSchema = {
   type: "object",
   properties: {
