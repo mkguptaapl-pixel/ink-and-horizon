@@ -89,7 +89,7 @@ const server = http.createServer((request, response) => {
     resolvedPath = realpathSync(filePath);
     if (isAssetFile) {
       const assetsRoot = realpathSync(assetsRootPath);
-      if (!assetsRoot.startsWith(root + path.sep) ||
+      if (assetsRoot !== assetsRootPath || !assetsRoot.startsWith(root + path.sep) ||
           (resolvedPath !== assetsRoot && !resolvedPath.startsWith(assetsRoot + path.sep))) {
         respondNotFound(response);
         return;
