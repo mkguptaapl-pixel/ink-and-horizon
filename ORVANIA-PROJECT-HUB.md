@@ -413,3 +413,9 @@ When finishing a task, append or update a concise row and include:
 - Current reviewed chain extends #112 → #113 → #114 → #115 → #116 → #117 → #120 → #126 → #128. Every inspected PR is open Draft/unmerged, has a green exact-head CI run, and lacks independent review. Mergeable metadata does not resolve the security/dependency review gate.
 - No source code, Supabase project, migration, Edge Function, secret, runtime worker, hosting, DNS or deployment was changed. Production remains BLOCKED.
 - Next: continue mapping and reviewing the runtime-health/rate-limit ancestor of #112, then reconcile the full dependency chain and independent review requirements.
+
+## 60. Runtime health/rate-limit ancestor mapped — 19 Dec 2026
+- Identified the next upstream ancestor PR #111: “Runtime freshness monitoring and heartbeat rate limits”, base branch `feat/orvania-tool-authorization-preflight`, head `ca84bab89969988f4e8d84c024d2ddba82c51f98`. It is open Draft/unmerged and marked mergeable.
+- Exact-head CI run [#50481702870](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50481702870) completed successfully. No submitted GitHub review or inline review threads were found.
+- PR #111 changes the Agent Runtime and Agent Office Edge Functions, adds migration `20261219000500_runtime_health_and_rate_limits.sql`, runtime health security tests, contract tests and UI status. It is now part of the mandatory review chain ahead of #112–#128.
+- No source code or infrastructure changed. Next: inspect PR #111's heartbeat/rate-limit implementation and trace its tool-authorization preflight ancestor before any release recommendation.
