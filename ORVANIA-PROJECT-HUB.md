@@ -373,3 +373,13 @@ When finishing a task, append or update a concise row and include:
 - Fix commit `51199362bcf687fcc5a42e4e6428973514d9efe9` makes the interval read the current session token at each poll. Each request still captures its own token and ignores responses after session replacement/sign-out. The auth-state callback remains synchronous and makes no async Supabase calls.
 - Exact-head GREEN workflow [#50522432424](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50522432424) was queued when this section was written; do not claim pass until Playwright, PostgreSQL and ClamAV jobs all complete.
 - PR #128 remains Draft/open/unmerged; PR #126 and PR #120 also remain Draft. No production Auth, database, RLS, migrations, credentials, feature flags, runtime workers, hosting, DNS or deployments changed. Independent human review and staging evidence remain required; staging and production remain BLOCKED.
+
+
+## 56. Virtual Office token-refresh polling fix — exact-head CI passed — 19 Dec 2026
+- Exact-head workflow [#50522432424](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50522432424) completed SUCCESS for PR #128 head `51199362bcf687fcc5a42e4e6428973514d9efe9`; all 3 jobs green.
+- Playwright website tests: **348 passed, 2 skipped**. The new `TOKEN_REFRESHED` polling regression passed on Chromium desktop and mobile, verifying that the next and subsequent 30-second polls use the refreshed bearer token. Adjacent session-revocation and stale in-flight-response tests also passed.
+- Ephemeral PostgreSQL/migration security checks passed; disposable ClamAV EICAR integration passed. The Playwright report artifact was uploaded by the workflow.
+- Updated Draft PR #128 description with exact-head GREEN evidence: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/128.
+- PR #128 remains open Draft/unmerged, stacked on Draft PR #126 and ultimately PR #120. No submitted reviews or inline review threads are recorded; independent human review remains required.
+- No production Auth, database, RLS, migrations, secrets, feature flags, runtime workers, hosting, DNS or deployment changed. Staging and production remain BLOCKED.
+- Next: perform a focused review of the full Virtual Office client/server lifecycle and inspect upstream dependency/branch status before any integration recommendation.
