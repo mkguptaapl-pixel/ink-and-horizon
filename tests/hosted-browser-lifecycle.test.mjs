@@ -65,6 +65,7 @@ describe("browser session lifecycle contract", () => {
     assert.throws(() => normalizeBrowserSessionRequest({ ...valid, allowedHosts: [] }), /host allowlist/);
     assert.throws(() => normalizeBrowserSessionRequest({ ...valid, allowedHosts: ["example.test", "bad..test"] }), /host allowlist/);
     assert.throws(() => normalizeBrowserSessionRequest({ ...valid, allowedHosts: Array(21).fill("example.test") }), /host allowlist/);
+    assert.throws(() => normalizeBrowserSessionRequest({ ...valid, allowedHosts: ["*.example.test"] }), /host allowlist/);
   });
 
   it("enforces a 30-second to 15-minute TTL", () => {
