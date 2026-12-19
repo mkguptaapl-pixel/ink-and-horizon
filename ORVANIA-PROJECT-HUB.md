@@ -808,3 +808,12 @@ When finishing a task, append or update a concise row and include:
 - Corrected only the new governance test block to use untouched seeded Agent `ORV-TECH-002`; no production policy was weakened. New test commit: `4df8d4ff6a63175d04387270881a6da44162ac04`.
 - Exact-head workflow lookup for the corrected commit had not yet returned a run at the time of this update; do not claim the correction passed. Next: confirm CI run creation, then inspect PostgreSQL job logs first. PR #139 remains Draft/open/unmerged.
 - No hosted Supabase, external dispatch, credentials, workers, production settings, merge or deployment changed. No project-wide progress percentage change.
+
+
+## 104. PR #139 corrected fixture exact-head CI passed — 20 Dec 2026
+- Exact-head workflow [#50539803084](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50539803084) for commit `4df8d4ff6a63175d04387270881a6da44162ac04` completed successfully: PostgreSQL migration/security checks PASS, main Deno/API + Playwright test job PASS, and disposable ClamAV EICAR integration PASS.
+- The fixture correction to use the untouched seeded Agent `ORV-TECH-002` is verified on that exact head. This does not validate later commits.
+- A subsequent audit found human Owner governance RPCs were incorrectly populating `actor_agent_id` with the target/assigned Agent. Corrected approval, assignment, and cancellation audit writes to set `actor_agent_id=NULL` while preserving the authenticated Owner in `actor_user_id`. Added persisted regression assertions for exactly three events and correct human actor attribution.
+- Audit attribution fix commit: `5545284c970ab6222dcdaa85512fbcd152734e94`; regression test commit/current branch head: `315c96acc76afcd1d665f5e182560903c6492f9b`.
+- New exact-head workflow [#50540120210](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50540120210) is queued for the current head. No pass is claimed until all jobs complete.
+- PR #139 remains Draft/open/unmerged. No hosted Supabase, external dispatch, credentials, workers, production settings, merge or deployment changed. No project-wide progress percentage change.
