@@ -83,13 +83,11 @@ begin
 end;
 $scan$;
 
--- A later fresh heartbeat is visible in runtime health; incident closure remains an explicit Owner decision.
+-- Incident closure remains an explicit Owner decision; keep the original heartbeat stale for the post-resolution idempotency assertion.
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
-update public.agent_office_agents set last_activity_at=pg_catalog.now(),runtime_status='healthy'
-where id=(select agent_id from stale_scan_ref);
-select public.agent_office_update_incident((select incident_id from stale_scan_ref),'resolved','Synthetic runtime heartbeat restored');
+select public.agent_office_update_incident((select incident_id from stale_scan_ref),'resolved','Owner reviewed stale heartbeat incident');
 commit;
 
 -- A repeated scan must not recreate an incident while the same stale period remains resolved.
