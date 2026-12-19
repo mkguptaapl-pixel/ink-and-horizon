@@ -102,6 +102,9 @@ test('actual repository produces a public-only preview tree with no live integra
       assert.match(html, /name=["']robots["'] content=["']noindex,nofollow["']/i, page);
       assert.match(html, /ORVANIA TEST PREVIEW/i, page);
       assert.match(html, /orvania-preview-runtime/, page);
+      assert.match(html, /Content-Security-Policy/i, page);
+      assert.match(html, /script-src ['\"]self['\"] ['\"]unsafe-inline['\"]/i, page);
+      assert.doesNotMatch(html, /script-src[^>]*https:/i, page);
       assert.doesNotMatch(html, /<script[^>]+src=["'][^"']*(?:supabase-js|supabase-config\.js|author-auth-config\.js)/i, page);
       assert.doesNotMatch(html, /<link[^>]+rel=["']canonical["']/i, page);
       assert.doesNotMatch(html, /<meta[^>]+property=["']og:url["']/i, page);
@@ -113,5 +116,48 @@ test('actual repository produces a public-only preview tree with no live integra
     assert.match(homepage, /supabase\.co/);
   } finally {
     fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
+
+test('preview refuses a symlinked public page source', () => {
+  const rootDir = fixture();
+  const outside = path.join(path.dirname(rootDir), path.basename(rootDir) + '-outside.html');
+  try {
+    fs.writeFileSync(outside, '<html><body>outside runner file</body></html>');
+    fs.rmSync(path.join(rootDir, 'index.html'));
+    fs.symlinkSync(outside, path.join(rootDir, 'index.html'));
+    assert.throws(() => buildPreview({ rootDir }), /symbolic link/i);
+  } finally {
+    fs.rmSync(rootDir, { recursive: true, force: true });
+    fs.rmSync(outside, { force: true });
+  }
+});
+
+test('preview refuses symlinks inside public assets', () => {
+  const rootDir = fixture();
+  const outside = path.join(path.dirname(rootDir), path.basename(rootDir) + '-outside.svg');
+  try {
+    fs.writeFileSync(outside, '<svg>outside runner file</svg>');
+    fs.symlinkSync(outside, path.join(rootDir, 'assets', 'leaked.svg'));
+    assert.throws(() => buildPreview({ rootDir }), /symbolic link/i);
+  } finally {
+    fs.rmSync(rootDir, { recursive: true, force: true });
+    fs.rmSync(outside, { force: true });
+  }
+});
+
+test('preview refuses a symlinked assets directory', () => {
+  const rootDir = fixture();
+  const outside = path.join(path.dirname(rootDir), path.basename(rootDir) + '-outside-assets');
+  try {
+    fs.mkdirSync(outside);
+    fs.writeFileSync(path.join(outside, 'leaked.svg'), '<svg>outside runner file</svg>');
+    fs.rmSync(path.join(rootDir, 'assets'), { recursive: true, force: true });
+    fs.symlinkSync(outside, path.join(rootDir, 'assets'), 'dir');
+    assert.throws(() => buildPreview({ rootDir }), /symbolic link/i);
+  } finally {
+    fs.rmSync(rootDir, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
   }
 });
