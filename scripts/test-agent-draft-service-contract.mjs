@@ -13,7 +13,7 @@ for (const marker of [
 ]) assert.ok(migration.includes(marker), `Draft service migration is missing: ${marker}`);
 
 for (const marker of [
-  "SUPABASE_SERVICE_ROLE_KEY", "crypto.subtle.digest", "agent_office_create_draft",
+  "SUPABASE_SERVICE_ROLE_KEY", "verifyRuntimeRequest", "agent_office_consume_runtime_nonce", "agent_office_create_draft",
   "agent_office_update_draft", "orv_rt_", "MAX_BODY_BYTES",
 ]) assert.ok(runtime.includes(marker), `Agent Draft endpoint is missing: ${marker}`);
 
