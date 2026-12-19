@@ -59,3 +59,16 @@
 - No live registration, manuscript intake, payment, payout, distribution or support-email activation.
 - Disposable PostgreSQL/ClamAV/Playwright CI results are not production operational evidence.
 - Any missing test, manual accessibility review, policy approval or hosted runtime validation remains pending.
+
+
+## Review hand-offs added in this continuation
+
+| PR | Read-only assessment | Owner comment |
+|---|---|---|
+| #10 | BLOCK for implementation readiness; convert author mapping and composite ownership into DB-enforced constraints; keep upload gated behind Slice A | [#7861472916](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/10#issuecomment-7861472916) |
+| #12 | BLOCK for implementation readiness; prove legacy DOC macro/embedded-object parser safety, upload-capability expiry/replay and quarantine read denial | [#7861473234](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/12#issuecomment-7861473234) |
+| #37 | PASS as draft QA policy only; agent profile is not evidence of an executing reviewer; require dated verdict artifacts | [#7861473512](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/37#issuecomment-7861473512) |
+| #39 | PASS as planning bundle only; require canonical cross-workstream contracts and contract tests before implementation | [#7861473892](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/39#issuecomment-7861473892) |
+| #71 | BLOCK pending successful exact-head Playwright run for `490e817`; preserve browser-only/no-upload boundary | [#7861474237](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/71#issuecomment-7861474237) |
+
+PR #94 latest head `57981e0af2a424944116ebf347e4c9627c2a695b` still has the Playwright `test` job in progress at this check; ClamAV and PostgreSQL security jobs passed. Do not mark the PR fully green until the test job completes.
