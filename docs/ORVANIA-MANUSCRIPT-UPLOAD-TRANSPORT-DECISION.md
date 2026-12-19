@@ -66,7 +66,7 @@ Do not proxy 50 MiB manuscript bodies through a Supabase Edge Function by defaul
 
 ## Size and upload protocol
 
-- The quarantine bucket is configured with a 50 MiB per-bucket limit, but the project-wide Storage file-size limit must also be at least that high. A bucket limit cannot override a lower global limit.
+- The quarantine bucket is configured with a 50 MiB per-bucket limit, but the project-wide global file size limit must also be at least that high. A bucket limit cannot override a lower global limit.
 - Supabase recommends standard uploads for files up to 6 MB and resumable uploads for larger files. The proposed 50 MiB ceiling therefore requires a tested resumable or S3 upload path, not an untested standard-upload assumption.
 - The current allowed formats remain TXT, DOCX and ODT. Declared MIME type and extension are hints only; the worker must inspect actual bytes and document structure after quarantine.
 - Never trust client-reported size, checksum, ETag, MIME, scan verdict, destination path or processing status.
