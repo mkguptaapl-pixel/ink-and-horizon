@@ -1,15 +1,14 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
-import type { ActionApprovalRequest } from "./approval-request.ts";
+import { createSupabaseContext } from "npm:@supabase/server@1.9.2";
 import {
   buildActionApprovalEnvelope,
   parseActionApprovalRequest,
-  resolveAdminKey,
-  resolvePublishableKey,
   validateActionPayloadSchema,
+  actionApprovalRequestsEnabled,
   type ActionCatalogEntry,
 } from "./approval-request.ts";
 
 const MAX_BODY_BYTES = 16_384;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type DbError = { code?: string } | null;
 
@@ -75,10 +74,6 @@ async function readBoundedBody(request: Request): Promise<Uint8Array> {
   return bytes;
 }
 
-function env(name: string): string | undefined {
-  return Deno.env.get(name) ?? undefined;
-}
-
 Deno.serve(async (request: Request) => {
   const origins = allowedOrigins();
   const origin = request.headers.get("origin") ?? "";
@@ -106,9 +101,9 @@ Deno.serve(async (request: Request) => {
     return reply(request, origins, 405, { error: "Method not allowed." });
   }
 
-  // The feature gate is intentionally checked before body parsing, key resolution,
-  // client creation or any database call. An unset flag is disabled.
-  if (Deno.env.get("ORVANIA_ACTION_APPROVAL_REQUESTS_ENABLED") !== "true") {
+  // Default-off: no auth context, admin client, body processing or database
+  // operation is created unless the server operator explicitly enables this.
+  if (!actionApprovalRequestsEnabled(Deno.env.get("ORVANIA_ACTION_APPROVAL_REQUESTS_ENABLED"))) {
     return reply(request, origins, 503, {
       error: "Action approval requests are disabled until the trusted request path is approved.",
       code: "approval_requests_disabled",
@@ -124,11 +119,32 @@ Deno.serve(async (request: Request) => {
     return reply(request, origins, 413, { error: "The action approval request is too large." });
   }
 
-  let requestBytes: Uint8Array;
-  let input: ActionApprovalRequest;
+  // Supabase verifies the caller JWT and constructs both the caller-RLS client
+  // and server-only admin client. Any missing server configuration fails closed.
+  let context;
   try {
-    requestBytes = await readBoundedBody(request);
-    // The parser scans the original UTF-8 bytes before JSON.parse.
+    const resolved = await createSupabaseContext(request, { auth: "user" });
+    if (resolved.error || !resolved.data) {
+      const status = resolved.error?.status ?? 401;
+      return reply(request, origins, status, { error: "Your signed-in Supabase session could not be verified." });
+    }
+    context = resolved.data;
+  } catch {
+    return reply(request, origins, 503, {
+      error: "The server-side approval service is not configured.",
+      code: "approval_request_service_unavailable",
+    });
+  }
+
+  const requesterId = context.userClaims?.id;
+  if (typeof requesterId !== "string" || !UUID.test(requesterId)) {
+    return reply(request, origins, 401, { error: "A verified Supabase user identity is required." });
+  }
+
+  let input;
+  try {
+    const requestBytes = await readBoundedBody(request);
+    // parseActionApprovalRequest scans raw UTF-8 bytes before JSON.parse.
     input = parseActionApprovalRequest(requestBytes);
   } catch (error) {
     const tooLarge = error instanceof Error && error.message === "body-too-large";
@@ -137,41 +153,7 @@ Deno.serve(async (request: Request) => {
     });
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const publishableKey = resolvePublishableKey(env);
-  const suppliedApiKey = request.headers.get("apikey") ?? "";
-  const authorization = request.headers.get("authorization") ?? "";
-  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
-  const accessToken = tokenMatch?.[1]?.trim() ?? "";
-
-  if (!supabaseUrl || !publishableKey || suppliedApiKey !== publishableKey || !accessToken) {
-    return reply(request, origins, 401, { error: "A valid signed-in Supabase session is required." });
-  }
-
-  const userClient = createClient(supabaseUrl, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { headers: { Authorization: "Bearer " + accessToken } },
-  });
-  const { data: authData, error: authError } = await userClient.auth.getUser(accessToken);
-  if (authError || !authData.user?.id) {
-    return reply(request, origins, 401, { error: "Your session is invalid or expired." });
-  }
-
-  const adminKey = resolveAdminKey(env);
-  if (!adminKey) {
-    return reply(request, origins, 503, {
-      error: "The server-side approval service is not configured.",
-      code: "approval_request_service_unavailable",
-    });
-  }
-
-  // This client exists only inside the Edge Function. Never serialize its key,
-  // expose it to browser code, or use it for unrelated directory reads.
-  const adminClient = createClient(supabaseUrl, adminKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-
-  const { data: agent, error: agentError } = await userClient
+  const { data: agent, error: agentError } = await context.supabase
     .from("agent_office_agents")
     .select("department_id")
     .eq("id", input.agentId)
@@ -181,7 +163,7 @@ Deno.serve(async (request: Request) => {
     return reply(request, origins, 403, { error: "The requested Agent is not available to this user." });
   }
 
-  const { data: catalog, error: catalogError } = await adminClient
+  const { data: catalog, error: catalogError } = await context.supabaseAdmin
     .from("agent_office_action_catalog")
     .select("action_key,tool_key,resource_type,allow_null_resource_id,required_permission_level,schema_version,catalog_version,payload_schema,enabled")
     .eq("action_key", input.actionKey)
@@ -211,10 +193,10 @@ Deno.serve(async (request: Request) => {
     return reply(request, origins, 400, { error: "The action payload or server catalog schema is invalid." });
   }
 
-  const { data: approvalRequestId, error: requestError } = await adminClient.rpc(
+  const { data: approvalRequestId, error: requestError } = await context.supabaseAdmin.rpc(
     "agent_office_request_action_approval",
     {
-      p_requested_by: authData.user.id,
+      p_requested_by: requesterId,
       p_agent_id: input.agentId,
       p_task_id: input.taskId,
       p_action_key: input.actionKey,
@@ -232,8 +214,6 @@ Deno.serve(async (request: Request) => {
     return reply(request, origins, 500, { error: "The action approval request returned an invalid result." });
   }
 
-  // Only the opaque request ID is returned; canonical payloads and server keys
-  // remain inside the trusted boundary and Owner-only database review surface.
   return reply(request, origins, 201, {
     ok: true,
     approvalRequestId,
