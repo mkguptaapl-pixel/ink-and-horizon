@@ -274,3 +274,11 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Posted architecture findings to PR #89 (comment 7861216613): keep jurisdiction-specific legal/accounting gates; confirm currency formatting/rounding expectation with PR #87 owner because the author workflow test is shared.
 - Updated task board with findings and comment IDs. No PR #89/#90/#92 files were modified.
 - Latest observed PR #93 run #50446135365: PostgreSQL security and ClamAV jobs passed; Playwright remained in progress. PR #94 run #50446169327: same two jobs passed; Playwright remained in progress. Recheck exact-head jobs before any green status claim.
+
+
+## 20. Exact-head QA and current orchestration CI — 19 Dec 2026
+- PR #93 exact-head workflow [#50446135365](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446135365) on commit `890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91` completed successfully: Playwright, ephemeral PostgreSQL security/migration and disposable ClamAV EICAR all passed. The Hindi metadata assertion fix is therefore verified on the exact PR93 head.
+- PR #94 earlier workflow [#50446169327](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446169327) passed all three jobs on `ce1bc396`; however, the current PR94 head is `bcb6f80454014d326218c86babfcff5bfc6caf8b`, for which exact-head workflow [#50446320045](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446320045) is still running. PostgreSQL job passed; Playwright and ClamAV were in progress at last check.
+- PR #93 and PR #94 are both still Draft. GitHub currently reports both mergeable; this does not authorize merge. PR #94 remains stacked on the Command Center branch and must preserve dependency order.
+- Task board marks QA-PR93-001 and QA-PR93-FIX-001 done based on the exact-head successful run. Shared homepage, tests and workflow locks remain frozen for integrator-only reconciliation; no other PR branch was changed.
+- Security boundary unchanged: no production database, DNS, secrets, paid services, author intake, payment activation, merge or deployment.
