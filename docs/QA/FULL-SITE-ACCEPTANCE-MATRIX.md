@@ -169,3 +169,25 @@ The following open Draft PR heads were checked independently. CI evidence is tie
 3. Add hosted preview smoke tests only after a known isolated preview artifact is deployed by the owner; no production domain or credentials.
 4. Audit missing product capabilities (Cover Studio, actual AI review, payments, audio/video production) separately from the local prototypes and label each as not implemented until code and tests prove otherwise.
 5. Keep all PRs Draft and unmerged; integrate only after dependency and changed-file conflict review.
+
+
+## Additional publishing-studio workstreams — exact-head evidence
+
+The following open Draft branches contain browser-local planning/prototype implementations. Their successful CI runs validate the listed browser tests only; they do not turn these into connected production services.
+
+| Capability | Draft PR / exact head | CI | Current product boundary |
+|---|---|---|---|
+| Author publishing production planner | [#73](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/73), `dbac033b145bff1a705f3ba35012288976b29898` | PASS — [50347262254](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50347262254) | Specification, user-entered quote assumptions and human checklist; no supplier order, print-ready files, payment or production release. |
+| Cover Design Studio | [#75](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/75), `db25ee0038f48f6f3d07e417950b524a6ba91913` | PASS — [50347397702](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50347397702) | Local artwork preview and concept SVG/JSON exports; no AI image generation, cloud upload, print-ready CMYK/bleed/preflight or printer approval. |
+| Interior Formatting Studio | [#76](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/76), `5c7019a7d9bf9ad197e11ff8e8d0f9e6c6214f55` | PASS — [50348601638](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50348601638) | Approximate pagination and HTML settings proof; not professional typesetting or final PDF/EPUB generation. |
+| 3D Book Preview Studio | [#77](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/77), `5723871daafeacb29a2ca38c90ecfcefac6b1646` | PASS — [50349163214](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50349163214) | CSS 3D mockup; illustrative spine/thickness, no full WebGL publishing environment or printer-ready cover package. |
+| Audiobook / Audio Series Studio | [#79](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/79), `2ac2f75f65dbf88db35b1da0fe92a62f79e5bd3e` | PASS — [50455063406](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50455063406) | Script/voice-role/cue planning only; no recording, playback, TTS, voice cloning, mastering or distribution. |
+| Reader Bookshop / Digital Library | [#82](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/82), `8799f46daed4420942bf4a78faf3c55650cf8739` | PASS — [50373633028](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50373633028) | Demo catalogue, session basket and wishlist; no live checkout, payment, entitlement or fulfilment. |
+| Help Centre / Support | [#83](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/83), `e071feddaf653a128737786a5cba97ae3ca9af52` | PASS — [50373661203](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50373661203) | FAQ and local support draft only; no ticket inbox, email, CRM, SLA or customer attachment service. |
+| Video Production Studio | [#84](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/84), `02448d97629489dd42fd244e9d574a321b567dc7` | PASS — [50373667983](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50373667983) | Storyboard planning only; no video/audio/image rendering, upload, voice or social publishing. |
+| Sales & Royalty Analytics | [#85](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/85), `ecaa706bf43ab77345334b4a68d5f3568a4a67d1` | PASS — [50373678924](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50373678924) | Manual synthetic statement arithmetic; no verified retailer imports, contract engine, accounting, invoice or payout. |
+| Print Inventory / Fulfilment | [#86](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/86), `e71e4486cb9db704604d0362d57018680748f329` | PASS — [50373690574](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50373690574) | Local stock ledger simulation; no live warehouse, barcode, supplier, courier or physical reservation. |
+
+**Cover Studio clarification:** an existing Cover Design Studio prototype is present in PR #75. The missing capability is the complete AI-assisted and print-production workflow, not the existence of any cover-design page.
+
+**Integration warning:** these are stacked Draft PRs on different feature branches. Their individual green runs do not prove the combined branch graph is conflict-free or that a single integrated site build passes. Merge order and exact combined-head CI are still required.
