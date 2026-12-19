@@ -183,6 +183,16 @@
       "startedUtcDate": "2026-12-19",
       "expectedFinish": "Completed in commit abdbb94",
       "reason": "New isolated lock registry; JSON parsed and required fields validated."
+    },
+    {
+      "resource": "docs/ORVANIA-PR-INTEGRATION-QUEUE.md",
+      "owner": "command-center-integrator",
+      "task": "INT-QUEUE-001",
+      "state": "released",
+      "branch": "agent/command-center/orchestrator-v1",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Completed in commit cbd1d501f7fadbdcb15d36daf64cef2038d41bb0",
+      "reason": "New isolated coordination document; no shared application file changed."
     }
   ]
 }
