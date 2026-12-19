@@ -164,6 +164,20 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#navLinks a[href="admin.html"]')).toHaveCount(0);
   });
 
+  test('homepage light-surface text keeps accessible contrast tokens', async ({ page }) => {
+    await openPublicHomepage(page);
+    const palette = await page.evaluate(() => ({
+      muted: getComputedStyle(document.querySelector('.home-package-card p')).color,
+      packageKicker: getComputedStyle(document.querySelector('.home-package-card .package-kicker')).color,
+      lightEyebrow: getComputedStyle(document.querySelector('.why-heading .eyebrow')).color,
+      heroEyebrow: getComputedStyle(document.querySelector('.hero .eyebrow')).color
+    }));
+    expect(palette.muted).toBe('rgb(99, 115, 121)');
+    expect(palette.packageKicker).toBe('rgb(148, 109, 57)');
+    expect(palette.lightEyebrow).toBe('rgb(141, 106, 55)');
+    expect(palette.heroEyebrow).toBe('rgb(217, 189, 141)');
+  });
+
   test('public catalogue adds database records without duplicating featured titles', async ({ page }) => {
     await openPublicHomepage(page);
     await expect(page.locator('#bookGrid')).toContainText('Mock Published Title');
