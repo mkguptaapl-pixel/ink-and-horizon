@@ -91,6 +91,36 @@ begin
  select task_id into v_task from tool_preflight_task;
  select approval_id into v_approval from tool_preflight_approval;
 
+ -- L0 directory registration must not be elevated by a separate L3 tool grant.
+ v_result:=public.agent_office_authorize_tool_call(
+   v_hash,'github.write','repository','mkguptaapl-pixel/ink-and-horizon',
+   'repository.create_issue',
+   pg_catalog.encode(public.digest(pg_catalog.convert_to('{"title":"Synthetic issue"}','UTF8'),'sha256'),'hex'),
+   v_task,v_approval
+ );
+ if v_result->>'allowed'<>'false' or v_result->>'reason'<>'agent_permission_level_below_l3'
+   then raise exception 'An L0 Agent was authorized by a separate L3 grant: %',v_result; end if;
+
+ -- Explicit Owner promotion is required before the same exact approved operation can pass.
+end;
+$;
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update public.agent_office_agents set permission_level=3
+where id=(select agent_id from tool_preflight_credential);
+commit;
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $
+declare v_hash text; v_result jsonb; v_task uuid; v_approval uuid;
+begin
+ select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') into v_hash from tool_preflight_credential;
+ select task_id into v_task from tool_preflight_task;
+ select approval_id into v_approval from tool_preflight_approval;
+
  v_result:=public.agent_office_authorize_tool_call(
    v_hash,'github.write','repository','mkguptaapl-pixel/ink-and-horizon',
    'repository.create_issue',
