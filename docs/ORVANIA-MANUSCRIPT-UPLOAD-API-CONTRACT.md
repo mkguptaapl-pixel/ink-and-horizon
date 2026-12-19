@@ -44,7 +44,8 @@ Request fields:
 - `original_filename` (basename only; reject path separators/control characters; display value is untrusted)
 - `declared_media_type` (hint only)
 - `expected_byte_size` (integer, 1 through 52,428,800)
-- `extension` (allowlisted for quarantine upload: docx, odt, txt only; PDF and RTF remain disabled)
+- `extension` (allowlisted: docx, odt, txt)
+- PDF and RTF remain disabled for the quarantine upload path. The legacy `manuscript_versions.media_type` constraint retaining these types is compatibility-only and does not authorize new uploads.
 
 Server behavior:
 - Revalidate author mapping and project ownership.
