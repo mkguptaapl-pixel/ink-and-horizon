@@ -132,7 +132,7 @@
       ],
       "parallel": false,
       "summary": "Reconcile mobile/tablet/SEO/homepage changes across PR87, #88, #90, #91 and #93; do not edit until branch-level diff comparison and owner hand-off.",
-      "evidence": "Filename overlap verified through GitHub PR file lists."
+      "evidence": "Owner hand-offs posted: PR #88 comment 7861255194 asks its owner to resolve non-mergeable mobile changes on its own branch; PR #91 comment 7861255541 freezes homepage/tablet writes pending integrator queue; PR #87 comment 7861255927 confirms originating ownership for author dashboard and author-project tests. No branches edited."
     },
     {
       "id": "WF-CLASH-001",
@@ -165,7 +165,7 @@
       "dependsOn": [],
       "parallel": true,
       "summary": "Keep author-workflow files on PR87 owner; do not overlap author-dashboard.html or shared test file without hand-off.",
-      "evidence": "PR87 changed-file list inspected."
+      "evidence": "PR #87 owner hand-off comment 7861255927 posted; author-dashboard and author-project test ownership confirmed for coordinated changes."
     },
     {
       "id": "QA-PR93-FIX-001",
