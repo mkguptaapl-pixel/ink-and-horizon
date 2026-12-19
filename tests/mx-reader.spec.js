@@ -121,16 +121,15 @@ test('opens a PDF locally without uploading it', async ({ page }) => {
 
 test('rejects an oversized EPUB before reading its bytes into memory', async ({ page }) => {
   await page.goto('mx-reader.html');
-  await page.locator('#bookFile').setInputFiles({
-    name: 'oversized.epub',
-    mimeType: 'application/epub+zip',
-    buffer: Buffer.from('placeholder')
-  });
   await page.evaluate(() => {
-    const file = document.querySelector('#bookFile').files[0];
+    const file = new File(['placeholder'], 'oversized.epub', { type: 'application/epub+zip' });
     Object.defineProperty(file, 'size', { configurable: true, value: 80 * 1024 * 1024 + 1 });
     file.arrayBuffer = () => { throw new Error('File bytes were read before the size check'); };
-    document.querySelector('#bookFile').dispatchEvent(new Event('change', { bubbles: true }));
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    const input = document.querySelector('#bookFile');
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await expect(page.getByRole('alert')).toContainText('smaller than 80 MB');
 });
