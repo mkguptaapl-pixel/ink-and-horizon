@@ -16,9 +16,11 @@ let registry;
 let store;
 let issued;
 let gateway;
+let leaseLookups;
 
 function setup() {
   now = 1_800_000_000_000;
+  leaseLookups = 0;
   registry = new Map([
     ["worker.scanner01", { active: true, capabilities: ["scan_validate"] }],
     ["worker.parser001", { active: true, capabilities: ["extract"] }],
@@ -44,7 +46,7 @@ function setup() {
       store.set(jobId, lease);
       return lease;
     },
-    async getLease(jobId) { return store.get(jobId) ?? null; },
+    async getLease(jobId) { leaseLookups += 1; return store.get(jobId) ?? null; },
     async renew({ jobId, principalId, leaseGeneration, now: at, leaseDurationMs }) {
       const lease = store.get(jobId);
       if (!lease || lease.ownerPrincipalId !== principalId ||
@@ -102,11 +104,28 @@ const request = (token, body = {}) => ({
 });
 const leaseRef = (lease) => ({ jobId: lease.jobId, leaseGeneration: lease.leaseGeneration });
 
+
+test("unauthenticated lease requests are rejected before any job lookup", async () => {
+  setup();
+  const lease = await gateway.claim(request(scannerToken), "scan_validate");
+  const before = leaseLookups;
+  const invalid = request("not-a-valid-worker-token");
+  await assert.rejects(
+    gateway.complete(invalid, leaseRef(lease)),
+    error => error.code === "WORKER_ACCESS_DENIED" && error.message === "Worker access denied",
+  );
+  await assert.rejects(
+    gateway.complete(invalid, { jobId: "missing-job-0001", leaseGeneration: 1 }),
+    error => error.code === "WORKER_ACCESS_DENIED" && error.message === "Worker access denied",
+  );
+  assert.equal(leaseLookups, before, "unauthenticated requests must not query whether a job exists");
+});
+
 test("scanner can claim only its assigned scan capability", async () => {
   setup();
   const lease = await gateway.claim(request(scannerToken), "scan_validate");
   assert.equal(lease.jobType, "scan_validate");
-  await assert.rejects(gateway.claim(request(scannerToken), "extract"), /Worker lacks/);
+  await assert.rejects(gateway.claim(request(scannerToken), "extract"), /Worker access denied/g);
 });
 
 test("caller-supplied worker_id cannot impersonate another identity", async () => {
@@ -117,14 +136,14 @@ test("caller-supplied worker_id cannot impersonate another identity", async () =
 
 test("revoked worker cannot claim", async () => {
   setup();
-  await assert.rejects(gateway.claim(request(revokedToken), "scan_validate"), /inactive or revoked/);
+  await assert.rejects(gateway.claim(request(revokedToken), "scan_validate"), /Worker access denied/);
 });
 
 test("wrong worker cannot renew or complete another worker lease", async () => {
   setup();
   const lease = await gateway.claim(request(scannerToken), "scan_validate");
-  await assert.rejects(gateway.renew(request(parserToken), leaseRef(lease)), /Worker lacks/);
-  await assert.rejects(gateway.complete(request(parserToken), leaseRef(lease)), /Worker lacks/);
+  await assert.rejects(gateway.renew(request(parserToken), leaseRef(lease)), /Worker access denied/);
+  await assert.rejects(gateway.complete(request(parserToken), leaseRef(lease)), /Worker access denied/);
 });
 
 test("stale fencing generation is rejected", async () => {

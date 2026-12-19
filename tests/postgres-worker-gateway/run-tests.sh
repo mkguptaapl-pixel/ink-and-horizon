@@ -66,10 +66,25 @@ if worker_psql orvania_test_parser -Atc "select * from orvania_worker_test.claim
   exit 1
 fi
 
-# Revocation is checked against the authenticated session_user on each call.
+# Give scanner A a separate active lease, then revoke it. Revocation must
+# invalidate claim, heartbeat and completion, not only future claim requests.
+psql -v ON_ERROR_STOP=1 -c "insert into orvania_worker_test.jobs(id, job_type, status, max_attempts) values ('10000000-0000-4000-8000-000000000002', 'scan_validate', 'queued', 3)"
+revocation_claim="$(worker_psql orvania_test_scanner_a -Atc "select job_id || ':' || lease_generation from orvania_worker_test.claim_next('scan_validate', 60)")"
+revocation_job_id="${revocation_claim%%:*}"
+revocation_generation="${revocation_claim##*:}"
+test -n "$revocation_job_id"
+
 psql -v ON_ERROR_STOP=1 -c "update orvania_worker_test.worker_principals set active = false where login_role = 'orvania_test_scanner_a'"
 if worker_psql orvania_test_scanner_a -Atc "select * from orvania_worker_test.claim_next('scan_validate', 60)" >/dev/null 2>&1; then
   echo "FAIL: revoked worker claimed a job" >&2
+  exit 1
+fi
+if worker_psql orvania_test_scanner_a -Atc "select orvania_worker_test.renew_lease('$revocation_job_id', $revocation_generation, 60)" >/dev/null 2>&1; then
+  echo "FAIL: revoked worker renewed an existing lease" >&2
+  exit 1
+fi
+if worker_psql orvania_test_scanner_a -Atc "select orvania_worker_test.complete_job('$revocation_job_id', $revocation_generation)" >/dev/null 2>&1; then
+  echo "FAIL: revoked worker completed an existing lease" >&2
   exit 1
 fi
 

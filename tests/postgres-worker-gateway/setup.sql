@@ -123,6 +123,12 @@ as $fn$
 declare
   v_expiry timestamptz;
 begin
+  if not exists (
+    select 1 from orvania_worker_test.worker_principals wp
+    where wp.login_role = session_user and wp.active
+  ) then
+    raise exception 'worker identity inactive or unknown' using errcode = '42501';
+  end if;
   if p_lease_seconds is null or p_lease_seconds < 15 or p_lease_seconds > 300 then
     raise exception 'invalid lease duration' using errcode = '22023';
   end if;
@@ -146,6 +152,12 @@ as $fn$
 declare
   v_job orvania_worker_test.jobs%rowtype;
 begin
+  if not exists (
+    select 1 from orvania_worker_test.worker_principals wp
+    where wp.login_role = session_user and wp.active
+  ) then
+    raise exception 'worker identity inactive or unknown' using errcode = '42501';
+  end if;
   update orvania_worker_test.jobs j
   set status = 'succeeded', lease_owner = null, lease_expires_at = null
   where j.id = p_job_id and j.status = 'leased'

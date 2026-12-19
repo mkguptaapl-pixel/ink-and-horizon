@@ -53,13 +53,23 @@ export function createWorkerGateway({
   async function principalFor(request, requiredJobType = null) {
     // Trust is delegated to the transport adapter. Caller-supplied identity fields
     // are deliberately never read by this module.
-    const identity = await authenticate(request);
+    let identity;
+    try {
+      identity = await authenticate(request);
+    } catch {
+      deny("Worker access denied");
+    }
     const principalId = identity?.principalId;
-    if (typeof principalId !== "string" || !SAFE_ID.test(principalId)) deny("Unauthenticated worker");
-    const principal = await registry.get(principalId);
-    if (!principal || principal.active !== true) deny("Worker is inactive or revoked");
+    if (typeof principalId !== "string" || !SAFE_ID.test(principalId)) deny("Worker access denied");
+    let principal;
+    try {
+      principal = await registry.get(principalId);
+    } catch {
+      deny("Worker access denied");
+    }
+    if (!principal || principal.active !== true) deny("Worker access denied");
     if (requiredJobType && !principal.capabilities?.includes(JOB_CAPABILITY[requiredJobType])) {
-      deny("Worker lacks the requested job capability");
+      deny("Worker access denied");
     }
     return { principalId, principal };
   }
@@ -73,10 +83,15 @@ export function createWorkerGateway({
         !Number.isSafeInteger(leaseInput.leaseGeneration) || leaseInput.leaseGeneration < 1) {
       deny("Invalid lease reference");
     }
+    // Authenticate before consulting job metadata so invalid credentials cannot
+    // distinguish an existing lease from a guessed or missing job identifier.
+    const { principalId, principal } = await principalFor(request);
     const stored = await jobs.getLease(leaseInput.jobId);
-    if (!stored) deny("Lease not found");
+    if (!stored) deny("Worker access denied");
     validateJobType(stored.jobType);
-    const { principalId } = await principalFor(request, stored.jobType);
+    if (!principal.capabilities?.includes(JOB_CAPABILITY[stored.jobType])) {
+      deny("Worker access denied");
+    }
     const now = clock();
     if (stored.ownerPrincipalId !== principalId ||
         stored.leaseGeneration !== leaseInput.leaseGeneration ||
