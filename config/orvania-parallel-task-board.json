@@ -26,7 +26,7 @@
       "dependsOn": [],
       "parallel": false,
       "summary": "Introduce the orchestration policy, task ledger and initial lock ledger.",
-      "evidence": "Protocol/task board/lock ledger committed; prior PR94 run #50446169327 passed all three jobs on ce1bc396. Latest PR94 head bcb6f804 has a new exact-head run #50446320045 in progress."
+      "evidence": "Protocol/task board/lock ledger committed; latest PR94 head f19574fe323cbb3c697edcabe48f425bc303f7b2 exact-head workflow #50446638891 completed successfully."
     },
     {
       "id": "QA-PR93-001",
@@ -197,6 +197,26 @@
       "parallel": false,
       "summary": "Publish dependency-aware PR queue and exact shared-file clash matrix using live GitHub PR metadata.",
       "evidence": "Created in commit cbd1d501f7fadbdcb15d36daf64cef2038d41bb0; no PR branch modified, no merge/rebase performed."
+    },
+    {
+      "id": "QA-PR94-001",
+      "owner": "command-center-integrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "pr": 94,
+      "status": "done",
+      "files": [
+        "docs/ORVANIA-PARALLEL-ORCHESTRATION.md",
+        "docs/ORVANIA-PR-INTEGRATION-QUEUE.md",
+        "config/orvania-parallel-task-board.json",
+        "config/orvania-resource-locks.json",
+        "ORVANIA-PROJECT-HUB.md"
+      ],
+      "dependsOn": [
+        "ORC-001"
+      ],
+      "parallel": false,
+      "summary": "Verify PR94 current exact-head CI and refresh coordination evidence.",
+      "evidence": "PR94 head f19574fe323cbb3c697edcabe48f425bc303f7b2 exact-head workflow #50446638891 completed successfully; GitHub reports PR94 open, Draft and mergeable."
     }
   ],
   "parallelBatches": [
