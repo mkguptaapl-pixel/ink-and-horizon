@@ -73,7 +73,8 @@ export function parseActionApprovalRequest(bytes: Uint8Array): ActionApprovalReq
     fail("Action approval key is invalid.");
   }
   if (input.resourceId !== null
-    && (!boundedText(input.resourceId, 1, 1024) || input.resourceId.trim() !== input.resourceId)) {
+    && (!boundedText(input.resourceId, 1, 1024) || input.resourceId.trim() !== input.resourceId
+      || /[\x00-\x1f\x7f]/.test(input.resourceId))) {
     fail("Action approval resource ID is invalid.");
   }
   if (!boundedText(input.grantScope, 1, 240)
@@ -179,7 +180,7 @@ export function validateActionPayloadSchema(
     fail("Catalog maxProperties is invalid.");
   }
   for (const [name, propertySchema] of Object.entries(properties)) {
-    if (!boundedText(name, 1, 80) || /[\\u0000-\\u001f\\u007f]/.test(name)
+    if (!boundedText(name, 1, 80) || /[\x00-\x1f\x7f]/.test(name)
       || !plainObject(propertySchema)
       || Object.keys(propertySchema).some((key) => !PROPERTY_SCHEMA_KEYS.has(key))
       || !["string", "number", "integer", "boolean", "null"].includes(String(propertySchema.type))) {
