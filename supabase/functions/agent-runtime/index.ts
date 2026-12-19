@@ -131,6 +131,7 @@ Deno.serve(async (request: Request) => {
       const code = error.code ?? "";
       if (code === "42501") return json(403, { error: "The Agent Runtime credential or task is not authorized." });
       if (code === "22023") return json(400, { error: "The runtime event violates a workflow rule." });
+      if (code === "P0001") return json(429, { error: "The Agent Runtime event rate limit was exceeded. Retry later." });
       console.warn("Agent Runtime ingestion failed.", code || "unknown");
       return json(500, { error: "The runtime event could not be recorded." });
     }
