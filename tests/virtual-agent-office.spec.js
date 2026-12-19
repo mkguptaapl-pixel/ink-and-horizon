@@ -96,6 +96,43 @@ test.describe('ORVANIA Virtual Agent Office', () => {
     await expect(page.locator('#floorPlan')).not.toContainText('Development Agent');
   });
 
+  test('renders all 32 canonical Agent profiles across the eight departments', async ({ page }) => {
+    const officeSnapshot = {
+      departments: Array.from({ length: 8 }, (_, index) => ({
+        id: 'dept-' + index,
+        code: 'department-' + index,
+        name: 'Department ' + (index + 1),
+        manager_agent_id: null
+      })),
+      agents: Array.from({ length: 32 }, (_, index) => ({
+        id: 'agent-' + index,
+        agent_key: 'ORV-TEST-' + String(index + 1).padStart(3, '0'),
+        display_name: 'Canonical Agent ' + (index + 1),
+        designation: 'Specialist',
+        department_id: 'dept-' + (index % 8),
+        status: 'idle',
+        verification_status: 'unverified',
+        runtime_status: 'not_connected',
+        permission_level: 0,
+        description: 'Synthetic registry profile for directory rendering.'
+      })),
+      tasks: [],
+      runtimeHealth: [],
+      runtimeEvents: []
+    };
+    await openVirtualOffice(page, { officeSnapshot });
+    await page.getByLabel('Email address').fill('owner@example.test');
+    await page.getByLabel('Password').fill('synthetic-password');
+    await page.getByRole('button', { name: 'Sign in securely' }).click();
+
+    await expect(page.locator('#metricAgents')).toHaveText('32');
+    await expect(page.locator('#floorCount')).toHaveText('32 of 32 Agents visible');
+    await expect(page.locator('#floorPlan .desk')).toHaveCount(32);
+    await expect(page.locator('#floorPlan .department-zone')).toHaveCount(8);
+    await expect(page.locator('#floorPlan .desk-state')).toHaveCount(32);
+    await expect(page.locator('#floorPlan')).toContainText('Not connected');
+  });
+
   test('shows task assignments as unassigned when no Agent is linked', async ({ page }) => {
     await openVirtualOffice(page);
     await page.getByLabel('Email address').fill('owner@example.test');
