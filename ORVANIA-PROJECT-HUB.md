@@ -329,3 +329,15 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - All PRs remain Draft. No merge, deploy, production database/DNS/secrets, live author intake, payment, payout, distribution or email activation occurred.
 
 | 2026-12-19 | Historical backlog sweep #1–#94 | command-center-integrator | PRs #1–#94 | Full audit recorded; PR59 and six diverged branches tracked as blockers; PR94 latest exact-head CI queued. |
+
+
+## 26. Legacy architecture and editorial-studio reviews (19 Dec 2026)
+- Completed read-only reviews of PR #10, #12, #37, #39 and #71; posted precise owner hand-offs.
+- PR #10: author identity mapping must be DB-enforced and child/project ownership protected by composite constraints before implementation; manuscript upload stays blocked until identity/RLS Slice A passes.
+- PR #12: add explicit legacy DOC macro/embedded-object parser tests, upload-capability expiry/replay tests and quarantine denial checks through both Storage and application download routes.
+- PR #37: QA agent policy is acceptable as a draft, but the existence of an agent profile does not prove execution; require dated verdict artifacts.
+- PR #39: specialist specs are acceptable planning material; require canonical versioned contracts and cross-workstream contract tests before implementation.
+- PR #71: exact-head CI evidence is missing for `490e817`; owner requested to attach Playwright evidence. Keep browser-only/no-upload boundary.
+- PR #94 current head `57981e0`: ClamAV and PostgreSQL security jobs pass; Playwright remains in progress.
+
+| 2026-12-19 | Architecture/editorial review | command-center-integrator | PR #10/#12/#37/#39/#71 | Five owner comments posted; no source code or production settings changed. |
