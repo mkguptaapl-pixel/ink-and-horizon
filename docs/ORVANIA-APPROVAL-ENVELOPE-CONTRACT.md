@@ -123,6 +123,19 @@ All rows must be locked and checked under the global lock order. The dispatch ma
 11. Crash/fault-inject before and after dispatch marker; never issue a second logical action after an ambiguous provider outcome.
 12. All provider tests use mocks and synthetic credentials; no real external action is invoked.
 
-## 9. Rollout gate
+## 9. Existing implementation compatibility constraints
+
+The current Agent Office implementation was inspected before defining the future contract. The following differences are intentional migration requirements, not permission to reinterpret legacy records:
+
+- The current grant table stores `tool_key`, `resource_scope`, and permission level 0–5. The UI labels the scope “Exact resource scope” and currently gives an example such as `repository:owner/repo`. Preserve the exact stored scope string; do not normalize, split, concatenate, or infer it during authorization.
+- The current tool-authorization preflight derives its scope as `resource_type || ':' || resource_id`. This is not equivalent to the explicit `grant_scope` field in this contract. A future action-envelope implementation must add and persist the explicit scope and change the authorization API to receive and compare that exact value. It must not silently fall back to the derived legacy scope. Existing preflight behavior remains non-dispatchable and must not be represented as satisfying this contract.
+- The current preflight hard-codes a minimum grant level of L3. The UI labels L0 View, L1 Analyze, L2 Draft, L3 Approved action, L4 Manage resources, and L5 Department admin. A future action catalog must define the required level for each exact action on the trusted server side; the requester/Agent must not choose or lower it. The decision is then checked as `grant.permission_level >= required_permission_level`. Do not assume that all actions have the same threshold.
+- The current approval-request table has no `grant_scope` or `envelope_sha256` column, and `payload_sha256` is nullable. The existing Owner decision screen shows action, resource type, summary, department, and Agent, but not the complete resource/scope/permission/digest tuple. These rows and screens are legacy workflow approvals, not action-envelope approvals.
+- The current Owner UI must gain a distinct action-approval review presentation before action approvals can be enabled. It must show every digest-covered field in a human-readable, unambiguous form, including exact action, resource type and ID, exact grant scope, required permission level, payload digest, envelope digest, and (before provider-specific execution) provider, connection, adapter version, and secret-version reference. Generic task workflow approvals must remain visibly separate and must never be presented as authorization to invoke a tool.
+- The current preflight requires a non-null resource ID, while the legacy approval table permits null. A future action catalog must explicitly declare whether a particular action supports a collection-level null resource ID; absent that declaration, reject null. Never infer that null means “all resources”.
+
+Implementation must include migration tests proving that legacy approval rows remain non-dispatchable and that no implicit conversion of the current derived scope, nullable payload digest, or coarse task approval can satisfy an action-envelope check.
+
+## 10. Rollout gate
 
 This contract is design-only until an implementation PR includes schema, guarded RPCs, RLS changes, runtime checks, UI display, canonicalization test vectors, concurrency tests, and exact-head CI. An independent security review must clear the full lock graph and connector bypass controls. No hosted Supabase changes, secrets, live workers, external dispatch, production enablement, merge, or deployment are included in this proposal.
