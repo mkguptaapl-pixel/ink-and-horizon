@@ -69,6 +69,7 @@
    <h3>Recent runtime events</h3><div id="runtimeEventList" class="records"><div class="empty">No runtime events recorded.</div></div>
    <h3>Runtime incidents &amp; alerts</h3>
    <p class="muted">In-app incident queue. Repeated failures are grouped; no email, messaging or external notification is sent.</p>
+   <div class="toolbar"><button class="btn secondary" id="scanStaleRuntimes" type="button">Scan stale runtimes</button><span id="incidentScanMessage" class="notice" aria-live="polite"></span></div>
    <div id="incidentList" class="records"><div class="empty">No runtime incidents recorded.</div></div>
   </section>
   <div class="two">
@@ -277,6 +278,16 @@ function bindEvents(){
  });
  $('signOutBtn').addEventListener('click',signOut);$('deniedSignOut').addEventListener('click',signOut);
  $('refreshBtn').addEventListener('click',async()=>{try{await loadDirectory();notice('runtimeNotice','Agent Office data refreshed.','success');}catch(e){notice('runtimeNotice',e.message,'error');}});
+ $('scanStaleRuntimes').addEventListener('click',async()=>{
+  $('scanStaleRuntimes').disabled=true;
+  try{
+   const result=await api('POST',{action:'scan_stale_runtimes',thresholdSeconds:120});
+   const created=Number(result.created)||0;
+   notice('incidentScanMessage',created+' new stale-runtime incident'+(created===1?'':'s')+' recorded.','success');
+   await loadDirectory();
+  }catch(e){notice('incidentScanMessage',e.message,'error');}
+  finally{$('scanStaleRuntimes').disabled=false;}
+ });
  ['agentSearch','departmentFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='agentSearch'?'input':'change',renderAgents));
  $('taskForm').addEventListener('submit',async e=>{
   e.preventDefault();

@@ -64,6 +64,7 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='set_agent_permission_level') current.agents=current.agents.map(a=>a.id===payload.agentId?{...a,permission_level:payload.permissionLevel}:a);
     if(payload.action==='review_draft') current.drafts=current.drafts.map(d=>d.id===payload.draftId?{...d,status:payload.decision}:d);
     if(payload.action==='update_incident') current.incidents=current.incidents.map(i=>i.id===payload.incidentId?{...i,status:payload.status}:i);
+    if(payload.action==='scan_stale_runtimes') responseBody.created=1;
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
@@ -106,6 +107,9 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await page.locator('[data-incident="incident-synthetic-1"][data-status="acknowledged"]').click();
     await expect(page.locator('#incidentList')).toContainText('acknowledged');
     expect(actions.some(a=>a.action==='update_incident'&&a.incidentId==='incident-synthetic-1'&&a.status==='acknowledged')).toBe(true);
+    await page.getByRole('button',{name:'Scan stale runtimes'}).click();
+    await expect(page.locator('#incidentScanMessage')).toContainText('1 new stale-runtime incident');
+    expect(actions.some(a=>a.action==='scan_stale_runtimes')).toBe(true);
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
     await page.locator('#permissionAgent').selectOption('agent-synthetic-1');

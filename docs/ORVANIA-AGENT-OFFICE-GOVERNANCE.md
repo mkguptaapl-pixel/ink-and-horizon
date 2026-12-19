@@ -183,3 +183,14 @@ The authorization preflight is a server-side policy decision endpoint, not an ex
 
 ### Incident migration rollback
 If an isolated deployment is explicitly approved in a future change, first stop runtime ingestion, preserve only required synthetic incident evidence, then remove the runtime-failure trigger and its trigger function, Owner triage RPC, incident policies/indexes/tables in reverse dependency order. This PR itself is repository-only and requires no rollback.
+
+## Owner-triggered stale runtime incident scan — Draft PR #116
+
+- Additive migration `20261219001000_stale_runtime_incident_scan.sql` adds authenticated, non-delegable Owner RPC `agent_office_scan_stale_runtime_incidents`. It inspects the existing RLS-invoker runtime-health view and creates a high-severity `STALE_HEARTBEAT` incident for verified Agents whose heartbeat is stale. The requested threshold is bounded from 120 to 3,600 seconds.
+- New incidents append a `stale_heartbeat` timeline event and an audit event. Repeated manual scans update the existing incident's last-seen/summary but do not increment failure occurrence count or spam the timeline. A resolved incident is not reopened by the scan; another scan after continued staleness can create a new incident.
+- Owner UI adds a **Scan stale runtimes** action to the in-app incident queue. The authenticated Edge Function validates the threshold and calls the Owner-only RPC. No cron, scheduler, automatic suspension or external notification is created.
+- CI adds an ephemeral PostgreSQL test that makes one synthetic verified Agent stale, proves a department analyst cannot run the scan, verifies one incident is created and repeated scans are idempotent, then restores heartbeat evidence and resolves the incident as Owner. Playwright covers the Owner scan control.
+- No hosted Supabase migration/function deployment, runtime credential issuance, worker connection or production data change was performed.
+
+### Stale scan rollback
+If this isolated-only feature is deployed under a separately approved rollout, remove the Owner scan RPC and its execute grants, then restore the prior incident-event type check constraint to its previous allowlist. No rollback is needed for this repository-only Draft PR.

@@ -397,6 +397,17 @@ Deno.serve(async (request: Request) => {
         if (error) return databaseFailure(origin, origins, error);
         return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
       }
+      case "scan_stale_runtimes": {
+        const thresholdSeconds = payload.thresholdSeconds == null ? 120 : Number(payload.thresholdSeconds);
+        if (!Number.isInteger(thresholdSeconds) || thresholdSeconds < 120 || thresholdSeconds > 3600) {
+          return response(origin, origins, 400, { error: "Heartbeat threshold must be between 120 and 3600 seconds." });
+        }
+        const { data, error } = await client.rpc("agent_office_scan_stale_runtime_incidents", {
+          p_threshold_seconds: thresholdSeconds,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, 200, { ok: true, created: Number(data) || 0 });
+      }
       case "update_incident": {
         const incidentId = uuid(payload.incidentId);
         const status = textValue(payload.status, 16);
