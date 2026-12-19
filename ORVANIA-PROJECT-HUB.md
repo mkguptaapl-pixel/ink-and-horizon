@@ -336,3 +336,11 @@ When finishing a task, append or update a concise row and include:
 - Exact-head CI run [#50514392141](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50514392141) was queued/in progress at this update; do not claim success until all jobs complete and Playwright result is inspected.
 - PR #126 remains open Draft and unmerged. No production Auth, Supabase project, database, RLS, migration, credential, feature flag, runtime worker, external tool, hosting, DNS or deployment changed. Independent review remains required; PR #120 and its upstream dependency stack remain Draft.
 - Next action: verify the test-only RED run and exact-head fix CI, then perform focused review of the auth/session lifecycle and update this section with final evidence. Keep staging and production BLOCKED.
+
+
+## 51. Virtual Agent Office session-revocation fix — CI verified — 19 Dec 2026
+- Follow-up verification completed for Draft PR #126. Test-first run [#50514219692](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50514219692) failed on the new regression as intended: dashboard remained visible after the synthetic `SIGNED_OUT` event; 342 other tests passed.
+- Fix commit `82cdd98f4f4d7352472de1da98c0220d735ff17a` exact-head run [#50514392141](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50514392141) completed SUCCESS: Playwright 344 passed, 2 skipped; ClamAV EICAR integration passed; PostgreSQL/migration security checks passed; all 3 jobs green.
+- Updated PR #126 description with verified results: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/126.
+- Review status: no submitted reviews or inline review threads are present yet. PR #126 remains Draft/open/unmerged, stacked on Draft PR #120. Automated CI is not a substitute for independent human review.
+- No production Auth, database, RLS, migrations, credentials, feature flags, worker runtime, hosting, DNS or deployment changed. Staging and production remain BLOCKED pending upstream review, human review, and release approval.
