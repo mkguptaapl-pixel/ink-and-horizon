@@ -177,6 +177,12 @@ begin
     or not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='tool_grant.revoked') then
    raise exception 'Tool grant lifecycle changes must be audited';
  end if;
+ insert into public.agent_office_agent_skills(agent_id,skill_id) values(v_agent,'quality-assurance');
+ delete from public.agent_office_agent_skills where agent_id=v_agent and skill_id='quality-assurance';
+ if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='agent_skill.assigned')
+    or not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='agent_skill.removed') then
+   raise exception 'Agent skill mapping changes must be audited';
+ end if;
  update public.agent_office_agents set status='busy' where id=v_agent;
  if not exists(select 1 from public.agent_office_agents where id=v_agent and status='busy') then
    raise exception 'L5 must be able to manage operational status inside its department';
