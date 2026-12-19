@@ -198,7 +198,8 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Existing catalogue search and Fiction filter remain the source of truth; dynamic public catalogue cards are decorated as shelf volumes after safe DOM text construction.
 - Keyboard-accessible Preview book buttons expose `aria-pressed`; mobile layout collapses to one column and reduced-motion disables transitions. The semantic book cards remain readable if CSS effects are unavailable.
 - Added `tests/virtual-bookshelf.spec.js` with isolated empty Supabase configuration and a stubbed CDN SDK so CI does not query production catalogue data.
-- Implementation commit: `c8c396f9456ea878f5b40d3582a171e45d45082b`; test hardening commit: `858008d0efd86a161a0a3c5385dc84c6bba482a1`.
-- CI runs #50444011284 (implementation snapshot), #50444048234 (test isolation update) and #50444064726 (latest test commit) were queued/in progress at last check; no exact-head pass is claimed yet.
+- Implementation commit: `c8c396f9456ea878f5b40d3582a171e45d45082b`; test isolation commit: `858008d0efd86a161a0a3c5385dc84c6bba482a1`; visible-card assertion fix: `2c73b2f209b629e32b64f97d691109e4219273cf`.
+- Initial CI run #50444064726 failed 2 new assertions because Playwright counted hidden cards; 316 tests passed, and both security jobs plus ClamAV passed. The test now counts only visible cards in commit `2c73b2f209b629e32b64f97d691109e4219273cf`.
+- Runs #50444011284 and #50444048234 were earlier snapshots; their failures are superseded by the corrected assertion. Run #50444315512 on `2c73b2f` is validating the corrected test and was in progress at last poll; no green result is claimed yet.
 - `index.html` is also touched by divergent PRs #88 and #90; review the overlap and reconcile branch history before any integration. No merge or deployment.
 - Next: obtain exact-head Playwright/PostgreSQL/ClamAV results, resolve any failures, then consider a separate 360-degree cover preview without adding a paid or heavy runtime.
