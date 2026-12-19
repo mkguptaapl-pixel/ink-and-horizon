@@ -78,7 +78,7 @@ const ajv = new Ajv({
 });
 
 const SCHEMA_MAP_KEYWORDS = new Set([
-  "properties", "patternProperties", "$defs", "definitions", "dependentSchemas",
+  "properties", "$defs", "definitions", "dependentSchemas",
 ]);
 const SCHEMA_SINGLE_KEYWORDS = new Set([
   "contains", "not", "if", "then", "else", "propertyNames", "contentSchema",
@@ -94,6 +94,10 @@ function inspectSchema(value: unknown, depth = 0): void {
   const schemaObject = value;
   if (Object.prototype.hasOwnProperty.call(schemaObject, "format")) {
     throw new Error("payload_schema_format_not_supported");
+  }
+  if (Object.prototype.hasOwnProperty.call(schemaObject, "pattern") ||
+      Object.prototype.hasOwnProperty.call(schemaObject, "patternProperties")) {
+    throw new Error("payload_schema_regex_not_supported");
   }
   if (schemaObject.$ref !== undefined &&
     (typeof schemaObject.$ref !== "string" ||
