@@ -164,7 +164,7 @@ commit;
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $$
+do $l2_grant$
 declare v_hash text; v_result jsonb; v_task uuid; v_approval uuid;
 begin
  select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') into v_hash from tool_preflight_credential;
@@ -178,7 +178,7 @@ begin
  );
  if v_result->>'allowed'<>'false' then raise exception 'An L2 grant unexpectedly authorized an external action'; end if;
 end;
-$l0_agent_authority$;
+$l2_grant$;
 rollback;
 
 -- Revocation blocks the next preflight check.
