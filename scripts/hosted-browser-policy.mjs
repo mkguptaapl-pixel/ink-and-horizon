@@ -62,12 +62,7 @@ export function isAllowedTarget(hostname, allowedHosts = []) {
   return allowedHosts.some(entry => {
     if (typeof entry !== "string") return false;
     const configured = entry.toLowerCase().trim().replace(/\.$/, "");
-    if (!configured) return false;
-    if (configured.startsWith("*.")) {
-      const suffix = configured.slice(2);
-      return suffix.length > 0 && host !== suffix && host.endsWith("." + suffix);
-    }
-    return host === configured;
+    return configured.length > 0 && !configured.includes("*") && host === configured;
   });
 }
 
