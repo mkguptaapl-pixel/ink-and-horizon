@@ -119,3 +119,21 @@ The following are code/documentation observations, not live runtime test results
 ## Change log
 
 - 2026-12-20: Initial evidence-based matrix created from repository inventory and exact-head CI records. No production systems were changed and no live user data was used.
+
+
+## Additional prototype functional-test evidence
+
+- New test PR: [#131](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/131), branch `qa/orvania-prototype-functional-tests`.
+- Exact test commit: `66559cef12af15a5fae4b8e7c2b167100cdd76cc`.
+- Workflow run: [50529209125](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529209125).
+- Result: **PASS (CI)**; the `test` job completed successfully.
+- Scope: 10 Playwright cases for synthetic inventory samples, availability/reservation rules, duplicate SKU rejection, stock movement ledger, synthetic statement calculations, currency separation, returns validation, filters and local JSON exports.
+- Boundary: this verifies the two browser-local prototypes only. It does not verify live inventory, supplier/warehouse, retailer/distributor, bank, royalty contract, payout or accounting integrations.
+
+## Updated QA status
+
+- QA matrix PR #130 exact commit `f50843c80ac5c6250164fe6e61e77bead7755954`: workflow run [50529099294](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529099294) — **PASS (CI)**.
+- Prototype test PR #131 exact commit `66559cef12af15a5fae4b8e7c2b167100cdd76cc`: workflow run [50529209125](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529209125) — **PASS (CI)**.
+- Both PRs remain Draft/open. No merge or deployment has occurred.
+- The full-site acceptance matrix remains **IN PROGRESS**. Hosted-preview smoke tests, real disposable-backend authorization tests, accessibility, browser/device coverage and unimplemented product modules remain outstanding.
+
