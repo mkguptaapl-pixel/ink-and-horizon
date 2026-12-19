@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildPreview } from '../scripts/build-preview.mjs';
 
 function fixture() {
@@ -82,5 +83,35 @@ test('author authentication config is replaced with a disabled preview stub', ()
     assert.match(html, /enabled:false/);
   } finally {
     fs.rmSync(rootDir, { recursive: true, force: true });
+  }
+});
+
+test('actual repository produces a public-only preview tree with no live integrations', () => {
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const outputDir = buildPreview({ rootDir: repoRoot });
+  try {
+    assert.equal(fs.existsSync(path.join(outputDir, 'index.html')), true);
+    assert.equal(fs.existsSync(path.join(outputDir, 'assets', 'orvania-logo.svg')), true);
+    for (const excluded of ['admin.html', 'supabase-config.js', 'author-auth-config.js', 'CNAME', 'docs', 'supabase', 'services', 'tests']) {
+      assert.equal(fs.existsSync(path.join(outputDir, excluded)), false, excluded + ' must not be published');
+    }
+    const htmlPages = fs.readdirSync(outputDir).filter((name) => name.endsWith('.html'));
+    assert.ok(htmlPages.length >= 15, 'expected the current public pages and studio prototypes');
+    for (const page of htmlPages) {
+      const html = fs.readFileSync(path.join(outputDir, page), 'utf8');
+      assert.match(html, /name=["']robots["'] content=["']noindex,nofollow["']/i, page);
+      assert.match(html, /ORVANIA TEST PREVIEW/i, page);
+      assert.match(html, /orvania-preview-runtime/, page);
+      assert.doesNotMatch(html, /<script[^>]+src=["'][^"']*(?:supabase-js|supabase-config\.js|author-auth-config\.js)/i, page);
+      assert.doesNotMatch(html, /<link[^>]+rel=["']canonical["']/i, page);
+      assert.doesNotMatch(html, /<meta[^>]+property=["']og:url["']/i, page);
+    }
+    const authorAccount = fs.readFileSync(path.join(outputDir, 'author-account.html'), 'utf8');
+    assert.match(authorAccount, /enabled:false/);
+    const homepage = fs.readFileSync(path.join(outputDir, 'index.html'), 'utf8');
+    assert.match(homepage, /Form submissions are disabled in this test preview/);
+    assert.match(homepage, /supabase\.co/);
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
   }
 });
