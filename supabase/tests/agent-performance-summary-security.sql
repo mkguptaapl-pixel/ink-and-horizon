@@ -23,6 +23,15 @@ create temporary table performance_test_ref(
 );
 grant select,insert on performance_test_ref to authenticated,service_role;
 
+-- Use a dedicated finance identity so unrelated fixtures cannot broaden its department scope.
+insert into auth.users(id,raw_user_meta_data)
+values('abababab-abab-4bab-8bab-abababababab','{"account_type":"staff","full_name":"Synthetic Performance Finance User"}')
+on conflict(id) do nothing;
+insert into public.agent_office_memberships(user_id,department_id,permission_level,is_active)
+select 'abababab-abab-4bab-8bab-abababababab',id,1,true
+from public.agent_office_departments where code='finance'
+on conflict(user_id,department_id) do update set permission_level=1,is_active=true;
+
 -- Owner verifies a synthetic Agent, issues a runtime credential and creates three tasks.
 begin;
 set local role authenticated;
@@ -131,16 +140,14 @@ $perf$;
 commit;
 begin;
 set local role authenticated;
-set local request.jwt.claim.sub='99999999-9999-4999-8999-999999999999';
+set local request.jwt.claim.sub='abababab-abab-4bab-8bab-abababababab';
 do $perf$
 declare v_department uuid; v_agent uuid;
 begin
   select department_id,agent_id into v_department,v_agent from performance_test_ref;
-  raise notice 'finance diagnostics uid=% current_user=% owner=% dept=% has_access=% base_agent_visible=% memberships=%',
-    auth.uid(),current_user,public.agent_office_is_owner(),
-    v_department,public.agent_office_has_access(v_department,1),
-    exists(select 1 from public.agent_office_agents where id=v_agent),
-    (select count(*) from public.agent_office_memberships where user_id=auth.uid());
+  if public.agent_office_has_access(v_department,1) then
+    raise exception 'Finance-only identity unexpectedly has Technology Analyze access';
+  end if;
   if exists(select 1 from public.agent_office_performance_summary where agent_id=v_agent) then
     raise exception 'Finance member can see another department performance summary';
   end if;
