@@ -139,8 +139,11 @@ export interface ActionApprovalEnvelopeInput {
 export async function buildActionApprovalEnvelope(input: ActionApprovalEnvelopeInput) {
   if (!UUID_PATTERN.test(input.agentId) || !UUID_PATTERN.test(input.departmentId)
       || !UUID_PATTERN.test(input.taskId) || !ACTION_KEY_PATTERN.test(input.actionKey)
-      || !ACTION_KEY_PATTERN.test(input.toolKey) || !input.resourceType || input.resourceType.length > 120
+      || !ACTION_KEY_PATTERN.test(input.toolKey) || !ACTION_KEY_PATTERN.test(input.resourceType)
       || !input.grantScope || input.grantScope.length > 240
+      || /[*?\x00-\x1f\x7f]/.test(input.grantScope)
+      || (input.resourceId !== null && (input.resourceId.length < 1 || input.resourceId.length > 1024
+        || input.resourceId.trim() !== input.resourceId || /[\x00-\x1f\x7f]/.test(input.resourceId)))
       || !Number.isInteger(input.requiredPermissionLevel) || input.requiredPermissionLevel < 0
       || input.requiredPermissionLevel > 5
       || !Number.isInteger(input.schemaVersion) || input.schemaVersion < 1
