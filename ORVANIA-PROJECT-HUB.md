@@ -129,7 +129,7 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 ### PR #98 — Legacy Office format security regression tests
 - Current head: `11eb5f2d3df3cd8aa7252d79e7d39b616ff3f30e`; based on PR #15's manuscript-processing security prototype.
 - Exact-head workflow #50459696771 passed: worker security tests, pipeline integration, job-ledger tests, Python parser tests, isolated Docker container smoke test, and website Playwright.
-- Added negative tests in `tests/test_manuscript-parser.py` and `tests/manuscript-worker.test.mjs` to assert rejection of legacy `.doc`, macro-enabled `.docm`, and `.dotm`; clarified `docs/ORVANIA-MANUSCRIPT-FORMAT-SUPPORT-DECISION.md`. No accepted formats or runtime behavior were broadened.
+- Added negative tests in `tests/test_manuscript_parser.py` and `tests/manuscript-worker.test.mjs` to assert rejection of legacy `.doc`, macro-enabled `.docm`, and `.dotm`; clarified `docs/ORVANIA-MANUSCRIPT-FORMAT-SUPPORT-DECISION.md`. No accepted formats or runtime behavior were broadened.
 - TXT, DOCX and ODT remain the only prototype formats; PDF, RTF and legacy/macro-enabled Office formats remain unsupported. No real uploads or manuscript data were used. Draft only.
 
 ## 6. Immediate priorities
