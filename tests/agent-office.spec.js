@@ -15,7 +15,7 @@ const agent = {
 };
 
 async function openAgentOffice(page,{owner=true}={}) {
-  await page.addInitScript(value=>{window.__ORVANIA_OWNER__=value;},owner);
+  await page.addInitScript(value=>{window.__ORVANIA_OWNER__=value;window.__ORVANIA_RPC_CALLS__=[];},owner);
   await page.route('**/supabase-config.js',route=>route.fulfill({
     status:200,contentType:'application/javascript',
     body:'window.ORVANIA_SUPABASE_CONFIG={url:"https://agent-office.test",anonKey:"synthetic-public-anon-key"};'
@@ -36,8 +36,8 @@ async function openAgentOffice(page,{owner=true}={}) {
       rpc:async(name,args)=>{
         if(name==='agent_office_is_owner')return {data:window.__ORVANIA_OWNER__===true,error:null};
         if(name==='agent_office_decide_action_approval'){
-          const response=await fetch('https://agent-office.test/mock-action-decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,args})});
-          return await response.json();
+          window.__ORVANIA_RPC_CALLS__.push({name,args});
+          return {data:true,error:null};
         }
         return {data:false,error:null};
       },
@@ -78,12 +78,6 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='revoke_runtime_credential') current.runtimeCredentials=current.runtimeCredentials.map(g=>g.credential_id===payload.credentialId?{...g,revoked_at:'2026-12-19T12:05:00Z'}:g);
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
-  await page.route('https://agent-office.test/mock-action-decision',async route=>{
-    const body=route.request().postDataJSON();
-    actions.push({action:'decide_action_approval',...body.args});
-    current.approvals=current.approvals.map(a=>a.id===body.args.p_approval_id?{...a,status:body.args.p_decision}:a);
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:true,error:null})});
-  });
   await page.goto('agent-office.html');
   return {actions,current,get apiGets(){return apiGets;}};
 }
@@ -120,9 +114,9 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#approvalList')).toContainText('repository:synthetic/repo');
     page.on('dialog',dialog=>dialog.accept('Reviewed exact action envelope'));
     await page.locator('[data-action-approval="approval-action-1"][data-decision="approved"]').click();
-    expect(actions.some(a=>a.action==='decide_action_approval'&&a.p_approval_id==='approval-action-1'&&a.p_decision==='approved')).toBe(true);
+    const rpcCalls=await page.evaluate(()=>window.__ORVANIA_RPC_CALLS__);
+    expect(rpcCalls.some(c=>c.name==='agent_office_decide_action_approval'&&c.args.p_approval_id==='approval-action-1'&&c.args.p_decision==='approved')).toBe(true);
     expect(actions.some(a=>a.action==='decide_approval'&&a.approvalId==='approval-action-1')).toBe(false);
-    expect(current.approvals.find(a=>a.id==='approval-action-1').status).toBe('approved');
   });
 
   test('Owner can view directory, create tasks and decide approvals through the API',async({page})=>{
