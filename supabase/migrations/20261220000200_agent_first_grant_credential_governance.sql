@@ -25,15 +25,6 @@ declare
   v_status text;
   v_grant_id uuid;
 begin
-  if not public.agent_office_is_owner()
-     and (select coalesce(
-       nullif(pg_catalog.current_setting('request.jwt.claim.role',true),''),
-       nullif((nullif(pg_catalog.current_setting('request.jwt.claims',true),'')::jsonb ->> 'role'),''),
-       ''
-     )) <> 'authenticated' then
-    raise exception 'Authenticated Agent Office authority required' using errcode='42501';
-  end if;
-
   if p_agent_id is null
      or p_tool_key is null or p_tool_key !~ '^[a-z0-9][a-z0-9._:-]{1,119}$'
      or p_resource_scope is null or pg_catalog.char_length(p_resource_scope) not between 1 and 240
