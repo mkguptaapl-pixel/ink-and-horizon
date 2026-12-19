@@ -167,5 +167,5 @@ assert.ifError(foreignVersionsError);
 assert.equal(foreignVersions.length, 0, 'Author B must not read author A version metadata');
 report('author B cannot read author A version metadata');
 
-console.log('\nIsolation checks passed. Test project and object are intentionally retained for audit in this disposable environment.');
+console.log('\nIsolation checks passed. The synthetic test project is intentionally retained for audit in this disposable environment.');
 console.log('Remove this disposable Supabase project after reviewing its test results.');
