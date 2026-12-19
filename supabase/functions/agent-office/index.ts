@@ -251,9 +251,10 @@ Deno.serve(async (request: Request) => {
           });
         }
 
-        const { data: catalog, error: catalogError } = await admin
+        const { data: catalogData, error: catalogError } = await admin
           .from("agent_office_action_catalog").select("*").eq("action_key", actionKey).maybeSingle();
         if (catalogError) return databaseFailure(origin, origins, catalogError);
+        const catalog = catalogData as unknown as Record<string, unknown> | null;
         if (!catalog || catalog.enabled !== true) {
           return response(origin, origins, 403, {
             error: "This action is not enabled in the server-owned action catalog.",
@@ -261,14 +262,17 @@ Deno.serve(async (request: Request) => {
           });
         }
 
-        const { data: agent, error: agentError } = await admin
+        const { data: agentData, error: agentError } = await admin
           .from("agent_office_agents").select("id,department_id").eq("id", agentId).maybeSingle();
         if (agentError) return databaseFailure(origin, origins, agentError);
+        const agent = agentData as unknown as Record<string, unknown> | null;
         if (!agent) return response(origin, origins, 404, { error: "The requested Agent was not found." });
 
         const requiredPermissionLevel = integerLevel(catalog.required_permission_level);
-        const schemaVersion = Number.isInteger(catalog.schema_version) ? catalog.schema_version : null;
-        const catalogVersion = Number.isInteger(catalog.catalog_version) ? catalog.catalog_version : null;
+        const schemaVersion = typeof catalog.schema_version === "number" && Number.isInteger(catalog.schema_version)
+          ? catalog.schema_version : null;
+        const catalogVersion = typeof catalog.catalog_version === "number" && Number.isInteger(catalog.catalog_version)
+          ? catalog.catalog_version : null;
         const toolKey = textValue(catalog.tool_key, 120);
         const resourceType = textValue(catalog.resource_type, 120);
         const departmentId = uuid(agent.department_id);
