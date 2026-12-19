@@ -226,8 +226,10 @@ begin
   if not found or v_task.agent_id is distinct from new.agent_id
      or v_task.department_id is distinct from new.department_id
      or not v_task.approval_required
-     or v_task.status not in ('queued','assigned','blocked') then
-    raise exception 'Action envelope task is not assigned to the Agent or is not approval-eligible'
+     or v_task.status not in ('queued','assigned','blocked')
+     or exists(select 1 from public.agent_office_executions e
+       where e.task_id=new.task_id and e.status in ('queued','running')) then
+    raise exception 'Action envelope task is not assigned to the Agent, is not approval-eligible, or has an active execution'
       using errcode='23514';
   end if;
 
