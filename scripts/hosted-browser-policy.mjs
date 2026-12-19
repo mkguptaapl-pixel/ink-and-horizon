@@ -61,8 +61,13 @@ export function isAllowedTarget(hostname, allowedHosts = []) {
   if (host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
   return allowedHosts.some(entry => {
     if (typeof entry !== "string") return false;
-    const allowed = entry.toLowerCase().trim().replace(/^\*\./, "").replace(/\.$/, "");
-    return allowed.length > 0 && (host === allowed || host.endsWith("." + allowed));
+    const configured = entry.toLowerCase().trim().replace(/\.$/, "");
+    if (!configured) return false;
+    if (configured.startsWith("*.")) {
+      const suffix = configured.slice(2);
+      return suffix.length > 0 && host !== suffix && host.endsWith("." + suffix);
+    }
+    return host === configured;
   });
 }
 
