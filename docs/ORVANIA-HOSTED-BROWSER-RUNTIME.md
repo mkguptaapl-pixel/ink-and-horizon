@@ -131,3 +131,13 @@ This is a local proof of concept, not a production sandbox. Browser contexts sha
 7. Run `npm run test:unit` for policy and lifecycle tests.
 
 No hosted worker, staging infrastructure, Supabase migration/function, production secret, feature flag or production configuration has been deployed or enabled.
+
+
+### HTTP boundary hardening — in progress
+
+- Added HTTP-boundary tests for bearer-token enforcement, authenticated session creation, protected session lookup, private/no-store screenshot delivery and malformed JSON handling.
+- Worker startup now validates the token, explicit host allowlist and port before launching Chromium; invalid configuration must fail before a browser process is spawned.
+- Bearer authorization requires the explicit `Bearer` scheme and uses constant-time comparison after equal-length validation.
+- The existing Agent Office Edge Function contract has been inspected: it authenticates the signed-in Supabase user and exposes the canonical task, execution, runtime-event, runtime-health and audit datasets. It does not yet expose browser-session create/control actions or a browser-session persistence contract.
+- Therefore the browser worker is not yet wired into the Agent Office API or UI. The next safe integration step is a reviewed database migration and Owner-authorized control API, with tests proving task/session ownership and evidence access before any UI controls are added.
+- The expanded suite currently contains 17 expected unit/integration tests. The latest commit has not yet reported a GitHub Actions run/status; do not treat these new tests as CI-passed until a run completes.
