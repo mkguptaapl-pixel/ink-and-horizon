@@ -432,3 +432,6 @@ A fresh PR API reconciliation found that PR #21's target branch has advanced bey
 - PR #15 scanner diagnostic cap is now fully green on exact head 3d979294706d88be06144942218d467540aada45, run [50530555065](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530555065).
 
 No PR was merged. No production database, upload, worker credentials, manuscript data or deployment was activated.
+
+
+- Follow-up verification completed: PR #21 latest exact head e6906678a30098dd7bee52e0c9089fe39defcc43 passed full workflow [50531067321](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531067321), including worker gateway policy tests and the website Playwright suite. This is prototype-level evidence only; it does not authenticate real workers or validate PostgreSQL/Supabase role identity.
