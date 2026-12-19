@@ -81,6 +81,57 @@ begin
     raise exception 'Anonymous client can upload to the legacy manuscript bucket';
   exception when insufficient_privilege then null; end;
 end $block$;
+-- Dedicated quarantine and clean buckets must remain private and browser-inaccessible.
+do $bucket_config$
+begin
+  if (select count(*) from storage.buckets
+      where id in ('orvania-manuscript-quarantine','orvania-manuscripts-clean')
+        and public = false and file_size_limit = 52428800) <> 2 then
+    raise exception 'Dedicated manuscript buckets are missing, public, or incorrectly limited';
+  end if;
+end $bucket_config$;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+do $bucket_author$
+begin
+  if (select count(*) from storage.objects
+      where bucket_id in ('orvania-manuscript-quarantine','orvania-manuscripts-clean')) <> 0 then
+    raise exception 'Authenticated author can read dedicated manuscript bucket objects';
+  end if;
+  begin
+    insert into storage.objects(bucket_id,name)
+    values ('orvania-manuscript-quarantine','author-a/forbidden.txt');
+    raise exception 'Authenticated author uploaded to quarantine bucket';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into storage.objects(bucket_id,name)
+    values ('orvania-manuscripts-clean','author-a/forbidden.txt');
+    raise exception 'Authenticated author uploaded to clean bucket';
+  exception when insufficient_privilege then null; end;
+end $bucket_author$;
+reset role;
+
+set role anon;
+do $bucket_anon$
+begin
+  if (select count(*) from storage.objects
+      where bucket_id in ('orvania-manuscript-quarantine','orvania-manuscripts-clean')) <> 0 then
+    raise exception 'Anonymous client can read dedicated manuscript bucket objects';
+  end if;
+  begin
+    insert into storage.objects(bucket_id,name)
+    values ('orvania-manuscript-quarantine','anonymous/forbidden.txt');
+    raise exception 'Anonymous client uploaded to quarantine bucket';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into storage.objects(bucket_id,name)
+    values ('orvania-manuscripts-clean','anonymous/forbidden.txt');
+    raise exception 'Anonymous client uploaded to clean bucket';
+  exception when insufficient_privilege then null; end;
+end $bucket_anon$;
+reset role;
+
 reset role;
 
 -- Author B cannot see A's records, forge version metadata, or upload under A's project path.
