@@ -64,7 +64,7 @@ describe("BrowserSessionManager", () => {
     const session = await manager.createSession({ allowedHosts: ["example.test"] });
     await assert.rejects(
       manager.navigate(session.id, "https://user:password@example.test/private"),
-      /embedded credentials/
+      /embedded credentials/i
     );
     assert.equal(browser.contexts[0].page.navigated.length, 0);
     await manager.closeAll();
