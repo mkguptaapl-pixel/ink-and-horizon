@@ -162,15 +162,18 @@ function render(){
  else{$('agentDetail').className='detail-empty';$('agentDetail').textContent='Select any desk on the office floor to inspect its Agent, assigned tasks, runtime health and latest recorded activity.';}
  $('lastRefresh').textContent='Last refreshed '+new Date().toLocaleTimeString();
 }
-async function apiGet(){
- if(!session?.access_token)throw new Error('Your signed-in session has expired.');
- const response=await fetch(endpoint(),{headers:{apikey:publicKey(),Authorization:'Bearer '+session.access_token}});
+async function apiGet(accessToken){
+ if(!accessToken)throw new Error('Your signed-in session has expired.');
+ const response=await fetch(endpoint(),{headers:{apikey:publicKey(),Authorization:'Bearer '+accessToken}});
  const body=await response.json().catch(()=>({error:'Invalid Agent Office response.'}));
  if(!response.ok)throw new Error(body.error||'Unable to load Agent Office data.');
  return body;
 }
 async function loadOffice(){
- const result=await apiGet();
+ const initiatingToken=session?.access_token;
+ if(!initiatingToken)return;
+ const result=await apiGet(initiatingToken);
+ if(session?.access_token!==initiatingToken)return;
  snapshot={departments:Array.isArray(result.departments)?result.departments:[],agents:Array.isArray(result.agents)?result.agents:[],tasks:Array.isArray(result.tasks)?result.tasks:[],runtimeHealth:Array.isArray(result.runtimeHealth)?result.runtimeHealth:[],runtimeEvents:Array.isArray(result.runtimeEvents)?result.runtimeEvents:[]};
  render();
 }
@@ -189,14 +192,21 @@ function clearOwnerSession(){
  $('floorCount').textContent='Owner sign-in required';$('lastRefresh').textContent='Not refreshed';
 }
 async function ownerSession(nextSession){
+ if(!nextSession){clearOwnerSession();return;}
+ const initiatingToken=nextSession.access_token;
  session=nextSession;
- if(!session){clearOwnerSession();return;}
  const {data:owner,error}=await client.rpc('agent_office_is_owner');
- if(error||owner!==true){await client.auth.signOut();session=null;show('officeDashboard',false);show('loginPanel',false);show('accessDenied',true);show('signOutBtn',false);return;}
+ if(session?.access_token!==initiatingToken)return;
+ if(error||owner!==true){await client.auth.signOut();if(session?.access_token!==initiatingToken)return;clearOwnerSession();show('loginPanel',false);show('accessDenied',true);return;}
  show('loginPanel',false);show('accessDenied',false);show('officeDashboard',true);show('signOutBtn',true);
- $('ownerEmail').textContent=session.user.email||session.user.id;
- try{await loadOffice();if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(!document.hidden)loadOffice().catch(error=>{$('lastRefresh').textContent='Refresh failed: '+error.message;});},30000);}
- catch(error){$('liveTruthNotice').textContent=error.message;$('liveTruthNotice').classList.add('error');}
+ $('ownerEmail').textContent=nextSession.user.email||nextSession.user.id;
+ try{
+  await loadOffice();
+  if(session?.access_token!==initiatingToken)return;
+  if(refreshTimer)clearInterval(refreshTimer);
+  refreshTimer=setInterval(()=>{if(!document.hidden&&session?.access_token===initiatingToken)loadOffice().catch(error=>{if(session?.access_token===initiatingToken)$('lastRefresh').textContent='Refresh failed: '+error.message;});},30000);
+ }
+ catch(error){if(session?.access_token!==initiatingToken)return;$('liveTruthNotice').textContent=error.message;$('liveTruthNotice').classList.add('error');}
 }
 function bindEvents(){
  $('loginForm').addEventListener('submit',async event=>{
