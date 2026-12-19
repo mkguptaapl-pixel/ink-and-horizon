@@ -574,4 +574,24 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     expect(guide).not.toContain('admin.html');
   });
 
+  test('tablet navigation uses the accessible menu without horizontal overflow', async ({ page }) => {
+    for (const width of [768, 980]) {
+      await page.setViewportSize({ width, height: 1024 });
+      await openPublicHomepage(page);
+      const menu = page.locator('#menuBtn');
+      const nav = page.locator('#navLinks');
+      await expect(menu).toBeVisible();
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await expect(nav).toBeHidden();
+      const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(documentWidth, 'Horizontal overflow at tablet width ' + width).toBeLessThanOrEqual(width);
+      await menu.click();
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await expect(nav).toBeVisible();
+      await nav.locator('a[href="#books"]').click();
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await expect(nav).toBeHidden();
+    }
+  });
+
 });
