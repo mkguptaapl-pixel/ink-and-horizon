@@ -13,7 +13,7 @@ This harness exercises real Supabase Auth, PostgREST RLS, and Storage API behavi
 - The fixture seeder creates one harmless text object in the legacy bucket through the trusted Supabase Storage API, verifies it with the privileged client, does not overwrite existing objects, and does not delete it.
 - The anon-key integration harness checks that the exact object path exists indirectly by requiring the operator to seed and verify it first; a denied download alone cannot prove object existence when RLS hides the object.
 - The live harness creates one manuscript project under Author A and intentionally retains it for audit. It does not delete project data or change policies.
-- Author manuscript uploads remain disabled. This fixture is solely for verifying that anonymous and authenticated browser clients cannot access the legacy bucket.
+- Author manuscript uploads remain disabled. Browser roles cannot INSERT manuscript-version metadata; only a trusted quarantine/scanning service may create immutable version rows after validating the actual object. This fixture is solely for verifying that anonymous and authenticated browser clients cannot access the legacy bucket.
 
 ## Environment variables
 
@@ -84,9 +84,10 @@ The workflow supplies the disposable opt-in itself and reads credentials only fr
 - Author A can create and read its own manuscript project.
 - Author B and anonymous clients cannot read Author A's project.
 - Author B cannot create a project under Author A's author profile.
+- Neither Author A nor Author B can INSERT manuscript-version metadata, including forged cross-author rows; both can only read rows permitted by RLS.
 - Authenticated and anonymous browser clients cannot upload to the disabled legacy manuscript bucket.
 - A known, pre-seeded legacy object cannot be downloaded by either browser role; only HTTP 400/403 are accepted as access-denial results.
 
 ## Limits and release gates
 
-This does not test editor/admin authorization, suspended mappings, future quarantine/clean buckets, worker credentials, malware scanning, parser isolation, signed upload sessions, signed downloads, backups, or production policy interactions. It is not production approval. Author uploads remain disabled until the complete quarantine-first control plane and worker pipeline are implemented and independently validated.
+This does not test editor/admin authorization, suspended mappings, future quarantine/clean buckets, worker credentials, malware scanning, parser isolation, signed upload sessions, signed downloads, backups, or production policy interactions. It is not production approval. Browser INSERT/UPDATE/DELETE on manuscript-version metadata remains disabled; only a trusted server-side quarantine/scanning service may create immutable version rows after object validation. Author uploads remain disabled until the complete quarantine-first control plane and worker pipeline are implemented and independently validated.
