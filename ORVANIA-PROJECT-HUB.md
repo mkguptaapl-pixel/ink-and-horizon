@@ -65,7 +65,7 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 | [#90](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/90) | SEO, AI Discovery & WCAG | `feat/orvania-seo-ai-discovery` | `e23f070` | **Not mergeable** |
 | [#91](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/91) | Tablet Navigation Overflow | `fix/orvania-tablet-navigation-overflow` | `63a2573` | Mergeable |
 | [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92) | Supabase Admin Helper Execution Hardening | `security/restrict-admin-helper-execution` | `cdd317e` | Mergeable |
-| [#93](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/93) | Command Center, specialist agents, MX Reader and 3D prototype | `feat/orvania-command-center-dashboard` | `bf079aa` | Draft · mergeable |
+| [#93](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/93) | Command Center, specialist agents, MX Reader and 3D prototype | `feat/orvania-command-center-dashboard` | `6e0283a` | Draft · mergeable |
 
 ### Dependency / branch structure
 - PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
@@ -170,7 +170,7 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 
 - [complete] First Command Center exact-head CI run #50441643058 passed 3/3 jobs on `9f669dd`; later commits require a new exact-head run.
 - [complete] PR #87 author-access regression CI passed all 3 jobs on exact head `0341dde` in run #50441368142.
-- [in-progress] Validate exact-head CI for expanded agent registry, synthetic EPUB/PDF reader tests, 3D pointer interaction and editorial content-QA updates.
+- [complete] Exact-head CI run #50443253738 passed all 3 jobs on `6e0283a`: Playwright 310 passed / 2 skipped, PostgreSQL security passed, ClamAV EICAR passed.
 - [blocked] Resolve stacked PR branch-divergence blockers (#88, #89 and #90) without force-push or history rewriting.
 - [pending] Extend MX Reader with accessibility audit, EPUB navigation edge cases and PDF page-level progress after format/library review.
 - [pending] Design the next 3D homepage layer: responsive virtual bookshelf and 360-degree cover previews with performance budgets.
@@ -184,6 +184,8 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Added pointer-driven 3D rotation to `3d-book-preview-studio.html`; keyboard range controls and reduced-motion support remain available.
 - Linked the MX Reader from the Command Center and Reader Library; added dedicated Playwright suites for EPUB, PDF, sanitization and 3D interaction.
 - Earlier expanded-registry run #50442360905 failed because its mocked registry omitted the two new specialist profiles; 300 other tests passed and both security jobs passed. Fixture corrected.
-- Run #50442897987 passed 308 tests but exposed the missing reduced-motion rule in the 3D studio; the rule was added. Run #50443148671 is validating that fix; editorial-scope changes now require a new exact-head run.
+- Run #50442897987 passed 308 tests but exposed the missing reduced-motion rule in the 3D studio; the rule was added.
+- Run #50443148671 passed all 3 jobs on `60d18d7` (310 Playwright passed / 2 skipped).
+- Final exact-head run #50443253738 passed all 3 jobs on `6e0283a` after the Editorial & Manuscript content-QA update: 310 Playwright passed / 2 skipped, PostgreSQL security passed, ClamAV EICAR passed.
 - No live payment, external email, third-party integration, legal publication, production data or deployment was enabled.
 - Next: verify exact-head CI, then improve EPUB accessibility and 3D bookshelf/cover-preview experience.
