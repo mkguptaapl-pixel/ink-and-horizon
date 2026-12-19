@@ -37,6 +37,10 @@ create temporary table issued_runtime_credential (
   agent_id uuid
 );
 grant select,insert on issued_runtime_credential to authenticated,service_role;
+create temporary table runtime_task_ref(task_id uuid);
+grant select,insert on runtime_task_ref to authenticated,service_role;
+create temporary table approval_task_ref(task_id uuid);
+grant select,insert on approval_task_ref to authenticated,service_role;
 
 -- A non-Owner cannot issue a runtime credential.
 begin;
@@ -132,6 +136,7 @@ where a.id=(select agent_id from issued_runtime_credential);
 insert into public.agent_office_tasks(department_id,agent_id,title,created_by,assigned_by,approval_required)
 select a.department_id,a.id,'Synthetic runtime task',auth.uid(),auth.uid(),false
 from public.agent_office_agents a where a.id=(select agent_id from issued_runtime_credential);
+insert into runtime_task_ref select id from public.agent_office_tasks where title='Synthetic runtime task';
 commit;
 
 -- A verified runtime can start and finish only its own assigned task; event replay is idempotent.
@@ -141,27 +146,27 @@ set local request.jwt.claim.role='service_role';
 select public.agent_office_ingest_runtime_event(
   (select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') from issued_runtime_credential),
   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','task_started',
-  (select id from public.agent_office_tasks where title='Synthetic runtime task'),
+  (select task_id from runtime_task_ref),
   'Synthetic task started',''
 );
 select public.agent_office_ingest_runtime_event(
   (select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') from issued_runtime_credential),
   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','task_started',
-  (select id from public.agent_office_tasks where title='Synthetic runtime task'),
+  (select task_id from runtime_task_ref),
   'Duplicate replay must not create a second execution',''
 );
 select public.agent_office_ingest_runtime_event(
   (select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') from issued_runtime_credential),
   'cccccccc-cccc-4ccc-8ccc-cccccccccccc','task_succeeded',
-  (select id from public.agent_office_tasks where title='Synthetic runtime task'),
+  (select task_id from runtime_task_ref),
   'Synthetic task completed',''
 );
 commit;
 
 do $$
 begin
-  if (select count(*) from public.agent_office_executions where task_id=(select id from public.agent_office_tasks where title='Synthetic runtime task'))<>1
-     or not exists(select 1 from public.agent_office_executions where task_id=(select id from public.agent_office_tasks where title='Synthetic runtime task') and status='succeeded' and finished_at is not null)
+  if (select count(*) from public.agent_office_executions where task_id=(select task_id from runtime_task_ref))<>1
+     or not exists(select 1 from public.agent_office_executions where task_id=(select task_id from runtime_task_ref) and status='succeeded' and finished_at is not null)
      or not exists(select 1 from public.agent_office_tasks where title='Synthetic runtime task' and status='completed') then
     raise exception 'Runtime task lifecycle or replay protection failed';
   end if;
@@ -178,6 +183,7 @@ set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 insert into public.agent_office_tasks(department_id,agent_id,title,created_by,assigned_by,approval_required)
 select a.department_id,a.id,'Synthetic approval-gated task',auth.uid(),auth.uid(),true
 from public.agent_office_agents a where a.id=(select agent_id from issued_runtime_credential);
+insert into approval_task_ref select id from public.agent_office_tasks where title='Synthetic approval-gated task';
 commit;
 begin;
 set local role service_role;
@@ -185,7 +191,7 @@ set local request.jwt.claim.role='service_role';
 do $$
 declare v_task uuid; v_hash text;
 begin
- select id into v_task from public.agent_office_tasks where title='Synthetic approval-gated task';
+ select task_id into v_task from approval_task_ref;
  select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') into v_hash from issued_runtime_credential;
  begin
    perform public.agent_office_ingest_runtime_event(v_hash,'dddddddd-dddd-4ddd-8ddd-dddddddddddd','task_started',v_task,'Must be blocked','');
