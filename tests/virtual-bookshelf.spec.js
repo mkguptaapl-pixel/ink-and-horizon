@@ -11,12 +11,12 @@ async function openLocalHomepage(page) {
     contentType: 'application/javascript',
     body: 'window.supabase = undefined;'
   }));
-  await openLocalHomepage(page);
+  await page.goto('/');
 }
 
 test.describe('ORVANIA homepage virtual bookshelf', () => {
   test('provides an accessible 3D bookshelf with a readable 2D content fallback', async ({ page }) => {
-    await page.goto('/');
+    await openLocalHomepage(page);
     const shelf = page.locator('#virtual-bookshelf');
     await expect(shelf).toBeVisible();
     await expect(shelf).toHaveAttribute('aria-labelledby', 'bookshelf-title');
@@ -27,7 +27,7 @@ test.describe('ORVANIA homepage virtual bookshelf', () => {
   });
 
   test('filters shelf titles through the existing catalogue search and genre controls', async ({ page }) => {
-    await page.goto('/');
+    await openLocalHomepage(page);
     await page.locator('#bookSearch').fill('Salt Pan');
     await expect(page.locator('#virtual-bookshelf [data-shelf-book]')).toHaveCount(1);
     await page.locator('#bookSearch').fill('no matching title');
@@ -38,7 +38,7 @@ test.describe('ORVANIA homepage virtual bookshelf', () => {
   });
 
   test('supports keyboard book selection and reduced-motion preferences', async ({ page }) => {
-    await page.goto('/');
+    await openLocalHomepage(page);
     const select = page.locator('#virtual-bookshelf [data-book-select]').first();
     await select.focus();
     await page.keyboard.press('Enter');
@@ -50,7 +50,7 @@ test.describe('ORVANIA homepage virtual bookshelf', () => {
 
   test('keeps the bookshelf within the mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('/');
+    await openLocalHomepage(page);
     const metrics = await page.locator('#virtual-bookshelf').evaluate(el => ({
       left: el.getBoundingClientRect().left,
       right: el.getBoundingClientRect().right,
