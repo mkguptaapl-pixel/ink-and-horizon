@@ -714,3 +714,12 @@ When finishing a task, append or update a concise row and include:
 - Exact-head workflow lookup: no pull_request run returned; no green result is claimed for this head.
 - PR #134 remains Draft/open/unmerged and design-only. No permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
 - Next: exact-head CI and independent security review of the complete Agent/task/execution/approval lock and state-transition model. Any governance remediation stays a separate Draft PR from gateway implementation.
+
+
+## 91. Separate Draft governance remediation PR #136 opened — 20 Dec 2026
+- Created Draft PR [#136](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/136), branch `fix/orvania-agent-task-state-guards`, stacked on PR #133 branch `feat/orvania-tool-authorization-preflight-stacked`. Head: `8dd22d19eba2fc79b6ed8cc06bf5f3de443cf123`.
+- Migration `supabase/migrations/20261220000100_agent_task_state_guards.sql` adds an Owner/trusted-runtime-only Agent operational status guard; forces every browser-created task to `queued`; explicitly locks/validates assigned Agent before task insertion; and limits authenticated task updates to title/description/priority/due_at, removing direct status and assignment writes.
+- Added regression tests to `supabase/tests/agent-runtime-security.sql` for L5 status forgery, L4 running-task insertion and L4 running-status update; CI workflow applies the new migration before the runtime security test in disposable PostgreSQL.
+- Exact-head workflow [#50535154849](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535154849) was created for the PR head and was queued at last poll; no test result is claimed yet. PR #136 remains Draft/open/unmerged. GitHub reports the stacked PR not mergeable against its base branch; do not merge or rewrite history.
+- Scope is intentionally narrow: tool-grant mutation and Owner runtime-credential revoke lock-order refactors remain outstanding blockers before permit implementation. No gateway, permit, connector dispatch, hosted Supabase, credentials, live workers, production settings, merge or deployment changed.
+- Next: monitor exact-head CI, fix any migration/test failures, and obtain independent review of the state guard and least-privilege column grants. Keep #134 design-only and all PRs Draft.
