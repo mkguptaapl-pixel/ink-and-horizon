@@ -12,7 +12,7 @@ create table if not exists public.agent_office_owners (
 
 create table if not exists public.agent_office_departments (
   id uuid primary key default gen_random_uuid(),
-  code text not null unique check (code like '%-%' and char_length(code) between 2 and 40),
+  code text not null unique check (code ~ '^[a-z]' and code !~ '[^a-z0-9-]' and char_length(code) between 2 and 40),
   name text not null unique check (char_length(name) between 2 and 100),
   description text not null default '',
   is_active boolean not null default true,
@@ -309,6 +309,27 @@ create trigger on_agent_office_agent_update
 before update on public.agent_office_agents
 for each row execute function public.agent_office_guard_agent_update();
 
+create or replace function public.agent_office_audit_agent_registration()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $fn$
+begin
+  insert into public.agent_office_audit_events(
+    department_id,actor_user_id,action,target_type,target_id,outcome,summary
+  ) values(
+    new.department_id,(select auth.uid()),'agent.registered','agent',new.id::text,'success',
+    'Agent directory profile registered; runtime connectivity and verification are not inferred.'
+  );
+  return new;
+end;
+$fn$;
+revoke all on function public.agent_office_audit_agent_registration() from public,anon,authenticated;
+drop trigger if exists on_agent_office_agent_registration on public.agent_office_agents;
+create trigger on_agent_office_agent_registration
+after insert on public.agent_office_agents
+for each row execute function public.agent_office_audit_agent_registration();
+
 create or replace function public.agent_office_guard_task_write()
 returns trigger
 language plpgsql security invoker
@@ -360,7 +381,7 @@ begin
   insert into public.agent_office_audit_events(
     department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary
   ) values (
-    new.department_id,(select auth.uid()),new.agent_id,v_action,'task',new.id::text,'success',
+    new.department_id,(select auth.uid()),null,v_action,'task',new.id::text,'success',
     'Task record changed through the department-scoped Agent Office policy.'
   );
   return new;
@@ -383,9 +404,12 @@ begin
     new.granted_at := pg_catalog.now();
     new.revoked_at := null;
   else
-    if new.granted_by is distinct from old.granted_by
+    if new.agent_id is distinct from old.agent_id
+       or new.tool_key is distinct from old.tool_key
+       or new.resource_scope is distinct from old.resource_scope
+       or new.granted_by is distinct from old.granted_by
        or new.granted_at is distinct from old.granted_at then
-      raise exception 'Tool grant actor and creation time are immutable'
+      raise exception 'Tool grant identity, resource scope, actor and creation time are immutable'
         using errcode='42501';
     end if;
     if old.revoked_at is not null and new.revoked_at is null then
@@ -436,7 +460,7 @@ begin
   insert into public.agent_office_audit_events(
     department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary
   ) values(
-    v_department_id,(select auth.uid()),v_agent_id,v_action,'tool_grant',
+    v_department_id,(select auth.uid()),null,v_action,'tool_grant',
     v_agent_id::text||':'||v_tool_key,'success',
     'Tool grant record changed; the external execution gateway must enforce the current grant state.'
   );
@@ -467,7 +491,7 @@ begin
   insert into public.agent_office_audit_events(
     department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary
   ) values(
-    v_department_id,(select auth.uid()),v_agent_id,v_action,'agent_skill',
+    v_department_id,(select auth.uid()),null,v_action,'agent_skill',
     v_agent_id::text||':'||v_skill_id,'success','Agent skill mapping changed within its department.'
   );
   if tg_op='DELETE' then return old; end if;
