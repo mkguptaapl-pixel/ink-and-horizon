@@ -135,9 +135,16 @@ begin;
 set local role authenticated;
 set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
 do $$
-declare v_agent uuid; v_approval uuid;
+declare v_agent uuid; v_approval uuid; v_grant uuid;
 begin
  select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+ insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
+ values(v_agent,'docs.read','department:technology',1,auth.uid()) returning id into v_grant;
+ update public.agent_office_tool_grants set revoked_at=pg_catalog.now() where id=v_grant;
+ if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='tool_grant.created')
+    or not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='tool_grant.revoked') then
+   raise exception 'Tool grant lifecycle changes must be audited';
+ end if;
  update public.agent_office_agents set status='busy' where id=v_agent;
  if not exists(select 1 from public.agent_office_agents where id=v_agent and status='busy') then
    raise exception 'L5 must be able to manage operational status inside its department';
