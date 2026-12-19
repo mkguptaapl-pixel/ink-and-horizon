@@ -1,4 +1,6 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createSupabaseContext } from "npm:@supabase/server@1.10.0";
+import { parseStrictApprovalJson } from "./approval-envelope.ts";
+import { buildActionApprovalEnvelope } from "./action-request.ts";
 
 const MAX_BODY_BYTES = 16_000;
 const AGENT_STATUSES = new Set([
@@ -40,14 +42,7 @@ function integerLevel(value: unknown): number | null {
     ? value : null;
 }
 
-function apiKeys(): string[] {
-  return [
-    Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "",
-    Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-  ].filter((value, index, values) => value.length > 20 && values.indexOf(value) === index);
-}
-
-async function readBody(request: Request): Promise<Payload> {
+async function readBody(request: Request): Promise<{ payload: Payload; rawBytes: Uint8Array }> {
   const reader = request.body?.getReader();
   if (!reader) throw new Error("empty-body");
   const chunks: Uint8Array[] = [];
@@ -62,15 +57,16 @@ async function readBody(request: Request): Promise<Payload> {
     }
     chunks.push(value);
   }
-  const bytes = new Uint8Array(total);
+  const rawBytes = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) {
-    bytes.set(chunk, offset);
+    rawBytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
+  const decoded = new TextDecoder("utf-8", { fatal: true }).decode(rawBytes);
+  const parsed: unknown = JSON.parse(decoded);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid-body");
-  return parsed as Payload;
+  return { payload: parsed as Payload, rawBytes };
 }
 
 function databaseFailure(origin: string, origins: string[], error: DbError): Response {
@@ -113,33 +109,22 @@ Deno.serve(async (request: Request) => {
     return response(origin, origins, 405, { error: "Method not allowed." });
   }
 
-  const suppliedApiKey = request.headers.get("apikey") ?? "";
-  const expectedApiKeys = apiKeys();
-  if (!suppliedApiKey || expectedApiKeys.length === 0 || !expectedApiKeys.includes(suppliedApiKey)) {
-    return response(origin, origins, 401, { error: "A valid ORVANIA API key is required." });
+  let contextResult: Awaited<ReturnType<typeof createSupabaseContext>>;
+  try {
+    contextResult = await createSupabaseContext(request, { auth: "user" });
+  } catch {
+    return response(origin, origins, 503, { error: "Agent Office authentication context is unavailable." });
   }
-
-  const authorization = request.headers.get("authorization") ?? "";
-  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
-  const accessToken = tokenMatch?.[1]?.trim() ?? "";
-  if (!accessToken) return response(origin, origins, 401, { error: "A valid signed-in session is required." });
-
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const publicKey = expectedApiKeys[0];
-  if (!supabaseUrl || !publicKey) {
-    console.error("Agent Office endpoint is missing public Supabase configuration.");
-    return response(origin, origins, 503, { error: "Agent Office is not configured." });
-  }
-
-  const client = createClient(supabaseUrl, publicKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { headers: { Authorization: "Bearer " + accessToken } },
-  });
-
-  const { data: authData, error: authError } = await client.auth.getUser(accessToken);
-  if (authError || !authData.user) {
+  if (contextResult.error || !contextResult.data) {
     return response(origin, origins, 401, { error: "Your session is invalid or expired." });
   }
+
+  // The server SDK supplies caller-scoped and server-only clients. Secret keys
+  // are never read from the environment, returned to the browser or logged.
+  const client = contextResult.data.supabase;
+  const admin = contextResult.data.supabaseAdmin;
+  const userId = uuid(contextResult.data.userClaims?.id);
+  if (!userId) return response(origin, origins, 401, { error: "A valid signed-in session is required." });
 
   if (request.method === "GET") {
     // Runtime credential metadata is Owner-only. Do not let this privileged RPC
@@ -169,7 +154,7 @@ Deno.serve(async (request: Request) => {
     }
 
     return response(origin, origins, 200, {
-      userId: authData.user.id,
+      userId,
       departments: queries[0].data ?? [],
       agents: queries[1].data ?? [],
       skills: queries[2].data ?? [],
@@ -193,8 +178,11 @@ Deno.serve(async (request: Request) => {
   }
 
   let payload: Payload;
+  let rawBytes: Uint8Array;
   try {
-    payload = await readBody(request);
+    const parsedBody = await readBody(request);
+    payload = parsedBody.payload;
+    rawBytes = parsedBody.rawBytes;
   } catch (error) {
     const tooLarge = error instanceof Error && error.message === "body-too-large";
     return response(origin, origins, tooLarge ? 413 : 400, {
@@ -227,13 +215,115 @@ Deno.serve(async (request: Request) => {
         return response(origin, origins, 201, { ok: true, task: data });
       }
       case "request_approval": {
-        // Fail closed: this caller-JWT endpoint cannot prove that a browser did
-        // not bypass strict raw-byte parsing and canonical digest computation.
-        // Do not accept a caller-supplied digest or invoke a digest-accepting RPC.
-        return response(origin, origins, 503, {
-          error: "Approval requests are temporarily unavailable until a trusted canonicalization service is configured.",
-          code: "approval_requests_disabled",
-        });
+        // Complete trusted server path; disabled unless explicitly enabled in
+        // the Edge Function environment after rollout review.
+        if (Deno.env.get("ORVANIA_ACTION_APPROVALS_ENABLED") !== "true") {
+          return response(origin, origins, 503, {
+            error: "Action approval requests are disabled until the reviewed rollout is explicitly enabled.",
+            code: "approval_requests_disabled",
+          });
+        }
+
+        let strictRequest: Payload;
+        try {
+          strictRequest = parseStrictApprovalJson(rawBytes) as Payload;
+        } catch {
+          return response(origin, origins, 400, {
+            error: "The action approval request JSON is invalid.",
+            code: "invalid_action_request_json",
+          });
+        }
+
+        const agentId = uuid(strictRequest.agentId);
+        const taskId = uuid(strictRequest.taskId);
+        const actionKey = textValue(strictRequest.actionKey, 120);
+        const grantScope = textValue(strictRequest.grantScope, 240);
+        const requestSummary = textValue(strictRequest.requestSummary, 1000);
+        const resourceId = strictRequest.resourceId === null ? null : textValue(strictRequest.resourceId, 1024);
+        const actionPayload = strictRequest.payload;
+        if (!agentId || !taskId || !actionKey || !grantScope || !requestSummary ||
+            (resourceId === null && strictRequest.resourceId !== null) ||
+            !/^[a-z][a-z0-9._:-]{1,119}$/.test(actionKey) || grantScope.includes("*") ||
+            !actionPayload || typeof actionPayload !== "object" || Array.isArray(actionPayload)) {
+          return response(origin, origins, 400, {
+            error: "The action approval request fields are invalid.",
+            code: "invalid_action_request",
+          });
+        }
+
+        const { data: catalog, error: catalogError } = await admin
+          .from("agent_office_action_catalog").select("*").eq("action_key", actionKey).maybeSingle();
+        if (catalogError) return databaseFailure(origin, origins, catalogError);
+        if (!catalog || catalog.enabled !== true) {
+          return response(origin, origins, 403, {
+            error: "This action is not enabled in the server-owned action catalog.",
+            code: "action_not_enabled",
+          });
+        }
+
+        const { data: agent, error: agentError } = await admin
+          .from("agent_office_agents").select("id,department_id").eq("id", agentId).maybeSingle();
+        if (agentError) return databaseFailure(origin, origins, agentError);
+        if (!agent) return response(origin, origins, 404, { error: "The requested Agent was not found." });
+
+        const requiredPermissionLevel = integerLevel(catalog.required_permission_level);
+        const schemaVersion = Number.isInteger(catalog.schema_version) ? catalog.schema_version : null;
+        const catalogVersion = Number.isInteger(catalog.catalog_version) ? catalog.catalog_version : null;
+        const toolKey = textValue(catalog.tool_key, 120);
+        const resourceType = textValue(catalog.resource_type, 120);
+        const departmentId = uuid(agent.department_id);
+        if (resourceId === null && catalog.allow_null_resource_id !== true) {
+          return response(origin, origins, 400, {
+            error: "This action requires an explicit resource ID.",
+            code: "resource_id_required",
+          });
+        }
+        if (requiredPermissionLevel === null || schemaVersion === null || catalogVersion === null ||
+            !toolKey || !resourceType || !departmentId) {
+          return response(origin, origins, 503, {
+            error: "The server-owned action catalog entry is incomplete.",
+            code: "action_catalog_invalid",
+          });
+        }
+
+        let builtEnvelope;
+        try {
+          builtEnvelope = await buildActionApprovalEnvelope({
+            agentId, departmentId, taskId, actionKey, toolKey, resourceType, resourceId,
+            grantScope, requiredPermissionLevel, schemaVersion, catalogVersion,
+            allowNullResourceId: catalog.allow_null_resource_id === true,
+            payloadSchema: catalog.payload_schema, payload: actionPayload,
+          });
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : "invalid_action_payload";
+          const invalidCatalog = reason.startsWith("payload_schema_") || reason === "action_envelope_input_invalid";
+          return response(origin, origins, invalidCatalog ? 503 : 400, {
+            error: invalidCatalog ? "The server-owned action schema is invalid." : "The action payload does not match the enabled action schema.",
+            code: invalidCatalog ? "action_schema_unavailable" : "invalid_action_payload",
+          });
+        }
+
+        const { data: approvalId, error: requestError } = await admin.rpc(
+          "agent_office_request_action_approval",
+          {
+            p_requested_by: userId,
+            p_agent_id: agentId,
+            p_task_id: taskId,
+            p_action_key: actionKey,
+            p_resource_id: resourceId,
+            p_grant_scope: grantScope,
+            p_request_summary: requestSummary,
+            p_payload_sha256: builtEnvelope.payloadSha256,
+            p_envelope_sha256: builtEnvelope.envelopeSha256,
+            p_canonical_payload: builtEnvelope.canonicalPayload,
+            p_canonical_envelope: builtEnvelope.canonicalEnvelope,
+          },
+        );
+        if (requestError) return databaseFailure(origin, origins, requestError);
+        if (typeof approvalId !== "string") {
+          return response(origin, origins, 409, { error: "The action approval request could not be created." });
+        }
+        return response(origin, origins, 201, { ok: true, approvalId });
       }
       case "decide_approval": {
         const approvalId = uuid(payload.approvalId);
