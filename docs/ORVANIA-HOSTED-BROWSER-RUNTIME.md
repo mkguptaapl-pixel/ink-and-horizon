@@ -201,3 +201,40 @@ The existing Owner-facing agent-office endpoint authenticates the user's Supabas
 ### Sanitized event ingestion boundary
 
 The local sanitizer produces only eventType, actorType, actionName, allowlisted HTTPS origin, and a bounded redacted summary. The production ingestion function must additionally derive session_id, agent_id, task_id, actor_id, and event sequence from the authenticated database session/credential and server-side state—not trust those identifiers from worker-supplied JSON. Unknown input fields must be discarded. The sanitizer is defense-in-depth; the ingestion RPC must independently enforce allowed event types, actor-to-credential binding, size limits, append-only semantics, session state and lease ownership.
+
+## Database integration contract — aligned to the existing Agent Office schema
+
+### Canonical relationships confirmed from the current migrations
+
+- `agent_office_agents` is the canonical Agent registry and carries `id`, `department_id`, status, runtime identity and verification state.
+- `agent_office_tasks` is the canonical task queue and already enforces the `(agent_id, department_id)` relationship to the Agent registry.
+- `agent_office_executions` is the canonical execution record and binds task, Agent and department.
+- `agent_office_owners` plus `agent_office_is_owner()` is the existing non-delegable Owner authorization source. Do not accept Owner identity from request JSON or user-editable JWT metadata.
+- `agent_office_runtime_credentials` binds a hashed machine credential to one Agent. `agent_office_consume_runtime_nonce` is the existing anti-replay primitive used by Agent Runtime.
+- `agent_office_audit_events` is the existing audit stream. Browser control-plane events should be linked to it where appropriate without replacing append-only browser-specific event history.
+
+### Proposed additive persistence model (design only; no migration file created)
+
+1. `agent_office_browser_sessions`: `id`, `task_id`, `agent_id`, `department_id`, `owner_user_id`, `status`, `allowed_hosts` (text array), `approval_required` (must be true for creation), `requested_at`, `expires_at`, `started_at`, `last_heartbeat_at`, `ended_at`, `worker_lease_id`, `worker_lease_expires_at`, `worker_build`, `failure_code`, and created/updated timestamps. Use composite foreign keys `(task_id, department_id)` and `(agent_id, department_id)` to the existing canonical tables. Check `expires_at` is after creation and enforce the 30–900 second TTL. Keep failure fields to a bounded code, never raw exception text.
+2. `agent_office_browser_session_events`: append-only UUID event ID, session/task/Agent/department identity, event type, actor type, authenticated actor identity, action name, allowlisted origin, bounded redacted summary, received timestamp, and optional private evidence object key. Add unique `(session_id,event_id)` idempotency and prohibit event UPDATE/DELETE for application roles.
+3. Add a partial unique index allowing at most one non-terminal browser session per task. Claiming must be one atomic database operation using row locking / `SKIP LOCKED`, set a short lease, and return only sessions bound to the worker credential's Agent.
+4. Keep both tables RLS-enabled. Revoke all direct table privileges from `PUBLIC`, `anon` and `authenticated`; route Owner reads/writes through the existing authenticated `agent-office` API and Owner check. Route worker claim/heartbeat/event ingestion through a separate `agent-browser-runtime` function using the existing HMAC + nonce protocol and service-role-only database calls. Do not add a general service-role key to the worker.
+5. Any `SECURITY DEFINER` RPC must live outside exposed schemas where possible, set an empty `search_path`, have narrowly scoped execute grants, validate service-role/Owner context internally, and be reviewed for `PUBLIC` execute leakage. Prefer `SECURITY INVOKER` where it can meet the access model.
+6. Evidence must live in a private Storage bucket with object paths derived server-side from session identity. No public bucket, no worker-controlled arbitrary object path, no long-lived signed URL. Evidence retrieval requires Owner authorization and a short-lived signed URL; reads are audited.
+
+### State and authorization invariants to test before implementation
+
+- Session task, Agent and department must match the canonical task assignment; task must be in an eligible state and Agent must not be suspended, disabled or failed.
+- Create requires authenticated Owner and explicit `approval_required=true`; the approval is for the session request and does not waive per-action approval for consequential browser actions.
+- Only the Owner may list, inspect, pause, resume, stop or retrieve evidence. Department membership does not imply browser-session control.
+- Worker identity is derived from the hashed runtime credential after HMAC proof and nonce consumption. Never trust an Agent ID, task ID, department ID, actor ID, lease ID or evidence key supplied by the worker as authority.
+- A worker can claim only a queued session assigned to its credential's Agent. Lease owner and lease expiry are checked on every heartbeat/event. Stale or revoked credentials cannot claim or mutate sessions.
+- Terminal states are immutable; stop is idempotent; expired sessions cannot resume; duplicate event IDs are accepted idempotently without duplicating history.
+- Events are append-only and server timestamps/sequence are authoritative. Event sanitizer output is still revalidated by the database boundary.
+- Owner reads are scoped to `agent_office_is_owner()` and every state-changing operation writes both browser event history and the existing audit stream transactionally.
+
+### Migration toolchain gate
+
+The current workspace exposes GitHub repository editing but does not provide a checked-out repository with the Supabase CLI. Supabase's migration workflow requires creating the file with `supabase migration new <name>` and validating against a local database before commit. Therefore this milestone intentionally records the reviewed schema and invariants without fabricating a timestamped migration filename or applying DDL to a live project. No Supabase project, database, branch, Edge Function or Storage bucket has been mutated.
+
+When a local Supabase CLI workspace is available, the implementation sequence is: (1) `supabase --version` and `supabase migration --help`; (2) `supabase migration new agent_office_hosted_browser_sessions`; (3) implement schema/RPCs from this contract; (4) start local Supabase and run migrations; (5) test Owner/non-Owner, wrong-Agent, stale lease, replay, idempotency and terminal-state cases; (6) run `supabase db advisors` and migration status; (7) review generated diff; only then open a follow-up PR for API/UI integration. Never push this migration to production as part of the current architecture PR.
