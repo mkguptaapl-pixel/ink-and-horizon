@@ -77,8 +77,8 @@ if (!fs.existsSync(officeMigrationPath)) {
   }
   for (const [profile, entry] of Object.entries(metadata)) {
     const profileSource = fs.readFileSync(path.join(root, '.github/agents', profile), 'utf8');
-    const profileFrontmatter = (profileSource.match(/^---\\s*\\n([\\s\\S]*?)\\n---/) || [])[1] || '';
-    const displayName = (profileFrontmatter.match(/^name:\\s*(.+)$/m) || [])[1]?.trim() || profile;
+    const profileFrontmatter = (profileSource.match(/^---\s*\n([\s\S]*?)\n---/) || [])[1] || '';
+    const displayName = (profileFrontmatter.match(/^name:\s*(.+)$/m) || [])[1]?.trim() || profile;
     const quote = value => String(value).replaceAll("'", "''");
     const expectedIdentity = `'${entry.agent_key}', '${quote(displayName)}', '.github/agents/${profile}', '${entry.department}'`;
     if (!migration.includes(expectedIdentity)) {
