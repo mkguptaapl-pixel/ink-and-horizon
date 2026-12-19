@@ -332,3 +332,30 @@ The latest runs associated with head commit `ac0e19291c1d24bb8dd20fa06430daf44f1
 - ORVANIA Website Tests run #50531975566: success, including 342 Playwright tests, migration security checks and the disposable ClamAV EICAR integration test.
 
 These are CI results for the current head commit; they do not mean the browser-session database/API/UI integration is implemented or deployed.
+
+
+### Existing Office UI integration map — verified
+
+The current UI has two related pages on the Agent Office branch:
+
+- `agent-office.html` is the Owner governance/control workspace. It already loads the canonical Agent directory, skills, tool grants, tasks, executions, approvals, audit events, runtime credentials/events/health, drafts, incidents and performance through the existing `agent-office` Edge Function. Its POST actions are dispatched through one fixed action switch.
+- `virtual-agent-office.html` is the visual floor/read-only activity view. It reads the same `agent-office` snapshot and renders registered Agents, task assignments, runtime health and latest recorded events. It explicitly distinguishes verified live activity from profile-only records.
+
+**Integration decision:** put Browser Monitor controls and the browser-session event/evidence list inside the existing Owner governance workspace (`agent-office.html`), reusing its authenticated session and existing `api('GET')` / `api('POST')` helpers. Do not add a third dashboard, new Agent registry, separate login, or browser worker credential to either page. The visual floor remains a companion view and may later show a non-interactive browser-session status badge derived from the same authenticated snapshot; all mutations and evidence retrieval remain in the Owner control workspace.
+
+**Verified current gaps:**
+- The current `agent-office` GET snapshot does not yet return `browserSessions` or `browserSessionEvents`.
+- The current POST switch does not yet contain browser-session create, pause, resume, stop or evidence-URL actions.
+- Neither UI currently contains Browser Monitor controls or browser evidence rendering.
+- The current pages intentionally remain disabled until the reviewed Agent Office migrations and Edge Function are deployed in an isolated test environment.
+
+**UI acceptance criteria for the later integration:**
+1. Add one Browser Monitor panel within the existing `agent-office.html` dashboard, adjacent to task/execution governance—not a new route or independent application.
+2. Create a session only from an eligible task already in the canonical task list. The Owner must explicitly confirm the host allowlist and TTL; the server rechecks task assignment, Agent eligibility, Owner grant and feature flag.
+3. Render server-returned lifecycle state, lease/heartbeat freshness, expiry, host-only allowlist, last sanitized event and a bounded append-only event history. Never infer `active` from a browser connection alone.
+4. Pause/resume/stop and evidence access call the existing authenticated API helper; destructive controls require confirmation. No optimistic state updates; refresh the snapshot after the server response.
+5. Evidence is private and short-lived. Only an Owner-authorized, server-issued viewing URL may be used; do not embed raw storage paths or accept arbitrary URLs from the browser.
+6. Keep secrets, cookies, browser storage, full page content, query strings, credentials and unredacted form values out of UI state, logs and screenshots.
+7. Add UI tests for non-Owner denial, disabled feature flag, empty/loading/error states, expired sessions, stale leases, duplicate requests, control failures and evidence authorization.
+
+This is a verified integration map and acceptance contract only. No UI file has been changed and no Browser Monitor has been represented as implemented.
