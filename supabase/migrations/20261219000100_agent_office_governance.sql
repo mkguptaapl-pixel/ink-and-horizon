@@ -677,7 +677,8 @@ on public.agent_office_tasks for update to authenticated
 using (public.agent_office_has_access(department_id,4))
 with check (public.agent_office_has_access(department_id,4) and
   (agent_id is null or exists(select 1 from public.agent_office_agents a
-    where a.id=agent_office_tasks.agent_id and a.department_id=agent_office_tasks.department_id)));
+    where a.id=agent_office_tasks.agent_id and a.department_id=agent_office_tasks.department_id
+      and a.status not in ('suspended','disabled','failed'))));
 
 create policy "Agent Office scoped execution read"
 on public.agent_office_executions for select to authenticated
