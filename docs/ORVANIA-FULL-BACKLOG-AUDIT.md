@@ -1,0 +1,61 @@
+# ORVANIA Full Backlog Audit — Open Draft PRs #1–#94
+
+**Snapshot:** 19 December 2026  
+**Repository:** `mkguptaapl-pixel/ink-and-horizon`  
+**Method:** live GitHub PR metadata, compare-branch results and exact-head Actions runs. This is a coordination/QA audit, not approval to merge.
+
+## Executive summary
+
+- The open backlog includes legacy Phase 1, secure manuscript processing, public enquiry/security, publishing studios and recent product/coordination work.
+- All listed PRs remain Draft. A green historical or exact-head CI run does not establish production readiness.
+- Most current exact-head workflow runs for PRs #1–#93 were successful, but PR #59 failed Playwright (30 passed, 6 failed).
+- No workflow run was found for the current heads of #10, #12, #37, #39, #43 and #71; these require an appropriate validation decision, not an assumed pass.
+- PR #94 current head `111d6923444b91128c884166bccef2105669d946` has a new exact-head workflow queued as run #50447731129. The previous head `bc78214c` completed all three jobs successfully.
+- Diverged branches must be reconciled safely; no force-push, history rewrite, blind cherry-pick or merge was performed.
+
+## Workstream register
+
+| PRs | Workstream | Latest-head CI evidence | Integration / readiness notes |
+|---|---|---|---|
+| #1 | Phase 1 public-site English-only baseline | Passed (#49746819099) | Diverged 126 ahead / 45 behind; large legacy delta across 24 paths. Not safe to merge into current bilingual product without deliberate review. |
+| #10–#20 | Author portal plan, manuscript workflow/storage, quarantine-first architecture and worker gateway | #11, #13–#20 passed; no run found for #10 and #12 | PR #10/#12 need doc/spec review. Security architecture does not activate uploads. |
+| #21–#31 | Worker identity/gateway, control plane, upload bindings, manuscript integrity, RLS and Storage lockdown | All exact-head runs passed (#21–#31) | Review full migration chain, role matrix, private Storage and end-to-end ownership before enabling upload. |
+| #32 | Manually gated disposable Supabase live validation | Passed (#49693802428) | Diverged 15 ahead / 17 behind; no live run/credentials configured. Remains operator-gated and disposable-only. |
+| #33 | Migration filename/dependency order | Passed (#49756235220) | Confirm full chain order in disposable PostgreSQL before any hosted use. |
+| #37–#42 | Release QA agent, delete-role hardening, specialist specs, delivery roadmap, secure enquiry intake/admin inbox | #38, #40–#42 passed; no run found for #37/#39 | Review agent criteria, policies, RLS and inbox authorization. |
+| #43 | Enquiry rate-limit identity and notification architecture | No run found | Diverged 23 ahead / 43 behind. IP-header trust and email delivery remain explicitly gated; no provider or production configuration. |
+| #44–#49 | IP provenance runbook, anti-abuse QA, honeypot/rate-limit fixes, admin UX, cleanup bounds, duplicate catalogue prevention | #44–#49 passed | #45 diverged 5 ahead / 11 behind; documentation/QA branch needs safe base reconciliation. |
+| #51 | Author account security-definer search-path hardening | Passed (#49804352605) | Still requires broader schema/RLS/authenticated runtime verification before production readiness. |
+| #55–#61 | Brand cleanup, website polish, 404/search files, homepage author journey/packages, ClamAV worker | #55, #58, #60, #61 passed; #56 passed but diverged 12 ahead / 45 behind; #59 failed (#50300893413: 30 passed, 6 failed) | #59 failures include homepage section/enquiry overlay intercepting pointer clicks. PR #88 later addresses related hit-testing but is itself diverged; integrate only through one owner-controlled homepage/test reconciliation. ClamAV code/CI does not mean a production scanner worker is deployed. |
+| #70–#79 | Cross-module contracts, editorial readiness, finance, production, cover design, interior formatting, 3D preview, AI editorial review, audiobook | #70, #72–#79 passed; no run found for #71 | Review contract compatibility, user-facing UX, local-only AI boundaries and media processing safety. |
+| #80–#87 | Marketing/distribution, rights/translation, reader shop, help centre, video, royalties, fulfilment, author project/contracts | All exact-head runs passed | Stacked dependency chain; keep Draft and validate contracts/permissions before integrating. |
+| #88 | Mobile homepage interactions | Passed (#50434380753: 292 passed, 2 skipped) | Diverged 13 ahead / 17 behind; 4 shared files: `author-dashboard.html`, `index.html`, `tests/author-project-contract-workflow.spec.js`, `tests/public-site.spec.js`. Owner hand-off required. |
+| #89–#94 | Payments architecture, SEO/WCAG, tablet nav, admin-helper execution, Command Center, orchestrator | #89–#93 passed exact-head CI; #94 prior head passed all three jobs (#50447492253); latest #94 head run #50447731129 queued | #89 currency rounding hand-off; #90 manual WCAG/crawler policy approval; #92 authenticated admin/non-admin runtime policy matrix and parent-schema compatibility; #94 exact-head CI pending. |
+
+## Known divergence / integration blockers
+
+| PR | Branch comparison | Required next step |
+|---|---|---|
+| #1 | 126 ahead / 45 behind | Treat as historical baseline; compare intent against current public site and retire/re-scope obsolete deltas, owner decision required. |
+| #32 | 15 ahead / 17 behind | Reconcile disposable workflow with current CI YAML and preserve manual confirmation gate. |
+| #43 | 23 ahead / 43 behind | Reconcile against current enquiry implementation; verify trusted client-IP provenance only in disposable environment. |
+| #45 | 5 ahead / 11 behind | Rebase/recreate only with owner hand-off; keep QA findings read-only until then. |
+| #56 | 12 ahead / 45 behind | Historical website polish overlaps later homepage/SEO changes; compare accepted deltas before integration. |
+| #88 | 13 ahead / 17 behind | Integrator-owned reconciliation across four shared paths; preserve the exact-head test fix and later homepage work. |
+
+## Immediate backlog order
+
+1. Finish PR #94 exact-head CI run #50447731129; record final Playwright, PostgreSQL and ClamAV results.
+2. Resolve PR #59's six Playwright failures by reconciling the verified PR #88 pointer/hit-testing fix with the current homepage/test owner; do not edit contested files independently.
+3. Create an owner-approved reconciliation plan for diverged PRs #1, #32, #43, #45, #56 and #88. Do not merge stale branch snapshots.
+4. Complete the missing validation decisions for #10, #12, #37, #39, #43 and #71 (documentation review vs appropriate automated checks).
+5. Continue feature work only after the predecessor contracts and security gates are verified. Candidate remaining studio backlog is already represented in PR #75–#87; avoid duplicate implementations.
+
+## Release and security boundaries
+
+- Draft PRs only. No merge, production deployment or domain/DNS change.
+- No production database/schema/data or production Supabase settings changed.
+- No secrets, service-role keys, real author credentials or private manuscript data committed.
+- No live registration, manuscript intake, payment, payout, distribution or support-email activation.
+- Disposable PostgreSQL/ClamAV/Playwright CI results are not production operational evidence.
+- Any missing test, manual accessibility review, policy approval or hosted runtime validation remains pending.
