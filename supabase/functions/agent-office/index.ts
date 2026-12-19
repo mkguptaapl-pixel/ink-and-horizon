@@ -142,6 +142,11 @@ Deno.serve(async (request: Request) => {
   }
 
   if (request.method === "GET") {
+    // Runtime credential metadata is Owner-only. Do not let this privileged RPC
+    // fail the entire directory response for ordinary department members.
+    const { data: isOwner, error: ownerCheckError } = await client.rpc("agent_office_is_owner");
+    if (ownerCheckError) return databaseFailure(origin, origins, ownerCheckError);
+
     const queries = await Promise.all([
       client.from("agent_office_departments").select("*").order("name"),
       client.from("agent_office_agents").select("*").order("display_name"),
@@ -151,11 +156,18 @@ Deno.serve(async (request: Request) => {
       client.from("agent_office_executions").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("agent_office_approval_requests").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("agent_office_audit_events").select("*").order("created_at", { ascending: false }).limit(500),
-      client.rpc("agent_office_list_runtime_credentials"),
       client.from("agent_office_runtime_events").select("*").order("received_at", { ascending: false }).limit(100),
     ]);
     const failed = queries.find((item) => item.error);
     if (failed?.error) return databaseFailure(origin, origins, failed.error);
+
+    let runtimeCredentials: unknown[] = [];
+    if (isOwner === true) {
+      const { data, error } = await client.rpc("agent_office_list_runtime_credentials");
+      if (error) return databaseFailure(origin, origins, error);
+      runtimeCredentials = data ?? [];
+    }
+
     return response(origin, origins, 200, {
       userId: authData.user.id,
       departments: queries[0].data ?? [],
@@ -166,8 +178,8 @@ Deno.serve(async (request: Request) => {
       executions: queries[5].data ?? [],
       approvals: queries[6].data ?? [],
       auditEvents: queries[7].data ?? [],
-      runtimeCredentials: queries[8].data ?? [],
-      runtimeEvents: queries[9].data ?? [],
+      runtimeEvents: queries[8].data ?? [],
+      runtimeCredentials,
     });
   }
 
