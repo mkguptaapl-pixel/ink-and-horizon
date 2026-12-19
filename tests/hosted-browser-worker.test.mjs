@@ -69,4 +69,14 @@ describe("local browser worker HTTP boundary", () => {
       assert.equal(next.status, 404);
     });
   });
+
+  it("validates worker secrets and host allowlist before browser startup", async () => {
+    const { validateWorkerConfig } = await import("../scripts/hosted-browser-worker.mjs");
+    assert.throws(() => validateWorkerConfig({ token: "short", allowedHosts: ["example.test"], port: 8787 }), /32 characters/);
+    assert.throws(() => validateWorkerConfig({ token: "x".repeat(40), allowedHosts: [], port: 8787 }), /allowlist/);
+    assert.throws(() => validateWorkerConfig({ token: "x".repeat(40), allowedHosts: ["example.test"], port: 80 }), /port/);
+    assert.deepEqual(validateWorkerConfig({
+      token: "x".repeat(40), allowedHosts: ["example.test"], port: 8787
+    }), { token: "x".repeat(40), allowedHosts: ["example.test"], port: 8787 });
+  });
 });
