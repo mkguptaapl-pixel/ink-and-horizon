@@ -79,4 +79,24 @@ describe("local browser worker HTTP boundary", () => {
       token: "x".repeat(40), allowedHosts: ["example.test"], port: 8787
     }), { token: "x".repeat(40), allowedHosts: ["example.test"], port: 8787 });
   });
+
+  it("requires JSON content type for session creation", async () => {
+    await withServer({ async createSession() { throw new Error("should not be called"); } }, async base => {
+      const response = await fetch(base + "/sessions", {
+        method: "POST", headers: auth, body: "ttlMs=60000"
+      });
+      assert.equal(response.status, 415);
+    });
+  });
+
+  it("returns 413 for oversized session request bodies", async () => {
+    await withServer({ async createSession() { throw new Error("should not be called"); } }, async base => {
+      const response = await fetch(base + "/sessions", {
+        method: "POST",
+        headers: { ...auth, "Content-Type": "application/json" },
+        body: JSON.stringify({ padding: "x".repeat(9000) })
+      });
+      assert.equal(response.status, 413);
+    });
+  });
 });
