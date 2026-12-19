@@ -660,7 +660,8 @@ on public.agent_office_tool_grants for all to authenticated
 using (exists(select 1 from public.agent_office_agents a
   where a.id=agent_id and public.agent_office_has_access(a.department_id,5)))
 with check (exists(select 1 from public.agent_office_agents a
-  where a.id=agent_id and public.agent_office_has_access(a.department_id,5)));
+  where a.id=agent_id and a.status not in ('suspended','disabled','failed')
+    and public.agent_office_has_access(a.department_id,5)));
 
 create policy "Agent Office scoped task read"
 on public.agent_office_tasks for select to authenticated
@@ -669,7 +670,8 @@ create policy "Agent Office L4 creates tasks"
 on public.agent_office_tasks for insert to authenticated
 with check (public.agent_office_has_access(department_id,4) and
   (agent_id is null or exists(select 1 from public.agent_office_agents a
-    where a.id=agent_office_tasks.agent_id and a.department_id=agent_office_tasks.department_id)));
+    where a.id=agent_office_tasks.agent_id and a.department_id=agent_office_tasks.department_id
+      and a.status not in ('suspended','disabled','failed'))));
 create policy "Agent Office L4 updates tasks"
 on public.agent_office_tasks for update to authenticated
 using (public.agent_office_has_access(department_id,4))
@@ -691,7 +693,8 @@ with check (
   and requested_by=(select auth.uid())
   and status='pending' and decided_by is null and decided_at is null
   and exists(select 1 from public.agent_office_agents a
-    where a.id=agent_office_approval_requests.agent_id and a.department_id=agent_office_approval_requests.department_id)
+    where a.id=agent_office_approval_requests.agent_id and a.department_id=agent_office_approval_requests.department_id
+      and a.status not in ('suspended','disabled','failed'))
 );
 
 create policy "Agent Office scoped audit read"
