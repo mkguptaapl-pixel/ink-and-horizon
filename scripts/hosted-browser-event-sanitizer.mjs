@@ -31,12 +31,9 @@ function safeOrigin(value, allowedHosts) {
     throw new Error("Event origin must be an HTTPS URL without embedded credentials.");
   }
   const host = url.hostname.toLowerCase();
-  const allowed = allowedHosts.some(entry => {
-    const normalized = entry.toLowerCase();
-    return normalized.startsWith("*.")
-      ? host.endsWith(normalized.slice(1)) && host !== normalized.slice(2)
-      : host === normalized;
-  });
+  const allowed = allowedHosts.some(entry =>
+    typeof entry === "string" && !entry.includes("*") && host === entry.toLowerCase()
+  );
   if (!allowed) throw new Error("Event origin is outside the session host allowlist.");
   return url.origin;
 }
