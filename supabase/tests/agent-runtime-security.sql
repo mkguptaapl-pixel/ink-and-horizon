@@ -218,5 +218,42 @@ end;
 $$;
 rollback;
 
+create temporary table issued_before_suspend (credential_id uuid,token text,agent_id uuid);
+grant select,insert on issued_before_suspend to authenticated,service_role;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+insert into issued_before_suspend(credential_id,token,agent_id)
+select credential_id,token,(select id from public.agent_office_agents where agent_key='ORV-TECH-001')
+from public.agent_office_issue_runtime_credential(
+  (select id from public.agent_office_agents where agent_key='ORV-TECH-001'),
+  pg_catalog.now()+interval '1 day'
+);
+update public.agent_office_agents set status='suspended'
+where id=(select agent_id from issued_before_suspend);
+commit;
+do $
+begin
+ if not exists(select 1 from public.agent_office_runtime_credentials c join issued_before_suspend i on i.credential_id=c.id where c.revoked_at is not null) then
+   raise exception 'Suspending an Agent must revoke its active runtime credential';
+ end if;
+end;
+$;
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $
+declare v_hash text;
+begin
+ select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') into v_hash from issued_before_suspend;
+ begin
+   perform public.agent_office_ingest_runtime_event(v_hash,'ffffffff-ffff-4fff-8fff-ffffffffffff','heartbeat',null,'Must be rejected after suspension','');
+   raise exception 'A suspended Agent runtime credential was accepted';
+ exception when insufficient_privilege then null;
+ end;
+end;
+$;
+rollback;
+
 select 'PASS' as result,
- 'Runtime credential issuance, hash-only storage, Owner revocation, heartbeat attestation, event replay protection, assigned-task lifecycle and approval gate verified.' as verification;
+ 'Runtime credential issuance, hash-only storage, Owner revocation, suspension revocation, heartbeat attestation, event replay protection, assigned-task lifecycle and approval gate verified.' as verification;
