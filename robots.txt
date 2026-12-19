@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://orvaniaglobal.com/sitemap.xml
