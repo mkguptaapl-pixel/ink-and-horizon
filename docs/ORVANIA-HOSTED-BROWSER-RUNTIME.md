@@ -394,3 +394,29 @@ This is a verified integration map and acceptance contract only. No UI file has 
 - PR ORVANIA Website Tests run #50543205360 passed, including website Playwright tests, Edge Function type/security checks, ephemeral PostgreSQL migration/RLS checks and disposable ClamAV EICAR integration. The preceding NAT64 documentation commit's Website Tests run #50543168826 also passed.
 - This is representative regression coverage, not a claim that every IANA special-purpose allocation or every possible routing/translation mechanism has been exhaustively proven. Production still requires enforced egress firewall/proxy, DNS-rebinding protection and per-session container/VM isolation.
 - No live Supabase project, production configuration or hosted infrastructure was changed.
+
+## Hosted production egress enforcement contract
+
+The local prototype's DNS lookup followed by Playwright routing is not an enforceable network boundary. Production and hosted staging must route every browser-originated connection through a separately administered, default-deny egress gateway. The worker/container must have no alternate route to the internet or internal networks.
+
+### Required enforcement properties
+
+- **No direct egress:** deny direct TCP/UDP from the browser namespace except to the designated egress gateway. Block external DNS, DNS-over-HTTPS, DNS-over-TLS, QUIC/HTTP3, WebRTC/STUN and other bypass paths unless explicitly proxied and policy-enforced. Do not rely on browser flags as the security boundary.
+- **Resolve and pin at the gateway:** the gateway resolves the requested hostname itself, validates every A and AAAA answer against a maintained IANA special-purpose/reserved-prefix policy, and connects only to a validated address from that same resolution result. It must not validate one DNS answer and then let a second independent resolver choose the connection destination.
+- **Validate every connection and redirect:** enforce exact normalized host allowlist entries and permitted ports on each new HTTP, HTTPS, WebSocket and redirect destination. Reject IP-literal destinations, embedded URL credentials, mixed public/private DNS answers, private/loopback/link-local/multicast/reserved/documentation/transition/translation ranges, metadata endpoints and organization-internal CIDRs. Apply the same checks to subresources and popups.
+- **Preserve TLS identity:** for HTTPS CONNECT, retain the original allowlisted hostname for TLS SNI and certificate hostname validation while the gateway pins the socket to the validated destination IP. Never disable certificate validation.
+- **No internal routes:** the browser namespace must not route to host services, container control sockets, cloud metadata, Supabase/database networks, private service discovery, or other tenants. The egress gateway itself must not expose a general-purpose forward proxy to untrusted callers.
+- **Per-session isolation:** one ephemeral container or VM per active session, non-root UID, dropped Linux capabilities, seccomp/AppArmor or equivalent, read-only root filesystem, bounded scratch volume, CPU/memory/PID/time quotas, no Docker/container-runtime socket, no host networking, and destruction on stop/expiry. A shared Chromium process with multiple contexts is not an acceptable hosted isolation boundary.
+- **Operational controls:** policy changes are versioned and reviewed; gateway decisions are metered; rate and connection limits are enforced; logs omit URL paths, query strings, credentials and page content; images and browser binaries are digest-pinned, scanned and signed.
+
+### Required security acceptance tests before hosted staging
+
+1. Demonstrate that direct TCP/UDP, external DNS, DoH, DoT, QUIC, WebRTC/STUN and proxy bypass attempts fail from inside the browser namespace.
+2. Demonstrate denial for every address in maintained IPv4/IPv6 special-purpose and reserved prefix fixtures, including mixed public/private DNS answers, IPv4-mapped IPv6, NAT64, 6to4 and documentation ranges.
+3. Demonstrate DNS-rebinding resistance with a controlled test hostname whose answers change between validation and connection; the gateway must connect only to the validated pinned address or deny the request.
+4. Demonstrate redirect, iframe, image/script/font, popup, WebSocket and download attempts to non-allowlisted or non-public destinations are blocked before connection.
+5. Demonstrate that one session cannot reach another session, the host, metadata endpoints, internal control planes, database services or the container runtime socket.
+6. Demonstrate certificate hostname validation, bounded resource exhaustion behaviour, capability revocation, and complete container teardown after stop, expiry, worker crash and lease loss.
+7. Retain reproducible test evidence and a reviewed threat model. A green unit-test suite alone is not sufficient evidence for any of these network-boundary claims.
+
+Until these controls are implemented and independently tested, the browser worker remains a local prototype only. Do not issue production credentials, connect real user accounts, enable the hosted feature flag, or route production tasks through it.
