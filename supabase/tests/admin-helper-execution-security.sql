@@ -139,8 +139,8 @@ begin
   if (select count(*) from public.authors) <> 5 then
     raise exception 'Editor should retain visibility of all five author fixtures';
   end if;
-  if (select count(*) from public.books where status='draft') <> 4 then
-    raise exception 'Editor should retain visibility of all four private draft fixtures';
+  if (select count(*) from public.books where status='draft') <> 5 then
+    raise exception 'Editor should retain visibility of all five private draft fixtures, including the trigger-seeded book';
   end if;
 end;
 $$;
@@ -155,8 +155,8 @@ begin
   if (select count(*) from public.authors) <> 5 then
     raise exception 'Administrator should retain visibility of all five author fixtures';
   end if;
-  if (select count(*) from public.books where status='draft') <> 4 then
-    raise exception 'Administrator should retain visibility of all four private draft fixtures';
+  if (select count(*) from public.books where status='draft') <> 5 then
+    raise exception 'Administrator should retain visibility of all five private draft fixtures, including the trigger-seeded book';
   end if;
 end;
 $$;
