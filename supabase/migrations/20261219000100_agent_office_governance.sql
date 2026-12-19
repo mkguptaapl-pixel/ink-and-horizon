@@ -327,6 +327,52 @@ create trigger on_agent_office_task_change
 after insert or update on public.agent_office_tasks
 for each row execute function public.agent_office_audit_task_change();
 
+-- Tool-grant creation, change, revocation and deletion are always auditable.
+create or replace function public.agent_office_audit_tool_grant_change()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $
+declare
+  v_agent_id uuid;
+  v_department_id uuid;
+  v_action text;
+  v_tool_key text;
+begin
+  if tg_op='DELETE' then
+    v_agent_id:=old.agent_id;
+    v_tool_key:=old.tool_key;
+    v_action:='tool_grant.deleted';
+  else
+    v_agent_id:=new.agent_id;
+    v_tool_key:=new.tool_key;
+    if tg_op='INSERT' then
+      v_action:='tool_grant.created';
+    elsif old.revoked_at is null and new.revoked_at is not null then
+      v_action:='tool_grant.revoked';
+    else
+      v_action:='tool_grant.updated';
+    end if;
+  end if;
+  select a.department_id into v_department_id
+    from public.agent_office_agents a where a.id=v_agent_id;
+  insert into public.agent_office_audit_events(
+    department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary
+  ) values(
+    v_department_id,(select auth.uid()),v_agent_id,v_action,'tool_grant',
+    v_agent_id::text||':'||v_tool_key,'success',
+    'Tool grant record changed; the external execution gateway must enforce the current grant state.'
+  );
+  if tg_op='DELETE' then return old; end if;
+  return new;
+end;
+$;
+revoke all on function public.agent_office_audit_tool_grant_change() from public,anon,authenticated;
+drop trigger if exists on_agent_office_tool_grant_change on public.agent_office_tool_grants;
+create trigger on_agent_office_tool_grant_change
+after insert or update or delete on public.agent_office_tool_grants
+for each row execute function public.agent_office_audit_tool_grant_change();
+
 create or replace function public.agent_office_decide_approval(
   p_approval_id uuid,
   p_decision text,
