@@ -146,6 +146,25 @@ Deno.test("action payload schemas close every nested object without misreading p
   );
 });
 
+Deno.test("action payload schemas reject regex-based constraints", () => {
+  assertThrows(
+    () => validateActionPayload({
+      type: "object",
+      properties: { value: { type: "string", pattern: "^(a+)+$" } },
+      additionalProperties: false,
+    }, { value: "aaaa" }),
+    "pattern constraints are disabled to avoid regex-based denial of service",
+  );
+  assertThrows(
+    () => validateActionPayload({
+      type: "object",
+      patternProperties: { "^value": { type: "string" } },
+      additionalProperties: false,
+    }, { value: "text" }),
+    "patternProperties constraints are disabled to avoid regex-based denial of service",
+  );
+});
+
 Deno.test("action payload schemas reject external references and unsupported formats", () => {
   assertThrows(
     () => validateActionPayload({ type: "object", properties: { value: { $ref: "https://example.test/schema.json" } }, additionalProperties: false }, { value: "x" }),
