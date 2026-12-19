@@ -5,7 +5,7 @@
 **Repository:** `mkguptaapl-pixel/ink-and-horizon`  
 **Brand:** ORVANIA PUBLISHING — “Where Every Story Begins”  
 **Website copy:** English. Owner collaboration: Hindi/Hinglish.  
-**Current hub branch:** `feat/orvania-author-project-contract-workflow`  
+**Current hub branch:** `feat/orvania-command-center-dashboard`  
 **Hub snapshot date:** 19 December 2026 (UTC date shown by GitHub).
 
 ## 1. Coordination rules for every ChatGPT window
@@ -59,12 +59,13 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 | [#84](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/84) | Book Trailer / Video Studio | `feat/orvania-book-trailer-video-studio` | `02448d9` | Mergeable |
 | [#85](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/85) | Sales & Royalty Analytics | `feat/orvania-sales-royalty-analytics-studio` | `ecaa706` | Mergeable |
 | [#86](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/86) | Print Inventory & Fulfilment | `feat/orvania-print-inventory-fulfilment-studio` | `e71e448` | Mergeable |
-| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `98c9c51` | Mergeable |
+| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `0341dde` | Mergeable |
 | [#88](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/88) | Mobile Homepage Interactions | `fix/orvania-mobile-homepage-interactions` | `ab82507` | **Not mergeable** |
 | [#89](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/89) | Payments & Invoicing Architecture (docs only) | `feat/orvania-payment-invoicing-architecture` | `0ccf4d9` | **Not mergeable** |
 | [#90](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/90) | SEO, AI Discovery & WCAG | `feat/orvania-seo-ai-discovery` | `e23f070` | **Not mergeable** |
 | [#91](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/91) | Tablet Navigation Overflow | `fix/orvania-tablet-navigation-overflow` | `63a2573` | Mergeable |
 | [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92) | Supabase Admin Helper Execution Hardening | `security/restrict-admin-helper-execution` | `cdd317e` | Mergeable |
+| [#93](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/93) | Command Center, specialist agents, MX Reader and 3D prototype | `feat/orvania-command-center-dashboard` | `6e0283a` | Draft · mergeable |
 
 ### Dependency / branch structure
 - PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
@@ -140,3 +141,108 @@ When finishing a task, append or update a concise row and include:
 - Recommended next task.
 
 **Never write “complete” when only a plan, UI prototype, queued CI run or unverified hosted workflow exists.**
+
+
+## 9. Command Center dashboard — new workstream (19 Dec 2026)
+- Feature branch: `feat/orvania-command-center-dashboard`, based on PR #87 head `0341ddeac98fc7e256b077eac78ba1bffedcc83e`.
+- New page: `command-center.html`. It provides a responsive, noindex, read-only operational view with links to the current publishing modules, public GitHub pull requests, visible repository branches, recent Actions runs and the repository's reusable agent-skill registry.
+- New Playwright acceptance suite: `tests/command-center.spec.js` covers module/agent/PR/CI rendering, PR filtering and API-unavailable fallback. Browser tests use mocked GitHub responses and do not mutate repository state.
+- Data is sourced from anonymous public GitHub REST endpoints and the raw public registry file. No token, Supabase connection, private author data, manuscript data, conversation synchronization, code mutation, merge, deployment or agent execution is included.
+- Important: `noindex` is not access control. This is a public read-only dashboard preview and must not display secrets or private project information. A later authenticated control plane requires a separately reviewed identity, authorization and server-side API design.
+- Verified local module destinations against the repository root listing before adding links: services, author dashboard, editorial, cover, production, 3D preview, audio, video, marketing/distribution, rights/translation, bookshop, royalties, fulfilment, finance, support and project workflow.
+- PR #87 exact-head run #50440197821 failed only the Playwright public author-account notice assertion on desktop/mobile (294 passed, 2 failed); the notice correctly says registration/login remain disabled, while the old assertion expected the previous phrase "test preparation". The test assertion was updated in commit `0341dde`; new exact-head run #50441368142 is pending at hand-off. PostgreSQL security and ClamAV jobs passed on the preceding head.
+- Command Center acceptance tests and page are committed on this branch; CI will begin after the Draft PR is opened. Do not claim browser tests pass until the exact PR head run completes.
+- Next: open Draft PR against `feat/orvania-author-project-contract-workflow`, review CI, refine failures, then extend the dashboard with hub-derived roadmap/task summaries only after confirming robust parsing and source-of-truth rules.
+
+
+## 10. Expanded AI Agent Team, MX Reader and 3D experience (19 Dec 2026)
+
+The canonical registry now contains 32 reusable agent profiles and 29 skill playbooks, including 10 new dedicated specialists: Payments & Commerce Engineer; Legal & Compliance Agent; Localization & Language Quality Agent; Brand & Cover Design Agent; MX Reader Experience Agent; Immersive Web & 3D Experience Agent; Publishing Integrations Agent; Community & Reviews Agent; Email & Lifecycle Marketing Agent; and Documentation & Knowledge Agent. Each profile maps to a dedicated skill with required inputs, outputs, acceptance criteria and guardrails. Existing Editorial & Manuscript Agent is extended to include proofreading/copy-editing QA, book blurbs, synopses, sample-chapter review and tone/continuity checks; existing customer-support, SEO, finance/royalties and publishing-operations roles are reused rather than duplicated.
+
+**MX Reader prototype implemented:** `mx-reader.html` opens local EPUB and PDF files without uploading them. EPUB text chapters are parsed in-browser, with chapter navigation, Hindi/Devanagari text rendering, font-size/theme controls, local bookmarks, notes and reading progress. Imported chapter markup is sanitized; executable/embedded content is discarded. PDF uses the browser's built-in viewer. Current limitations: no cloud sync, DRM, purchases, offline entitlement, embedded EPUB images/audio, PDF page-level bookmarks or cross-device progress. This is an ORVANIA-branded feature, not an affiliation with a third-party product.
+
+**3D prototype implemented:** `3d-book-preview-studio.html` already renders a CSS 3D book with front/spine/back/page block; this work adds direct pointer drag rotation and tilt while preserving keyboard-accessible range controls and reduced-motion support. The broader futuristic direction remains responsive 360-degree book previews, 3D covers, immersive editorial scenes and a virtual bookshelf. Progressive enhancement is mandatory: 2D fallback and no WebGL-only core navigation.
+
+**Safety:** payment providers, legal documents, external integrations, email campaigns and community moderation remain planning/design only until separately approved. No live payments, paid services, legal sign-off or production changes are activated.
+
+## Command Center Task Feed
+The Command Center reads this owner-visible queue to show current work. GitHub PRs and CI remain the authoritative execution evidence.
+
+- [complete] First Command Center exact-head CI run #50441643058 passed 3/3 jobs on `9f669dd`; later commits require a new exact-head run.
+- [complete] PR #87 author-access regression CI passed all 3 jobs on exact head `0341dde` in run #50441368142.
+- [complete] Exact-head CI run #50443253738 passed all 3 jobs on `6e0283a`: Playwright 310 passed / 2 skipped, PostgreSQL security passed, ClamAV EICAR passed.
+- [blocked] Resolve stacked PR branch-divergence blockers (#88, #89 and #90) without force-push or history rewriting.
+- [pending] Extend MX Reader with accessibility audit, EPUB navigation edge cases and PDF page-level progress after format/library review.
+- [in progress] Homepage virtual bookshelf: CSS 3D shelf, catalogue search/filter integration, keyboard selection, responsive fallback and reduced-motion support; 360-degree cover preview remains a later phase.
+- [pending] Complete private manuscript quarantine, storage authorization and cross-author security review using synthetic data and disposable environments only.
+
+## 11. Latest hand-off — expanded agent team / Command Center
+- PR #93 / branch `feat/orvania-command-center-dashboard`.
+- Added 10 dedicated specialist skill playbooks and profiles; canonical registry now maps 29 skills to 32 profiles.
+- Extended the existing Editorial & Manuscript skill/profile to cover proofreading, book blurbs, synopses, sample chapters and tone/continuity QA without creating a duplicate agent.
+- Added `mx-reader.html`: local-only EPUB/PDF reader prototype with synthetic EPUB tests, chapter navigation, local bookmarks, notes and progress; no upload or account sync.
+- Added pointer-driven 3D rotation to `3d-book-preview-studio.html`; keyboard range controls and reduced-motion support remain available.
+- Linked the MX Reader from the Command Center and Reader Library; added dedicated Playwright suites for EPUB, PDF, sanitization and 3D interaction.
+- Earlier expanded-registry run #50442360905 failed because its mocked registry omitted the two new specialist profiles; 300 other tests passed and both security jobs passed. Fixture corrected.
+- Run #50442897987 passed 308 tests but exposed the missing reduced-motion rule in the 3D studio; the rule was added.
+- Run #50443148671 passed all 3 jobs on `60d18d7` (310 Playwright passed / 2 skipped).
+- Final exact-head run #50443253738 passed all 3 jobs on `6e0283a` after the Editorial & Manuscript content-QA update: 310 Playwright passed / 2 skipped, PostgreSQL security passed, ClamAV EICAR passed.
+- No live payment, external email, third-party integration, legal publication, production data or deployment was enabled.
+- Next: verify exact-head CI, then improve EPUB accessibility and 3D bookshelf/cover-preview experience.
+
+| 2026-12-19 | Homepage virtual bookshelf / immersive discovery / #93 | Current coordinating session | `feat/orvania-command-center-dashboard` / `c8c396f` implementation, `858008d` tests | Added CSS 3D shelf, catalogue search/filter integration, keyboard selection, responsive fallback and reduced-motion support. Runs #50444011284 / #50444048234 / #50444064726 pending exact-head result. `index.html` overlaps with divergent PRs #88/#90 and requires conflict review. No production or database changes. |
+
+## 12. Latest hand-off — homepage virtual bookshelf / immersive discovery
+- PR #93 / branch `feat/orvania-command-center-dashboard`; base remains #87.
+- Added a CSS-only perspective bookshelf around the existing homepage catalogue in `index.html`; book cards receive subtle 3D transforms, shelf depth and hover/focus/selection states. No WebGL or new dependency.
+- Existing catalogue search and Fiction filter remain the source of truth; dynamic public catalogue cards are decorated as shelf volumes after safe DOM text construction.
+- Keyboard-accessible Preview book buttons expose `aria-pressed`; mobile layout collapses to one column and reduced-motion disables transitions. The semantic book cards remain readable if CSS effects are unavailable.
+- Added `tests/virtual-bookshelf.spec.js` with isolated empty Supabase configuration and a stubbed CDN SDK so CI does not query production catalogue data.
+- Implementation commit: `c8c396f9456ea878f5b40d3582a171e45d45082b`; test isolation commit: `858008d0efd86a161a0a3c5385dc84c6bba482a1`; visible-card assertion fix: `2c73b2f209b629e32b64f97d691109e4219273cf`.
+- Initial CI run #50444064726 failed 2 new assertions because Playwright counted hidden cards; 316 tests passed, and both security jobs plus ClamAV passed. The test now counts only visible cards in commit `2c73b2f209b629e32b64f97d691109e4219273cf`.
+- Runs #50444011284 and #50444048234 were earlier snapshots; their failures are superseded by the corrected assertion. Run #50444315512 on `2c73b2f` is validating the corrected test and was in progress at last poll; no green result is claimed yet.
+- `index.html` is also touched by divergent PRs #88 and #90; review the overlap and reconcile branch history before any integration. No merge or deployment.
+- Next: obtain exact-head Playwright/PostgreSQL/ClamAV results, resolve any failures, then consider a separate 360-degree cover preview without adding a paid or heavy runtime.
+
+
+## 13. Phase 1 — Living Library home hero / future-platform prompt
+- Scope: one page/module per delivery; this turn starts Phase 1 with the public homepage hero and progressive design layer. Author authentication and database/RLS remain separate modules and stay disabled until isolated security validation.
+- Applied ORVANIA project rules: preserve existing static HTML/CSS/JS, reuse the ivory/navy/gold design tokens, no new runtime dependency, no paid service, no production database/config changes, and maintain a non-3D content path.
+- Added a CSS-only spatial scene to `index.html`: three decorative orbit book volumes, a perspective ring, layered lighting, subtle ambient float and featured-cover depth. Existing hero copy, catalogue and CTAs remain unchanged. Decorative orbit cards are hidden from assistive technology; mobile hides the top orbit volume and scales the side volumes; reduced-motion disables animation.
+- Added `tests/living-library-hero.spec.js` covering scene visibility, three orbit volumes, decorative semantics, reduced-motion and 360px mobile overflow. Test-first commit: `67411cf33be7b899e3ac5df443e595c257d0fafd`; implementation commit: `20e2b55b0048563f7daf6c20dfcfde401640c69e`.
+- Test-first run #50444845062 on the test-only commit was in progress at last check. Exact implementation-head run #50444885110 on `20e2b55` was queued/running at last check; do not claim pass until it completes. Previous exact-head run #50444406167 on `1a59c3e` passed all 3 jobs (Playwright, PostgreSQL security, ClamAV EICAR).
+- Architecture decision: do not migrate the currently working multi-page static site to Next.js/Vercel in one cutover. First complete feature/route parity and an isolated auth/RLS design; adopt server-rendered routes only where server-side sessions, protected content and AI endpoints require them. WebGPU/Three.js stays optional/lazy and is not a dependency of navigation, reading or checkout.
+- Security boundaries: production Supabase config remains unchanged; author auth config remains disabled; no AI keys, private book files, payments, uploads, or personal data were added. Anti-copy protections are deterrence, not guarantees; client-visible content can still be captured. Any watermark must use a pseudonymous transaction/session token, not raw account identifiers.
+- Next: confirm exact-head CI; then implement the design-token layer as a shared module and separately plan author Auth + RLS against the disposable project only. No merge/deploy.
+
+## 14. ORVANIA AUTO-ROUTER v1.0.0 — free-first resource management
+- Existing canonical skill reused: `.agents/skills/devops-maintenance/SKILL.md`; TDD guidance loaded for the config validator. No new skill or paid tool was created.
+- Added root `routing.json` with task classification, free-first priority, retry-once/fallback rules, 80% verified-quota switch, high-risk disagreement stop, explicit paid-service approval gate, and secret-safe logging rules.
+- Added `scripts/check-auto-router-config.mjs` and `npm run check:auto-router`; website CI now validates the routing policy.
+- Added `.github/dependabot.yml` for weekly npm and GitHub Actions dependency update PRs. These PRs still require review; no auto-merge enabled.
+- Added `docs/AUTO-ROUTER-DAILY-MAINTENANCE.md` and `docs/AUTO-ROUTER-QUOTA-LEDGER.md`; linked both from `docs/AGENT-MAINTENANCE-RUNBOOK.md`.
+- Free-first resources: existing repository skills/scripts; GitHub Actions; Node.js/npm; Playwright; ephemeral PostgreSQL; ClamAV EICAR CI; disposable Supabase test project; Dependabot. Lighthouse/accessibility CLI and local LLM are candidates only, not confirmed installed or connected.
+- Actual AI token quotas, ChatGPT usage, GitHub Actions remaining minutes, Supabase free-tier usage and actual service charges are not available through the current repository tools. Ledger marks these NOT AVAILABLE / NOT MEASURED; no fabricated quota or savings.
+- The daily checklist is a runbook, not an always-on service. Daily uptime, production error logs, provider backup verification, restore automation and production alerts are not configured/verified. No scheduled daily workflow was enabled because no approved health endpoint, backup-status integration or alert destination is defined.
+- Paid services remain blocked; no account/rate-limit evasion; no production config/data change; no merge or deployment.
+- Configuration validator was added to the PR CI workflow. Await exact-head run before claiming its result.
+
+
+## 15. Verified latest CI and active work — 19 Dec 2026
+- PR #93 exact head: `0e1cabc271762f3af8c9caab4d150cbc3c8921cc`; GitHub reports open, Draft and mergeable. No merge/deployment.
+- Exact-head workflow run [#50445322015](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445322015) completed successfully. All three jobs passed: website/registry/AUTO-ROUTER/Edge Function/Playwright tests; author enquiry, author identity, private storage, quarantine, milestones, admin controls and rate-limit checks on ephemeral PostgreSQL; disposable ClamAV EICAR integration.
+- This run supersedes the earlier pending status recorded in sections 13–14. The test suite passed on the exact PR head; do not infer production readiness from CI.
+- Production remains untouched; author auth config and live author intake remain disabled; no secrets, paid services, merge or deployment.
+
+| 2026-12-19 | Homepage bilingual metadata accessibility / #93 | Current coordinating session | `feat/orvania-command-center-dashboard` / starting from `0e1cabc271762f3af8c9caab4d150cbc3c8921cc` | Active: add Hindi/English document title and meta description synchronization to the existing language toggle; write Playwright regression tests first. Only `index.html`, `tests/public-site.spec.js` and this hub are in scope. No production/data changes. |
+
+
+## 16. Bilingual metadata and mobile navigation verification — 19 Dec 2026
+- Latest branch head: `0bf057c09d6a7fab64a6d78d5e8546c9f53bb790`; PR #93 remains open, Draft and mergeable. No merge or deployment.
+- `index.html`: language switch now synchronizes the document title and meta description with the selected Hindi/English language, in addition to visible page copy and the document `lang` attribute.
+- `tests/public-site.spec.js`: added bidirectional language/metadata regression coverage and extended the mobile navigation test to verify Escape closes the menu, resets `aria-expanded` and restores the “Open menu” label.
+- Exact-head workflow run [#50445837889](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445837889) is queued for head `0bf057c`; not yet green. Earlier exact implementation run [#50445699812](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445699812) on `a8024c1` completed the PostgreSQL security and ClamAV jobs successfully; website Playwright job was still running at last check.
+- Previous exact-head run [#50445322015](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445322015) on `0e1cabc` passed all three jobs; this does not validate later commits.
+- No production code/config/data, credentials, DNS, paid service, author private data, or live submission flow changed. PR remains Draft.
+
+| 2026-12-19 | Hindi/English metadata + mobile-menu Escape regression | Current coordinating session | `feat/orvania-command-center-dashboard` / `0bf057c09d6a7fab64a6d78d5e8546c9f53bb790` | Implemented; exact-head CI #50445837889 queued. Next: wait for full Playwright/security/ClamAV result, fix any failure, then continue public-site accessibility and responsive checks. |

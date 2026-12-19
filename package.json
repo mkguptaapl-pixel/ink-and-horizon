@@ -5,7 +5,8 @@
   "scripts": {
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "agents:check": "node scripts/check-agent-skills.mjs"
+    "agents:check": "node scripts/check-agent-skills.mjs",
+    "check:auto-router": "node scripts/check-auto-router-config.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0"

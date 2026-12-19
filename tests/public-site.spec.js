@@ -215,6 +215,13 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#navLinks')).toHaveClass(/open/);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toHaveAttribute('aria-label', 'Open menu');
+    await expect(page.locator('#navLinks')).not.toHaveClass(/open/);
+
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await page.locator('#navLinks a[href="#books"]').click();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#navLinks')).not.toHaveClass(/open/);
@@ -519,6 +526,25 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.getByRole('heading', { name: /This page seems to have turned a page/i })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
     await expect(page.getByRole('link', { name: 'Publishing services' })).toHaveAttribute('href', '/publishing-services.html');
+  });
+
+  test('language switch updates the document title and search description in both directions', async ({ page }) => {
+    await openPublicHomepage(page);
+    const description = page.locator('meta[name="description"]');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle('ORVANIA PUBLISHING | Thoughtful Publishing for Independent Authors');
+    await expect(description).toHaveAttribute('content', /Explore books and publishing services with ORVANIA PUBLISHING/);
+
+    await page.locator('#langBtn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+    await expect(page).toHaveTitle('ORVANIA PUBLISHING | स्वतंत्र लेखकों के लिए सार्थक प्रकाशन');
+    await expect(description).toHaveAttribute('content', /ORVANIA PUBLISHING के साथ पुस्तकें खोजें और अपनी पांडुलिपि के लिए स्पष्ट प्रकाशन विकल्प जानें/);
+    await expect(page.locator('.hero h1')).toContainText('आपकी कहानी को चाहिए');
+
+    await page.locator('#langBtn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle('ORVANIA PUBLISHING | Thoughtful Publishing for Independent Authors');
+    await expect(description).toHaveAttribute('content', /Explore books and publishing services with ORVANIA PUBLISHING/);
   });
 
   test('publishing packages show three distinct service pathways', async ({ page }) => {
