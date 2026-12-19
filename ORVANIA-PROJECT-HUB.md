@@ -672,3 +672,11 @@ When finishing a task, append or update a concise row and include:
 - Design commit: `5ba999016536b18ad7dd41e208538328e0d6a826`. Latest exact-head workflow lookup: no pull_request workflow run returned at lookup time; no green result is claimed for this head.
 - PR #134 remains Draft/open/unmerged and design-only. No permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
 - Next: verify exact-head CI for this correction and continue independent review of the proposed approval/issuance lifecycle before any implementation discussion.
+
+
+## 86. PR #134 idempotency key / approval digest ordering correction — 20 Dec 2026
+- Detected and corrected a design-ordering contradiction: the immutable action envelope includes the provider idempotency key and the Owner approval binds the whole-envelope digest, so generating the provider key only at permit issuance would make it impossible for the approval digest to match.
+- Updated the design in commit `69ce9a61c57bed67eb4633008c60526b4329d38c`: the trusted gateway generates and fixes the provider-compatible idempotency key before the Owner decision, stores it with the proposed approval envelope, and includes it in the digest. The Owner-visible review identifies it as system-generated metadata. Permit issuance copies it unchanged; retries/reconciliation reuse it. This avoids key replacement after Owner consent.
+- Exact-head workflow lookup returned no pull_request run; no green result is claimed for this commit.
+- PR #134 remains Draft/open/unmerged and design-only. No permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
+- Next: verify exact-head CI and independently review the approval envelope lifecycle, including key generation timing and revocation before dispatch. Do not implement until review and explicit authorization.
