@@ -1,6 +1,39 @@
 \set ON_ERROR_STOP on
 \ir setup.sql
 
+-- Browser roles must never inherit non-DML table privileges that bypass RLS.
+-- Reproduce the live project's broad books ACL and postgres default ACL.
+create table public.orvania_acl_probe (id integer primary key);
+do $orvania_table_acl$
+declare
+  table_name text;
+  role_name text;
+begin
+  foreach table_name in array array[
+    'public.admin_users',
+    'public.author_accounts',
+    'public.authors',
+    'public.books',
+    'public.manuscript_projects',
+    'public.manuscript_versions',
+    'public.orvania_acl_probe'
+  ] loop
+    foreach role_name in array array['anon','authenticated'] loop
+      if has_table_privilege(role_name, table_name, 'TRUNCATE') then
+        raise exception '% retains TRUNCATE on %', role_name, table_name;
+      end if;
+      if has_table_privilege(role_name, table_name, 'REFERENCES') then
+        raise exception '% retains REFERENCES on %', role_name, table_name;
+      end if;
+      if has_table_privilege(role_name, table_name, 'TRIGGER') then
+        raise exception '% retains TRIGGER on %', role_name, table_name;
+      end if;
+    end loop;
+  end loop;
+end;
+$orvania_table_acl$;
+
+
 -- Anonymous catalogue reads must work without any callable SECURITY DEFINER helper.
 set role anon;
 do $orvania_anon_catalogue$
