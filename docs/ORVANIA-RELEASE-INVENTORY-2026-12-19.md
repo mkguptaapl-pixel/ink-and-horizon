@@ -38,6 +38,17 @@ For PR #59, workflow run [50300893413](https://github.com/mkguptaapl-pixel/ink-a
 
 The failed PR #59 result must not be hidden by the green CI on stacked PR #60. Review the child diff and its complete ancestry, then rerun required regression tests on the eventual integrated candidate SHA.
 
+## Follow-up: PR #59 CI contention mitigation
+
+After inspecting the failed run logs, the six failures were all associated with 30-second Playwright timeouts. The run used two workers while running desktop and mobile Chromium projects; the initial desktop tests passed, then later mobile/browser actions stalled. This is evidence of possible CI browser contention, not proof that every underlying UI behavior is correct.
+
+A narrow test-runner configuration change was committed to PR #59:
+- Commit: `96a6a833c834b25233b4a164310ff0f316cf896e`
+- File: `playwright.config.js`
+- Change: use one Playwright worker in CI; retain default local parallelism.
+
+**Verification state:** NOT VERIFIED. No workflow run was returned for the new exact commit at the time of this snapshot. Do not treat this mitigation as a passing test or a fix for any application defect. Re-check the exact SHA's CI and inspect any remaining failure logs before considering PR #59 cleared.
+
 ## Dependency and overlap findings
 
 1. PR #55 is the current public-site foundation in this slice and targets `main`.
