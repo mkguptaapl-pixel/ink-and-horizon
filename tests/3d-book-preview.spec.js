@@ -21,3 +21,15 @@ test.describe('ORVANIA 3D Book Preview Studio', () => {
     expect(transitionDuration).toBe('0s');
   });
 });
+
+
+test('shows the back cover with an explicit full-turn view control', async ({ page }) => {
+  await page.goto('3d-book-preview-studio.html');
+  await page.getByRole('button', { name: 'Show back cover' }).click();
+  await expect(page.locator('#rotate')).toHaveValue('180');
+  await expect(page.locator('#viewLabel')).toContainText('Back cover view');
+  const transform = await page.locator('#book').evaluate(el => el.style.transform);
+  expect(transform).toContain('rotateY(180deg)');
+  await page.getByRole('button', { name: 'Show front cover' }).click();
+  await expect(page.locator('#rotate')).toHaveValue('0');
+});
