@@ -154,6 +154,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000300_agent_runtime_attestation.sql
       - name: Apply Agent/task operational-state guard migration to ephemeral PostgreSQL only
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000100_agent_task_state_guards.sql
+      - name: Apply Agent-first grant and credential governance migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000200_agent_first_grant_credential_governance.sql
       - name: Verify Agent Runtime credential and event ingestion security
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-runtime-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
