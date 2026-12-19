@@ -258,3 +258,11 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - No application code, production database, DNS, credentials, paid service or live workflow was changed. PR #94 is Draft; no merge/deployment.
 
 | 2026-12-19 | Parallel orchestration protocol and lock registry | command-center-orchestrator | `agent/command-center/orchestrator-v1` | Draft PR #94 created. Next: validate task plan, finish PR #93 exact-head CI, perform read-only reviews of PRs #90/#92/#89, then integrate contested files sequentially. |
+
+
+## 18. Parallel review findings and Playwright failure triage — 19 Dec 2026
+- PR #93 workflow [#50445837889](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445837889) completed with Playwright failure: 324 passed, 2 failed, 2 skipped; PostgreSQL security/migration and ClamAV jobs passed. Both failures were the same Hindi meta-description assertion on desktop/mobile; the configured Hindi description was correct but the expected regex used different wording.
+- Integrator corrected only the assertion in `tests/public-site.spec.js` on PR #93, commit `890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91`. Exact-head rerun pending. Shared test file remains write-frozen for all non-integrator tasks.
+- Parallel read-only reviews of PRs #90, #92 and #89 were performed. PR90 has documented contrast/static checks but full manual WCAG and Nu HTML validation remain open; crawler policy requires owner approval; homepage/tests overlap PR93. PR92 migration design pins SECURITY DEFINER search_path, revokes anon/PUBLIC execution and preserves authenticated access; final sign-off waits for exact-head CI/schema compatibility; workflow YAML overlaps PR93. PR89 is architecture-only with no live provider; its currency formatting test edit overlaps PR87 and needs owner review.
+- These were coordinator-led read-only inspections, not separate autonomous agents. No PR90/#92/#89 branch files were modified.
+- PR #94 adds the protocol, 8-task board and lock registry. JSON parsing/status/required-lock checks passed. PR #94 remains Draft; no merge/deploy.
