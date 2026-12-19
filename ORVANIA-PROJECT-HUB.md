@@ -338,7 +338,7 @@ All IDs below were queried by current PR head SHA and returned completed/success
 
 
 ## 37. Runtime incident grouping and Owner triage — 19 Dec 2026
-- Draft PR [#115](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/115), branch `feat/orvania-agent-runtime-incidents`, stacks on #114. Current head `a03e999ae38de708ad9d8a976e1df01432ea27d9`; documentation-only exact-head workflow [#50484868877](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50484868877) is queued. Previous implementation exact-head [#50484570985](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50484570985) passed all three jobs.
+- Draft PR [#115](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/115), branch `feat/orvania-agent-runtime-incidents`, stacks on #114. Current head `a03e999ae38de708ad9d8a976e1df01432ea27d9`; documentation-only exact-head workflow [#50484868877](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50484868877) passed all three jobs. Previous implementation exact-head [#50484570985](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50484570985) passed all three jobs.
 - Additive migration `20261219000900_runtime_incidents.sql` creates RLS-protected incident and append-only incident-event tables. Trusted `task_failed` events emitted through the service-only runtime ingestion RPC create/group incidents by Agent and error code, increment occurrence counts and append source-linked timeline events. Security-related error codes are critical; ordinary task failures are high.
 - Owner-only `agent_office_update_incident` supports acknowledge/resolve, appends timeline and audit records, and prevents non-Owner changes. Resolved incidents are terminal; a subsequent failure creates a new incident.
 - Agent Office GET returns RLS-scoped incident/event history; the Owner UI includes in-app incident triage. No email/SMS/webhook or third-party alert is sent.
@@ -347,5 +347,16 @@ All IDs below were queried by current PR head SHA and returned completed/success
 - No migration/function deployed to either Supabase project; no Owner bootstrap, runtime worker/credential, production data/settings, secrets, DNS, payments, distribution or external tool calls changed. Agent Office feature flag remains disabled.
 
 | 2026-12-19 | Runtime incident telemetry and Owner triage / #115 | Agent Office reliability | `feat/orvania-agent-runtime-incidents` / `a03e999` | Implementation exact-head #50484570985 passed all three jobs; latest docs-only head #50484868877 queued. |
+
+
+## 38. Owner-triggered stale runtime incident scan — 19 Dec 2026
+- Draft PR [#116](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/116), branch `feat/orvania-stale-runtime-incident-scan`, stacks on #115. Current head `890bd5f1a97fdbdd1df1fd4ed64a181f66e86663`; documentation-only exact-head workflow [#50485318159](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50485318159) is running.
+- Additive migration `20261219001000_stale_runtime_incident_scan.sql` adds Owner-only authenticated RPC `agent_office_scan_stale_runtime_incidents`. It scans the existing RLS-invoker runtime-health view for verified Agents with stale heartbeat and a bounded 120–3,600-second threshold.
+- New stale heartbeat incidents are high severity and append a timeline/audit event. Repeated manual scans update last-seen/summary but do not increase failure occurrence count or spam timeline. Only Owner can invoke the scan; non-Owner attempts are denied.
+- Owner UI includes **Scan stale runtimes**. This is a manual scan only: no cron, background scheduler, automatic suspension or external notification is configured. Incident resolution remains an explicit Owner decision.
+- Implementation exact-head [#50485183742](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50485183742) passed all three jobs: PostgreSQL/RLS stale-scan tests, Deno/static contracts and Playwright, and disposable ClamAV. Test-first RED #50485047290 failed before the RPC/UI implementation.
+- No migration/function deployed, no runtime worker/credential issued, no production data/settings/secrets, DNS, payments, distribution or external tool calls changed. Agent Office remains disabled by default.
+
+| 2026-12-19 | Owner-triggered stale runtime scan / #116 | Agent Office reliability | `feat/orvania-stale-runtime-incident-scan` / `890bd5f` | Implementation exact-head #50485183742 passed all three jobs; latest docs-only head #50485318159 running. |
 
 | 2026-12-19 | Runtime HMAC challenge/response and nonce replay protection / #114 | Agent Office runtime security | `feat/orvania-runtime-challenge-response` / `df6fa78` | All three exact-head CI jobs passed: Deno/HMAC, static contracts, SQL/RLS, Playwright and ClamAV (#50483564859). |
