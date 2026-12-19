@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { isAllowedTarget, isPublicAddress, resolveAllowedTarget } from "../scripts/hosted-browser-policy.mjs";
 
 describe("hosted browser network policy", () => {
-  it("allows only an exact host or its explicitly configured subdomains", () => {
-    assert.equal(isAllowedTarget("docs.example.test", ["example.test"]), true);
+  it("requires explicit wildcard entries for subdomains and keeps apex matching exact", () => {
     assert.equal(isAllowedTarget("example.test", ["example.test"]), true);
+    assert.equal(isAllowedTarget("docs.example.test", ["example.test"]), false);
+    assert.equal(isAllowedTarget("docs.example.test", ["*.example.test"]), true);
+    assert.equal(isAllowedTarget("example.test", ["*.example.test"]), false);
     assert.equal(isAllowedTarget("notexample.test", ["example.test"]), false);
     assert.equal(isAllowedTarget("example.test.attacker.invalid", ["example.test"]), false);
   });
