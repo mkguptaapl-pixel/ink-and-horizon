@@ -54,20 +54,21 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  if (pathname.includes('\\0') || pathname.includes('\\\\')) {
+  if (pathname.includes(String.fromCharCode(0)) || pathname.includes(String.fromCharCode(92))) {
     respondNotFound(response);
     return;
   }
 
-  const relativePath = pathname.replace(/^\\/+/, '') || 'index.html';
+  const withoutLeadingSlash = pathname[0] === '/' ? pathname.slice(1) : pathname;
+  const relativePath = withoutLeadingSlash || 'index.html';
   const segments = relativePath.split('/');
-  if (segments.some(segment => segment === '..' || segment === '.' || segment.startsWith('.'))) {
+  if (segments.some(segment => !segment || segment === '..' || segment === '.' || segment.startsWith('.'))) {
     respondNotFound(response);
     return;
   }
 
   const isPublicRootFile = PUBLIC_ROOT_FILES.has(relativePath);
-  const isAssetFile = segments[0] === 'assets' && segments.length > 1 && segments.slice(1).every(Boolean);
+  const isAssetFile = segments[0] === 'assets' && segments.length > 1;
   if (!isPublicRootFile && !isAssetFile) {
     respondNotFound(response);
     return;
@@ -117,5 +118,5 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, host, () => {
-  process.stdout.write(`ORVANIA local test server listening on http://${host}:${port}\\n`);
+  process.stdout.write('ORVANIA local test server listening on http://' + host + ':' + port + String.fromCharCode(10));
 });
