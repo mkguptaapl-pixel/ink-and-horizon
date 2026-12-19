@@ -243,7 +243,7 @@ begin
 end;
 $$;
 revoke all on function public.agent_office_set_membership(uuid,uuid,integer,boolean) from public,anon;
-grant execute on function public.agent_office_set_membership(uuid,uuid,smallint,boolean) to authenticated;
+grant execute on function public.agent_office_set_membership(uuid,uuid,integer,boolean) to authenticated;
 
 -- Department-level agent managers may edit ordinary profile/status fields,
 -- but only the non-delegable Owner can change verification or permission level.
