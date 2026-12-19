@@ -76,7 +76,7 @@ assert.match(ownerUi, /Exact canonical envelope|canonical_envelope/,
 assert.match(ownerUi, /data-approval=/,
   'Workflow approvals must retain their separate generic decision path');
 
-console.log('Agent Office Edge Function security contract passed.');
+
 
 const approvalRequestStart = source.indexOf('case "request_approval":');
 const approvalRequestEnd = source.indexOf('case "decide_approval":', approvalRequestStart);
@@ -107,3 +107,5 @@ assert.doesNotMatch(approvalRequestAction, /from\(["']agent_office_approval_requ
   "The Edge Function must never directly INSERT approval rows");
 assert.match(approvalRequestAction, /builtEnvelope\.payloadSha256[\s\S]*builtEnvelope\.envelopeSha256/,
   "Only server-computed digests may be passed to the guarded request RPC");
+
+console.log('Agent Office Edge Function security contract passed.');
