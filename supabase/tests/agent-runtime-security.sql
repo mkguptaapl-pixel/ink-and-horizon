@@ -224,6 +224,54 @@ end;
 $$;
 rollback;
 
+-- The runtime migration replaces the Agent update trigger; preserve the governance L5 terminal-state boundary.
+create temporary table issued_before_l5_attempt (credential_id uuid,token text,agent_id uuid);
+grant select,insert on issued_before_l5_attempt to authenticated,service_role;
+create temporary table l5_guard_tool_grant (grant_id uuid);
+grant select,insert on l5_guard_tool_grant to authenticated,service_role;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+insert into issued_before_l5_attempt(credential_id,token,agent_id)
+select credential_id,token,(select id from public.agent_office_agents where agent_key='ORV-TECH-001')
+from public.agent_office_issue_runtime_credential(
+  (select id from public.agent_office_agents where agent_key='ORV-TECH-001'),
+  pg_catalog.now()+interval '1 day'
+);
+with created as (
+  insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
+  values((select agent_id from issued_before_l5_attempt),'runtime.guard.test','department:technology',3,auth.uid())
+  returning id
+)
+insert into l5_guard_tool_grant select id from created;
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+do $runtime_l5_terminal_guard$
+declare v_status text; v_agent uuid;
+begin
+  select agent_id into v_agent from issued_before_l5_attempt;
+  foreach v_status in array array['suspended','disabled','failed'] loop
+    begin
+      update public.agent_office_agents set status=v_status where id=v_agent;
+      raise exception 'L5 unexpectedly changed Agent status to % after runtime trigger replacement',v_status;
+    exception when insufficient_privilege then null;
+    end;
+    if not exists(select 1 from public.agent_office_agents where id=v_agent and status='idle')
+       or not exists(select 1 from public.agent_office_runtime_credentials
+         where credential_id=(select credential_id from issued_before_l5_attempt) and revoked_at is null)
+       or not exists(select 1 from public.agent_office_tool_grants
+         where id=(select grant_id from l5_guard_tool_grant) and revoked_at is null) then
+      raise exception 'Denied L5 terminal transition changed Agent status or revoked runtime/tool credentials';
+    end if;
+  end loop;
+end;
+$runtime_l5_terminal_guard$;
+rollback;
+
+-- Owner suspension still revokes both tool grants and runtime credentials.
 create temporary table issued_before_suspend (credential_id uuid,token text,agent_id uuid);
 grant select,insert on issued_before_suspend to authenticated,service_role;
 begin;
