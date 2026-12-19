@@ -271,7 +271,7 @@ begin
      and new.status is distinct from old.status
      and (
        new.status in ('suspended','disabled')
-       or (new.status='failed' and coalesce((select auth.role()),'') <> 'service_role')
+       or (new.status='failed' and coalesce(nullif(pg_catalog.current_setting('request.jwt.claim.role',true),''),nullif((nullif(pg_catalog.current_setting('request.jwt.claims',true),'')::jsonb ->> 'role'),''),'') <> 'service_role')
      ) then
     raise exception 'Only the Agent Office Owner may suspend or disable an Agent; runtime failure is service-managed'
       using errcode='42501';
