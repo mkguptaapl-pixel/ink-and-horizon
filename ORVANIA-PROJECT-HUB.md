@@ -1,0 +1,138 @@
+# ORVANIA PUBLISHING — Central Project Hub
+
+**Purpose:** This is the single coordination point for every ChatGPT window, AI agent, contributor and GitHub workstream working on ORVANIA PUBLISHING. Read this file before starting work. Update it when work, ownership, branch, PR, test evidence or blockers change.
+
+**Repository:** `mkguptaapl-pixel/ink-and-horizon`  
+**Brand:** ORVANIA PUBLISHING — “Where Every Story Begins”  
+**Website copy:** English. Owner collaboration: Hindi/Hinglish.  
+**Current hub branch:** `feat/orvania-author-project-contract-workflow`  
+**Hub snapshot date:** 19 December 2026 (UTC date shown by GitHub).
+
+## 1. Coordination rules for every ChatGPT window
+
+1. Start by reading this file from the latest hub commit, then `AGENTS.md`, `.github/copilot-instructions.md`, relevant agent profile and mapped skill files.
+2. Treat this file as the shared source of truth for scope, current work, PR ownership, dependencies, blockers and latest verified test evidence.
+3. Before starting, check the PR/branch list below and recent commits. Do not create duplicate work or a duplicate PR for an existing workstream.
+4. Claim a workstream by adding a short entry under **Active work / hand-off log** before making overlapping changes. If two windows are working concurrently, use separate feature branches and coordinate via this file/PR comments.
+5. After every meaningful change, update this hub with commit SHA, files, tests, CI run URL/status, risks and next action. Do not mark a check passed until the exact commit's run is complete and successful.
+6. If another window has already changed the same files or branch, fetch latest state and reconcile; never overwrite, force-push, reset another window's work or change PR base to hide divergence.
+7. Keep all PRs Draft. Do not merge or deploy.
+8. This file is a coordination ledger, not a deployment or production-readiness approval.
+
+## 2. Owner-approved standing scope and boundaries
+
+Routine safe code, tests, documentation, repository review and Draft PR work may proceed without asking about small decisions.
+
+**Never do without explicit owner approval:**
+- Merge any PR or deploy/release to production.
+- Change DNS/domain settings, production secrets, production database/schema/data, or production Supabase configuration.
+- Enable live author registration, manuscript submission/upload, customer support email, payments, payouts, distribution or supplier commitments.
+- Purchase/subscribe to paid APIs, services, packages, hosting or upgrades.
+- Use real manuscripts, author/customer personal data or credentials in tests or unapproved third-party AI services.
+
+Use synthetic fixtures and isolated/disposable test environments. Never commit secrets, .env files, service-role keys, tokens or private data. Clearly distinguish repository/CI validation from hosted-test validation and production readiness.
+
+## 3. Product scope / roadmap
+
+Build a premium, affordable, India-first and global-ready publishing platform while preserving the existing site:
+1. Public homepage, catalogue, service pages, SEO, accessibility, responsive navigation.
+2. Author registration/login, verified identity and private author dashboard.
+3. Publishing packages, enquiries, editorial/manuscript intake and secure quarantine/scanning.
+4. Manuscript review, cover/production studio, print specifications/costing and 3D book previews.
+5. Ebook/print production, inventory, fulfilment and distribution workflows.
+6. Audiobook/audio-series and book-trailer/video studios.
+7. Rights, licensing, translation/localization and marketing/discovery.
+8. Reader bookshop/library.
+9. Sales, royalties, finance, quotes, invoices and payment architecture.
+10. Help centre/support, operational reporting, auditability and release/security readiness.
+
+## 4. Current PR / branch register
+
+Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open Draft PRs**; none are approved for merge or production release. Mergeability is GitHub's current reported state and can change.
+
+| PR | Workstream | Head branch | Head SHA (short) | Current mergeability |
+|---|---|---|---|---|
+| [#80](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/80) | Marketing & Distribution Growth Studio | `feat/orvania-marketing-distribution-growth-studio` | `708eee1` | Mergeable |
+| [#81](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/81) | Rights & Translation Localization Studio | `feat/orvania-rights-translation-localization-studio` | `4277adb` | Mergeable |
+| [#82](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/82) | Reader Bookshop / Library | `feat/orvania-reader-bookshop-library` | `8799f46` | Mergeable |
+| [#83](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/83) | Help Centre / Customer Support | `feat/orvania-help-support-center` | `e071fed` | Mergeable |
+| [#84](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/84) | Book Trailer / Video Studio | `feat/orvania-book-trailer-video-studio` | `02448d9` | Mergeable |
+| [#85](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/85) | Sales & Royalty Analytics | `feat/orvania-sales-royalty-analytics-studio` | `ecaa706` | Mergeable |
+| [#86](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/86) | Print Inventory & Fulfilment | `feat/orvania-print-inventory-fulfilment-studio` | `e71e448` | Mergeable |
+| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `6f08903` | Mergeable |
+| [#88](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/88) | Mobile Homepage Interactions | `fix/orvania-mobile-homepage-interactions` | `ab82507` | **Not mergeable** |
+| [#89](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/89) | Payments & Invoicing Architecture (docs only) | `feat/orvania-payment-invoicing-architecture` | `0ccf4d9` | **Not mergeable** |
+| [#90](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/90) | SEO, AI Discovery & WCAG | `feat/orvania-seo-ai-discovery` | `e23f070` | **Not mergeable** |
+| [#91](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/91) | Tablet Navigation Overflow | `fix/orvania-tablet-navigation-overflow` | `63a2573` | Mergeable |
+| [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92) | Supabase Admin Helper Execution Hardening | `security/restrict-admin-helper-execution` | `cdd317e` | Mergeable |
+
+### Dependency / branch structure
+- PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
+- PR #88 is based on #87. Its branch has diverged from the updated base and GitHub reports it not mergeable. Do not force-push or rewrite history. A safe sync/rebase action was not available through the connected GitHub tools at last inspection.
+- PRs #89 and #90 are also based on #87 and currently reported not mergeable. Inspect exact compare/merge conflict details before changing either branch.
+- PRs #91 and #92 are based on #90 and currently reported mergeable.
+- Do not flatten this stack or change base branches casually. Resolve dependencies in a deliberate, reviewed order.
+
+## 5. Verified evidence and current work
+
+### PR #87 — Author Project / Contract Workflow
+- Latest head: `6f089034af352deea7f9d70c599466f3d264e05e`.
+- Existing exact-head run #50436582712 passed all 3 jobs on parent commit `3c2ceed`.
+- New test file `tests/author-account-security-gate.spec.js` added in commit `6f08903`. It asserts registration/login/recovery controls stay disabled while auth config is off, and dashboard/manuscript upload stay inaccessible while the approved isolated test configuration is disabled.
+- Exact-head CI run #50439071934: PostgreSQL security job passed; ClamAV EICAR job passed; Playwright `test` job was still in progress at last poll. **Do not claim full CI passed until that job completes successfully.**
+- Auth config remains disabled, test project's publishable key remains empty; manuscript upload is not live.
+- Project/contract workflow is a browser-only planning prototype, not a binding quote, contract, legal opinion, invoice, payment or supplier commitment.
+
+### PR #92 — Admin helper execution hardening
+- Exact-head CI run #50435249498 passed all 3 jobs on `cdd317e`.
+- Migration hardens helper execute grants/search_path and preserves intended anonymous public catalogue visibility via explicit public-only policies.
+- Hosted test project checks were run transactionally and rolled back; no persistent database changes. Production was not touched.
+- Hosted staging rollout, independent live RLS review, rollback rehearsal and production approval remain outstanding.
+
+### PR #88 — Mobile homepage interactions
+- Exact-head CI run #50434380753 passed all 3 jobs on `ab82507`.
+- A truncated inline homepage script was restored and CSS/mobile interaction regressions addressed.
+- Current PR mergeability is false due branch divergence from its moving base (#87). CI success does not resolve branch integration.
+
+### PR #90 — SEO / AI discovery
+- Exact-head CI run #50378607055 passed all 3 jobs on `e23f070`.
+- Repo sitemap, canonical/social metadata, Organization JSON-LD, llms.txt, crawler policy, contrast/focus improvements and tests added.
+- No production deploy. Legal entity/contact/editorial-owner/retention details require owner/legal verification; full raw HTML validation via Nu HTML Checker remains unverified.
+
+### PR #91 — Tablet navigation
+- Exact-head CI run #50426927415 passed all jobs on `63a2573`.
+- Tablet navigation tests cover 768px and 980px behavior.
+
+### PR #82 / #83
+- Earlier exact-head CI runs #50373633028 (#82) and #50373661203 (#83) passed all 3 jobs at the time tested.
+- Re-run if their heads change or when integration is prepared.
+
+## 6. Immediate priorities
+
+1. Poll exact-head run #50439071934 for PR #87. Inspect logs and fix any genuine regression; update this hub with final evidence.
+2. Map branch ancestry and exact conflict/mergeability state for #88, #89 and #90. Resolve safely without rewriting shared history; if the available GitHub integration cannot perform a safe sync, document the precise blocker and stop.
+3. Continue author journey review: account gate, dashboard authorization, author/book RLS isolation, private storage, manuscript quarantine and malware scan. Keep live registration/upload disabled.
+4. Integrate bookshop/help centre/author dashboard routes and check cross-feature navigation.
+5. Review mobile/desktop, keyboard access, WCAG, page speed, SEO and broken links across public pages.
+6. Complete security/release audit and produce a release checklist. Keep all PRs Draft until owner explicitly approves merge; no deployment.
+
+## 7. Active work / hand-off log
+
+Each ChatGPT window should add an entry here before overlapping work and update it when handing off.
+
+| Date | Workstream / PR | Window or agent | Branch / commit | Status / next action |
+|---|---|---|---|---|
+| 2026-12-19 | Author access regression tests / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `6f08903` | Added tests; exact-head run #50439071934 Playwright job pending at last poll. |
+| 2026-12-19 | Central project coordination | Current coordinating session | Same branch | Created this hub; all other windows should read it and append their current work/next step. |
+
+## 8. Required hand-off update format
+
+When finishing a task, append or update a concise row and include:
+- PR and branch; exact head commit SHA.
+- What changed (file paths).
+- Tests and exact run ID/URL; passed/failed/pending.
+- Security/data/production impact.
+- Known conflicts or blockers.
+- Recommended next task.
+
+**Never write “complete” when only a plan, UI prototype, queued CI run or unverified hosted workflow exists.**
