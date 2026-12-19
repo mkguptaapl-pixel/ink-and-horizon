@@ -538,7 +538,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await page.locator('#langBtn').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
     await expect(page).toHaveTitle('ORVANIA PUBLISHING | स्वतंत्र लेखकों के लिए सार्थक प्रकाशन');
-    await expect(description).toHaveAttribute('content', /ORVANIA PUBLISHING के साथ पुस्तकें और प्रकाशन सेवाएँ खोजें/);
+    await expect(description).toHaveAttribute('content', /ORVANIA PUBLISHING के साथ पुस्तकें खोजें और अपनी पांडुलिपि के लिए स्पष्ट प्रकाशन विकल्प जानें/);
     await expect(page.locator('.hero h1')).toContainText('आपकी कहानी को चाहिए');
 
     await page.locator('#langBtn').click();

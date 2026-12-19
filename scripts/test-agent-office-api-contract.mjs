@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile(new URL('../supabase/functions/agent-office/index.ts', import.meta.url), 'utf8');
+const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
+
+assert.match(config, /\[functions\.agent-office\]\s*verify_jwt\s*=\s*true/,
+  'Agent Office Edge Function must require Supabase JWT verification');
+assert.match(source, /client\.auth\.getUser\(accessToken\)/,
+  'Agent Office must validate the supplied user session with Supabase Auth');
+assert.match(source, /Authorization:\s*"Bearer "\s*\+\s*accessToken/,
+  'Database requests must carry the caller user JWT so RLS applies');
+assert.match(source, /ORVANIA_ALLOWED_ORIGINS/,
+  'Agent Office must enforce an explicit website-origin allowlist');
+assert.match(source, /MAX_BODY_BYTES/,
+  'Agent Office request bodies must have a strict size limit');
+assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS|service_role/i,
+  'Agent Office API must never use a service-role or secret key');
+assert.doesNotMatch(source, /Access-Control-Allow-Origin["']?\s*[:,]\s*["']\*["']/,
+  'Agent Office must not use wildcard CORS');
+assert.doesNotMatch(source, /console\.(?:log|warn|error)\([^\n]*(?:accessToken|authorization|apikey)/i,
+  'Agent Office must not log credentials or bearer tokens');
+
+for (const table of [
+  'agent_office_departments','agent_office_agents','agent_office_agent_skills',
+  'agent_office_tool_grants','agent_office_tasks','agent_office_executions',
+  'agent_office_approval_requests','agent_office_audit_events',
+]) {
+  assert.ok(source.includes(`from("${table}")`),
+    `Agent Office API is missing the RLS-scoped ${table} resource`);
+}
+for (const action of [
+  'create_task','request_approval','decide_approval','suspend_agent',
+  'set_membership','update_agent_status','grant_tool','revoke_tool',
+  'assign_skill','remove_skill',
+]) {
+  assert.ok(source.includes(`case "${action}"`), `Agent Office API is missing action ${action}`);
+}
+assert.doesNotMatch(source, /case\s+["'](?:run_tool|execute_tool|execute_action)["']/,
+  'The governance API must not invoke external tools or execute approved actions itself');
+
+console.log('Agent Office Edge Function security contract passed.');

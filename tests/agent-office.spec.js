@@ -1,0 +1,126 @@
+const { test, expect } = require('@playwright/test');
+
+const departments = [
+  ['executive-office','Executive Office'],['technology','Technology Department'],
+  ['quality-assurance','Quality Assurance Department'],['publishing','Publishing Department'],
+  ['creative-studio','Creative Studio'],['marketing','Marketing Department'],
+  ['finance','Finance Department'],['legal-compliance','Legal & Compliance Department']
+].map(([code,name],i)=>({id:'dept-'+i,code,name,description:'Synthetic test department'}));
+const agent = {
+  id:'agent-synthetic-1',agent_key:'ORV-TEST-001',display_name:'Synthetic Test Agent',
+  profile_path:'.github/agents/test-agent.agent.md',department_id:'dept-1',
+  designation:'QA Specialist',role_description:'Synthetic profile',responsibilities:[],
+  description:'A synthetic test profile.',status:'idle',verification_status:'unverified',
+  runtime_status:'not_connected',permission_level:0,last_activity_at:null
+};
+
+async function openAgentOffice(page,{owner=true}={}) {
+  await page.addInitScript(value=>{window.__ORVANIA_OWNER__=value;},owner);
+  await page.route('**/supabase-config.js',route=>route.fulfill({
+    status:200,contentType:'application/javascript',
+    body:'window.ORVANIA_SUPABASE_CONFIG={url:"https://agent-office.test",anonKey:"synthetic-public-anon-key"};'
+  }));
+  await page.route('**/agent-office-config.js',route=>route.fulfill({
+    status:200,contentType:'application/javascript',
+    body:'window.ORVANIA_AGENT_OFFICE_CONFIG={enabled:true};'
+  }));
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',route=>route.fulfill({
+    status:200,contentType:'application/javascript',
+    body:`window.supabase={createClient(){return {
+      auth:{
+        getSession:async()=>({data:{session:null},error:null}),
+        signInWithPassword:async({email})=>({data:{session:{access_token:'synthetic-user-jwt',user:{id:'synthetic-owner-id',email}}},error:null}),
+        onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},
+        signOut:async()=>({error:null})
+      },
+      rpc:async(name)=>name==='agent_office_is_owner'?({data:window.__ORVANIA_OWNER__===true,error:null}):({data:false,error:null})
+    };}};`
+  }));
+  let current = {
+    userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
+    tasks:[],executions:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
+      id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
+      resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
+    }],auditEvents:[]
+  };
+  const actions=[];
+  await page.route('https://agent-office.test/functions/v1/agent-office',async route=>{
+    if(route.request().method()==='GET'){
+      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(current)});
+      return;
+    }
+    const payload=route.request().postDataJSON();
+    actions.push(payload);
+    if(payload.action==='create_task') current.tasks.push({id:'task-1',department_id:payload.departmentId,agent_id:payload.agentId,title:payload.title,description:payload.description,status:'queued',priority:payload.priority});
+    if(payload.action==='decide_approval') current.approvals=current.approvals.map(a=>a.id===payload.approvalId?{...a,status:payload.decision}:a);
+    if(payload.action==='suspend_agent') current.agents=current.agents.map(a=>a.id===payload.agentId?{...a,status:'suspended'}:a);
+    if(payload.action==='assign_skill') current.skills.push({agent_id:payload.agentId,skill_id:payload.skillId});
+    if(payload.action==='remove_skill') current.skills=current.skills.filter(s=>!(s.agent_id===payload.agentId&&s.skill_id===payload.skillId));
+    if(payload.action==='revoke_tool') current.toolGrants=current.toolGrants.map(g=>g.id===payload.grantId?{...g,revoked_at:'2026-12-19T12:00:00Z'}:g);
+    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});
+  });
+  await page.goto('agent-office.html');
+  return {actions,current};
+}
+
+test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
+  test('feature is disabled by default and makes no API request',async({page})=>{
+    let apiCalls=0;
+    await page.route('**/functions/v1/agent-office',async route=>{apiCalls++;await route.fulfill({status:500,body:'{}'});});
+    await page.goto('agent-office.html');
+    await expect(page.locator('#disabledNotice')).toBeVisible();
+    await expect(page.locator('#loginPanel')).toBeHidden();
+    expect(apiCalls).toBe(0);
+  });
+
+  test('non-owner Auth user is denied before directory data is loaded',async({page})=>{
+    await openAgentOffice(page,{owner:false});
+    await page.locator('#email').fill('staff@example.test');
+    await page.locator('#password').fill('synthetic-password');
+    await page.getByRole('button',{name:'Sign in securely'}).click();
+    await expect(page.locator('#accessDenied')).toBeVisible();
+    await expect(page.locator('#dashboard')).toBeHidden();
+  });
+
+  test('Owner can view directory, create tasks and decide approvals through the API',async({page})=>{
+    const {actions}=await openAgentOffice(page,{owner:true});
+    await page.locator('#email').fill('owner@example.test');
+    await page.locator('#password').fill('synthetic-password');
+    await page.getByRole('button',{name:'Sign in securely'}).click();
+    await expect(page.locator('#dashboard')).toBeVisible();
+    await expect(page.locator('#metricAgents')).toHaveText('1');
+    await expect(page.locator('#agentGrid')).toContainText('Synthetic Test Agent');
+    await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
+
+    await page.locator('#taskDepartment').selectOption('dept-1');
+    await page.locator('#taskTitle').fill('Synthetic QA task');
+    await page.getByRole('button',{name:'Create task'}).click();
+    await expect(page.locator('#taskList')).toContainText('Synthetic QA task');
+    expect(actions.some(a=>a.action==='create_task'&&a.title==='Synthetic QA task')).toBe(true);
+
+    await page.locator('#skillAgent').selectOption('agent-synthetic-1');
+    await page.locator('#skillId').fill('quality-assurance');
+    await page.getByRole('button',{name:'Assign skill'}).click();
+    await expect(page.locator('#agentGrid')).toContainText('quality-assurance');
+    expect(actions.some(a=>a.action==='assign_skill'&&a.skillId==='quality-assurance')).toBe(true);
+
+    page.on('dialog',dialog=>dialog.accept('Synthetic approval decision'));
+    await page.getByRole('button',{name:'Remove skill quality-assurance from Synthetic Test Agent'}).click();
+    expect(actions.some(a=>a.action==='remove_skill'&&a.skillId==='quality-assurance')).toBe(true);
+    await page.getByRole('button',{name:'Revoke'}).click();
+    expect(actions.some(a=>a.action==='revoke_tool'&&a.grantId==='grant-1')).toBe(true);
+
+    await page.locator('#memberUser').fill('12121212-1212-4121-8121-121212121212');
+    await page.locator('#memberDepartment').selectOption('dept-1');
+    await page.locator('#memberLevel').selectOption('5');
+    await page.getByRole('button',{name:'Save membership'}).click();
+    expect(actions.some(a=>a.action==='set_membership'&&a.permissionLevel===5)).toBe(true);
+
+    await page.getByRole('button',{name:'Approve'}).click();
+    expect(actions.some(a=>a.action==='decide_approval'&&a.decision==='approved')).toBe(true);
+
+    await page.getByRole('button',{name:'Suspend'}).click();
+    expect(actions.some(a=>a.action==='suspend_agent'&&a.agentId==='agent-synthetic-1')).toBe(true);
+    await expect(page.locator('#agentGrid')).toContainText('suspended');
+  });
+});

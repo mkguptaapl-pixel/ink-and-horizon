@@ -39,6 +39,10 @@ jobs:
           deno-version: v2.x
       - name: Type-check Supabase Edge Function
         run: deno check --config supabase/functions/submit-author-enquiry/deno.json supabase/functions/submit-author-enquiry/index.ts
+      - name: Type-check Agent Office Edge Function
+        run: deno check --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/index.ts
+      - name: Verify Agent Office Edge Function security contract
+        run: node scripts/test-agent-office-api-contract.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
@@ -132,5 +136,11 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000500_admin_author_account_controls.sql
       - name: Verify administrator author-account controls and audit trail
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/admin-author-account-controls-security.sql
+      - name: Apply Agent Office governance migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000100_agent_office_governance.sql
+      - name: Seed canonical Agent Office directory in ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000200_agent_office_registry_seed.sql
+      - name: Verify Agent Office governance and RBAC
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-office-governance-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql

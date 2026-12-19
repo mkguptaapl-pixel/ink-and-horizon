@@ -2,3 +2,6 @@ project_id = "orvania-publishing"
 
 [functions.submit-author-enquiry]
 verify_jwt = false
+
+[functions.agent-office]
+verify_jwt = true
