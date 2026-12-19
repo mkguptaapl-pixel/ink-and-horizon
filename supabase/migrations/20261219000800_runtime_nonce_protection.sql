@@ -37,7 +37,7 @@ begin
   end if;
   if p_token_hash is null or p_token_hash !~ '^[a-f0-9]{64}$'
      or p_nonce is null or p_timestamp is null
-     or pg_catalog.abs(pg_catalog.extract(epoch from pg_catalog.now())::bigint-p_timestamp)>60 then
+     or pg_catalog.abs(extract(epoch from pg_catalog.now())::bigint-p_timestamp)>60 then
     raise exception 'Runtime signed request timestamp or nonce is invalid' using errcode='22023';
   end if;
 
