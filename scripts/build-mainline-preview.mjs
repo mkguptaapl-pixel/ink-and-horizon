@@ -45,13 +45,13 @@ const RUNTIME = `<script id="orvania-preview-runtime">
 
 function sanitize(html) {
   let result = html
-    .replace(/<script\\b[^>]*src=["'][^"']*(?:supabase-js|supabase-config\\.js|author-auth-config\\.js)[^"']*["'][^>]*>\\s*<\\/script>/gi, '')
-    .replace(/<link\\b[^>]*rel=["']canonical["'][^>]*>/gi, '')
-    .replace(/<meta\\b[^>]*property=["']og:url["'][^>]*>/gi, '')
-    .replace(/<meta\\b[^>]*name=["']robots["'][^>]*>/gi, '');
-  result = result.replace(/<\\/head>/i, STYLE + '<meta name="robots" content="noindex,nofollow"></head>');
-  result = result.replace(/(<body\\b[^>]*>)/i, '$1<div id="orvania-preview-banner" role="note">ORVANIA TEST PREVIEW · NON-PRODUCTION · FOR REVIEW ONLY</div>');
-  return result.replace(/<\\/body>/i, RUNTIME + '</body>');
+    .replace(/<script\b[^>]*src=["'][^"']*(?:supabase-js|supabase-config\.js|author-auth-config\.js)[^"']*["'][^>]*>\s*<\/script>/gi, '')
+    .replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '')
+    .replace(/<meta\b[^>]*property=["']og:url["'][^>]*>/gi, '')
+    .replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi, '');
+  result = result.replace(/<\/head>/i, STYLE + '<meta name="robots" content="noindex,nofollow"></head>');
+  result = result.replace(/(<body\b[^>]*>)/i, '$1<div id="orvania-preview-banner" role="note">ORVANIA TEST PREVIEW · NON-PRODUCTION · FOR REVIEW ONLY</div>');
+  return result.replace(/<\/body>/i, RUNTIME + '</body>');
 }
 
 export function buildPreview({ rootDir, outputDir } = {}) {
@@ -74,7 +74,7 @@ export function buildPreview({ rootDir, outputDir } = {}) {
   if (fs.existsSync(assets) && fs.statSync(assets).isDirectory()) {
     fs.cpSync(assets, path.join(output, 'assets'), { recursive: true });
   }
-  process.stdout.write('ORVANIA isolated mainline preview built: ' + copied + ' public pages.\\n');
+  process.stdout.write('ORVANIA isolated mainline preview built: ' + copied + ' public pages.\n');
   return output;
 }
 
