@@ -67,6 +67,12 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Set up Node.js for Wrangler
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
       - name: Verify or create the isolated Direct Upload project (no content deployment)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -176,6 +182,12 @@ jobs:
         with:
           name: orvania-cloudflare-preview
           path: dist-preview
+
+      - name: Set up Node.js for Wrangler
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
 
       - name: Verify the prepared Direct Upload project and preview-only boundaries
         env:
