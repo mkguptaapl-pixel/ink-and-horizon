@@ -1,7 +1,7 @@
 import { createSupabaseContext } from "npm:@supabase/server@1.10.0";
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.1";
 import { parseStrictApprovalJson } from "./approval-envelope.ts";
-import { buildActionApprovalEnvelope } from "./action-request.ts";
+import { buildActionApprovalEnvelope, validateActionApprovalRequest } from "./action-request.ts";
 
 const MAX_BODY_BYTES = 16_000;
 const AGENT_STATUSES = new Set([
@@ -43,7 +43,7 @@ function integerLevel(value: unknown): number | null {
     ? value : null;
 }
 
-async function readBody(request: Request): Promise<{ payload: Payload; rawBytes: Uint8Array }> {
+async function readBody(request: Request): Promise<Payload> {
   const reader = request.body?.getReader();
   if (!reader) throw new Error("empty-body");
   const chunks: Uint8Array[] = [];
@@ -64,10 +64,11 @@ async function readBody(request: Request): Promise<{ payload: Payload; rawBytes:
     rawBytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  const decoded = new TextDecoder("utf-8", { fatal: true }).decode(rawBytes);
-  const parsed: unknown = JSON.parse(decoded);
+
+  // Strict raw-byte validation happens before any action routing or JSON parsing.
+  const parsed: unknown = parseStrictApprovalJson(rawBytes);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid-body");
-  return { payload: parsed as Payload, rawBytes };
+  return parsed as Payload;
 }
 
 function databaseFailure(origin: string, origins: string[], error: DbError): Response {
@@ -179,11 +180,8 @@ Deno.serve(async (request: Request) => {
   }
 
   let payload: Payload;
-  let rawBytes: Uint8Array;
   try {
-    const parsedBody = await readBody(request);
-    payload = parsedBody.payload;
-    rawBytes = parsedBody.rawBytes;
+    payload = await readBody(request);
   } catch (error) {
     const tooLarge = error instanceof Error && error.message === "body-too-large";
     return response(origin, origins, tooLarge ? 413 : 400, {
@@ -216,8 +214,8 @@ Deno.serve(async (request: Request) => {
         return response(origin, origins, 201, { ok: true, task: data });
       }
       case "request_approval": {
-        // Complete trusted server path; disabled unless explicitly enabled in
-        // the Edge Function environment after rollout review.
+        // Action approval creation remains disabled unless explicitly enabled
+        // by a reviewed server-side rollout change.
         if (Deno.env.get("ORVANIA_ACTION_APPROVALS_ENABLED") !== "true") {
           return response(origin, origins, 503, {
             error: "Action approval requests are disabled until the reviewed rollout is explicitly enabled.",
@@ -225,35 +223,26 @@ Deno.serve(async (request: Request) => {
           });
         }
 
-        let strictRequest: Payload;
+        let requestInput: ReturnType<typeof validateActionApprovalRequest>;
         try {
-          strictRequest = parseStrictApprovalJson(rawBytes) as Payload;
+          requestInput = validateActionApprovalRequest(payload);
         } catch {
-          return response(origin, origins, 400, {
-            error: "The action approval request JSON is invalid.",
-            code: "invalid_action_request_json",
-          });
-        }
-
-        const agentId = uuid(strictRequest.agentId);
-        const taskId = uuid(strictRequest.taskId);
-        const actionKey = textValue(strictRequest.actionKey, 120);
-        const grantScope = textValue(strictRequest.grantScope, 240);
-        const requestSummary = textValue(strictRequest.requestSummary, 1000);
-        const resourceId = strictRequest.resourceId === null ? null : textValue(strictRequest.resourceId, 1024);
-        const actionPayload = strictRequest.payload;
-        if (!agentId || !taskId || !actionKey || !grantScope || !requestSummary ||
-            (resourceId === null && strictRequest.resourceId !== null) ||
-            !/^[a-z][a-z0-9._:-]{1,119}$/.test(actionKey) || grantScope.includes("*") ||
-            !actionPayload || typeof actionPayload !== "object" || Array.isArray(actionPayload)) {
           return response(origin, origins, 400, {
             error: "The action approval request fields are invalid.",
             code: "invalid_action_request",
           });
         }
+        const {
+          agentId, taskId, actionKey, grantScope, requestSummary, resourceId,
+          payload: actionPayload,
+        } = requestInput;
 
         const { data: catalogData, error: catalogError } = await admin
-          .from("agent_office_action_catalog").select("*").eq("action_key", actionKey).maybeSingle();
+          .from("agent_office_action_catalog")
+          .select("*")
+          .eq("action_key", actionKey)
+          .eq("enabled", true)
+          .maybeSingle();
         if (catalogError) return databaseFailure(origin, origins, catalogError);
         const catalog = catalogData as unknown as Record<string, unknown> | null;
         if (!catalog || catalog.enabled !== true) {
@@ -263,11 +252,18 @@ Deno.serve(async (request: Request) => {
           });
         }
 
-        const { data: agentData, error: agentError } = await admin
-          .from("agent_office_agents").select("id,department_id").eq("id", agentId).maybeSingle();
+        // Use the caller-RLS client for Agent visibility; the request RPC
+        // independently revalidates department membership and Agent state.
+        const { data: agentData, error: agentError } = await client
+          .from("agent_office_agents")
+          .select("id,department_id")
+          .eq("id", agentId)
+          .maybeSingle();
         if (agentError) return databaseFailure(origin, origins, agentError);
         const agent = agentData as unknown as Record<string, unknown> | null;
-        if (!agent) return response(origin, origins, 404, { error: "The requested Agent was not found." });
+        if (!agent) {
+          return response(origin, origins, 403, { error: "The requested Agent is not available to this user." });
+        }
 
         const requiredPermissionLevel = integerLevel(catalog.required_permission_level);
         const schemaVersion = typeof catalog.schema_version === "number" && Number.isInteger(catalog.schema_version)
