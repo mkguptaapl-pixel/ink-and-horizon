@@ -380,8 +380,8 @@ begin
 end;
 $rejected$;
 
-do $
+do $final$
 begin
   raise notice 'PASS | service_role-only action request RPC, verified L3 identity, healthy Agent, fresh runtime credential, exact grant, task and canonical digest checks verified.';
 end;
-$;
+$final$;
