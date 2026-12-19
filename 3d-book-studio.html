@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10232b">
+<title>ORVANIA 3D Book Studio — Prototype</title>
+<style>
+:root{--ink:#172b35;--paper:#f7f4ed;--gold:#bd965c;--muted:#68767a;--line:#ddd6c9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{padding:22px max(5vw,20px);background:#10232b;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.brand{letter-spacing:3px;font-weight:700}.tag{font-size:11px;color:#d8c49e;letter-spacing:1.4px}
+main{max-width:1180px;margin:auto;padding:38px 22px 70px}.intro{margin-bottom:24px}.intro h1{font:500 clamp(30px,4vw,46px)/1.1 Georgia,serif;margin:0 0 8px}.intro p{color:var(--muted);margin:0}
+.studio{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:26px;align-items:stretch}
+.stage{min-height:560px;background:radial-gradient(ellipse at 50% 43%,#fff 0,#eee8dc 58%,#e2d9ca 100%);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:28px 20px;overflow:hidden}
+.stage-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7b7468}
+.scene{width:100%;height:390px;display:grid;place-items:center;perspective:1100px;touch-action:pan-y;cursor:grab}
+.scene:active{cursor:grabbing}
+.book{--angle:-24deg;--thickness:24px;--book-width:238px;position:relative;width:var(--book-width);height:var(--book-height,340px);transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(var(--angle));transition:transform .55s cubic-bezier(.2,.75,.25,1)}
+.book[data-view="front"]{--angle:-12deg}.book[data-view="spine"]{--angle:-90deg}.book[data-view="back"]{--angle:-168deg}
+.face{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden}
+.front{transform:translateZ(calc(var(--thickness)/2));box-shadow:10px 14px 20px #172b3530;background:linear-gradient(145deg,#d9c6a3,#a58b63 55%,#304b4b);padding:28px 22px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;color:#172b35}
+ .book[data-theme="midnight"] .front{background:linear-gradient(145deg,#263b50,#10232b 60%,#070e16);color:#f4ead7}.book[data-theme="midnight"] .front:before{border-color:#e7d4b477}.book[data-theme="forest"] .front{background:linear-gradient(145deg,#d7dfc8,#59715d 58%,#263f3a);color:#102b27}.book[data-theme="rose"] .front{background:linear-gradient(145deg,#f0d8d3,#b87979 58%,#6c424e);color:#34232a}.front:before,.back:before{content:"";position:absolute;inset:12px;border:1px solid #172b3555;pointer-events:none}
+.cover-artwork{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.52}.cover-kicker,.cover-title,.cover-author{position:relative;z-index:1}.cover-kicker{font-size:9px;letter-spacing:2px;text-transform:uppercase}.cover-title{font:600 34px/1.08 Georgia,serif;text-transform:uppercase;overflow-wrap:anywhere}.cover-author{font:italic 13px Georgia,serif}
+.back{transform:rotateY(180deg) translateZ(calc(var(--thickness)/2));box-shadow:10px 14px 20px #172b3530;background:linear-gradient(145deg,#314b4c,#182f38);color:#eee7d9;padding:38px 29px;display:flex;flex-direction:column;justify-content:center;text-align:left}
+.back p{font:14px/1.7 Georgia,serif}.back small{margin-top:25px;letter-spacing:2px;font-size:9px}
+.spine{width:var(--thickness);left:calc(50% - var(--thickness)/2);transform:rotateY(90deg) translateZ(calc(var(--book-width)/2));background:linear-gradient(90deg,#6e5941,#c0a477 50%,#6e5941);display:grid;place-items:center;color:#172b35}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 12px Georgia,serif;letter-spacing:1px;white-space:nowrap;max-height:300px;overflow:hidden}
+.pages{position:absolute;top:5px;bottom:5px;left:100%;width:var(--thickness);transform:rotateY(90deg) translateZ(calc(var(--thickness)/-2));transform-origin:left center;background:repeating-linear-gradient(0deg,#f7f3e8 0 2px,#d7d0c2 2px 3px)}
+.controls{background:#fffdfa;border:1px solid var(--line);padding:25px}
+.controls h2{font:26px Georgia,serif;margin:0 0 20px}
+.field{margin-bottom:16px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;padding:11px 12px;border:1px solid #d8d1c5;background:#fff;color:var(--ink);border-radius:0}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}.views button{border:1px solid var(--line);background:#f7f4ed;padding:10px 5px;cursor:pointer;font-size:12px}.views button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.meta{font-size:12px;color:var(--muted);margin:8px 0 0}.notice{padding:12px;background:#f1ebdf;border-left:3px solid var(--gold);font-size:12px;color:#5b5a52;margin-top:18px}
+footer{margin-top:25px;color:var(--muted);font-size:11px}
+@media(max-width:800px){.studio{grid-template-columns:1fr}.stage{min-height:490px}.scene{height:340px}.book{transform:scale(.86) rotateX(-8deg) rotateY(var(--angle))}.controls{padding:20px}}
+@media(max-width:420px){header{align-items:flex-start;flex-direction:column}.stage{padding:20px 10px}.book{transform:scale(.76) rotateX(-8deg) rotateY(var(--angle))}}
+@media(prefers-reduced-motion:reduce){.book{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">ORVANIA PUBLISHING</div><div class="tag">3D BOOK STUDIO · PROTOTYPE</div></header>
+<main>
+<div class="intro"><h1>3D Book Studio</h1><p>Explore a book mockup, adjust its cover details and inspect the front, spine and back.</p></div>
+<div class="studio">
+<section class="stage" aria-label="Interactive 3D book preview">
+<div class="stage-label">Interactive preview · drag to rotate</div>
+<div class="scene" id="scene">
+<div class="book" id="book3d" data-view="front" data-format="paperback" role="img" aria-label="Three-dimensional book mockup">
+<div class="face front"><img id="coverArtwork" class="cover-artwork" alt="Selected cover artwork preview"><div class="cover-kicker">An ORVANIA publication</div><div class="cover-title" id="coverTitle">The Salt Pan Letters</div><div class="cover-author" id="coverAuthor">Mayank K. Gupta</div></div>
+<div class="face back"><p>A story waits between the lines. Discover a world shaped by memory, distance and the letters we never sent.</p><small>ORVANIA PUBLISHING</small></div>
+<div class="face spine"><span id="spineTitle">The Salt Pan Letters</span></div><div class="pages" aria-hidden="true"></div>
+</div></div>
+<div class="views" aria-label="Book viewing angles">
+<button type="button" data-view-button="front" aria-label="Front view" aria-pressed="true">Front</button>
+<button type="button" data-view-button="spine" aria-label="Spine view" aria-pressed="false">Spine</button>
+<button type="button" data-view-button="back" aria-label="Back view" aria-pressed="false">Back</button>
+</div>
+</section>
+<aside class="controls">
+<h2>Customize your book</h2>
+<div class="field"><label for="bookTitleInput">Book title</label><input id="bookTitleInput" aria-label="Book title" value="The Salt Pan Letters" maxlength="60"></div>
+<div class="field"><label for="authorInput">Author name</label><input id="authorInput" aria-label="Author name" value="Mayank K. Gupta" maxlength="50"></div>
+<div class="field"><label for="coverImageInput">Cover artwork (local preview)</label><input id="coverImageInput" aria-label="Cover artwork" type="file" accept="image/png,image/jpeg,image/webp"><p class="meta">PNG, JPG or WebP · up to 5 MB · preview only, no upload</p></div>
+<div class="field"><label for="trimInput">Trim size</label><select id="trimInput" aria-label="Trim size"><option value="5x8">5 × 8 in</option><option value="5.5x8.5">5.5 × 8.5 in</option><option value="6x9" selected>6 × 9 in</option></select><p class="meta" id="trimDimensions" aria-live="polite">6 × 9 in</p></div>
+<div class="field"><label for="themeInput">Cover theme</label><select id="themeInput" aria-label="Cover theme"><option value="classic">Classic</option><option value="midnight">Midnight</option><option value="forest">Forest</option><option value="rose">Rose</option></select></div>
+<div class="field"><label for="formatInput">Book format</label><select id="formatInput" aria-label="Book format"><option value="paperback">Paperback</option><option value="hardcover">Hardcover</option></select></div>
+<div class="field"><label for="pagesInput">Page count</label><input id="pagesInput" aria-label="Page count" type="number" min="24" max="1200" step="4" value="240"><p class="meta" id="pageCountValue" aria-live="polite">240 pages</p></div>
+<div class="field"><label for="ppiInput">Paper PPI (pages per inch)</label><input id="ppiInput" aria-label="Paper PPI" type="number" min="100" max="1000" step="1" value="500"><p class="meta">Enter the printer/paper supplier value. This is not GSM.</p></div>
+<div class="field"><label for="bleedInput">Bleed per edge (inches)</label><input id="bleedInput" aria-label="Bleed per edge" type="number" min="0" max="1" step="0.001" value="0.125"></div>
+<div class="field"><label for="hingeInput">Total hinge allowance (inches)</label><input id="hingeInput" aria-label="Hinge allowance" type="number" min="0" max="2" step="0.001" value="0.25"></div>
+<div class="notice" id="spineStatus" aria-live="polite">Estimate only · enter printer-approved PPI for a more accurate estimate.</div>
+<div class="meta">Estimated spine width: <strong id="spineEstimate">0.480 in</strong></div>
+<div class="meta">Estimated full cover width: <strong id="coverWidthEstimate">12.980 in</strong></div>
+<div class="notice" id="studioNotice">Preview only. Selected cover artwork stays on this device; this prototype does not upload files, save manuscripts or submit personal data.</div>
+<footer>Prototype mockup only. Final print dimensions, spine width, bleed and cover artwork must be calculated from approved printer specifications.</footer>
+</aside>
+</div>
+</main>
+<script>
+(() => {
+ const book=document.getElementById('book3d');
+ const title=document.getElementById('bookTitleInput');
+ const author=document.getElementById('authorInput');
+ const format=document.getElementById('formatInput');
+ const trim=document.getElementById('trimInput');
+ const theme=document.getElementById('themeInput');
+ const coverImage=document.getElementById('coverImageInput');
+ const coverArtwork=document.getElementById('coverArtwork');
+ let coverObjectUrl=null;
+ const pages=document.getElementById('pagesInput');
+ const pageValue=document.getElementById('pageCountValue');
+ const ppiInput=document.getElementById('ppiInput');
+ const bleedInput=document.getElementById('bleedInput');
+ const hingeInput=document.getElementById('hingeInput');
+ const scene=document.getElementById('scene');
+ const views={front:-12,spine:-90,back:-168};
+ function showView(view){
+  if(!Object.prototype.hasOwnProperty.call(views,view))return;
+  book.dataset.view=view;
+  book.style.setProperty('--angle',views[view]+'deg');
+  document.querySelectorAll('[data-view-button]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.viewButton===view)));
+ }
+ title.addEventListener('input',()=>{const value=title.value.trim()||'Your Book Title';document.getElementById('coverTitle').textContent=value;document.getElementById('spineTitle').textContent=value;});
+ author.addEventListener('input',()=>{document.getElementById('coverAuthor').textContent=author.value.trim()||'Author Name';});
+ format.addEventListener('change',()=>{book.dataset.format=format.value;});
+ const trimSizes={'5x8':{width:198,height:317,widthIn:5,label:'5 × 8 in'},'5.5x8.5':{width:218,height:337,widthIn:5.5,label:'5.5 × 8.5 in'},'6x9':{width:238,height:357,widthIn:6,label:'6 × 9 in'}};
+ trim.addEventListener('change',()=>{const size=trimSizes[trim.value]||trimSizes['6x9'];book.dataset.trim=trim.value;book.style.setProperty('--book-width',size.width+'px');book.style.setProperty('--book-height',size.height+'px');document.getElementById('trimDimensions').textContent=size.label;updatePrintEstimate();});
+ theme.addEventListener('change',()=>{book.dataset.theme=theme.value;});
+ coverImage.addEventListener('change',()=>{const file=coverImage.files&&coverImage.files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){coverImage.value='';coverArtwork.removeAttribute('src');coverArtwork.style.display='none';if(coverObjectUrl){URL.revokeObjectURL(coverObjectUrl);coverObjectUrl=null;}window.alert('Choose a PNG, JPG or WebP image up to 5 MB.');return;}if(coverObjectUrl)URL.revokeObjectURL(coverObjectUrl);coverObjectUrl=URL.createObjectURL(file);coverArtwork.src=coverObjectUrl;coverArtwork.style.display='block';});
+ window.addEventListener('beforeunload',()=>{if(coverObjectUrl)URL.revokeObjectURL(coverObjectUrl);});
+ pages.addEventListener('input',()=>{const value=Math.min(1200,Math.max(24,Number(pages.value)||24));pageValue.textContent=value+' pages';book.style.setProperty('--thickness',Math.max(14,Math.min(34,14+value/60))+'px');updatePrintEstimate();});
+ function updatePrintEstimate(){const count=Number(pages.value),ppi=Number(ppiInput.value),bleed=Number(bleedInput.value),hinge=Number(hingeInput.value);const status=document.getElementById('spineStatus');if(!Number.isFinite(count)||count<24||count>1200||!Number.isFinite(ppi)||ppi<=0||ppi>1000||!Number.isFinite(bleed)||bleed<0||bleed>1||!Number.isFinite(hinge)||hinge<0||hinge>2){status.textContent='Enter a valid PPI (1–1000), page count (24–1200), bleed (0–1) and hinge allowance (0–2).';return;}const spine=count/ppi;const trimWidth=trimSizes[trim.value||'6x9'].widthIn;const fullWidth=(2*trimWidth)+spine+(2*bleed)+hinge;document.getElementById('spineEstimate').textContent=spine.toFixed(3)+' in';document.getElementById('coverWidthEstimate').textContent=fullWidth.toFixed(3)+' in';status.textContent='Estimate only · confirm paper PPI, binding, hinge and bleed with your printer before artwork export.';}
+ [ppiInput,bleedInput,hingeInput].forEach(input=>input.addEventListener('input',updatePrintEstimate));
+ document.querySelectorAll('[data-view-button]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.viewButton)));
+ let startX=null,dragStart=null;
+ scene.addEventListener('pointerdown',event=>{startX=event.clientX;dragStart=views[book.dataset.view]??-12;scene.setPointerCapture(event.pointerId);});
+ scene.addEventListener('pointerup',event=>{if(startX===null)return;const delta=event.clientX-startX;const angle=dragStart+delta*.8;book.style.setProperty('--angle',angle+'deg');const normalized=((angle%360)+360)%360;const view=normalized<45||normalized>315?'front':normalized>135&&normalized<225?'back':'spine';book.dataset.view=view;document.querySelectorAll('[data-view-button]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.viewButton===view)));startX=null;});
+ updatePrintEstimate();
+ showView('front');
+})();
+</script>
+</body></html>

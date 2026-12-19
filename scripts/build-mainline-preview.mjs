@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PUBLIC_FILES = ['index.html', 'publishing-services.html', '404.html'];
+const PUBLIC_FILES = ['index.html', 'publishing-services.html', '404.html', '3d-book-studio.html'];
 
 const STYLE = `<style id="orvania-preview-style">
 #orvania-preview-banner{position:relative;z-index:2147483000;background:#8b2f24;color:#fff;padding:10px 14px;text-align:center;font:700 12px/1.4 Arial,sans-serif;letter-spacing:1px}
@@ -28,28 +28,31 @@ const RUNTIME = `<script id="orvania-preview-runtime">
     ? Promise.reject(new Error('Supabase access is disabled in this test preview.'))
     : nativeFetch(input, init);
   const nativeOpen = XMLHttpRequest.prototype.open;
-  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
-    if (blocked(url)) throw new Error('Supabase access is disabled in this test preview.');
-    return nativeOpen.call(this, method, url, ...rest);
-  };
+  Object.defineProperty(XMLHttpRequest.prototype, 'open', {
+    configurable: true,
+    writable: true,
+    value: function(method, url, ...rest) {
+      if (blocked(url)) throw new Error('Supabase access is disabled in this test preview.');
+      return nativeOpen.call(this, method, url, ...rest);
+    }
+  });
   if (navigator.sendBeacon) {
     const nativeBeacon = navigator.sendBeacon.bind(navigator);
     navigator.sendBeacon = (url, data) => blocked(url) ? false : nativeBeacon(url, data);
   }
-  const disableUnsafeControls = (root) => {
-    if (root.nodeType !== Node.ELEMENT_NODE) return;
-    if (root.matches('input[type="file"], form button[type="submit"], form input[type="submit"]')) root.disabled = true;
-    root.querySelectorAll('input[type="file"], form button[type="submit"], form input[type="submit"]')
+  const isLocalCoverPicker = (input) =>
+    location.pathname.endsWith('/3d-book-studio.html') && input.id === 'coverImageInput';
+  const disableUnsafeControls = () => {
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+      if (!isLocalCoverPicker(input)) input.disabled = true;
+    });
+    document.querySelectorAll('form button[type="submit"], form input[type="submit"]')
       .forEach(input => { input.disabled = true; });
   };
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      for (const node of record.addedNodes) disableUnsafeControls(node);
-    }
-  });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener('DOMContentLoaded', () => disableUnsafeControls(document.documentElement), { once: true });
-})();
+  const observer = new MutationObserver(() => disableUnsafeControls());
+  observer.observe(document, { childList: true, subtree: true });
+  disableUnsafeControls();
+  })();
 </script>`;
 
 function assertNoSymlinks(target) {
