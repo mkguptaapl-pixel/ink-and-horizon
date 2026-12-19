@@ -224,7 +224,7 @@ create or replace function public.agent_office_set_membership(
 returns boolean
 language plpgsql security definer
 set search_path = ''
-as $
+as $$
 begin
   if not public.agent_office_is_owner() then
     raise exception 'Agent Office Owner authority required' using errcode='42501';
@@ -246,7 +246,7 @@ begin
   );
   return true;
 end;
-$;
+$$;
 revoke all on function public.agent_office_set_membership(uuid,uuid,smallint,boolean) from public,anon;
 grant execute on function public.agent_office_set_membership(uuid,uuid,smallint,boolean) to authenticated;
 
@@ -309,7 +309,7 @@ create or replace function public.agent_office_audit_task_change()
 returns trigger
 language plpgsql security definer
 set search_path = ''
-as $
+as $$
 declare v_action text;
 begin
   if tg_op='INSERT' then
@@ -327,7 +327,7 @@ begin
   );
   return new;
 end;
-$;
+$$;
 revoke all on function public.agent_office_audit_task_change() from public,anon,authenticated;
 drop trigger if exists on_agent_office_task_change on public.agent_office_tasks;
 -- Task creator/department identity is immutable after creation; assignment and
@@ -336,7 +336,7 @@ create or replace function public.agent_office_guard_task_write()
 returns trigger
 language plpgsql security invoker
 set search_path = ''
-as $
+as $$
 begin
   if tg_op='INSERT' then
     new.created_by := (select auth.uid());
@@ -359,7 +359,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function public.agent_office_guard_task_write() from public,anon,authenticated;
 drop trigger if exists before_agent_office_task_write on public.agent_office_tasks;
 create trigger before_agent_office_task_write
@@ -376,7 +376,7 @@ create or replace function public.agent_office_guard_tool_grant_write()
 returns trigger
 language plpgsql security invoker
 set search_path = ''
-as $
+as $$
 begin
   if tg_op='INSERT' then
     new.granted_by := (select auth.uid());
@@ -398,7 +398,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function public.agent_office_guard_tool_grant_write() from public,anon,authenticated;
 drop trigger if exists before_agent_office_tool_grant_write on public.agent_office_tool_grants;
 create trigger before_agent_office_tool_grant_write
@@ -410,7 +410,7 @@ create or replace function public.agent_office_audit_tool_grant_change()
 returns trigger
 language plpgsql security definer
 set search_path = ''
-as $
+as $$
 declare
   v_agent_id uuid;
   v_department_id uuid;
@@ -444,7 +444,7 @@ begin
   if tg_op='DELETE' then return old; end if;
   return new;
 end;
-$;
+$$;
 revoke all on function public.agent_office_audit_tool_grant_change() from public,anon,authenticated;
 drop trigger if exists on_agent_office_tool_grant_change on public.agent_office_tool_grants;
 create trigger on_agent_office_tool_grant_change
