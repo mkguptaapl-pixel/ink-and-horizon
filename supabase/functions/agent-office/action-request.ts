@@ -77,14 +77,30 @@ const ajv = new Ajv({
   validateFormats: false,
 });
 
+const SCHEMA_MAP_KEYWORDS = new Set([
+  "properties", "patternProperties", "$defs", "definitions", "dependentSchemas",
+]);
+const SCHEMA_SINGLE_KEYWORDS = new Set([
+  "contains", "not", "if", "then", "else", "propertyNames", "contentSchema",
+]);
+const SCHEMA_ARRAY_KEYWORDS = new Set(["allOf", "anyOf", "oneOf", "prefixItems"]);
+
 function inspectSchema(value: unknown, depth = 0): void {
   if (depth > 24) throw new Error("payload_schema_depth_exceeded");
-  if (Array.isArray(value)) {
-    for (const item of value) inspectSchema(item, depth + 1);
-    return;
+  if (value === false) return;
+  if (value === true) throw new Error("payload_schema_unconstrained_boolean");
+  if (!isPlainObject(value)) throw new Error("payload_schema_invalid_node");
+
+  const schemaObject = value;
+  if (Object.prototype.hasOwnProperty.call(schemaObject, "format")) {
+    throw new Error("payload_schema_format_not_supported");
   }
-  if (!value || typeof value !== "object") return;
-  const schemaObject = value as Record<string, unknown>;
+  if (schemaObject.$ref !== undefined &&
+    (typeof schemaObject.$ref !== "string" ||
+      !(schemaObject.$ref === "#" || schemaObject.$ref.startsWith("#/")))) {
+    throw new Error("payload_schema_external_ref_not_supported");
+  }
+
   const isObjectSchema = schemaObject.type === "object" ||
     Object.prototype.hasOwnProperty.call(schemaObject, "properties") ||
     Object.prototype.hasOwnProperty.call(schemaObject, "patternProperties") ||
@@ -92,12 +108,38 @@ function inspectSchema(value: unknown, depth = 0): void {
   if (isObjectSchema && schemaObject.additionalProperties !== false) {
     throw new Error("payload_schema_open_object_not_supported");
   }
-  for (const [key, child] of Object.entries(value)) {
-    if (key === "format") throw new Error("payload_schema_format_not_supported");
-    if (key === "$ref" && (typeof child !== "string" || !(child === "#" || child.startsWith("#/")))) {
-      throw new Error("payload_schema_external_ref_not_supported");
+  if (schemaObject.unevaluatedProperties !== undefined && schemaObject.unevaluatedProperties !== false) {
+    throw new Error("payload_schema_unevaluated_properties_not_supported");
+  }
+  if (schemaObject.unevaluatedItems !== undefined && schemaObject.unevaluatedItems !== false) {
+    throw new Error("payload_schema_unevaluated_items_not_supported");
+  }
+  if (schemaObject.additionalItems !== undefined && schemaObject.additionalItems !== false) {
+    throw new Error("payload_schema_additional_items_not_supported");
+  }
+
+  for (const [key, child] of Object.entries(schemaObject)) {
+    if (SCHEMA_MAP_KEYWORDS.has(key)) {
+      if (!isPlainObject(child)) throw new Error("payload_schema_invalid_map");
+      for (const nestedSchema of Object.values(child)) inspectSchema(nestedSchema, depth + 1);
+    } else if (SCHEMA_SINGLE_KEYWORDS.has(key)) {
+      inspectSchema(child, depth + 1);
+    } else if (SCHEMA_ARRAY_KEYWORDS.has(key)) {
+      if (!Array.isArray(child)) throw new Error("payload_schema_invalid_schema_array");
+      for (const nestedSchema of child) inspectSchema(nestedSchema, depth + 1);
+    } else if (key === "items") {
+      if (Array.isArray(child)) {
+        for (const nestedSchema of child) inspectSchema(nestedSchema, depth + 1);
+      } else {
+        inspectSchema(child, depth + 1);
+      }
+    } else if (key === "dependencies") {
+      if (!isPlainObject(child)) throw new Error("payload_schema_invalid_dependencies");
+      for (const dependency of Object.values(child)) {
+        if (Array.isArray(dependency)) continue;
+        inspectSchema(dependency, depth + 1);
+      }
     }
-    inspectSchema(child, depth + 1);
   }
 }
 
