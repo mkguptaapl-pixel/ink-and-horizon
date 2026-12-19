@@ -53,7 +53,6 @@
 </div>
 <div class="footer">Your author records are protected by account-level database access policies. Never share your password or verification links.</div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="author-auth-config.js"></script>
 <script>
 (async () => {
@@ -61,11 +60,22 @@
  const cfg = window.ORVANIA_AUTHOR_AUTH_CONFIG || {};
  const TEST_PROJECT_REF = "amxedgyomoyylifblzxv";
  const expectedUrl = "https://" + TEST_PROJECT_REF + ".supabase.co";
- const ready = cfg.enabled === true && cfg.projectRef === TEST_PROJECT_REF &&
+ const configReady = cfg.enabled === true && cfg.projectRef === TEST_PROJECT_REF &&
    cfg.url === expectedUrl && typeof cfg.publishableKey === "string" &&
-   cfg.publishableKey.trim().length > 20 && window.supabase?.createClient;
+   cfg.publishableKey.trim().length > 20;
  function block(message) { $("loadingPanel").hidden = true; $("blockedPanel").hidden = false; $("blockedMessage").textContent = message; }
- if (!ready) return block("The isolated author authentication test environment is not enabled. No production database was contacted.");
+ if (!configReady) return block("The isolated author authentication test environment is not enabled. No production database was contacted.");
+
+ const sdkAvailable = await new Promise(resolve => {
+   const sdk = document.createElement("script");
+   sdk.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+   sdk.async = true;
+   sdk.referrerPolicy = "no-referrer";
+   sdk.addEventListener("load", () => resolve(Boolean(window.supabase?.createClient)), { once: true });
+   sdk.addEventListener("error", () => resolve(false), { once: true });
+   document.head.append(sdk);
+ });
+ if (!sdkAvailable) return block("The authentication library could not be loaded. Author access remains unavailable.");
  const client = window.supabase.createClient(cfg.url, cfg.publishableKey, {
    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
  });
