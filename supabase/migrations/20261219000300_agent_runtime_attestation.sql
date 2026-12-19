@@ -207,6 +207,9 @@ begin
       update public.agent_office_tool_grants
         set revoked_at=pg_catalog.now()
         where agent_id=new.id and revoked_at is null;
+      update public.agent_office_runtime_credentials
+        set revoked_at=pg_catalog.now()
+        where agent_id=new.id and revoked_at is null;
     end if;
     insert into public.agent_office_audit_events(
       department_id,actor_user_id,action,target_type,target_id,outcome,summary
