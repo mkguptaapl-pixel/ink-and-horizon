@@ -260,6 +260,13 @@ set search_path = ''
 as $$
 begin
   if not public.agent_office_is_owner()
+     and old.status in ('suspended','disabled','failed')
+     and new.status not in ('suspended','disabled','failed') then
+    raise exception 'Only the Agent Office Owner may reactivate a suspended, disabled or failed agent'
+      using errcode='42501';
+  end if;
+
+  if not public.agent_office_is_owner()
      and (new.verification_status is distinct from old.verification_status
        or new.permission_level is distinct from old.permission_level
        or new.runtime_identity is distinct from old.runtime_identity
@@ -612,7 +619,7 @@ create policy "Agent Office L4 creates tasks"
 on public.agent_office_tasks for insert to authenticated
 with check (public.agent_office_has_access(department_id,4) and
   (agent_id is null or exists(select 1 from public.agent_office_agents a
-    where a.id=agent_id and a.department_id=department_id)));
+    where a.id=agent_office_tasks.agent_id and a.department_id=agent_office_tasks.department_id)));
 create policy "Agent Office L4 updates tasks"
 on public.agent_office_tasks for update to authenticated
 using (public.agent_office_has_access(department_id,4))
