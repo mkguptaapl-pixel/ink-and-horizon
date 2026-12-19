@@ -522,3 +522,28 @@ No PR merged; no production credentials, Supabase migrations, uploads, worker de
 - The separate leaked-password protection warning remains an owner-reviewed Auth setting; no Auth settings were changed. PR #51 remains Draft/open; no merge, deployment, live migration, grant change, user provisioning, or Storage object change occurred.
 
 - PR #51 title and description were updated to reflect the expanded private-schema helper/RLS scope and the exact-head CI evidence. The PR remains Draft/open at `ca9b426383021d2d07b10619e01e05a67e33953e`.
+
+
+## 20 December 2026 — Live disposable schema drift and browser ACL review
+
+### Read-only findings — ORVANIA-IP-TEST
+- The live project remains `ACTIVE_HEALTHY`, PostgreSQL 17, ap-south-1. No live writes were performed.
+- The live database exposes the expected six ORVANIA public tables: `admin_users`, `author_accounts`, `authors`, `books`, `manuscript_projects`, and `manuscript_versions`. Foundation columns/check constraints and the private `orvania-manuscripts` bucket (50 MiB, allowlisted PDF/DOCX/ODT/RTF/TXT) are present. RLS is enabled on all six tables and Storage objects.
+- Migration history API returns an empty list; the visible catalogue has no `supabase_migrations` schema/table. Thus existing schema provenance/order cannot be established from Supabase migration metadata. Treat it as drift/untracked schema until owner verifies its origin; do not replay the chain.
+- Three staff SECURITY DEFINER helpers remain in `public`; the new `private` schema does not yet exist. The new #004 migration has not been applied.
+- A concrete privilege issue was found: live `public.books` ACL grants `TRUNCATE`, `REFERENCES`, and `TRIGGER` to both `anon` and `authenticated`. RLS does not govern TRUNCATE. The table's ACL includes these extras because the live `postgres` default ACL for `public` also grants them on new tables. The baseline `supabase-schema.sql` grants intended SELECT and authenticated DML but does not explicitly revoke these default non-DML privileges.
+- Other inspected ORVANIA tables did not expose those three privileges to browser roles. The manuscript bucket is private and browser Storage access is blocked by a restrictive policy for the legacy bucket. Existing objects were not touched.
+
+### PR #51 ACL correction and test evidence
+- Draft PR #51 now includes `20261216000500_revoke_browser_non_dml_table_privileges.sql`. It revokes TRUNCATE/REFERENCES/TRIGGER from `anon` and `authenticated` on ORVANIA public tables, and revokes those privileges from future public tables created by role `postgres`.
+- Fixture now seeds the exact broad legacy ACL/default ACL before applying migration #005, creates a new post-migration table, and asserts that anon/authenticated have none of these three privileges on existing ORVANIA tables or the new table.
+- RED proof: exact-head test run [50534682336](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50534682336) failed with `anon retains TRUNCATE on public.books`, reproducing the live issue.
+- An intermediate run [50534896654](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50534896654) exposed fixture ordering (the broad ACL seed was applied after the fix); the fixture order was corrected so seed occurs before migration #005.
+- GREEN: latest exact head `eb271caff6ec0ea086c31a9aaf39b90f52bac903`; exact-head CI [50534993864](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50534993864) **PASS**. Migration fixture contracts, migration filename/dependency order, full PostgreSQL 17 migration-chain/RLS integration (including the ACL regression), and website Playwright tests all passed.
+- PR #51 remains Draft/open. No live grants, default privileges, migrations, Auth settings, Storage objects, or user records were changed. Production remains untouched.
+
+### Next safe steps
+1. Owner verifies the origin of the current `ORVANIA-IP-TEST` schema and supplies/approves a recoverable backup and rollback plan; only then consider a disposable-only migration run.
+2. Before applying #004, verify Supabase Data API exposed schemas exclude `private`; the connector cannot read this Dashboard API setting.
+3. Keep leaked-password protection as a separate owner-reviewed Auth configuration item.
+4. Continue testing the hosted role/RLS flows only after provenance and prerequisites are reconciled. Keep PRs Draft/open and production release gates closed.
