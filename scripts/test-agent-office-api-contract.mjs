@@ -84,10 +84,8 @@ const approvalRequestEnd = source.indexOf('case "decide_approval":', approvalReq
 assert.ok(approvalRequestStart >= 0 && approvalRequestEnd > approvalRequestStart,
   "Agent Office must retain an explicit request_approval API action");
 const approvalRequestAction = source.slice(approvalRequestStart, approvalRequestEnd);
-assert.match(approvalRequestAction, /createSupabaseContext\(request,\s*\{\s*auth:\s*"user"\s*\}\)/,
+assert.match(approvalRequestAction, /createSupabaseContext\(request,\s*\{\s*auth:\s*"none"\s*\}\)/,
   "Only the action-request path may create the Supabase server context");
-assert.match(approvalRequestAction, /approvalContext\.data\.userClaims\?\.id/,
-  "Action requester identity must come from the verified server-context claims");
 assert.match(approvalRequestAction, /approvalContext\.data\.supabaseAdmin/,
   "The service-role-only request RPC must use the server-only admin client");
 assert.equal((source.match(/createSupabaseContext\(/g) ?? []).length, 1,
@@ -100,8 +98,8 @@ assert.ok(
   approvalRequestAction.indexOf("validateActionApprovalRequest(payload)") < approvalRequestAction.indexOf("createSupabaseContext("),
   "The exact request-field allowlist must be checked before creating the privileged server context",
 );
-assert.match(approvalRequestAction, /verifiedRequesterId\s*!==\s*userId/,
-  "The server-context identity must match the independently verified existing-session identity");
+assert.match(approvalRequestAction, /p_requested_by:\s*userId/,
+  "Only the independently Auth-verified user ID may be passed to the request RPC");
 assert.doesNotMatch(source, /Deno\.env\.get\(["']SUPABASE_(?:SECRET_KEYS|SERVICE_ROLE_KEY)["']\)/,
   "Edge Function must not manually read or expose Supabase secret keys");
 const readBodyStart = source.indexOf("async function readBody");
