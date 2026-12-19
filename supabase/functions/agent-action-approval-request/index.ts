@@ -4,6 +4,7 @@ import {
   parseActionApprovalRequest,
   validateActionPayloadSchema,
   actionApprovalRequestsEnabled,
+  type ActionApprovalRequest,
   type ActionCatalogEntry,
 } from "./approval-request.ts";
 
@@ -121,19 +122,20 @@ Deno.serve(async (request: Request) => {
 
   // Supabase verifies the caller JWT and constructs both the caller-RLS client
   // and server-only admin client. Any missing server configuration fails closed.
-  let context;
-  try {
-    const resolved = await createSupabaseContext(request, { auth: "user" });
-    if (resolved.error || !resolved.data) {
-      const status = resolved.error?.status ?? 401;
-      return reply(request, origins, status, { error: "Your signed-in Supabase session could not be verified." });
-    }
-    context = resolved.data;
-  } catch {
+  const contextResult = await createSupabaseContext(request, { auth: "user" }).then(
+    (value) => ({ ok: true as const, value }),
+    () => ({ ok: false as const }),
+  );
+  if (!contextResult.ok) {
     return reply(request, origins, 503, {
       error: "The server-side approval service is not configured.",
       code: "approval_request_service_unavailable",
     });
+  }
+  const { data: context, error: contextError } = contextResult.value;
+  if (contextError || !context) {
+    const status = contextError?.status ?? 401;
+    return reply(request, origins, status, { error: "Your signed-in Supabase session could not be verified." });
   }
 
   const requesterId = context.userClaims?.id;
@@ -141,7 +143,7 @@ Deno.serve(async (request: Request) => {
     return reply(request, origins, 401, { error: "A verified Supabase user identity is required." });
   }
 
-  let input;
+  let input: ActionApprovalRequest;
   try {
     const requestBytes = await readBoundedBody(request);
     // parseActionApprovalRequest scans raw UTF-8 bytes before JSON.parse.
