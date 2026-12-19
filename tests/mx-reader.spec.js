@@ -133,3 +133,21 @@ test('rejects an oversized EPUB before reading its bytes into memory', async ({ 
   });
   await expect(page.getByRole('alert')).toContainText('smaller than 80 MB');
 });
+
+
+test('rejects EPUB entries whose actual expansion exceeds the safety limit', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const oversizedChapter = '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Oversized</title></head><body><p>' + 'A'.repeat(25 * 1024 * 1024 + 1) + '</p></body></html>';
+  const archive = makeStoredZip({
+    'mimetype': 'application/epub+zip',
+    'META-INF/container.xml': '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+    'OEBPS/content.opf': '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Expansion test</dc:title></metadata><manifest><item id="c1" href="chapter.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>',
+    'OEBPS/chapter.xhtml': oversizedChapter
+  });
+  const name = Buffer.from('OEBPS/chapter.xhtml');
+  const centralNameOffset = archive.lastIndexOf(name);
+  expect(centralNameOffset).toBeGreaterThan(46);
+  archive.writeUInt32LE(1, centralNameOffset - 46 + 24);
+  await page.locator('#bookFile').setInputFiles({ name: 'expansion-limit.epub', mimeType: 'application/epub+zip', buffer: archive });
+  await expect(page.getByRole('alert')).toContainText('actual expanded content exceeds the prototype safety limit');
+});
