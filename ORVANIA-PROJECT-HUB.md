@@ -350,3 +350,21 @@ After the evidence reconciliation, GitHub shows newer exact heads for two open D
 - PR #15 remains at `f7905f2d2b72d38bb8354197159650148c6e6ffe`; exact-head workflow [49622723962](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49622723962) is **PASS**.
 
 No source code was changed in this continuation. The QA matrix and hub received documentation updates only. Keep PRs Draft/open and recheck the two in-progress exact-head runs before further handoff.
+
+
+## 20 December 2026 — Scanner diagnostic memory-bound regression
+
+A test-first security regression was added to PR #15's manuscript worker:
+
+- New test in `tests/manuscript-worker.test.mjs` uses a synthetic noisy ClamAV executable and asserts the worker's diagnostic output remains bounded.
+- The test initially failed on commit `49b4de087ba6d0c3cffdd9939e7a5bc0a8793e1a` (run [50530371627](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530371627)): scanner stderr was appended by chunk, allowing unbounded diagnostic accumulation.
+- A first handler cap was committed as `6d733b0542dd1c299e8c4c58bb315208ecd5555d`, but its exact-head CI [50530399854](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530399854) still failed the new assertion. Do not mark the fix accepted.
+- The test now includes the observed diagnostic length in its assertion message, commit `99a5c1f817a5f9e6ce1e9762c71a487baa49ae8a`. Exact-head workflow [50530476157](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530476157) is **QUEUED** at this handoff.
+- Next action: inspect the exact observed stderr length from run 50530476157, correct the test harness or implementation based on evidence, and rerun full PR #15 CI. Do not weaken the security bound merely to green the test.
+
+Latest reconciled checks:
+- PR #87 author security head `26ac1c9925f6468c0d0aeb7681756340c90faf24`: PASS, exact run [50530184998](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530184998).
+- PR #130 QA matrix head `7e9fdd9f5631b507a2e3774717d54859d05aa09b`: PASS, exact run [50530263506](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530263506).
+- PR #15's earlier prototype head `f7905f2d2b72d38bb8354197159650148c6e6ffe` remains historically PASS; that result does not cover the new test or changes.
+
+All PRs remain Draft/open. No merge, production deployment, database migration, author activation or upload enablement.
