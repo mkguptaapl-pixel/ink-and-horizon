@@ -32,7 +32,7 @@ const validSchema = {
   },
   required: ["operation"],
   additionalProperties: false,
-  maxProperties: 4,
+  maxProperties: 2,
 };
 
 Deno.test("action approval request feature gate is strictly default-off", () => {
@@ -89,6 +89,13 @@ Deno.test("catalog payload schema rejects unknown fields and unsupported schema 
   assertThrows(
     () => validateActionPayloadSchema(validRequest.payload, { ...validSchema, patternProperties: {} }),
     "unknown schema keywords must fail closed",
+  );
+  assertThrows(
+    () => validateActionPayloadSchema({ operation: "read" }, {
+      ...validSchema,
+      properties: { ...validSchema.properties, unused: { type: "string", format: "email" } },
+    }),
+    "unsupported keywords in unused optional property schemas must fail closed",
   );
   assertThrows(
     () => validateActionPayloadSchema(validRequest.payload, {}),
