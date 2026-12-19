@@ -80,6 +80,8 @@ Proposed request-only order:
 Requirements:
 
 - Every request-creation path must use the same order.
+- The initial idempotency reservation must not create an implicit FK key-share lock on Agent, task or approval rows before the explicit Agent lock. Keep the reservation's initial columns limited to requester, key, envelope digest and nullable result ID; attach the approval result only after Agent/task locks, or omit an early FK that would reverse the lock order.
+- Do not add triggers on the idempotency reservation that acquire Agent, grant, credential or task locks.
 - No other mutation path may lock an Agent and then acquire an idempotency reservation row.
 - The rate-limit counter is touched only after Agent authorization locks; no reverse path may lock the counter before Agent.
 - Inspect FK key-share locks, triggers, audit writes, RLS helpers, cascades and unique-index conflict paths.
