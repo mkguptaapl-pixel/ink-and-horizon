@@ -232,17 +232,17 @@ from public.agent_office_issue_runtime_credential(
 update public.agent_office_agents set status='suspended'
 where id=(select agent_id from issued_before_suspend);
 commit;
-do $
+do $$
 begin
  if not exists(select 1 from public.agent_office_runtime_credentials c join issued_before_suspend i on i.credential_id=c.id where c.revoked_at is not null) then
    raise exception 'Suspending an Agent must revoke its active runtime credential';
  end if;
 end;
-$;
+$$;
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $
+do $$
 declare v_hash text;
 begin
  select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') into v_hash from issued_before_suspend;
@@ -252,7 +252,7 @@ begin
  exception when insufficient_privilege then null;
  end;
 end;
-$;
+$$;
 rollback;
 
 select 'PASS' as result,
