@@ -1006,3 +1006,13 @@ When finishing a task, append or update a concise row and include:
 - Documentation follow-up moved PR #142 to head `bc897ef38cb56e1659e3f4d39b8ae1c48e6dc4d4`; exact-head workflow [#50554269727](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50554269727) was in progress at this update.
 - PR #142 remains Draft/open/unmerged with no independent security review recorded. PR #143 is a superseded duplicate endpoint, retained Draft/open for audit only; do not merge.
 
+## 128. PR #142 pre-catalog authorization and closed-schema hardening — 20 Dec 2026
+- The action request path now checks Agent visibility and active Owner/L3 department authority through the caller-RLS client before creating the server admin context or reading the private action catalog. The service_role RPC repeats all authority checks under locks. API contract tests enforce the ordering.
+- Payload schema inspection now walks schema-valued keywords only, requires `additionalProperties: false` on every root and nested object schema, rejects unconstrained boolean-true schemas, and handles nested objects without confusing a payload property literally named `additionalProperties`.
+- Regex schema keywords `pattern` and `patternProperties` are disabled to avoid regex-based denial-of-service. `format` and external `$ref` remain unsupported. Added regression tests for nested open/closed objects, property-name edge cases and regex keyword rejection.
+- Exact code head `6f0cfc1560e5f0edb9634d9043750bc5251d398e` passed frozen Deno type-check/tests, strict JSON/JCS tests, Agent Office API security contract, PostgreSQL migrations/RLS/runtime/envelope/request/decision tests and disposable ClamAV EICAR. Full Playwright job was still running at last poll.
+- Documentation follow-up moved PR #142 to head `76f4beccc791fe03795e8b657b690a6f6b2d2a32`; exact-head workflow [#50554822848](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50554822848) was queued at this update.
+- PR body refreshed with compatibility-safe admin context, pre-catalog authorization, closed nested schemas, regex restrictions, and outstanding rollout gates.
+- Rollout remains blocked on independent security review, request retry idempotency/deduplication, rate limiting, new Supabase key environment readiness and an empty action catalog. Feature flag remains default-off; no hosted Supabase change, external execution, worker, permit, production activation, merge or deployment.
+- PR #142 remains Draft/open/unmerged. PR #143 remains superseded Draft/open for audit only; do not merge.
+
