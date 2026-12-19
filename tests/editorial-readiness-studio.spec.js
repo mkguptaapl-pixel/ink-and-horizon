@@ -50,3 +50,20 @@ test.describe('ORVANIA Editorial Readiness Studio — browser-only preview', () 
     await expect(page.getByRole('link', { name: 'Open readiness studio' })).toHaveAttribute('href', 'editorial-readiness-studio.html');
   });
 });
+
+  test('invalidates a downloaded report when the title or manuscript changes', async ({ page }) => {
+    await page.goto('editorial-readiness-studio.html');
+    await page.locator('#workTitle').fill('Original title');
+    await page.locator('#manuscriptText').fill('A sample manuscript with enough text to create a report. Another sentence follows. A third sentence completes the sample.');
+    await page.getByRole('button', { name: 'Run local structure check' }).click();
+    await expect(page.locator('#downloadButton')).toBeEnabled();
+
+    await page.locator('#manuscriptText').fill('The manuscript has now changed.');
+    await expect(page.locator('#downloadButton')).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Run local structure check' }).click();
+    await expect(page.locator('#downloadButton')).toBeEnabled();
+    await page.locator('#workTitle').fill('Updated title');
+    await expect(page.locator('#downloadButton')).toBeDisabled();
+  });
+});
