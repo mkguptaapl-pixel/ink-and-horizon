@@ -190,7 +190,7 @@ No application code, production environment, DNS, database, storage, secrets, ho
 
 ## 12. Coordination status after artifact review — 19 December 2026, 13:37 UTC
 
-- PR #121 remains open and Draft. The latest hub documentation commit is `e04204e204af929700756be335e92d60f2a1e9fe`. Its prior hub head `13ae7effaa56940dedf4cef79829b8b3aa5e0d5a` passed run `50493425196`; no new workflow run was returned for the latest documentation-only commit when checked against both `pull_request` and `push` events. Do not claim the latest documentation commit has fresh CI evidence.
+- PR #121 remains open and Draft. The hub branch received a further documentation-only refresh after the prior hub head `13ae7effaa56940dedf4cef79829b8b3aa5e0d5a`, which passed run `50493425196`. No new workflow run was returned for the latest documentation-only refresh when checked against both `pull_request` and `push` events. Do not claim the latest documentation commit has fresh CI evidence.
 - PR #122 remains open and Draft at `83ae281f7628d9e5543080be2b3ea0bb8ff09f13`; exact-head run `50493506914` completed successfully.
 - PR #59 remains blocked at exact head `96a6a833c834b25233b4a164310ff0f316cf896e`; run `50492661742` failed with 30 passed and 6 failed. Artifact review findings and the PR comment are recorded in Section 11.
 - No PR was merged, no production deployment was initiated, and no production data, database, DNS, secrets, storage, hosting or account settings were changed.
