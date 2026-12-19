@@ -11,6 +11,14 @@ grant execute on function auth.uid() to service_role;
 
 do $rpc_acl$
 begin
+  if has_table_privilege('authenticated','public.agent_office_approval_requests','INSERT')
+     or has_table_privilege('authenticated','public.agent_office_approval_requests','UPDATE')
+     or has_table_privilege('authenticated','public.agent_office_approval_requests','DELETE')
+     or has_table_privilege('anon','public.agent_office_approval_requests','INSERT')
+     or has_table_privilege('anon','public.agent_office_approval_requests','UPDATE')
+     or has_table_privilege('anon','public.agent_office_approval_requests','DELETE') then
+    raise exception 'Browser roles must not write or directly decide approval requests';
+  end if;
   if not has_function_privilege('service_role',
       'public.agent_office_request_action_approval(uuid,uuid,uuid,text,text,text,text,text,text,text,text)','EXECUTE')
      or has_function_privilege('authenticated',
