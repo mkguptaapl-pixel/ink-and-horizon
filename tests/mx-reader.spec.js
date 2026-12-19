@@ -13,7 +13,8 @@ function crc32(buffer) {
 function makeStoredZip(entries, method = 0) {
   const local = [], central = [];
   let offset = 0;
-  for (const [name, value] of Object.entries(entries)) {
+  const pairs = Array.isArray(entries) ? entries : Object.entries(entries);
+  for (const [name, value] of pairs) {
     const nameBytes = Buffer.from(name);
     const data = Buffer.from(value);
     const packed = method === 8 ? zlib.deflateRawSync(data) : data;
@@ -51,8 +52,8 @@ function makeStoredZip(entries, method = 0) {
   const localBytes = Buffer.concat(local);
   const end = Buffer.alloc(22);
   end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(Object.keys(entries).length, 8);
-  end.writeUInt16LE(Object.keys(entries).length, 10);
+  end.writeUInt16LE(pairs.length, 8);
+  end.writeUInt16LE(pairs.length, 10);
   end.writeUInt32LE(centralBytes.length, 12);
   end.writeUInt32LE(localBytes.length, 16);
   end.writeUInt16LE(0, 20);
@@ -239,4 +240,39 @@ test('rejects EPUB entries when the local filename differs from the central dire
     buffer: archive
   });
   await expect(page.getByRole('alert')).toContainText('The EPUB local file entry does not match its directory.');
+});
+
+
+test('rejects duplicate ZIP entry names instead of silently selecting one copy', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const archive = makeStoredZip([
+    ['mimetype', 'application/epub+zip'],
+    ['META-INF/container.xml', '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>'],
+    ['OEBPS/content.opf', '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf"><manifest/><spine/></package>'],
+    ['OEBPS/content.opf', '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf"><manifest/><spine/></package>']
+  ]);
+  await page.locator('#bookFile').setInputFiles({
+    name: 'duplicate-entry.epub',
+    mimeType: 'application/epub+zip',
+    buffer: archive
+  });
+  await expect(page.getByRole('alert')).toContainText('duplicate file names');
+});
+
+test('rejects EPUB manifest paths that escape the archive root', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const archive = sampleEpub();
+  const opf = Buffer.from('OEBPS/content.opf');
+  const opfOffset = archive.indexOf(opf);
+  expect(opfOffset).toBeGreaterThan(0);
+  const oldHref = Buffer.from('chapter-one.xhtml');
+  const hrefOffset = archive.indexOf(oldHref, opfOffset);
+  expect(hrefOffset).toBeGreaterThan(opfOffset);
+  archive.write('..%2F..%2Foutside.xhtml', hrefOffset, 'utf8');
+  await page.locator('#bookFile').setInputFiles({
+    name: 'path-traversal.epub',
+    mimeType: 'application/epub+zip',
+    buffer: archive
+  });
+  await expect(page.getByRole('alert')).toContainText('unsafe path');
 });
