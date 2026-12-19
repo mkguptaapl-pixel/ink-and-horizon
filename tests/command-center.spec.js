@@ -45,6 +45,8 @@ test.describe('ORVANIA Command Center', () => {
 
     await expect(page.getByRole('heading', { name: 'Command Center' })).toBeVisible();
     await expect(page.getByText('Publishing Operations', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Project Roadmap & Active Tasks' })).toBeVisible();
+    await expect(page.getByText('Validate Command Center CI and review its exact-head results')).toBeVisible();
     await expect(page.getByText('AI Agent Registry', { exact: true })).toBeVisible();
     await expect(page.getByText('orvania-coordinator.agent.md')).toBeVisible();
     await expect(page.getByText('#87 · Author Project & Contract Workflow')).toBeVisible();
