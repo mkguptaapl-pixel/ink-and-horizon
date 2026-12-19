@@ -15,7 +15,7 @@ test.describe('ORVANIA Editorial Readiness Studio — browser-only preview', () 
       'The morning light entered the old library. Mira opened the letter and read every careful line.',
       'She had waited for an answer for many years. The paper was soft, but the handwriting remained clear.',
       'Outside, the city was waking slowly. She folded the letter and decided to begin again.'
-    ].join('\\n\\n');
+    ].join('\n\n');
     await page.locator('#workTitle').fill('A Test Story');
     await page.locator('#manuscriptText').fill(sample);
     await expect(page.locator('#inputCount')).toContainText('words');
