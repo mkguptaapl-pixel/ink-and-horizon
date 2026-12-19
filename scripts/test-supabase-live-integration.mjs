@@ -230,6 +230,42 @@ const { error: crossInsertError } = await authorB.from('manuscript_projects')
   .insert({ author_id: authorIdA, title: 'FORBIDDEN cross-owner project ' + randomUUID() });
 assert.ok(crossInsertError, 'Author B unexpectedly created a project under Author A');
 
+// Browser Authors must never manufacture manuscript-version metadata.
+// Version rows are created only by a trusted quarantine/scan service after
+// validating the actual object; the current client upload workflow is disabled.
+for (const [client, ownerUserId, ownerProjectId, label] of [
+  [authorA, userA, created.id, 'Author A'],
+  [authorB, userB, created.id, 'Author B cross-owner'],
+]) {
+  const { data: attemptedRows, error: versionInsertError } = await client
+    .from('manuscript_versions')
+    .insert({
+      id: randomUUID(),
+      project_id: ownerProjectId,
+      version_number: 1,
+      storage_path: ownerUserId + '/' + ownerProjectId + '/' + randomUUID() + '/original.txt',
+      original_filename: 'forged-test.txt',
+      media_type: 'text/plain',
+      byte_size: 32,
+      uploaded_by: ownerUserId,
+    })
+    .select('id');
+  assert.ok(versionInsertError, label + ' unexpectedly inserted manuscript version metadata');
+  assert.ok(
+    versionInsertError.code === '42501' || [401, 403].includes(Number(versionInsertError.status ?? versionInsertError.statusCode)),
+    label + ' metadata insert was rejected for an unexpected reason',
+  );
+  assert.deepEqual(attemptedRows, null, label + ' metadata insert must not return rows');
+}
+const { data: ownVersionRows, error: ownVersionReadError } = await authorA
+  .from('manuscript_versions').select('id').eq('project_id', created.id);
+assert.ifError(ownVersionReadError, 'Author A own version metadata read failed');
+assert.deepEqual(ownVersionRows, [], 'Author A should see no version rows before trusted processing');
+const { data: crossVersionRows, error: crossVersionReadError } = await authorB
+  .from('manuscript_versions').select('id').eq('project_id', created.id);
+assert.ifError(crossVersionReadError, 'Author B cross-owner version metadata read failed');
+assert.deepEqual(crossVersionRows, [], 'Author B must not see Author A version metadata');
+
 // The old direct browser Storage path must remain blocked for both roles.
 await expectStorageUploadDenied(authorA, 'Authenticated author');
 await expectStorageUploadDenied(anon, 'Anonymous client');

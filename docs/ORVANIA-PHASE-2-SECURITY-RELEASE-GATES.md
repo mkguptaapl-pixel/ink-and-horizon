@@ -22,23 +22,25 @@ This checklist separates passing repository tests from evidence that the real Su
 
 ## 2. Required migration sequence
 
-The repository migration runner sorts numeric version prefixes. The current proposed order is:
+The repository migration runner sorts numeric version prefixes. This is the filename order, **not an approved execution sequence**:
 
 1. `20261215000000_author_accounts_foundation.sql`
 2. `20261215000100_manuscript_storage_foundation.sql`
 3. `20261216000000_disable_legacy_manuscript_client_storage.sql`
-4. `20261216000100_quarantine_first_metadata_draft.sql`
-5. `20261216000200_manuscript_cross_row_integrity_draft.sql`
+4. `20261216000100_quarantine_first_metadata_draft.sql` — **DRAFT ONLY; MUST NOT be applied**.
+5. `20261216000200_manuscript_cross_row_integrity_draft.sql` — **depends on the prohibited draft above; MUST NOT be applied**.
+
+Only the first three files are candidates for a separately reviewed disposable-only plan. Do not apply any of them until their dependencies, transaction boundaries, bucket prerequisites and rollback implications have been reviewed. The fourth and fifth files remain excluded from all hosted migration runs.
 
 Before any disposable application:
 
 - Review each migration against the exact current `supabase-schema.sql` and Supabase platform behavior.
 - Confirm the target is a newly created disposable project with no real author data.
 - Confirm the project is on a supported PostgreSQL version and required Supabase `auth` and `storage` objects exist.
-- Apply one migration at a time and retain the SQL/editor output and migration history.
+- For any separately approved disposable-only subset, follow the reviewed execution plan exactly and retain the SQL/editor output and migration history. Never apply the two explicitly prohibited draft migrations.
 - Stop on any warning, error, unexpected pre-existing object, or schema drift. Do not improvise a production repair.
 
-The manuscript storage foundation contains historical owner-path policies, but it now forces the legacy bucket private and applies the restrictive browser-role block in the same transaction. The immediately following `20261216000000_disable_legacy_manuscript_client_storage.sql` migration reasserts that lockdown. The migration-chain fixture now checks the lock immediately after the foundation migration, before applying the reassertion migration. Keep author uploads disabled unless the complete chain has been reviewed and successfully tested in a disposable project.
+The manuscript storage foundation contains historical owner-path policies and must never be run alone. The immediately following `20261216000000_disable_legacy_manuscript_client_storage.sql` migration reasserts the browser-role lockdown. Any disposable-only execution plan must apply these two in the reviewed order and validate the restrictive state immediately after the foundation transaction. The quarantine-first metadata migration is explicitly DRAFT ONLY and excluded; its dependent cross-row draft is excluded too. Keep author uploads disabled.
 
 ## 3. Mandatory real-service validation
 
