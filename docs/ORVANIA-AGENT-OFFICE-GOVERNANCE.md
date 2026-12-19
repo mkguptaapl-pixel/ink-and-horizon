@@ -27,7 +27,7 @@ The department code is a stable machine identifier. Agent profile-to-department 
 | L2 | Draft | Reserved for a future draft/artifact service; no direct write privilege is granted by this migration. |
 | L3 | Execute Approved Actions | Can submit an approval request. It cannot execute an external action. A future trusted runtime must independently verify the approved request before execution. |
 | L4 | Manage Assigned Resources | Can create/update tasks within assigned departments, with agent/department consistency checks. |
-| L5 | Department Administrator | Can update ordinary agent operational status, skill mappings and tool-grant records within assigned departments. Cannot grant memberships, verify agents, approve owner-only actions or administer another department. |
+| L5 | Department Administrator | Can update ordinary agent operational status, skill mappings and tool-grant records within assigned departments. Cannot grant memberships, verify agents, approve owner-only actions, change immutable runtime evidence or reactivate a suspended/disabled/failed agent. |
 
 **Owner is separate from L0–L5.** Owner identity is non-delegable and is not equivalent to L5. Only the explicit Owner can grant/revoke department memberships, create agent records, set verification/permission/runtime identity fields, approve/reject requests and invoke the global suspension RPC.
 
