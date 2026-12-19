@@ -27,7 +27,7 @@ async function openAgentOffice(page,{owner=true}={}) {
   await page.route(/agent-office-config\.js(?:\?.*)?$/,route=>route.fulfill({
     status:200,contentType:'application/javascript',body:'/* synthetic feature flag injected before page scripts */'
   }));
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',route=>route.fulfill({
+  await page.route(/cdn\\.jsdelivr\\.net\\/npm\\/@supabase\\/supabase-js@2/,route=>route.fulfill({
     status:200,contentType:'application/javascript',
     body:`window.supabase={createClient(){return {
       auth:{
@@ -82,6 +82,8 @@ async function openAgentOffice(page,{owner=true}={}) {
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
+  const configReady=await page.evaluate(()=>Boolean(window.supabase?.createClient&&window.ORVANIA_SUPABASE_CONFIG?.url&&window.ORVANIA_AGENT_OFFICE_CONFIG?.enabled));
+  if(!configReady)throw new Error('Synthetic Supabase browser config was not installed before Agent Office boot.');
   return {actions,current,get apiGets(){return apiGets;}};
 }
 
