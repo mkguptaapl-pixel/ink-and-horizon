@@ -11,7 +11,7 @@ grant select, insert on public.agent_office_executions to service_role;
 grant select, insert on public.agent_office_tasks, public.agent_office_approval_requests to service_role;
 
 -- The caller-JWT/browser role must not be able to create approval rows directly.
-do $
+do $approval_guard$
 begin
   if has_table_privilege('authenticated','public.agent_office_approval_requests','INSERT') then
     raise exception 'Authenticated users must not have direct INSERT privilege on approval requests';
@@ -22,11 +22,11 @@ begin
     raise exception 'The legacy L3 direct approval INSERT policy must be removed';
   end if;
 end;
-$;
+$approval_guard$;
 begin;
   set local role authenticated;
   set local request.jwt.claim.sub='77777777-7777-4777-8777-777777777777';
-  do $
+  do $approval_denied$
   declare v_agent uuid; v_department uuid;
   begin
     select id,department_id into v_agent,v_department from public.agent_office_agents where agent_key='ORV-TECH-002';
@@ -37,9 +37,8 @@ begin;
     exception when insufficient_privilege then null;
     end;
   end;
-  $;
-end;
-
+  $approval_denied$;
+rollback;
 
 do $$
 begin
