@@ -348,6 +348,14 @@ begin
       raise exception 'Task creator and department identity are immutable'
         using errcode='42501';
     end if;
+    -- Department managers may prepare and assign work, but completion state
+    -- must come from the trusted runtime-event path or an explicit Owner action.
+    if new.status is distinct from old.status
+       and public.agent_office_has_access(old.department_id,4)
+       and not public.agent_office_is_owner() then
+      raise exception 'Department managers cannot change task execution status'
+        using errcode='42501';
+    end if;
     if new.agent_id is distinct from old.agent_id then
       new.assigned_by := (select auth.uid());
     else
