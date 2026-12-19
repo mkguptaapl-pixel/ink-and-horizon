@@ -297,3 +297,34 @@ All IDs below were queried by current PR head SHA and returned completed/success
 - No migrations/functions deployed to either Supabase project, no service-role key or runtime credential configured, no production data/secrets/DNS/author records/payments/distribution changed. Feature flag remains disabled. PRs remain Draft; no merge/deployment.
 
 | 2026-12-19 | Agent Runtime identity and event ingestion / #109 | Agent Office runtime workstream | `feat/orvania-agent-runtime-attestation-ingestion` / `b103543` | Draft PR #109 stacked on #108. Prior exact-head full workflow #50480458360 passed all 3 jobs; latest exact-head #50480612227 passed all three jobs, including Playwright. Next: verify latest CI, then build authorization-only tool-call preflight and heartbeat staleness/incident controls; no external tool execution until separately reviewed. |
+
+## 31. Exact-scope Agent Tool Authorization preflight — 19 Dec 2026
+- Draft PR [#110](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/110), branch `feat/orvania-tool-authorization-preflight`, stacks on PR #109. Exact-head run [#50481130910](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50481130910) on `609261174ca1c7235cf2c9fea6cb56b2b05cfdf6` passed all 3 jobs.
+- Service-role-only `agent_office_authorize_tool_call` denies by default and requires valid runtime credential, verified/healthy/busy Agent, assigned running task, exact tool/resource grant at L3+, and Owner approval matching task, action, resource type/id and SHA-256 payload digest. Every decision is audited.
+- `agent-tool-authorize` Edge Function is custom-runtime-token authenticated, no browser Origin/CORS, bounded JSON, and server-side service key only. It returns an authorization decision and **does not execute tools**.
+- Preflight is not a durable execution permit: future tool gateway must revalidate immediately before each external action and prevent bypass.
+
+## 32. Runtime freshness and rate limits — 19 Dec 2026
+- Draft PR [#111](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/111), branch `feat/orvania-runtime-health-and-rate-limits`, stacks on PR #110. Exact-head run [#50481702870](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50481702870) on `ca84bab89969988f4e8d84c024d2ddba82c51f98` passed all 3 jobs.
+- RLS-invoker view `agent_office_runtime_health` derives stale after 2 minutes without heartbeat; Owner dashboard shows state and heartbeat age. Runtime ingestion enforces 120 heartbeats/minute and 30 task events/minute per Agent, returns HTTP 429 on rate limit.
+- No scheduled alerts, worker suspension, cron or background scheduler is implemented.
+
+## 33. Department Manager assignments — 19 Dec 2026
+- Draft PR [#112](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/112), branch `feat/orvania-department-manager-assignment`, stacks on PR #111. Exact-head run [#50482016325](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50482016325) on `09591696d4f2b283e2b5df0fc0ca88e8d11b03b5` passed all 3 jobs.
+- Adds one same-department manager profile per department, composite FK and Owner-only assign/clear RPC, audit history and UI. Manager assignment is organizational metadata only; it does not grant L5, membership, verification or runtime access.
+
+## 34. L2 Agent Draft Service — 19 Dec 2026
+- Draft PR [#113](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/113), branch `feat/orvania-agent-draft-review-service`, stacks on PR #112. Current head `7660bc0384ca9abb6396c9d37aa38f7924e327de`. Exact-head workflow [#50482748699](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50482748699): PostgreSQL migrations/security (including L2 draft create/update/review), Deno/static contracts and ClamAV passed; Playwright was still running at last check.
+- Owner-only Agent permission level assignment (L0–L5) enables L2+. Runtime service-only `agent-drafts` endpoint creates/updates private drafts tied to a verified, healthy, busy Agent and assigned running task. Drafts have allowlisted type, title/body limits and SHA-256 body digest; browser roles are read-only under RLS.
+- Owner can approve/reject drafts. Approval is internal review only and never publishes, distributes or executes an external action. No real worker or draft content is connected.
+
+## 35. Agent Office dependency and readiness status — 19 Dec 2026
+- Draft dependency chain: PR #93 → #94 → #108 → #109 → #110 → #111 → #112 → #113. Do not merge out of order. All remain Draft; no merge or deployment.
+- Implemented foundation: canonical 32-Agent/83-skill registry; eight departments; department-scoped L0–L5 RBAC; non-delegable Owner; Agent status/skill/tool-grant controls; Owner approvals and audit; runtime credentials, heartbeat/task event ingestion, tool authorization preflight, stale health/rate limits, Department Manager assignment and L2 draft/review.
+- Still not a connected autonomous workforce: no worker/runtime is connected, no credential issued, no Owner bootstrap, no external tool execution gateway, no challenge/response nonce replay protection, no alert delivery, no performance/error telemetry ingestion, no multi-runtime scheduling and no production deployment. Tool grants remain governance records; preflight is advisory until a trusted gateway revalidates and executes atomically.
+- No production Supabase project/schema/data/settings, secrets, author/customer records, DNS, payments, distribution or external tool calls changed. All tests use ephemeral PostgreSQL and synthetic identities. Feature flag remains disabled.
+
+| 2026-12-19 | Agent Tool Authorization preflight / #110 | Agent Office security | `feat/orvania-tool-authorization-preflight` / `6092611` | Exact-head all 3 CI jobs passed. |
+| 2026-12-19 | Runtime health and rate limits / #111 | Agent Office runtime | `feat/orvania-runtime-health-and-rate-limits` / `ca84bab` | Exact-head all 3 CI jobs passed. |
+| 2026-12-19 | Department Manager assignment / #112 | Agent Office governance | `feat/orvania-department-manager-assignment` / `0959169` | Exact-head all 3 CI jobs passed. |
+| 2026-12-19 | L2 Agent Draft Service / #113 | Agent Office workflow | `feat/orvania-agent-draft-review-service` / `7660bc0` | SQL/security, Deno/static and ClamAV passed; Playwright running on exact head #50482748699. |
