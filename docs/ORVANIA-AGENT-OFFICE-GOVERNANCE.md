@@ -122,4 +122,4 @@ The function is not deployed. Before any approved deployment, configure exact al
 
 For a future isolated test only: after applying both migrations and deploying the Edge Function to the approved disposable project, configure `supabase-config.js` with that test project's URL and public anon/publishable key, set `ORVANIA_ALLOWED_ORIGINS` to the exact isolated test origin, then enable the feature flag. Never add a service-role key to browser configuration. No such deployment or configuration has been performed.
 
-## Tool authorization preflight — Draft PR #110undefined
+## Tool authorization preflight — Draft PR #133
