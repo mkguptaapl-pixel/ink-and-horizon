@@ -449,3 +449,31 @@ No PR was merged. No production database, upload, worker credentials, manuscript
 PR #21 latest exact head `e6906678a30098dd7bee52e0c9089fe39defcc43`: full CI **PASS** in [50531067321](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531067321), including the unauthenticated lease-lookup regression test and Playwright suite.
 
 No PR merged; no production credentials, Supabase migrations, uploads, worker deployment, or live manuscript data used.
+
+
+
+## 20 December 2026 — Worker gateway and control-plane stack reconciliation
+
+### Verified updates
+
+- PR #21 worker-gateway authorization-order fix: exact head `e6906678a30098dd7bee52e0c9089fe39defcc43`, full CI [50531067321](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531067321) **PASS**.
+- PR #22 worker identity revocation fix: added active-principal checks to the disposable PostgreSQL fixture's `renew_lease` and `complete_job` functions. The updated PR #22 branch now contains PR #21's gateway implementation as an explicit second parent in merge commit `b6b5e3cf906112565277c5e718a45745f4560941`. Exact-head CI [50531515037](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531515037) **PASS**, including worker gateway tests, PostgreSQL 17 identity tests, and 50 Playwright checks.
+- PR #23 manuscript control-plane branch was reconciled on top of the updated PR #22 branch with merge commit `5e49ed70d4b7a3dca5d487929e884d6609cb776c`. Exact-head CI [50531674415](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531674415) **PASS**.
+- PR #24 control-plane policy hardening branch is now based on updated PR #23 head `5e49ed70d4b7a3dca5d487929e884d6609cb776c`; its latest head is `1d009da31da54b32279cc9bfca859a39b95a9bc4`. Exact-head CI [50531829888](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531829888) **PASS**, including gateway policy tests, manuscript control-plane policy tests, disposable PostgreSQL worker identity tests and website Playwright tests.
+
+### Separate schema-integrity / migration-validation stack
+
+- PR #25 cross-row integrity migration remains based on PR #18 quarantine-first schema head `72f12f27b72f9326ee1ecfa6a746e684cf596cae`; it adds composite ownership/project/version foreign-key constraints. Its own CI [49628859361](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49628859361) ran website checks only. PostgreSQL execution of this migration is covered downstream by PR #26.
+- PR #26 exact head `2d10badafecd52ba8536d18ca950fabd62d26ec4`, CI [49629374923](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49629374923) **PASS**, including disposable PostgreSQL execution of the cross-row integrity migration and website tests.
+- PR #27 exact head `c811143d125cdbe6aee87116f09a63d512e3bfe3`, CI [49689735685](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49689735685) **PASS**. Its migration-chain validation step was explicitly deferred because the downstream foundation migration was not yet present in that branch; cross-row PostgreSQL tests and website tests passed.
+- PR #28 exact head `80eca435ac3be6f3378d3ff956af8ea06241643f`, CI [49692238496](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49692238496) **PASS**. The full migration-chain and RLS-isolation test step ran and passed (the workflow's deferred-validation step was skipped).
+- PR #29 exact head `04bda3e6516962be0a7a2b2d3d4546c3d7524b89`, CI [49692331454](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49692331454) **PASS**, including migration-fixture contract checks, cross-row PostgreSQL tests, full migration-chain/RLS-isolation tests and website tests.
+- The PR #25–29 branch bases form their own sequential schema chain (#25 on #18; #26 on #25; #27 on #26; #28 on #27; #29 on #28). They are not a direct child chain of PR #24; keep the two tracks distinct when reviewing dependencies.
+
+### Remaining boundaries and next actions
+
+- All PRs remain Draft/open; no PR was merged and no production deployment occurred.
+- These GitHub Actions PostgreSQL jobs use disposable CI PostgreSQL 17 databases. They do not validate a hosted Supabase project's Auth, PostgREST, Storage API, pooler identity semantics, actual configured RLS service behavior or production data.
+- PR #25's own workflow is website-only; rely on downstream PR #26's exact-head PostgreSQL run for migration execution evidence, not PR #25's CI badge alone.
+- The disposable Supabase live-validation prerequisite remains unfulfilled: no separate disposable project, protected environment secrets, migrations or synthetic users have been provisioned/applied. Do not use production project ref `oorbdbpjfzypqhvjimfy`.
+- Next: continue independent review of the schema chain's migration assumptions, grants/RLS semantics and storage denial evidence; reconcile any new commits before relying on CI. Keep all PRs Draft/open and do not enable author uploads, real manuscript processing or clean-artifact downloads until a trusted hosted pipeline and live evidence exist.
