@@ -37,4 +37,27 @@ assert.match(run, /Suspended author can see projects/i);
 assert.match(run, /Editor can enumerate author mappings/i);
 assert.match(run, /Admin cannot view all author mappings/i);
 
+
+const privateHelperMigration = await read('../supabase/migrations/20261216000400_private_admin_rls_helpers.sql');
+assert.match(privateHelperMigration, /create schema if not exists private/i);
+assert.match(privateHelperMigration, /revoke all on schema private from public, anon, authenticated/i);
+assert.match(privateHelperMigration, /grant usage on schema private to authenticated/i);
+for (const helper of ['is_orvania_admin', 'is_orvania_admin_only', 'is_orvania_account_manager']) {
+  assert.match(privateHelperMigration, new RegExp('create or replace function private\\\\.' + helper + '\\\\(\\\\)[\\\\s\\\\S]*?security definer[\\\\s\\\\S]*?set search_path = \'\'', 'i'));
+  assert.match(privateHelperMigration, new RegExp('revoke all on function private\\\\.' + helper + '\\\\(\\\\) from public, anon, authenticated', 'i'));
+  assert.match(privateHelperMigration, new RegExp('grant execute on function private\\\\.' + helper + '\\\\(\\\\) to authenticated', 'i'));
+}
+assert.match(privateHelperMigration, /create policy "Public can read visible authors"[\\s\\S]*?to anon[\\s\\S]*?using \\(is_public = true\\)/i);
+assert.match(privateHelperMigration, /create policy "Public can read published books"[\\s\\S]*?to anon[\\s\\S]*?using \\(status = 'published'\\)/i);
+assert.doesNotMatch(privateHelperMigration, /to anon[\\s\\S]{0,200}private\\.is_orvania_admin/i);
+assert.match(privateHelperMigration, /drop function public\\.is_orvania_admin\\(\\)/i);
+assert.match(privateHelperMigration, /drop function public\\.is_orvania_admin_only\\(\\)/i);
+assert.match(privateHelperMigration, /drop function public\\.is_orvania_account_manager\\(\\)/i);
+assert.match(run, /Anonymous client can read a public author/i);
+assert.match(run, /Anonymous client can read a published book/i);
+assert.match(run, /Anonymous client can execute private admin helper/i);
+assert.match(run, /Editor staff helper should return true/i);
+assert.match(run, /Editor must not pass Admin-only helper/i);
+assert.match(run, /Admin account-manager helper should return true/i);
+
 console.log('Supabase migration fixture static contract checks passed.');
