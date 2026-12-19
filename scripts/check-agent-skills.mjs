@@ -64,6 +64,31 @@ for (const profile of Object.keys(metadata)) {
 const agentKeys = Object.values(metadata).map(entry => entry.agent_key);
 if (new Set(agentKeys).size !== agentKeys.length) errors.push('Agent Office agent keys must be unique');
 
+const officeMigrationPath = path.join(root, 'supabase/migrations/20261219000100_agent_office_governance.sql');
+if (!fs.existsSync(officeMigrationPath)) {
+  errors.push('Missing Agent Office governance migration');
+} else {
+  const migration = fs.readFileSync(officeMigrationPath, 'utf8');
+  if (!/status text not null default 'idle'/.test(migration)
+      || !/verification_status text not null default 'unverified'/.test(migration)
+      || !/runtime_status text not null default 'not_connected'/.test(migration)
+      || !/permission_level smallint not null default 0/.test(migration)) {
+    errors.push('Agent Office profile seeds must default to idle, unverified, not connected and L0');
+  }
+  for (const [profile, entry] of Object.entries(metadata)) {
+    const profileTuple = `'${entry.agent_key}', '${registry.agents[profile] ? (registry.agent_metadata[profile] && profile.replace('.agent.md','')) : ''}'`;
+    const expectedIdentity = `'${entry.agent_key}', '${profile.replace('.agent.md','')}'`;
+    if (!migration.includes(`'${entry.agent_key}'`) || !migration.includes(`'.github/agents/${profile}'`) || !migration.includes(`'${entry.department}'`)) {
+      errors.push(`Agent Office migration is missing profile seed identity: ${profile}`);
+    }
+    for (const skill of registry.agents[profile] || []) {
+      if (!migration.includes(`('${entry.agent_key}', '${skill}')`)) {
+        errors.push(`Agent Office migration is missing skill seed ${skill} for ${profile}`);
+      }
+    }
+  }
+}
+
 if (errors.length) {
   console.error('ORVANIA agent-skill registry validation failed:');
   for (const error of errors) console.error(`- ${error}`);
