@@ -471,3 +471,74 @@ The Owner API, worker control plane, browser namespace and egress gateway must u
 | G5 — staging readiness | Observability, runbooks, image signing/scanning, rate limits, privacy review and reproducible evidence | Independent security review approves the complete acceptance suite; only then request explicit staging authorization |
 
 Do not skip milestones or interpret a green unit-test workflow as approval to enable hosted browser execution. The existing local worker remains a development prototype until G0–G5 are implemented and verified in an isolated environment.
+
+
+## G0 — hosted browser threat model and security ownership
+
+**Status: documented baseline; independent security review and infrastructure verification are still required.** This threat model is deliberately scoped to the proposed hosted browser service. It does not certify the local Playwright prototype as a sandbox.
+
+### Security objectives and protected assets
+
+- **Tenant isolation:** a session must not access another session's browser process, filesystem, credentials, evidence, network namespace or control channel.
+- **Network confinement:** browser-controlled input must not reach loopback, private, link-local, metadata, control-plane, database or other internal destinations. Internet access is limited to the exact Owner-approved host and port policy.
+- **Identity integrity:** only the authenticated Owner may request/control a session; only the Agent identity bound to the worker credential may claim and report on its session. A browser page cannot assert Owner, Agent, task, actor or lease identity.
+- **Lifecycle integrity:** stale workers and expired/revoked sessions cannot navigate, upload evidence, append events or renew their own authority.
+- **Credential confidentiality:** Supabase service-role keys, runtime HMAC secrets, Owner cookies, third-party login secrets and other sessions' credentials are never placed in browser page state, screenshots, logs, URLs or worker-readable shared storage.
+- **Evidence integrity and privacy:** evidence is private, bounded, associated with server-derived session identity, short-lived for retrieval and inaccessible across tenants.
+- **Availability and cost control:** hostile pages cannot exhaust CPU, memory, PIDs, bandwidth, storage, browser slots, gateway connections or provider budgets without bounded failure and cleanup.
+- **Auditability:** Owner approvals, state transitions, policy decisions and worker lifecycle events are attributable and append-only, while logs avoid page content and sensitive URL components.
+
+### Adversaries and trust assumptions
+
+| Actor or failure | Capability assumed | Required containment |
+|---|---|---|
+| Malicious website | Arbitrary HTML/JS, redirects, popups, downloads, WebSockets, hostile content and navigation tricks | Browser sandbox plus gateway enforcement; bounded session resources; no privileged credentials in page context |
+| SSRF/DNS attacker | Crafted hostnames, mixed A/AAAA answers, rebinding, unusual IPv6 transition/translation ranges and redirect chains | Gateway-side resolution, full-answer validation, pinned socket, exact allowlist and deny-by-default network |
+| Compromised browser renderer | May execute attacker-controlled code within renderer compromise scope | Per-session disposable VM/container, least privilege, no host sockets, no shared writable state, gateway-only network |
+| Compromised or stale worker | May replay, forge or delay requests using its own credential; may continue after lease loss | HMAC freshness + one-time nonce, credential-to-Agent binding, lease fencing, session-scoped capability and server-side state checks |
+| Malicious or mistaken Owner | May approve an overly broad host list or excessive session duration | Explicit confirmation, narrow TTL/host bounds, policy validation, audit trail, quotas and kill switch |
+| Cross-tenant user | May guess IDs or reuse evidence/session references | Owner authorization on every read/action, composite identity checks, private storage and short-lived server-authorized evidence URLs |
+| Infrastructure/control-plane compromise | May expose privileged network or orchestration interfaces | Separate control/data planes, no runtime socket in workload, private management network, minimal IAM, secret rotation and independent monitoring |
+| Resource-exhaustion attacker | May create expensive pages, loops, downloads, popups or connection floods | Hard CPU/memory/PID/time/storage/network/connection limits and per-Owner/per-Agent quotas |
+| Operator/configuration error | May broaden routes, policy, logging or image privileges | Versioned policy-as-code, peer review, deny-by-default deployment checks, rollback and staged change approval |
+
+Trust is not inherited across components. The browser process is untrusted; the worker is authenticated but not an Owner; the gateway enforces network policy but cannot authorize Owner actions; the Owner API authorizes business actions but cannot bypass workload isolation. A compromised host or cloud control plane remains a residual high-impact risk and must be addressed by the infrastructure provider's isolation and incident-response controls.
+
+### Principal abuse cases and mandatory controls
+
+1. **SSRF to local or cloud metadata:** a URL, redirect, iframe or subresource resolves to a prohibited address. The gateway rejects the complete DNS answer set and pins only an allowed validated address; the workload has no alternate route.
+2. **DNS rebinding/time-of-check-time-of-use:** DNS changes after validation. The gateway uses the validated resolution result for the socket connection and never performs a second unconstrained lookup.
+3. **Redirect and protocol bypass:** a permitted page redirects or opens a socket to an unapproved host/port, or attempts UDP/QUIC/DoH/STUN. Every new connection is authorized by the gateway; network policy blocks bypass protocols.
+4. **Cross-session escape:** browser compromise or guessed identifiers attempt to read another session's files, process, evidence or control endpoint. One disposable VM/container and namespace per session, no shared mounts, and server-side identity checks are mandatory.
+5. **Stale-worker replay:** a worker replays an old heartbeat/event or continues after reassignment. Timestamp/nonce validation, idempotency keys, lease fencing and server-side session-state validation reject stale operations.
+6. **Privilege or secret theft:** a page attempts to read worker secrets, host mounts, cloud metadata or control-plane sockets. Workload contains no long-lived secrets, runs non-root with reduced capabilities, and cannot reach metadata or management networks.
+7. **Evidence exfiltration:** a caller guesses a storage key or reuses a viewing URL. Storage remains private; the API rechecks Owner authorization and session/evidence relationship before issuing a short-lived URL.
+8. **Resource exhaustion:** hostile content causes infinite loops, huge downloads or connection floods. Enforce hard quotas at OS, gateway and scheduler layers; terminate on quota breach and clean up deterministically.
+9. **Sensitive telemetry leakage:** URLs, cookies, form values or page content appear in traces. Use an allowlisted event schema, bounded redaction, structured privacy tests and deny-by-default logging.
+10. **Policy/configuration drift:** an image, firewall, DNS policy or allowlist silently broadens access. Pin and sign images, version policy, require reviewed changes, test the deployed network path and alert on drift.
+
+### Security invariants that must be machine-tested
+
+- A session cannot obtain a browser workload before Owner approval, task/Agent eligibility checks and a valid feature flag.
+- A worker cannot claim or mutate a session belonging to another Agent, and a lease-fenced worker cannot act after expiry/reassignment.
+- A browser workload has exactly one permitted network path: the authenticated egress gateway; no direct egress or management-plane route exists.
+- The gateway rejects a hostname if any A/AAAA answer is prohibited, pins the connection to an address from the validated answer set and preserves TLS hostname verification.
+- Every redirect and newly opened connection is re-authorized; a previous authorization never grants a different host or port.
+- Stop, expiry, cancellation, worker crash and lease loss revoke capabilities and destroy the complete workload, including scratch data and network namespace.
+- A non-Owner cannot enumerate sessions, read events, stop sessions or retrieve evidence, including by guessing UUIDs or storage keys.
+- Logs and events contain no raw credentials, cookies, full URL paths/query strings, page content or unredacted form values.
+- Resource ceilings are enforced outside the browser process and verified from inside a hostile test workload.
+- Recovery, rollback and incident kill-switch procedures are exercised before any hosted staging authorization.
+
+### Residual risks and explicit non-goals
+
+- A browser session intentionally visits untrusted third-party websites. The service cannot guarantee that a destination website itself is safe, truthful or free of malicious content.
+- A gateway that permits an Owner-approved public host cannot prevent that host from serving harmful content; it can enforce network destination policy, not content correctness.
+- TLS interception is not required for the baseline design and should not be introduced casually. Destination authorization must work while preserving end-to-end certificate hostname validation.
+- DNS policy fixtures can become stale. They require a maintained source, review cadence, automated update tests and a safe rollback process.
+- A cloud-provider, host-kernel or orchestration-control-plane compromise remains outside the browser worker's own trust boundary and requires provider-level controls and incident response.
+- This threat model does not authorize real credentials, production accounts, live Supabase changes, hosted feature activation or deployment. G0 is complete only after a named security reviewer accepts the residual risks and verifies the trust boundaries against the actual chosen infrastructure.
+
+### Required G0 review record before G1 implementation
+
+Record the selected infrastructure and isolation primitive, gateway ownership, network-policy enforcement point, DNS resolver and pinning mechanism, secret issuance/revocation design, per-session resource ceilings, evidence retention/access policy, alerting/incident owner, threat-model reviewer and dated acceptance decision. Any unanswered item is a blocker—not an assumed default.
