@@ -20,6 +20,7 @@ as $fn$
 declare
   v_agent_id uuid;
   v_department_id uuid;
+  v_agent_permission_level smallint;
   v_reason text:='authorized';
   v_allowed boolean:=false;
   v_scope text;
@@ -47,13 +48,15 @@ begin
   if not found then
     v_reason:='credential_invalid';
   else
-    select a.department_id into v_department_id
+    select a.department_id, a.permission_level into v_department_id, v_agent_permission_level
     from public.agent_office_agents a
     where a.id=v_agent_id and a.status='busy'
       and a.verification_status='verified' and a.runtime_status='healthy'
       and a.status not in ('suspended','disabled','failed');
     if not found then
       v_reason:='agent_not_eligible';
+    elsif v_agent_permission_level < 3 then
+      v_reason:='agent_permission_level_below_l3';
     elsif not exists(
       select 1 from public.agent_office_tasks t
       where t.id=p_task_id and t.agent_id=v_agent_id
