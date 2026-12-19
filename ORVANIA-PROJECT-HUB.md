@@ -235,3 +235,14 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Production remains untouched; author auth config and live author intake remain disabled; no secrets, paid services, merge or deployment.
 
 | 2026-12-19 | Homepage bilingual metadata accessibility / #93 | Current coordinating session | `feat/orvania-command-center-dashboard` / starting from `0e1cabc271762f3af8c9caab4d150cbc3c8921cc` | Active: add Hindi/English document title and meta description synchronization to the existing language toggle; write Playwright regression tests first. Only `index.html`, `tests/public-site.spec.js` and this hub are in scope. No production/data changes. |
+
+
+## 16. Bilingual metadata and mobile navigation verification — 19 Dec 2026
+- Latest branch head: `0bf057c09d6a7fab64a6d78d5e8546c9f53bb790`; PR #93 remains open, Draft and mergeable. No merge or deployment.
+- `index.html`: language switch now synchronizes the document title and meta description with the selected Hindi/English language, in addition to visible page copy and the document `lang` attribute.
+- `tests/public-site.spec.js`: added bidirectional language/metadata regression coverage and extended the mobile navigation test to verify Escape closes the menu, resets `aria-expanded` and restores the “Open menu” label.
+- Exact-head workflow run [#50445837889](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445837889) is queued for head `0bf057c`; not yet green. Earlier exact implementation run [#50445699812](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445699812) on `a8024c1` completed the PostgreSQL security and ClamAV jobs successfully; website Playwright job was still running at last check.
+- Previous exact-head run [#50445322015](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445322015) on `0e1cabc` passed all three jobs; this does not validate later commits.
+- No production code/config/data, credentials, DNS, paid service, author private data, or live submission flow changed. PR remains Draft.
+
+| 2026-12-19 | Hindi/English metadata + mobile-menu Escape regression | Current coordinating session | `feat/orvania-command-center-dashboard` / `0bf057c09d6a7fab64a6d78d5e8546c9f53bb790` | Implemented; exact-head CI #50445837889 queued. Next: wait for full Playwright/security/ClamAV result, fix any failure, then continue public-site accessibility and responsive checks. |
