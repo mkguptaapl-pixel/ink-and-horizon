@@ -272,16 +272,20 @@ begin
 
   new.updated_at := pg_catalog.now();
 
-  if new.status is distinct from old.status
-     and new.status in ('suspended','disabled','failed') then
-    update public.agent_office_tool_grants
-      set revoked_at=pg_catalog.now()
-      where agent_id=new.id and revoked_at is null;
+  if new.status is distinct from old.status then
+    if new.status in ('suspended','disabled','failed') then
+      update public.agent_office_tool_grants
+        set revoked_at=pg_catalog.now()
+        where agent_id=new.id and revoked_at is null;
+    end if;
     insert into public.agent_office_audit_events(
       department_id,actor_user_id,action,target_type,target_id,outcome,summary
     ) values (
       new.department_id,(select auth.uid()),'agent.'||new.status,'agent',new.id::text,'success',
-      'Agent status changed; active tool grants were revoked.'
+      case when new.status in ('suspended','disabled','failed')
+        then 'Agent status changed; active tool grants were revoked.'
+        else 'Agent operational status changed within its department.'
+      end
     );
   end if;
   return new;
