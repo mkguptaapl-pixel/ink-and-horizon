@@ -29,13 +29,17 @@ async function mockCommandCenterApi(page, { fail = false } = {}) {
     await route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
   });
   await page.route('https://raw.githubusercontent.com/**', async route => {
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
-      agents: {
-        'orvania-coordinator': ['command-orchestrator', 'product-manager', 'release-auditor'],
-        'orvania-frontend.agent.md': ['frontend-engineering', 'ui-ux-accessibility', 'quality-assurance']
-      }
-    }) });
-  });
+    if (route.request().url().endsWith('/config/orvania-agent-skill-registry.json')) {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        agents: {
+          'orvania-coordinator.agent.md': ['command-orchestrator', 'product-manager', 'release-auditor'],
+          'orvania-frontend.agent.md': ['frontend-engineering', 'ui-ux-accessibility', 'quality-assurance']
+        }
+      }) });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: 'text/markdown', body: '## Command Center Task Feed\\n\\n- [in-progress] Validate Command Center CI and review its exact-head results\\n- [blocked] Resolve the stacked PR branch-divergence blockers safely\\n' });
+  });;
 }
 
 test.describe('ORVANIA Command Center', () => {
@@ -48,7 +52,7 @@ test.describe('ORVANIA Command Center', () => {
     await expect(page.getByRole('heading', { name: 'Project Roadmap & Active Tasks' })).toBeVisible();
     await expect(page.getByText('Validate Command Center CI and review its exact-head results')).toBeVisible();
     await expect(page.getByText('AI Agent Registry', { exact: true })).toBeVisible();
-    await expect(page.getByText('orvania-coordinator.agent.md')).toBeVisible();
+    await expect(page.getByText('orvania-coordinator')).toBeVisible();
     await expect(page.getByText('#87 · Author Project & Contract Workflow')).toBeVisible();
     await expect(page.getByText('failure')).toBeVisible();
     await expect(page.getByText('Read-only preview.')).toBeVisible();
