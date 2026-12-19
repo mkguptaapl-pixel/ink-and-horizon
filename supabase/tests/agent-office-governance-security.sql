@@ -171,6 +171,11 @@ begin
    raise exception 'L5 unexpectedly verified an Agent profile without Owner authority';
  exception when insufficient_privilege then null;
  end;
+ begin
+   update public.agent_office_agents set last_activity_at=pg_catalog.now() where id=v_agent;
+   raise exception 'L5 unexpectedly forged runtime activity evidence';
+ exception when insufficient_privilege then null;
+ end;
  select id into v_approval from public.agent_office_approval_requests where request_summary='Synthetic approval request';
  begin
    perform public.agent_office_set_membership('99999999-9999-4999-8999-999999999999',
