@@ -25,7 +25,11 @@ declare
   v_allowed boolean:=false;
   v_scope text;
 begin
-  if coalesce(pg_catalog.current_setting('request.jwt.claim.role',true),'')<>'service_role' then
+  if coalesce(
+       nullif(pg_catalog.current_setting('request.jwt.claim.role',true),''),
+       nullif((nullif(pg_catalog.current_setting('request.jwt.claims',true),'')::jsonb ->> 'role'),''),
+       ''
+     )<>'service_role' then
     raise exception 'Runtime service role required' using errcode='42501';
   end if;
 
