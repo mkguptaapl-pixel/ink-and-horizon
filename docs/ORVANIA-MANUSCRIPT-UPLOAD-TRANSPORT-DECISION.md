@@ -12,7 +12,7 @@
 The current Supabase Storage signed-upload URL is not an adequate default for a control plane that promises a short-lived, individually revocable upload capability:
 
 - Supabase documents that signed upload URLs are valid for **2 hours**.
-- Storage checks policy when the signed URL is created, not again when the client uses it. A later account suspension or database session expiry does not revoke the already issued Storage token.
+- Policy checks happen only when the URL is created; Storage does not re-check the policy when the client later uses the signed URL. A later account suspension or database session expiry does not revoke the already issued Storage token.
 - Supabase documents that you **cannot revoke a single signed upload URL**. Revocation requires rotating/revoking the Storage URL-signing key, which affects all URLs signed by that key.
 - The same two-hour lifetime applies to resumable uploads using a signed upload URL.
 - The token is a bearer capability. It must never be logged, placed in analytics, stored in browser persistence, or returned to any user other than the verified owner.
