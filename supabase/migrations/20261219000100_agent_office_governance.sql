@@ -307,7 +307,20 @@ begin
   update public.agent_office_agents
     set status='suspended',updated_at=pg_catalog.now()
     where id=p_agent_id and status <> 'suspended';
-  return found;
+  if not found then return false; end if;
+
+  update public.agent_office_audit_events
+    set summary=case
+      when pg_catalog.btrim(coalesce(p_reason,''))='' then summary
+      else 'Owner suspension reason: '||pg_catalog.left(pg_catalog.btrim(p_reason),300)
+    end
+    where id=(
+      select e.id from public.agent_office_audit_events e
+      where e.action='agent.suspended' and e.target_id=p_agent_id::text
+        and e.actor_user_id=(select auth.uid())
+      order by e.created_at desc limit 1
+    );
+  return true;
 end;
 $$;
 revoke all on function public.agent_office_suspend_agent(uuid,text) from public,anon;
