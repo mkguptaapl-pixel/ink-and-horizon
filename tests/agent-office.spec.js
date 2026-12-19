@@ -109,6 +109,13 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     expect(actions.some(a=>a.action==='remove_skill'&&a.skillId==='quality-assurance')).toBe(true);
     await page.getByRole('button',{name:'Revoke'}).click();
     expect(actions.some(a=>a.action==='revoke_tool'&&a.grantId==='grant-1')).toBe(true);
+
+    await page.locator('#memberUser').fill('12121212-1212-4121-8121-121212121212');
+    await page.locator('#memberDepartment').selectOption('dept-1');
+    await page.locator('#memberLevel').selectOption('5');
+    await page.getByRole('button',{name:'Save membership'}).click();
+    expect(actions.some(a=>a.action==='set_membership'&&a.permissionLevel===5)).toBe(true);
+
     await page.getByRole('button',{name:'Approve'}).click();
     expect(actions.some(a=>a.action==='decide_approval'&&a.decision==='approved')).toBe(true);
 
