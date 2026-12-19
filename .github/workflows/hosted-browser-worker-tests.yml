@@ -31,7 +31,7 @@ jobs:
           node-version: "22"
       - name: Install dependencies
         run: npm install --ignore-scripts
-      - name: Run hosted browser policy, session and HTTP boundary tests
+      - name: Run hosted browser policy, session, HTTP boundary and lifecycle tests
         run: npm run test:unit
       - name: Validate JavaScript module syntax
         run: |
@@ -39,3 +39,5 @@ jobs:
           node --check scripts/hosted-browser-session-manager.mjs
           node --check scripts/hosted-browser-worker.mjs
           node --check tests/hosted-browser-worker.test.mjs
+          node --check scripts/hosted-browser-lifecycle.mjs
+          node --check tests/hosted-browser-lifecycle.test.mjs
