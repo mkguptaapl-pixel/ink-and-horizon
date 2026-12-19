@@ -292,12 +292,16 @@ from public.agent_office_issue_runtime_credential(
   (select id from public.agent_office_agents where agent_key='ORV-TECH-001'),
   pg_catalog.now()+interval '1 day'
 );
-with created as (
-  insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
-  values((select agent_id from issued_before_l5_attempt),'runtime.guard.test','department:technology',3,auth.uid())
-  returning id
-)
-insert into l5_guard_tool_grant select id from created;
+select public.agent_office_set_tool_grant(
+  (select agent_id from issued_before_l5_attempt),
+  'runtime.guard.test','department:technology',3,null,false
+);
+insert into l5_guard_tool_grant(grant_id)
+select id from public.agent_office_tool_grants
+where agent_id=(select agent_id from issued_before_l5_attempt)
+  and tool_key='runtime.guard.test'
+  and resource_scope='department:technology'
+  and revoked_at is null;
 commit;
 
 begin;
