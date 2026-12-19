@@ -91,7 +91,7 @@ Deno.serve(async (request: Request) => {
     return json(400, { error: "Draft title or body exceeds the allowed limits." });
   }
 
-  let proof;
+  let proof: Awaited<ReturnType<typeof verifyRuntimeRequest>>;
   try {
     proof = await verifyRuntimeRequest(request, token, bodyBytes);
   } catch {
