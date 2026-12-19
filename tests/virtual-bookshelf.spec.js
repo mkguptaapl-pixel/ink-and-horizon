@@ -29,12 +29,12 @@ test.describe('ORVANIA homepage virtual bookshelf', () => {
   test('filters shelf titles through the existing catalogue search and genre controls', async ({ page }) => {
     await openLocalHomepage(page);
     await page.locator('#bookSearch').fill('Salt Pan');
-    await expect(page.locator('#virtual-bookshelf [data-shelf-book]')).toHaveCount(1);
+    await expect(page.locator('#virtual-bookshelf [data-shelf-book]:visible')).toHaveCount(1);
     await page.locator('#bookSearch').fill('no matching title');
     await expect(page.locator('#bookEmpty')).toBeVisible();
     await page.locator('#bookSearch').fill('');
     await page.getByRole('button', { name: 'Fiction' }).click();
-    await expect(page.locator('#virtual-bookshelf [data-shelf-book]')).toHaveCount(2);
+    await expect(page.locator('#virtual-bookshelf [data-shelf-book]:visible')).toHaveCount(2);
   });
 
   test('supports keyboard book selection and reduced-motion preferences', async ({ page }) => {
