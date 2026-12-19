@@ -93,3 +93,24 @@ The interim security remediation is:
 - No browser-visible service-role key, service-role Edge Function path, catalog seed, JCS parser, envelope schema, provider binding, execution permit or external dispatch is added.
 
 This closes the currently proven direct-insert bypass without pretending the canonicalization trust boundary exists. Re-enabling request creation requires a separately reviewed trusted server boundary, pinned JCS implementation, strict raw-byte parser, catalog and exact grant validation, Owner UI, runtime matching and concurrency/lock-order tests. Until then, request creation remains disabled by design.
+
+## 6. Stage B implementation status and trusted write-boundary decision (20 Dec 2026)
+
+### 6.1 Strict parser / JCS primitive completed
+- `supabase/functions/agent-office/approval-envelope.ts` is implemented as a standalone utility; it is not yet called by `request_approval`.
+- It enforces a UTF-8 byte limit, object root, fatal UTF-8 decoding, no BOM, duplicate-key detection at every object depth (including escaped-equivalent names), valid JSON token structure, no lone surrogates, NFC-only strings/keys, a nesting ceiling, and JSON data-model validation.
+- RFC 8785 serialization uses `canonicalize@5.1.0`, pinned by exact npm version and SHA-512 integrity in `approval-envelope.lock`; tests run with Deno `--frozen`. The package is Apache-2.0 and has no runtime dependencies.
+- JCS number handling follows ECMAScript IEEE-754 semantics, including RFC 8785's `1E30` vector. Non-finite values are rejected. Any future consumer must use the canonicalized representation as the authoritative value; it must never hash canonical bytes and then execute a different original numeric token representation.
+- Eight focused Deno tests pass. Exact-head workflow [#50548614637](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50548614637) passed all three jobs: 8/8 parser/JCS tests, all Edge Function type checks and API contract checks, PostgreSQL migrations/RLS/Agent Runtime security, ClamAV EICAR, and Playwright (332 passed, 2 skipped).
+
+### 6.2 Trusted write-boundary architecture
+- Retain the existing browser-facing `agent-office` Edge Function as the user entry point. It already validates the caller's JWT with `client.auth.getUser(accessToken)`; the authenticated user ID must be taken only from that verified result, never from request JSON.
+- For `request_approval`, preserve the original raw request bytes before any `JSON.parse`, then run `parseStrictApprovalJson` and `canonicalizeApprovalValue` server-side. CORS and the browser-supplied publishable API key are not authorization boundaries.
+- After server-side validation, the Edge Function may call a dedicated database RPC using a server-only Supabase secret/admin client. The RPC's EXECUTE privilege must be granted only to `service_role`; `anon` and `authenticated` must be denied, and direct approval-table INSERT remains revoked. The server secret must never be sent to a browser, accepted from request data, logged, or returned.
+- The service-only RPC must revalidate the verified user ID's active L3 department membership (or Owner status), enabled catalog entry, Agent/department/verification/runtime state, exact active grant/tool/scope/permission/expiry, task assignment/state, and request immutability in one transaction under the reviewed lock order. It must reject all unknown/disabled catalog actions; initial catalog remains empty.
+- Supabase's current Edge Function documentation provides `SUPABASE_SECRET_KEYS` for server-only admin access and retains legacy `SUPABASE_SERVICE_ROLE_KEY`; the current platform documentation recommends secret keys for backend use and warns never to expose them. This repository currently uses legacy-compatible publishable/anon variable names in Agent Office. The implementation must explicitly support the deployed key format or fail closed; do not assume remote secrets are configured and do not change hosted secrets from this PR.
+- If the server-side secret/admin client is absent, RPC execute permissions cannot be proven service-only, or the Edge Function cannot preserve raw bytes, request creation remains HTTP 503.
+
+### 6.3 Still deferred
+- The parser is not integrated into the API; no service-role RPC, action catalog schema, envelope columns, Owner UI, runtime matching, or request creation is enabled yet.
+- Existing approval rows remain legacy workflow rows, not action envelopes. No provider dispatch, one-time permit, external execution, credentials, runtime worker, hosted Supabase change, production activation, merge or deployment.
