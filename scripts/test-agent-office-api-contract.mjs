@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const source = await readFile(new URL('../supabase/functions/agent-office/index.ts', import.meta.url), 'utf8');
 const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
 const ownerUi = await readFile(new URL('../agent-office.html', import.meta.url), 'utf8');
+const actionRequestSource = await readFile(new URL('../supabase/functions/agent-office/action-request.ts', import.meta.url), 'utf8');
 
 assert.match(config, /\[functions\.agent-office\]\s*verify_jwt\s*=\s*true/,
   'Agent Office Edge Function must require Supabase JWT verification');
@@ -11,6 +12,8 @@ assert.match(source, /createSupabaseContext\(request,\s*\{\s*auth:\s*"user"\s*\}
   'Agent Office must validate the caller session with the Supabase server SDK in user mode');
 assert.match(source, /contextResult\.data\.supabase/,
   'Ordinary Agent Office database operations must use the caller-scoped Supabase client');
+assert.match(source, /contextResult\.data\.userClaims\?\.id/,
+  'Requester identity must be derived only from verified Supabase user claims');
 assert.doesNotMatch(source, /client\.auth\.getUser\(accessToken\)|Authorization:\s*"Bearer "\s*\+\s*accessToken/,
   'The Edge Function must not hand-roll caller JWT parsing or authorization headers');
 assert.match(source, /ORVANIA_ALLOWED_ORIGINS/,
@@ -89,12 +92,25 @@ assert.match(source, /contextResult\.data\.supabaseAdmin/,
   "Privileged action request RPCs must use the server-only admin client");
 assert.doesNotMatch(source, /Deno\.env\.get\(["']SUPABASE_(?:SECRET_KEYS|SERVICE_ROLE_KEY)["']\)/,
   "Edge Function must not manually read or expose Supabase secret keys");
-assert.match(source, /rawBytes:\s*Uint8Array/,
-  "Request body parser must preserve original raw bytes");
+const readBodyStart = source.indexOf("async function readBody");
+const readBodyEnd = source.indexOf("function databaseFailure", readBodyStart);
+const readBodySource = source.slice(readBodyStart, readBodyEnd);
+assert.match(readBodySource, /const rawBytes = new Uint8Array\(total\)/,
+  "Request body parser must preserve the original bounded UTF-8 bytes");
+assert.match(readBodySource, /parseStrictApprovalJson\(rawBytes\)/,
+  "Strict JSON validation must run against raw bytes before action routing");
+assert.doesNotMatch(readBodySource, /JSON\.parse/,
+  "Ordinary JSON.parse must not route requests before strict duplicate-key validation");
 assert.match(approvalRequestAction, /ORVANIA_ACTION_APPROVALS_ENABLED["']\)\s*!==\s*"true"/,
   "Action request path must remain disabled by default behind an explicit server-side rollout flag");
-assert.match(approvalRequestAction, /parseStrictApprovalJson\(rawBytes\)/,
-  "Action requests must strictly parse original raw bytes before canonicalization");
+assert.match(approvalRequestAction, /validateActionApprovalRequest\(payload\)/,
+  "The action request must enforce an exact allowlisted input schema before using caller values");
+assert.match(approvalRequestAction, /client[\s\S]*?from\(["']agent_office_agents["']\)/,
+  "Agent visibility must be checked through the caller-RLS client");
+assert.match(approvalRequestAction, /admin[\s\S]*?from\(["']agent_office_action_catalog["']\)/,
+  "Only the server admin client may read the server-owned action catalog");
+assert.match(actionRequestSource, /ACTION_REQUEST_KEYS/,
+  "The request validator must use an exact allowlist of accepted request fields");
 assert.match(approvalRequestAction, /buildActionApprovalEnvelope\(/,
   "Action payload and envelope digests must be computed server-side");
 assert.match(approvalRequestAction, /admin\.rpc\(\s*"agent_office_request_action_approval"/,
