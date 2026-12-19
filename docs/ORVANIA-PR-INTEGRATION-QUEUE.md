@@ -1,7 +1,7 @@
 # ORVANIA Pull Request Integration Queue
 
 **Status:** Planning only — no merge, rebase, force-push or deployment performed.  
-**Snapshot:** 19 December 2026  
+**Snapshot:** 19 December 2026 — refreshed exact-head CI and branch topology  
 **Coordinator:** Command Center Integrator  
 **Source of truth:** Live GitHub PR metadata and changed-file lists at the time of this snapshot.
 
@@ -10,7 +10,7 @@
 | PR | Workstream | Base | Integration dependency | Current GitHub mergeability | Queue status |
 |---|---|---|---|---|---|
 | #87 | Author project/contract workflow | #86 branch | Upstream of #88/#89/#90/#93 | mergeable | First parent candidate; still Draft |
-| #88 | Mobile homepage interactions | #87 branch | After #87; owner must resolve diverged shared files | not mergeable | Blocked — owner action |
+| #88 | Mobile homepage interactions | #87 branch | After #87; owner must resolve diverged shared files | not mergeable | Blocked — 13 commits ahead / 17 behind; 4 shared paths |
 | #89 | Payments/invoicing architecture | #87 branch | After #87; doc can be reviewed independently; shared test needs owner decision | mergeable | Review; do not integrate shared test until hand-off |
 | #90 | SEO/AI discovery/WCAG | #87 branch | After #87 | mergeable | Review; crawler policy and manual accessibility gates open |
 | #91 | Tablet navigation overflow | #90 branch | After #90 | mergeable | Child of #90; shared homepage/test files require integrator queue |
@@ -56,14 +56,16 @@ A filename intersection means the branches are not safe for simultaneous writes,
 
 ## 5. Current evidence and blockers
 
+- Exact current-head GitHub Actions runs for PR #80–#93 all completed successfully at the time of this refresh. These are branch CI results, not a production release sign-off.
 - PR #93 exact-head run #50446135365 on `890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91` passed Playwright, ephemeral PostgreSQL security/migration checks and disposable ClamAV EICAR.
-- PR #94 prior run #50446169327 passed all three jobs on `ce1bc396`. Its latest head at snapshot time was `d1eba2e54c84f5a77f7f4f3fd0a04525e7622601`; exact-head run #50446456249 was still running.
-- PR #88 is reported non-mergeable and touches shared homepage/dashboard/test files; owner repair is required.
-- PR #90 manual WCAG review and crawler policy approval remain open.
-- PR #92 authenticated runtime policy matrix and schema compatibility review remain open.
+- PR #94 current head `bc78214c6d3fae4ac6e39da19b147ffe60e93eb1`; exact-head run #50447492253 has ClamAV and PostgreSQL jobs successful, while the Playwright `test` job remains in progress. Recheck before marking fully green.
+- PR #88 compare against #87 base: 13 commits ahead, 17 behind, status `diverged`; changed paths are `author-dashboard.html`, `index.html`, `tests/author-project-contract-workflow.spec.js`, and `tests/public-site.spec.js`. Its previous exact-head CI passed, but branch integration is blocked until a safe owner-approved reconciliation is performed.
+- PR #80–#87 form a stacked dependency chain and remain Draft; CI success and mergeability do not authorize merging.
 - PR #89 currency formatting/rounding expectation remains subject to #87 owner review.
-- PR #91 is dependent on #90 and shares homepage/test files with several other PRs.
-- No separate autonomous workers are claimed. This is a coordinator-produced plan from GitHub metadata; any review execution must be explicitly evidenced.
+- PR #90 manual WCAG review and crawler policy approval remain open.
+- PR #92 authenticated runtime policy matrix and baseline schema compatibility review remain open.
+- PR #91 depends on #90 and shares homepage/test files with other PRs.
+- No separate autonomous workers are claimed. This is a coordinator-produced plan from GitHub metadata; review execution must be explicitly evidenced.
 
 ## 6. Safety boundary
 
