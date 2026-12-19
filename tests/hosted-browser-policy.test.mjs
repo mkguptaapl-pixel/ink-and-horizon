@@ -1,0 +1,50 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { isAllowedTarget, isPublicAddress, resolveAllowedTarget } from "../scripts/hosted-browser-policy.mjs";
+
+describe("hosted browser network policy", () => {
+  it("allows only an exact host or its explicitly configured subdomains", () => {
+    assert.equal(isAllowedTarget("docs.example.test", ["example.test"]), true);
+    assert.equal(isAllowedTarget("example.test", ["example.test"]), true);
+    assert.equal(isAllowedTarget("notexample.test", ["example.test"]), false);
+    assert.equal(isAllowedTarget("example.test.attacker.invalid", ["example.test"]), false);
+  });
+
+  it("rejects malformed and non-HTTP targets", () => {
+    assert.equal(isAllowedTarget("127.0.0.1", ["127.0.0.1"]), false);
+    assert.equal(isAllowedTarget("localhost", ["localhost"]), false);
+    assert.equal(isAllowedTarget("metadata.google.internal", ["google.internal"]), false);
+    assert.equal(isAllowedTarget("", ["example.test"]), false);
+  });
+
+  it("rejects private, loopback, link-local, multicast and metadata IPv4 addresses", () => {
+    for (const address of ["10.0.0.1", "172.16.0.1", "192.168.1.1", "127.0.0.1", "169.254.169.254", "224.0.0.1", "0.0.0.0"]) {
+      assert.equal(isPublicAddress(address), false, address);
+    }
+    assert.equal(isPublicAddress("8.8.8.8"), true);
+  });
+
+  it("rejects loopback, unique-local and link-local IPv6 addresses", () => {
+    for (const address of ["::1", "fc00::1", "fd12::1", "fe80::1", "::"]) {
+      assert.equal(isPublicAddress(address), false, address);
+    }
+    assert.equal(isPublicAddress("2606:4700:4700::1111"), true);
+  });
+
+  it("rejects a hostname if any DNS answer resolves to a non-public address", async () => {
+    await assert.rejects(
+      resolveAllowedTarget("mixed.example.test", ["example.test"], async () => [
+        { address: "8.8.8.8", family: 4 },
+        { address: "127.0.0.1", family: 4 }
+      ]),
+      /non-public/
+    );
+  });
+
+  it("rejects a hostname with no DNS answers", async () => {
+    await assert.rejects(
+      resolveAllowedTarget("empty.example.test", ["example.test"], async () => []),
+      /DNS/
+    );
+  });
+});
