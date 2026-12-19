@@ -471,24 +471,31 @@ from public.agent_office_issue_runtime_credential(
   pg_catalog.now()+interval '1 day'
 );
 do $owner_agent_first_credential_revoke$
+declare v_credential uuid;
+begin
+  select credential_id into v_credential from credential_before_agent_first_revoke;
+  if not public.agent_office_revoke_runtime_credential(v_credential) then
+    raise exception 'Owner Agent-first credential revoke RPC returned false';
+  end if;
+end;
+$owner_agent_first_credential_revoke$;
+reset role;
+do $owner_agent_first_credential_revoke_persisted_state$
 declare v_credential uuid; v_agent uuid;
 begin
   select credential_id,agent_id into v_credential,v_agent
   from credential_before_agent_first_revoke;
-  if not public.agent_office_revoke_runtime_credential(v_credential) then
-    raise exception 'Owner Agent-first credential revoke RPC returned false';
-  end if;
   if not exists(select 1 from public.agent_office_runtime_credentials
       where id=v_credential and agent_id=v_agent and revoked_at is not null) then
     raise exception 'Owner Agent-first credential revoke did not persist revocation';
   end if;
   if not exists(select 1 from public.agent_office_audit_events
       where action='runtime_credential.revoked' and target_id=v_credential::text
-        and actor_user_id=auth.uid()) then
+        and actor_user_id='66666666-6666-4666-8666-666666666666'::uuid) then
     raise exception 'Owner Agent-first credential revoke audit event is missing';
   end if;
 end;
-$owner_agent_first_credential_revoke$;
+$owner_agent_first_credential_revoke_persisted_state$;
 commit;
 
 -- Owner suspension still revokes both tool grants and runtime credentials.
