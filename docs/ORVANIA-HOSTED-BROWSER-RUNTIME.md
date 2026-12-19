@@ -182,3 +182,22 @@ with explicit failure, expiry and cancellation paths. Terminal states cannot be 
 - Summaries redact bearer credentials, common secret assignments, email addresses, phone-like values and URLs, then cap the stored summary length. This is defense-in-depth, not a substitute for structured event fields or upstream secret prevention.
 - Added tests for redaction, unsupported event/actor values, disallowed origins, wildcard subdomains and oversized input. CI now syntax-checks the sanitizer and its test.
 - This sanitizer is not yet connected to Supabase event ingestion; all persistence, RLS, audit transaction and evidence-storage controls remain pending. Review regex redaction against the actual event schema before staging.
+
+### Reuse of the existing Agent Runtime authentication protocol
+
+Inspection of the current supabase/functions/_shared/runtime-auth.ts and supabase/functions/agent-runtime/index.ts confirms that ORVANIA already has a machine-to-machine request protocol suitable for the browser worker control plane. The browser endpoint should reuse—not fork—these controls:
+
+- x-orvania-timestamp, x-orvania-nonce, and x-orvania-signature headers.
+- HMAC-SHA256 over timestamp, nonce, HTTP method, request path and SHA-256 body digest.
+- A 60-second timestamp freshness window and UUID nonce.
+- agent_office_consume_runtime_nonce for server-side one-time nonce consumption after signature verification.
+- Token-hash-based credential identity; the worker must not supply an Agent ID that overrides the identity attached to its credential.
+- The current Agent Runtime pattern rejects browser-origin requests, enforces JSON and a bounded request body, and returns no-store responses. The browser worker endpoint should preserve those boundary properties.
+
+The new endpoint should be a separate machine-to-machine function (proposed name: agent-browser-runtime), not an expansion of the browser-facing Owner API. It should verify the HMAC proof, consume the nonce, and call narrowly scoped database RPCs for claim/heartbeat/event ingestion. Database RPCs must verify that the credential's Agent is the session's Agent and that the task remains eligible. Session claim must be atomic and lease-based; event IDs must be idempotent.
+
+The existing Owner-facing agent-office endpoint authenticates the user's Supabase session and reads canonical Agent Office data. Browser-session create/pause/resume/stop/list actions should be added there only after the database functions and Owner authorization tests exist. Never accept Owner identity from the JSON payload.
+
+### Sanitized event ingestion boundary
+
+The local sanitizer produces only eventType, actorType, actionName, allowlisted HTTPS origin, and a bounded redacted summary. The production ingestion function must additionally derive session_id, agent_id, task_id, actor_id, and event sequence from the authenticated database session/credential and server-side state—not trust those identifiers from worker-supplied JSON. Unknown input fields must be discarded. The sanitizer is defense-in-depth; the ingestion RPC must independently enforce allowed event types, actor-to-credential binding, size limits, append-only semantics, session state and lease ownership.
