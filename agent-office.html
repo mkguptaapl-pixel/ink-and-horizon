@@ -66,6 +66,7 @@
    <div id="runtimeTokenPanel" class="notice hidden"><strong>One-time credential — copy it now</strong><p class="muted">It will not be shown again after this page is refreshed.</p><input id="runtimeToken" type="password" readonly autocomplete="off" aria-label="One-time Agent Runtime credential"><div class="toolbar"><button class="btn secondary" id="revealRuntimeToken" type="button">Reveal token</button><button class="btn" id="copyRuntimeToken" type="button">Copy token</button></div></div>
    <h3>Issued credentials</h3><div id="runtimeCredentialList" class="records"><div class="empty">No runtime credentials.</div></div>
    <h3>Runtime health</h3><div id="runtimeHealthList" class="records"><div class="empty">No runtime health data.</div></div>
+   <h3>Agent performance · last 7 days</h3><div id="performanceList" class="records"><div class="empty">No execution performance data yet.</div></div>
    <h3>Recent runtime events</h3><div id="runtimeEventList" class="records"><div class="empty">No runtime events recorded.</div></div>
    <h3>Runtime incidents &amp; alerts</h3>
    <p class="muted">In-app incident queue. Repeated failures are grouped; no email, messaging or external notification is sent.</p>
@@ -209,6 +210,13 @@ function renderRuntimeHealth(){
   return '<div class="record"><div><strong>'+esc(h.display_name)+' · '+esc(h.health_state)+'</strong><small>'+esc(h.agent_key)+' · Last heartbeat: '+esc(age)+'<br>Verification: '+esc(h.verification_status)+' · Agent state: '+esc(h.agent_status)+'</small></div><span class="pill '+(stale?'amber':'')+'">'+(stale?'STALE':'RUNTIME')+'</span></div>';
  }).join('')||'<div class="empty">No runtime health data.</div>';
 }
+function renderPerformance(){
+ $('performanceList').innerHTML=(data.performance||[]).map(p=>{
+  const avg=p.average_duration_seconds==null?'Not available':Number(p.average_duration_seconds).toFixed(1)+'s';
+  const rate=p.success_rate_percent==null?'No completed tasks':Number(p.success_rate_percent).toFixed(1)+'% success';
+  return '<div class="record"><div><strong>'+esc(p.display_name)+' · '+esc(rate)+'</strong><small>'+esc(p.execution_count_7d)+' executions · '+esc(p.success_count_7d)+' successful · '+esc(p.failure_count_7d)+' failed<br>Average duration: '+esc(avg)+' · Last execution: '+esc(p.last_execution_at||'Never')+'</small></div></div>';
+ }).join('')||'<div class="empty">No Agent performance data.</div>';
+}
 function renderRuntimeEvents(){
  $('runtimeEventList').innerHTML=(data.runtimeEvents||[]).slice(0,30).map(e=>'<div class="record"><div><strong>'+esc(e.event_type)+' · '+esc(e.agent_id)+'</strong><small>'+esc(e.summary||'No summary')+'<br>Received: '+esc(e.received_at)+' · Event ID: '+esc(e.event_id)+'</small></div></div>').join('')||'<div class="empty">No runtime events recorded.</div>';
 }
@@ -250,7 +258,7 @@ function renderAudit(){
  $('auditList').innerHTML=data.auditEvents.slice(0,40).map(e=>'<div class="record"><div><strong>'+esc(e.action)+' · '+esc(e.outcome)+'</strong><small>'+esc(e.summary)+'<br>'+esc(e.created_at)+'</small></div></div>').join('')||'<div class="empty">No audit events yet.</div>';
 }
 function renderAll(){
- renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
+ renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderPerformance();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
  $('metricAgents').textContent=data.agents.length;
  $('metricActive').textContent=data.agents.filter(a=>a.status==='active'||a.status==='busy').length;
  $('metricUnverified').textContent=data.agents.filter(a=>a.verification_status!=='verified').length;
