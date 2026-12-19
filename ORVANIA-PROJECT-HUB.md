@@ -921,3 +921,12 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Exact-head CI run [#50538891688](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50538891688) passed all 3 jobs on `4e20dca8e5dc4d562b990c6abda7e6d4e519967f`: Playwright **326 passed, 0 failed, 2 skipped**; ephemeral PostgreSQL author-enquiry/identity/private-storage/quarantine/milestone/admin/RLS/rate-limit checks passed; disposable ClamAV EICAR integration passed. Registry, AUTO-ROUTER and Edge Function type-check steps passed.
 - PR #93 remains open and Draft. No merge, deployment, production database/configuration, live author intake, payments or external service activation occurred.
 - Next: conduct a focused review of the Command Center's public GitHub API/data exposure, agent registry rendering, module links, mobile/accessibility behavior and the CSS-only 3D/reader limitations; then validate any resulting code changes on their exact head.
+
+
+## 104. PR #139 corrected fixture exact-head CI passed — 20 Dec 2026
+- Exact-head workflow [#50539803084](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50539803084) for commit `4df8d4ff6a63175d04387270881a6da44162ac04` completed successfully: PostgreSQL migration/security checks PASS, main Deno/API + Playwright test job PASS, and disposable ClamAV EICAR integration PASS.
+- The fixture correction to use the untouched seeded Agent `ORV-TECH-002` is verified on that exact head. This does not validate later commits.
+- A subsequent audit found human Owner governance RPCs were incorrectly populating `actor_agent_id` with the target/assigned Agent. Corrected approval, assignment, and cancellation audit writes to set `actor_agent_id=NULL` while preserving the authenticated Owner in `actor_user_id`. Added persisted regression assertions for exactly three events and correct human actor attribution.
+- Audit attribution fix commit: `5545284c970ab6222dcdaa85512fbcd152734e94`; regression test commit/current branch head: `315c96acc76afcd1d665f5e182560903c6492f9b`.
+- New exact-head workflow [#50540120210](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50540120210) is queued for the current head. No pass is claimed until all jobs complete.
+- PR #139 remains Draft/open/unmerged. No hosted Supabase, external dispatch, credentials, workers, production settings, merge or deployment changed. No project-wide progress percentage change.
