@@ -57,6 +57,25 @@ npm run test:supabase-live
 
 Do not share passwords or keys in chat. Do not use the service-role key for the live integration harness. If the fixture path already exists, the seeder refuses to overwrite it; choose a new unused path under `integration-test/` and use that same path for the live test.
 
+## GitHub Actions workflow (manual and protected)
+
+The hosted workflow `.github/workflows/supabase-live-integration.yml` is manually dispatched and binds its job to the GitHub Environment named `orvania-disposable-supabase`. Configure that Environment before any hosted run:
+
+1. Restrict deployment branches to `main` only.
+2. Add at least one required reviewer and enable prevention of self-review where available.
+3. Add the following as **Environment secrets** (not repository-wide secrets):
+   - `ORVANIA_TEST_SUPABASE_URL`
+   - `ORVANIA_TEST_SUPABASE_ANON_KEY`
+   - `ORVANIA_TEST_AUTHOR_A_EMAIL`
+   - `ORVANIA_TEST_AUTHOR_A_PASSWORD`
+   - `ORVANIA_TEST_AUTHOR_B_EMAIL`
+   - `ORVANIA_TEST_AUTHOR_B_PASSWORD`
+   - `ORVANIA_TEST_LEGACY_OBJECT_PATH`
+4. Confirm the URL resolves only to the explicitly approved disposable project and that the object path names a real, harmless fixture object already uploaded there.
+5. Dispatch the workflow from `main` only after the migration subset, synthetic accounts, mappings, and fixture have been independently prepared and reviewed.
+
+The workflow supplies the disposable opt-in itself and reads credentials only from the protected Environment. It does not apply migrations, create accounts, seed objects, alter policies, or deploy application code. A successful hosted test is not production approval. The GitHub Environment's reviewer and branch restrictions must be checked in repository Settings; source code cannot verify those settings.
+
 ## Coverage
 
 - Both Auth accounts sign in independently.
