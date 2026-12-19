@@ -768,3 +768,9 @@ When finishing a task, append or update a concise row and include:
 - CI workflow [#50538134513](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50538134513) started for this exact head; at this update the PostgreSQL migration/security job and main test job were still running, with no final conclusion. Do not call this green until all jobs finish.
 - The preceding failed runs exposed test-fixture issues: first, direct INSERT fixture incompatible with newly revoked DML; then RLS-filtered fixture readback. The fixture now seeds through the guarded RPC and the direct-DML denial assertion checks the expected `insufficient_privilege` exception without relying on an RLS-hidden row read. The grant RPC state update/revoke checks remain separately verified under test-role readback.
 - PR #137 remains Draft/open/unmerged, stacked on #136. No production/hosted DB, credentials, workers, connectors, permit gateway, merge or deployment. Next action: inspect exact-head #50538134513 result and fix any remaining database test issues.
+
+## 99. PR #137 credential test RLS correction — 20 Dec 2026
+- Latest PR #137 head `84ea4dd3c9060b1fde58c20fa3c83afd4d3c9461`.
+- Workflow [#50538236909](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50538236909) is running for this exact head. At latest poll, all three jobs were still in progress; no conclusion yet.
+- The prior run's failure was a test visibility issue: authenticated Owner could call the revoke RPC but cannot directly SELECT the private runtime-credential table. Test now executes revocation as authenticated Owner, resets to the test database role for persisted-state verification, and checks audit actor against the explicit Owner fixture ID. No change to runtime credential access policy was made.
+- PR #137 remains Draft/open/unmerged. Wait for exact-head PostgreSQL test and all other jobs before claiming pass.
