@@ -486,3 +486,26 @@ No PR merged; no production credentials, Supabase migrations, uploads, worker de
 - The first exact-head CI [50532085492](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50532085492) failed in the static fixture-contract assertion because it still expected the old policy name. Updated `scripts/check-supabase-migration-fixture.mjs` to require both role-specific broad policies.
 - PR #29 latest head: `8919f8e1b6a6e368911d76045777a38295e16968`. Exact-head CI [50532158028](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50532158028) **PASS**, including static fixture-contract checks, PostgreSQL cross-row migration execution, full migration-chain/RLS-isolation tests, and website Playwright tests.
 - This is stronger synthetic PostgreSQL fixture coverage, not live Supabase Storage API proof. Existing objects are retained; the test validates browser-role SQL denial under the fixture's RLS/policy model.
+
+
+## 20 December 2026 — Independent SECURITY DEFINER and live-project inspection
+
+### PR #51 review
+- PR #51 [Harden Phase 2 SECURITY DEFINER search path](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/51) remains Draft/open. Exact head `7742488d7c6eb81b88ae4d3178c9f9eca176a862`; exact-head CI [49804352605](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49804352605) **PASS**.
+- Reviewed the changed SQL for `public.is_orvania_account_manager()` and `public.set_manuscript_project_updated_at()`: both use empty `search_path`; browser roles do not receive INSERT/UPDATE/DELETE on `manuscript_versions`; migration and fixture tests assert that authors cannot manufacture version metadata.
+- Supabase Security Advisor on the live disposable project reports callable SECURITY DEFINER helpers. `public.is_orvania_admin()` is intentionally executable by `anon` because current public-read RLS policies invoke it; it returns only a role boolean. The account-manager and admin-only helpers are authenticated-only. This is a least-exposure/API-surface review item, not evidence of confirmed privilege escalation. Do not blindly revoke the anon grant: doing so without redesigning public RLS could break public catalogue reads.
+- The static migration-order script and fixture validate all migration files in isolated CI PostgreSQL, including the two draft-only migrations. Hosted disposable instructions explicitly exclude those two drafts. Synthetic fixture execution is not approval to apply them to hosted Supabase.
+
+### Live Supabase inspection — ORVANIA-IP-TEST
+- Connected project list confirms separate `ORVANIA-IP-TEST`, region `ap-south-1`, PostgreSQL 17, status `ACTIVE_HEALTHY`.
+- Read-only inspection found baseline public tables, author account mapping, manuscript project/version tables, and Storage schema. Test-looking rows exist. Supabase migration history API returned an empty migration list, so source/order/provenance of the live schema is not verified. Do not assume this project is pristine or reapply SQL based only on empty history.
+- Live `pg_policies` inspection confirmed author mapping ownership rules, author project isolation, no browser INSERT on manuscript version metadata, and a restrictive legacy Storage policy for both `anon` and `authenticated`. Permissive legacy Storage policies also exist; the restrictive policy is designed to override them.
+- Live function privilege inspection confirmed `is_orvania_admin()` executable by `anon` and `authenticated`; account-manager and admin-only helpers executable by `authenticated` only. Function settings show empty search_path for the three inspected helpers.
+- Security Advisor returned warnings for exposed SECURITY DEFINER helpers and disabled leaked-password protection. These require deliberate review/configuration; no live settings or grants were changed. Test direct RPC and public catalogue behavior before proposing grant changes.
+- The disposable live-test workflow contract contains all four separate synthetic credentials (Author A, Author B, Editor, Admin), exact main-branch/manual-dispatch/environment gates and read-only workflow permissions. Exact CI was green on PR #51 head. Earlier note claiming missing Editor/Admin workflow variables is superseded and incorrect.
+- No migrations, Auth settings, user provisioning, Storage objects, GitHub Environment secrets, or live integration workflow were changed/run in this review.
+
+### Full-site acceptance status
+- Current PR #130 matrix at head `7e9fdd9f5631b507a2e3774717d54859d05aa09b` lists 20 acceptance areas: 10 PARTIAL and 10 NOT VERIFIED. This is a coverage classification, not a project-completion percentage.
+- Hosted preview, end-to-end enquiry, live Auth lifecycle, trusted manuscript pipeline, connected AI review, sandbox payments, actual audio/video production, integrated Agent runtime/marketplace, accessibility, browser/device and performance acceptance remain outstanding.
+- Next: reconcile disposable project's exact schema/migration provenance; review helper exposure with tests that preserve anonymous public catalogue reads; enable leaked-password protection only after owner review; verify four synthetic identities and role grants; then run manually gated live validation only after prerequisites and protected GitHub Environment are confirmed. Keep PRs Draft/open and all production gates closed.
