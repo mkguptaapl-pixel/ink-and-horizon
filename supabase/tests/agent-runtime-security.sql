@@ -543,5 +543,73 @@ end;
 $suspended_runtime_denied$;
 rollback;
 
+
+-- Owner approval decision, task assignment and cancellation use guarded Agent-first RPCs.
+create temporary table owner_task_governance_refs(task_id uuid,approval_id uuid,agent_id uuid);
+grant select,insert on owner_task_governance_refs to authenticated;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+with new_task as (
+  insert into public.agent_office_tasks(department_id,agent_id,title,approval_required,created_by,assigned_by)
+  select a.department_id,a.id,'Owner governance assignment test',true,auth.uid(),auth.uid()
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-001'
+  returning id,department_id,agent_id
+), new_approval as (
+  insert into public.agent_office_approval_requests(
+    agent_id,department_id,task_id,requested_action,resource_type,resource_id,
+    request_summary,payload_sha256,requested_by
+  )
+  select agent_id,department_id,id,'runtime.guard.test','department','technology',
+    'Synthetic immutable approval payload',
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',auth.uid()
+  from new_task
+  returning id,task_id,agent_id
+)
+insert into owner_task_governance_refs(task_id,approval_id,agent_id)
+select n.id,a.id,n.agent_id from new_task n join new_approval a on a.task_id=n.id;
+do $owner_assignment$
+declare v_task uuid; v_agent uuid;
+begin
+  select task_id,agent_id into v_task,v_agent from owner_task_governance_refs;
+  if not public.agent_office_assign_task(v_task,v_agent) then
+    raise exception 'Owner task assignment RPC did not report success';
+  end if;
+end;
+$owner_assignment$;
+do $owner_approval$
+declare v_approval uuid;
+begin
+  select approval_id into v_approval from owner_task_governance_refs;
+  if not public.agent_office_decide_approval(v_approval,'approved','Reviewed synthetic request') then
+    raise exception 'Owner Agent-first approval decision did not report success';
+  end if;
+end;
+$owner_approval$;
+do $owner_cancellation$
+declare v_task uuid;
+begin
+  select task_id into v_task from owner_task_governance_refs;
+  if not public.agent_office_cancel_task(v_task,'Synthetic test cancellation') then
+    raise exception 'Owner task cancellation RPC did not report success';
+  end if;
+end;
+$owner_cancellation$;
+commit;
+do $owner_governance_persisted$
+declare v_task uuid; v_approval uuid;
+begin
+  select task_id,approval_id into v_task,v_approval from owner_task_governance_refs;
+  if not exists(select 1 from public.agent_office_tasks where id=v_task and status='cancelled') then
+    raise exception 'Owner cancellation did not persist cancelled task state';
+  end if;
+  if not exists(select 1 from public.agent_office_approval_requests
+      where id=v_approval and status='approved'
+        and payload_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') then
+    raise exception 'Owner approval decision did not preserve the immutable payload digest';
+  end if;
+end;
+$owner_governance_persisted$;
+
 select 'PASS' as result,
  'Runtime credential issuance, hash-only storage, Owner revocation, L5 terminal-state denial, trusted service-role failure revocation, suspension revocation, heartbeat attestation, event replay protection, assigned-task lifecycle and approval gate verified.' as verification;
