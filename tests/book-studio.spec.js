@@ -81,4 +81,24 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
     });
     await expect(page.locator('#coverArtwork')).toBeHidden();
   });
+
+  test('calculates estimated spine width from page count and paper PPI', async ({ page }) => {
+    await page.getByLabel('Paper PPI').fill('500');
+    await page.getByLabel('Page count').fill('300');
+    await expect(page.locator('#spineEstimate')).toHaveText('0.600 in');
+    await expect(page.locator('#spineStatus')).toContainText('Estimate only');
+  });
+
+  test('calculates full cover width including bleed and hinge allowance', async ({ page }) => {
+    await page.getByLabel('Paper PPI').fill('500');
+    await page.getByLabel('Page count').fill('300');
+    await page.getByLabel('Bleed per edge').fill('0.125');
+    await page.getByLabel('Hinge allowance').fill('0.25');
+    await expect(page.locator('#coverWidthEstimate')).toHaveText('12.100 in');
+  });
+
+  test('validates paper PPI and page count inputs', async ({ page }) => {
+    await page.getByLabel('Paper PPI').fill('0');
+    await expect(page.locator('#spineStatus')).toContainText('Enter a valid PPI');
+  });
 });
