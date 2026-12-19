@@ -420,3 +420,54 @@ The local prototype's DNS lookup followed by Playwright routing is not an enforc
 7. Retain reproducible test evidence and a reviewed threat model. A green unit-test suite alone is not sufficient evidence for any of these network-boundary claims.
 
 Until these controls are implemented and independently tested, the browser worker remains a local prototype only. Do not issue production credentials, connect real user accounts, enable the hosted feature flag, or route production tasks through it.
+
+
+## Egress gateway implementation blueprint
+
+This section turns the production egress contract into an implementation sequence. It is an architecture and acceptance blueprint; it does not claim that a gateway, container platform, or hosted staging environment exists.
+
+### Trust boundaries and components
+
+1. **Owner control plane:** the existing `agent-office` Edge Function remains the only Owner-facing browser-session API. It validates the authenticated Owner, canonical task/Agent relationship, explicit host allowlist, TTL, approval and feature flag, then persists the requested session state.
+2. **Session scheduler/worker control plane:** a separate machine-to-machine `agent-browser-runtime` endpoint uses the existing timestamp/nonce/HMAC protocol. A worker may claim only a session bound to the Agent identity in its runtime credential. Claims use a short lease; heartbeat and event writes are idempotent and server-timestamped.
+3. **Session supervisor:** provisions exactly one disposable container/VM and network namespace per session. It injects a short-lived workload identity for that session only. It does not mount host/container-runtime sockets, database credentials, Supabase service-role keys or another session's secrets.
+4. **Egress gateway:** the only permitted network destination from the browser namespace. It authenticates the workload identity, loads a versioned immutable policy snapshot bound to the session and lease, and enforces hostname, port, DNS and destination-IP policy on every new connection.
+5. **Evidence and event store:** accepts only bounded sanitized events and private evidence uploads. Session/task/Agent identity is derived from authenticated server state, not trusted from browser payload fields.
+
+The Owner API, worker control plane, browser namespace and egress gateway must use separate credentials and narrowly scoped network paths. A worker control-plane credential must never authorize arbitrary internet egress, and an egress capability must never authorize Owner API mutations.
+
+### Connection lifecycle
+
+1. Owner requests a session. The control plane validates exact normalized hostnames, rejects wildcards/IP literals/private names and persists the pending session with an expiry and policy version.
+2. Scheduler atomically leases the session to the matching Agent worker. The lease has a bounded expiry and monotonically changing lease identity so a stale worker cannot continue after reassignment.
+3. Supervisor creates the isolated workload and installs a network policy that permits only the gateway endpoint. IPv4 and IPv6 direct egress are denied; DNS, UDP, QUIC, STUN and alternative proxy routes are denied at the network layer.
+4. Supervisor issues a short-lived, session-scoped workload identity to the gateway. The gateway verifies the identity, active lease, session state, policy version and expiry before accepting a connection. Revocation or lease expiry fails closed.
+5. Browser makes an explicit proxy request. The gateway normalizes the requested authority, checks exact host and port against the session policy, resolves the hostname itself, validates the complete A/AAAA answer set, and rejects the request if any answer is prohibited or the answer set is mixed public/non-public.
+6. Gateway pins the outbound socket to one of the validated addresses from that exact resolution result. It must not perform a second untrusted DNS lookup during connect. HTTPS keeps the original hostname for SNI and certificate hostname validation; certificate verification remains enabled. The gateway does not need to decrypt TLS to enforce destination IP/port/hostname policy.
+7. Every redirect, popup, iframe, subresource, WebSocket and download that creates a new connection must pass the same connection policy. A browser-level navigation check is supplementary, not the enforcement boundary. A redirect to another hostname is a new authorization decision.
+8. Gateway emits privacy-minimized allow/deny telemetry keyed by session and policy version. It must not log full URLs, query strings, credentials, cookies, headers, page content or form values.
+9. On stop, expiry, cancellation, lease loss or worker failure, the control plane revokes the session capability, the supervisor terminates the workload and network namespace, scratch data is destroyed, and the session transitions to a terminal state. Teardown must be idempotent and safe to retry.
+
+### Gateway policy and failure behaviour
+
+- Policy input is a server-created immutable session snapshot: session ID, exact normalized hostnames, permitted ports, expiry, policy version, and lease identity. Never accept a browser-supplied allowlist or arbitrary proxy target as authority.
+- Normalize IDNs to a single canonical ASCII representation; lowercase DNS names; reject trailing-dot ambiguity, malformed labels, wildcard entries, IP literals, URL syntax, embedded credentials and prohibited local/internal suffixes. Apply the same canonicalization in Owner API, database validation and gateway.
+- Resolve A and AAAA records through a controlled resolver. Reject the entire request when resolution fails, returns no usable address, contains any prohibited address, or returns mixed public and prohibited addresses. Maintain versioned IANA IPv4/IPv6 special-purpose fixtures and organization-specific deny CIDRs.
+- Bind the socket to the validated numeric destination while retaining the requested hostname for HTTP Host, TLS SNI and certificate checks. Never fall back to a second resolver or direct socket when pinning fails.
+- Default-deny unknown protocols and ports. Only explicitly supported HTTP CONNECT/HTTPS and WebSocket-over-authorized-HTTP(S) flows should be considered; no generic SOCKS, UDP, raw TCP tunnelling or arbitrary CONNECT port.
+- Fail closed on expired/revoked session, stale lease, policy-version mismatch, resolver timeout, policy service outage, gateway overload, certificate error or ambiguous destination. Return bounded error codes; do not expose internal network topology or resolver details to the browser.
+- Apply per-session connection, concurrent-stream, bandwidth, request-size, response-size and duration limits. Values must be set from measured capacity and abuse testing before staging; do not silently treat a missing limit as unlimited.
+- Gateway policy distribution is authenticated and versioned. A stale cached policy cannot extend session expiry or override revocation. Policy refresh failure denies new connections.
+
+### Implementation milestones and exit gates
+
+| Milestone | Deliverable | Exit evidence |
+|---|---|---|
+| G0 — threat model | Data-flow diagram, trust boundaries, abuse cases, failure modes and owners | Security review signs off on SSRF, DNS rebinding, tenant escape, credential leakage and teardown risks |
+| G1 — gateway policy core | Canonical hostname/port policy, IANA range fixtures, DNS answer validator, pinned dialer | Unit/property tests plus controlled mixed-answer and rebinding tests |
+| G2 — isolated network harness | Disposable test workload with deny-by-default network namespace and gateway-only route | From inside workload, direct IPv4/IPv6, DNS, DoH/DoT, UDP, QUIC, STUN and bypass tests all fail |
+| G3 — protocol enforcement | HTTP CONNECT, TLS identity preservation, redirects/new connections, WebSocket and downloads | End-to-end tests verify every connection is authorized and certificate validation remains enabled |
+| G4 — workload lifecycle | Per-session supervisor, short-lived workload identity, lease revocation and teardown | Cross-session isolation, stop/expiry/crash/lease-loss cleanup and resource-exhaustion tests |
+| G5 — staging readiness | Observability, runbooks, image signing/scanning, rate limits, privacy review and reproducible evidence | Independent security review approves the complete acceptance suite; only then request explicit staging authorization |
+
+Do not skip milestones or interpret a green unit-test workflow as approval to enable hosted browser execution. The existing local worker remains a development prototype until G0–G5 are implemented and verified in an isolated environment.
