@@ -256,6 +256,27 @@ end;
 $$;
 commit;
 
+-- The trusted service role may record runtime failure; the trigger must revoke active grants.
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+update public.agent_office_agents set status='failed'
+where agent_key='ORV-TEST-TECH-001';
+do $
+begin
+  if not exists(select 1 from public.agent_office_agents
+    where agent_key='ORV-TEST-TECH-001' and status='failed') then
+    raise exception 'The trusted service role must be able to record runtime failure';
+  end if;
+  if exists(select 1 from public.agent_office_tool_grants g
+    join public.agent_office_agents a on a.id=g.agent_id
+    where a.agent_key='ORV-TEST-TECH-001' and g.revoked_at is null) then
+    raise exception 'Runtime failure must revoke every active tool grant';
+  end if;
+end;
+$;
+commit;
+
 -- Finance member cannot read Technology records.
 begin;
 set local role authenticated;
@@ -296,7 +317,7 @@ begin
  exception when check_violation then null;
  end;
  update public.agent_office_agents
-   set verification_status='verified',runtime_identity='synthetic-runtime-attestation',
+   set status='active',verification_status='verified',runtime_identity='synthetic-runtime-attestation',
        runtime_status='healthy',last_verified_at=pg_catalog.now(),
        verification_evidence_ref='evidence://synthetic-runtime-check'
    where id=v_agent;
