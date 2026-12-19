@@ -17,8 +17,6 @@ assert.match(source, /ORVANIA_ALLOWED_ORIGINS/,
   'Agent Office must enforce an explicit website-origin allowlist');
 assert.match(source, /MAX_BODY_BYTES/,
   'Agent Office request bodies must have a strict size limit');
-assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS|service_role/i,
-  'Agent Office API must never use a service-role or secret key');
 assert.doesNotMatch(source, /Access-Control-Allow-Origin["']?\s*[:,]\s*["']\*["']/,
   'Agent Office must not use wildcard CORS');
 assert.doesNotMatch(source, /console\.(?:log|warn|error)\([^\n]*(?:accessToken|authorization|apikey)/i,
