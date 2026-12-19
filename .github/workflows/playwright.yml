@@ -41,8 +41,20 @@ jobs:
         run: deno check --config supabase/functions/submit-author-enquiry/deno.json supabase/functions/submit-author-enquiry/index.ts
       - name: Type-check Agent Office Edge Function
         run: deno check --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/index.ts
+      - name: Type-check trusted Agent Office action approval request Edge Function
+        run: deno check --config supabase/functions/agent-action-approval-request/deno.json supabase/functions/agent-action-approval-request/index.ts
+      - name: Upload trusted request Edge Function dependency lockfile
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: trusted-action-request-deno-lock
+          path: supabase/functions/agent-action-approval-request/deno.lock
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Test strict Agent Office approval JSON and JCS boundary
         run: deno test --frozen --config supabase/functions/agent-office/approval-envelope.deno.json supabase/functions/agent-office/approval-envelope.test.ts
+      - name: Test trusted Agent Office action request boundary
+        run: deno test --frozen --config supabase/functions/agent-office/approval-envelope.deno.json supabase/functions/agent-action-approval-request/approval-request.test.ts
       - name: Type-check Agent Runtime Edge Function
         run: deno check --config supabase/functions/agent-runtime/deno.json supabase/functions/agent-runtime/index.ts
       - name: Type-check Agent Tool Authorization Edge Function
