@@ -1,6 +1,8 @@
 import { isIP } from "node:net";
 import { lookup } from "node:dns/promises";
 
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*$/i;
+
 const IPV4_BLOCKED = [
   ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10],
   ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
@@ -57,7 +59,7 @@ export function isPublicAddress(address) {
 export function isAllowedTarget(hostname, allowedHosts = []) {
   if (typeof hostname !== "string" || !hostname || hostname.length > 253) return false;
   const host = hostname.toLowerCase().replace(/\.$/, "");
-  if (!host || isIP(host) !== 0 || host === "localhost" || !host.includes(".")) return false;
+  if (!host || isIP(host) !== 0 || host === "localhost" || !host.includes(".") || !HOSTNAME.test(host)) return false;
   if (host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
   return allowedHosts.some(entry => {
     if (typeof entry !== "string") return false;
