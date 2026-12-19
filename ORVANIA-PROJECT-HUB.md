@@ -349,3 +349,13 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - PR #94 branch compares as 30 commits ahead / 1 behind; no force-push, rebase, merge or deployment performed.
 
 | 2026-12-19 | PR94 latest exact-head CI refresh | command-center-integrator | `2e0fae43` | Workflow #50448198222 active; all three jobs in progress. |
+
+
+## 28. Public enquiry anti-abuse P1 and PR94 exact-head QA completion (19 Dec 2026)
+- PR #43 P1: honeypot requests currently return 202 before trusted-IP extraction and atomic per-IP rate-limit consumption. This lets repeated honeypot requests bypass the existing quota. Owner hand-off [#7861519539](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/43#issuecomment-7861519539) requests rate-limit-before-honeypot ordering plus no-insert/quota regression tests. Exact-route IP provenance remains a separate release gate; PR #43 remains blocked.
+- PR #45 anti-abuse review independently records this P1 and correctly distinguishes Origin allowlisting from authentication. Its document is review guidance, not a runtime remediation.
+- PR #94 exact head `eb2ea0efd37f3fe382b7e014389381dc6d392756` passed workflow [#50448273127](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50448273127): Playwright, disposable ClamAV EICAR, and PostgreSQL enquiry-migration security jobs all succeeded. The QA task is marked done for that exact SHA only; later commits must be revalidated.
+- PR #59/#88 owners received explicit integration hand-off comments. Shared homepage and public-site tests remain untouched by this coordinator.
+
+| 2026-12-19 | PR43 honeypot rate-limit bypass finding | command-center-integrator | PR #43 / #45 | P1 owner comment posted; implementation and regression test remain blocked pending branch ownership. |
+| 2026-12-19 | PR94 exact-head QA | command-center-integrator | `eb2ea0e` / run #50448273127 | All three jobs passed; evidence recorded for this SHA only. |
