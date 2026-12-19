@@ -145,6 +145,37 @@ from public.agent_office_agents a where a.id=(select agent_id from issued_runtim
 insert into runtime_task_ref select id from public.agent_office_tasks where title='Synthetic runtime task';
 commit;
 
+-- L4 cannot manufacture a running task through INSERT or UPDATE.
+create temporary table l4_task_state_probe(task_id uuid);
+grant select,insert on l4_task_state_probe to authenticated,service_role;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='88888888-8888-4888-8888-888888888888';
+insert into public.agent_office_tasks(department_id,agent_id,title,status,created_by)
+select a.department_id,a.id,'L4 attempted running task','running',auth.uid()
+from public.agent_office_agents a where a.id=(select agent_id from issued_runtime_credential);
+insert into l4_task_state_probe
+select id from public.agent_office_tasks where title='L4 attempted running task';
+do $l4_task_state_guard$
+declare v_task uuid; v_status text;
+begin
+  select task_id into v_task from l4_task_state_probe;
+  select status into v_status from public.agent_office_tasks where id=v_task;
+  if v_status is distinct from 'queued' then
+    raise exception 'L4 task INSERT must be forced to queued, got %',v_status;
+  end if;
+  begin
+    update public.agent_office_tasks set status='running' where id=v_task;
+    raise exception 'L4 unexpectedly changed task status to running';
+  exception when insufficient_privilege then null;
+  end;
+  if not exists(select 1 from public.agent_office_tasks where id=v_task and status='queued') then
+    raise exception 'Denied L4 task status update changed the task lifecycle state';
+  end if;
+end;
+$l4_task_state_guard$;
+commit;
+
 -- A verified runtime can start and finish only its own assigned task; event replay is idempotent.
 begin;
 set local role service_role;
@@ -331,6 +362,28 @@ set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 update public.agent_office_agents set status='active'
 where id=(select agent_id from issued_before_l5_attempt);
+commit;
+
+-- L5 may edit profile fields but cannot forge operational Agent status.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+do $l5_operational_status_guard$
+declare v_agent uuid; v_status text;
+begin
+  select agent_id into v_agent from issued_before_l5_attempt;
+  foreach v_status in array array['busy','idle','active','pending_approval'] loop
+    begin
+      update public.agent_office_agents set status=v_status where id=v_agent;
+      raise exception 'L5 unexpectedly changed Agent operational status to %',v_status;
+    exception when insufficient_privilege then null;
+    end;
+    if not exists(select 1 from public.agent_office_agents where id=v_agent and status='active') then
+      raise exception 'Denied L5 operational-state mutation changed Agent status';
+    end if;
+  end loop;
+end;
+$l5_operational_status_guard$;
 commit;
 
 -- Owner suspension still revokes both tool grants and runtime credentials.
