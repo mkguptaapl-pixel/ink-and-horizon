@@ -89,7 +89,7 @@ select public.agent_office_ingest_runtime_event(
 );
 commit;
 
-do $
+do $$
 begin
   if not exists(select 1 from public.agent_office_agents a join issued_runtime_credential i on i.agent_id=a.id
     where a.runtime_status='healthy' and a.last_activity_at is not null and a.verification_status='unverified') then
@@ -99,13 +99,13 @@ begin
     raise exception 'Heartbeat event was not recorded exactly once';
   end if;
 end;
-$;
+$$;
 
 -- A runtime service may update liveness, but it cannot self-verify its own identity.
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $
+do $$
 begin
   begin
     update public.agent_office_agents
@@ -116,7 +116,7 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 commit;
 
 
