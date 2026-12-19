@@ -252,3 +252,21 @@ Latest preview branch head: `d4f1841eae4aeb89632744a9a8125df757a92cfe`.
 - Added CSP assertion and enabled push-trigger workflow on the dedicated preview branch.
 - Clarified that 404 is included only when present; current mainline did not contain `404.html` at the time of inspection.
 - Exact-head GitHub Actions workflow runs and combined status remain unavailable/empty for the latest head. Therefore all test and artifact outcomes remain **NOT VERIFIED**. Do not infer a pass from the configured workflow.
+
+
+## 16. PR #123 browser-level verification and documentation refresh — 19 December 2026
+
+This section supersedes the earlier PR #123 pending-verification notes in Section 15 and its follow-up.
+
+- Draft PR #123: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/123
+- Latest verified head: `bffdef263e17e9d45b986bef79ae5a765efd8f08`.
+- Exact-head GitHub Actions run: `50497843144` — **success**.
+- All workflow steps completed successfully: Node safety tests, isolated preview build, artifact upload, Playwright browser installation, website/browser regression tests, and test-report upload.
+- The preceding code head `b7bb5812ba0fa6b21a2a0082699e1f8cd6645ef5` also passed exact-head run `50496653546`; the documentation-only follow-up was then tested independently on `bffdef2...`.
+- Updated `docs/ORVANIA-MAINLINE-STATIC-PREVIEW.md` records the exact-head run, test coverage, preview boundaries and owner-only hosting setup.
+
+**Interpretation:** PR #123 has green exact-head CI for its isolated static-preview builder and browser-test scope. This is not an independently reviewed hosted staging deployment, does not prove production readiness, and does not authorize merge or release. Keep PR #123 Draft until owner review and a separate staging-host review are completed.
+
+**Next gate:** identify an owner-approved free preview host and have the owner connect/authorize it. No provider account is connected by this work. No hosting resources, DNS, custom domain, secrets, production data, database, storage, accounts, billing, merge or deployment were changed.
+
+**Release decision remains NOT READY for production.**
