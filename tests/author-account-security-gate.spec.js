@@ -2,6 +2,10 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('ORVANIA author access remains safely gated before launch', () => {
   test('keeps registration, login and recovery controls disabled without approved test configuration', async ({ page }) => {
+    const supabaseRequests = [];
+    page.on('request', request => {
+      if (new URL(request.url()).hostname.endsWith('.supabase.co')) supabaseRequests.push(request.url());
+    });
     await page.goto('author-account.html');
 
     await expect(page.locator('#configNotice')).toContainText('Registration and login remain disabled');
@@ -15,10 +19,16 @@ test.describe('ORVANIA author access remains safely gated before launch', () => 
     await expect(page.locator('#confirmPassword')).toBeDisabled();
     await expect(page.locator('#privacyConsent')).toBeDisabled();
     await expect(page.locator('#signupButton')).toBeDisabled();
+    await expect(page.locator('#recoveryPanel')).toBeHidden();
     expect(await page.evaluate(() => window.ORVANIA_AUTHOR_AUTH_CONFIG?.enabled)).toBe(false);
+    expect(supabaseRequests).toHaveLength(0);
   });
 
   test('does not expose dashboard or manuscript upload when author authentication is disabled', async ({ page }) => {
+    const supabaseRequests = [];
+    page.on('request', request => {
+      if (new URL(request.url()).hostname.endsWith('.supabase.co')) supabaseRequests.push(request.url());
+    });
     await page.goto('author-dashboard.html');
 
     await expect(page.getByRole('heading', { name: 'Workspace unavailable' })).toBeVisible();
@@ -27,5 +37,6 @@ test.describe('ORVANIA author access remains safely gated before launch', () => 
     await expect(page.locator('#manuscriptFile')).toBeHidden();
     await expect(page.locator('#uploadManuscriptButton')).toBeHidden();
     expect(await page.evaluate(() => window.ORVANIA_AUTHOR_AUTH_CONFIG?.enabled)).toBe(false);
+    expect(supabaseRequests).toHaveLength(0);
   });
 });
