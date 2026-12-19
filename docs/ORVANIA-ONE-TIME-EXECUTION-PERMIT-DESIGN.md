@@ -104,7 +104,7 @@ The envelope MUST NOT contain secrets, bearer tokens, passwords, private signing
 - `state text not null`
 - Lifecycle timestamps, claim owner/lease, provider reference and bounded outcome metadata.
 
-Constraints MUST validate digest encoding, state values, required lifecycle timestamps, expiry ordering and uniqueness. Foreign keys to authorization/audit records must use restrictive deletion behavior; execution history must not cascade-delete.
+Constraints MUST validate digest encoding, state values, required lifecycle timestamps, expiry ordering and uniqueness. `execution_id` MUST reference `agent_office_executions(id)` with restrictive deletion behavior. Under lock, issuance and dispatch MUST verify that the referenced execution's `task_id`, `agent_id`, `department_id` and `runtime_identity` exactly match the permit envelope and that its state is `running` with `finished_at IS NULL`; the FK alone does not prove those cross-row bindings. Foreign keys to authorization/audit records must use restrictive deletion behavior; execution history must not cascade-delete.
 
 ### 4.3 Immutability enforcement
 
