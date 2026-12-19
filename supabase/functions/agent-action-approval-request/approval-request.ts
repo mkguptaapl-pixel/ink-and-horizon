@@ -79,7 +79,7 @@ export function parseActionApprovalRequest(bytes: Uint8Array): ActionApprovalReq
   }
   if (!boundedText(input.grantScope, 1, 240)
     || input.grantScope.trim() !== input.grantScope
-    || /[*?\\u0000-\\u001f\\u007f]/.test(input.grantScope)) {
+    || /[*?\x00-\x1f\x7f]/.test(input.grantScope)) {
     fail("Action approval grant scope must be explicit and contain no wildcard.");
   }
   if (!boundedText(input.requestSummary, 2, 1000)) {
