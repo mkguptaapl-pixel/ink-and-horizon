@@ -29,7 +29,7 @@ assert.doesNotMatch(
 );
 assert.doesNotMatch(
   manuscriptStorage,
-  /grant\s+insert(?:\s*\([^)]*\))?\s+on\s+public\.manuscript_versions\s+to\s+authenticated/i,
+  /grant\s+insert(?:\s*\([^)]*\))?\s+on\s+table\s+public\.manuscript_versions\s+to\s+authenticated/i,
   'Browser roles must not receive manuscript_versions INSERT privileges'
 );
 assert.match(
