@@ -164,9 +164,8 @@ function validateJsonValue(value: unknown, depth = 0): void {
   }
   if (typeof value === "number") {
     if (!Number.isFinite(value)) fail("Non-finite JSON numbers are not permitted.");
-    if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
-      fail("Unsafe integer values are not permitted in approval JSON.");
-    }
+    // RFC 8785 canonicalizes the ECMAScript IEEE-754 number value. The
+    // canonical byte string, not the original numeric token, is authoritative.
     return;
   }
   if (Array.isArray(value)) {
