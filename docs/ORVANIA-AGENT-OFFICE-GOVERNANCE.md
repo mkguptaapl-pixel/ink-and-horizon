@@ -81,3 +81,11 @@ The Draft branch now includes `supabase/functions/agent-office/index.ts`, config
 - There is deliberately no endpoint to invoke external tools or execute an approved request. The API does not use service-role credentials or bypass RLS.
 
 The function is not deployed. Before any approved deployment, configure exact allowed origins and standard public Supabase key variables in the target environment, validate Auth JWT verification and run hosted integration tests in an isolated project. Do not point this function at production until Owner bootstrap, the authenticated UI, security review and release approval are complete.
+
+## Owner UI and feature gate
+
+`agent-office.html` is the dedicated Owner workspace and is linked from the Command Center and Admin Portal. It provides the Agent directory, department summary, status controls, task creation, approval queue, tool-grant records, membership assignment, execution history and audit timeline. It uses the authenticated Agent Office Edge Function rather than direct browser writes.
+
+`agent-office-config.js` defaults `enabled: false`. While disabled, the page makes no authentication or API request. When enabled, the page requires an Auth session and a successful `agent_office_is_owner()` RPC before requesting any directory data. An Admin/Editor role alone is not sufficient. The Owner page is not enabled in production by this PR.
+
+For a future isolated test only: after applying both migrations and deploying the Edge Function to the approved disposable project, configure `supabase-config.js` with that test project's URL and public anon/publishable key, set `ORVANIA_ALLOWED_ORIGINS` to the exact isolated test origin, then enable the feature flag. Never add a service-role key to browser configuration. No such deployment or configuration has been performed.
