@@ -588,7 +588,7 @@ begin
     'agent_office_audit_events'
   ] loop
     execute format('alter table public.%I enable row level security',t);
-    execute format('revoke all on public.%I from public, anon',t);
+    execute format('revoke all on public.%I from public, anon, authenticated',t);
   end loop;
 end;
 $fn$;
