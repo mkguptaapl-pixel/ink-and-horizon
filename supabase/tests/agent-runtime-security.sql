@@ -392,6 +392,80 @@ end;
 $l5_operational_status_guard$;
 commit;
 
+-- L5 grant changes must use the Agent-first RPC; direct browser DML is denied.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+do $l5_grant_mutation_guard$
+declare v_agent uuid; v_permission smallint; v_grant_id uuid;
+begin
+  select agent_id into v_agent from issued_before_l5_attempt;
+  begin
+    update public.agent_office_tool_grants set permission_level=5
+    where id=(select grant_id from l5_guard_tool_grant);
+    raise exception 'L5 unexpectedly changed a grant through direct table UPDATE';
+  exception when insufficient_privilege then null;
+  end;
+  if not exists(select 1 from public.agent_office_tool_grants
+      where id=(select grant_id from l5_guard_tool_grant) and permission_level=3 and revoked_at is null) then
+    raise exception 'Denied direct grant UPDATE changed persisted grant';
+  end if;
+  if not public.agent_office_set_tool_grant(
+      v_agent,'runtime.guard.test','department:technology',4,pg_catalog.now()+interval '1 day',false) then
+    raise exception 'L5 scoped grant RPC did not report success';
+  end if;
+  select permission_level into v_permission from public.agent_office_tool_grants
+    where agent_id=v_agent and tool_key='runtime.guard.test'
+      and resource_scope='department:technology' and revoked_at is null;
+  if v_permission is distinct from 4 then
+    raise exception 'L5 scoped grant RPC did not update permission level';
+  end if;
+  if not public.agent_office_set_tool_grant(
+      v_agent,'runtime.guard.test','department:technology',4,null,true) then
+    raise exception 'L5 scoped grant revoke RPC did not report success';
+  end if;
+  if exists(select 1 from public.agent_office_tool_grants
+      where agent_id=v_agent and tool_key='runtime.guard.test'
+        and resource_scope='department:technology' and revoked_at is null) then
+    raise exception 'L5 scoped grant revoke RPC left an active grant';
+  end if;
+end;
+$l5_grant_mutation_guard$;
+commit;
+
+-- Owner credential revocation uses Agent-first locking and persists its audit event.
+create temporary table credential_before_agent_first_revoke(credential_id uuid,agent_id uuid,token text);
+grant select,insert on credential_before_agent_first_revoke to authenticated,service_role;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+insert into credential_before_agent_first_revoke(credential_id,agent_id,token)
+select credential_id,(select id from public.agent_office_agents where agent_key='ORV-TECH-001'),token
+from public.agent_office_issue_runtime_credential(
+  (select id from public.agent_office_agents where agent_key='ORV-TECH-001'),
+  pg_catalog.now()+interval '1 day'
+);
+do $owner_agent_first_credential_revoke$
+declare v_credential uuid; v_agent uuid;
+begin
+  select credential_id,agent_id into v_credential,v_agent
+  from credential_before_agent_first_revoke;
+  if not public.agent_office_revoke_runtime_credential(v_credential) then
+    raise exception 'Owner Agent-first credential revoke RPC returned false';
+  end if;
+  if not exists(select 1 from public.agent_office_runtime_credentials
+      where id=v_credential and agent_id=v_agent and revoked_at is not null) then
+    raise exception 'Owner Agent-first credential revoke did not persist revocation';
+  end if;
+  if not exists(select 1 from public.agent_office_audit_events
+      where action='runtime_credential.revoked' and target_id=v_credential::text
+        and actor_user_id=auth.uid()) then
+    raise exception 'Owner Agent-first credential revoke audit event is missing';
+  end if;
+end;
+$owner_agent_first_credential_revoke$;
+commit;
+
 -- Owner suspension still revokes both tool grants and runtime credentials.
 create temporary table issued_before_suspend (credential_id uuid,token text,agent_id uuid);
 grant select,insert on issued_before_suspend to authenticated,service_role;
