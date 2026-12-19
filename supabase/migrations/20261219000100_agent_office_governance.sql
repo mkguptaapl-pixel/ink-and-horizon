@@ -73,7 +73,7 @@ create table if not exists public.agent_office_agents (
 create table if not exists public.agent_office_agent_skills (
   agent_id uuid not null references public.agent_office_agents(id) on delete cascade,
   skill_id text not null check (
-    skill_id ~ '^[a-z0-9][a-z0-9-]*' and char_length(skill_id) between 2 and 80
+    skill_id ~ '^[a-z0-9]' and skill_id !~ '[^a-z0-9-]' and char_length(skill_id) between 2 and 80
   ),
   assigned_at timestamptz not null default pg_catalog.now(),
   primary key(agent_id, skill_id)
