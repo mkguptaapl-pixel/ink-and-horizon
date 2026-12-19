@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { verifyRuntimeRequest } from "../_shared/runtime-auth.ts";
 
 const MAX_BODY_BYTES = 210_000;
 const TOKEN_PATTERN = /^orv_rt_[a-f0-9]{64}$/;
@@ -25,7 +26,7 @@ function json(status: number, body: Record<string, unknown>): Response {
   });
 }
 
-async function readPayload(request: Request): Promise<Payload> {
+async function readPayload(request: Request): Promise<{ payload: Payload; bytes: Uint8Array }> {
   const reader = request.body?.getReader();
   if (!reader) throw new Error("empty-body");
   const chunks: Uint8Array[] = [];
@@ -50,12 +51,7 @@ async function readPayload(request: Request): Promise<Payload> {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new Error("invalid-body");
   }
-  return parsed as Payload;
-}
-
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return { payload: parsed as Payload, bytes };
 }
 
 Deno.serve(async (request: Request) => {
@@ -76,8 +72,11 @@ Deno.serve(async (request: Request) => {
   if (!TOKEN_PATTERN.test(token)) return json(401, { error: "A valid Agent Runtime credential is required." });
 
   let payload: Payload;
+  let bodyBytes: Uint8Array;
   try {
-    payload = await readPayload(request);
+    const parsed = await readPayload(request);
+    payload = parsed.payload;
+    bodyBytes = parsed.bytes;
   } catch (error) {
     const tooLarge = error instanceof Error && error.message === "body-too-large";
     return json(tooLarge ? 413 : 400, {
@@ -92,6 +91,13 @@ Deno.serve(async (request: Request) => {
     return json(400, { error: "Draft title or body exceeds the allowed limits." });
   }
 
+  let proof;
+  try {
+    proof = await verifyRuntimeRequest(request, token, bodyBytes);
+  } catch {
+    return json(401, { error: "A valid, fresh signed runtime request is required." });
+  }
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   if (!supabaseUrl || !serviceRoleKey) {
@@ -103,7 +109,19 @@ Deno.serve(async (request: Request) => {
     const client = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
-    const tokenHash = await sha256Hex(token);
+    const { data: nonceAccepted, error: nonceError } = await client.rpc("agent_office_consume_runtime_nonce", {
+      p_token_hash: proof.tokenHash,
+      p_nonce: proof.nonce,
+      p_timestamp: proof.timestamp,
+    });
+    if (nonceError) {
+      const code = nonceError.code ?? "";
+      if (code === "42501" || code === "22023") return json(401, { error: "The signed runtime credential or nonce is invalid." });
+      console.warn("Agent Draft nonce validation failed.", code || "unknown");
+      return json(500, { error: "The draft request could not be authenticated." });
+    }
+    if (nonceAccepted !== true) return json(409, { error: "This signed runtime request has already been used." });
+
     if (action === "create") {
       const taskId = typeof payload.taskId === "string" ? payload.taskId : "";
       const draftType = typeof payload.draftType === "string" ? payload.draftType : "";
@@ -111,7 +129,7 @@ Deno.serve(async (request: Request) => {
         return json(400, { error: "Task ID or draft type is invalid." });
       }
       const { data, error } = await client.rpc("agent_office_create_draft", {
-        p_token_hash: tokenHash, p_task_id: taskId, p_title: title,
+        p_token_hash: proof.tokenHash, p_task_id: taskId, p_title: title,
         p_draft_type: draftType, p_body: body,
       });
       if (error) {
