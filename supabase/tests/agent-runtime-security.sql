@@ -277,6 +277,36 @@ end;
 $runtime_l5_terminal_guard$;
 rollback;
 
+-- The trusted service role may mark runtime failure; the runtime trigger must revoke all active grants and credentials.
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+update public.agent_office_agents set status='failed'
+where id=(select agent_id from issued_before_l5_attempt);
+do $runtime_failure_transition$
+begin
+  if not exists(select 1 from public.agent_office_agents
+    where id=(select agent_id from issued_before_l5_attempt) and status='failed') then
+    raise exception 'Trusted service_role could not record runtime failure';
+  end if;
+  if exists(select 1 from public.agent_office_runtime_credentials
+    where agent_id=(select agent_id from issued_before_l5_attempt) and revoked_at is null)
+     or exists(select 1 from public.agent_office_tool_grants
+       where agent_id=(select agent_id from issued_before_l5_attempt) and revoked_at is null) then
+    raise exception 'Runtime failure must revoke all active credentials and tool grants';
+  end if;
+end;
+$runtime_failure_transition$;
+commit;
+
+-- Only Owner can reactivate the failed Agent before the separate suspension/revocation test.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update public.agent_office_agents set status='active'
+where id=(select agent_id from issued_before_l5_attempt);
+commit;
+
 -- Owner suspension still revokes both tool grants and runtime credentials.
 -- L5 must not bypass Owner-only terminal lifecycle transitions after the runtime trigger replaces the governance trigger.
 create temporary table issued_before_l5_attempt (credential_id uuid,token text,agent_id uuid);
