@@ -27,6 +27,11 @@ assert.doesNotMatch(
   /create policy\s+["']Authors can add own manuscript versions["']/i,
   'Browser Authors must not have a manuscript_versions INSERT policy'
 );
+assert.match(
+  manuscriptStorage,
+  /drop policy if exists\s+["']Authors can add own manuscript versions["']\s+on\s+public\.manuscript_versions/i,
+  'The migration must remove the legacy browser INSERT policy if it was previously installed'
+);
 assert.doesNotMatch(
   manuscriptStorage,
   /grant\s+insert(?:\s*\([^)]*\))?\s+on\s+table\s+public\.manuscript_versions\s+to\s+authenticated/i,
