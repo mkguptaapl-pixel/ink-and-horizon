@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { lookup } from "node:dns/promises";
+import { domainToASCII } from "node:url";
 
 const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*$/i;
 
@@ -64,16 +65,27 @@ export function isPublicAddress(address) {
   return globalUnicast && !documentation && !documentationV6 && !protocolAssignments && !sixToFour;
 }
 
+export function normalizeTargetHost(hostname) {
+  if (typeof hostname !== "string" || !hostname || hostname.length > 1024 || hostname.trim() !== hostname) return null;
+  const withoutRootDot = hostname.endsWith(".") ? hostname.slice(0, -1) : hostname;
+  const host = domainToASCII(withoutRootDot).toLowerCase();
+  if (!host || host.length > 253 || isIP(host) !== 0 || !host.includes(".") || !HOSTNAME.test(host)) return null;
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return null;
+  return host;
+}
+
 export function isAllowedTarget(hostname, allowedHosts = []) {
-  if (typeof hostname !== "string" || !hostname || hostname.length > 253) return false;
-  const host = hostname.toLowerCase().replace(/\.$/, "");
-  if (!host || isIP(host) !== 0 || host === "localhost" || !host.includes(".") || !HOSTNAME.test(host)) return false;
-  if (host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
+  const host = normalizeTargetHost(hostname);
+  if (!host || !Array.isArray(allowedHosts)) return false;
   return allowedHosts.some(entry => {
-    if (typeof entry !== "string") return false;
-    const configured = entry.toLowerCase().trim().replace(/\.$/, "");
-    return configured.length > 0 && !configured.includes("*") && host === configured;
+    if (typeof entry !== "string" || entry.includes("*") || entry.trim() !== entry) return false;
+    return normalizeTargetHost(entry) === host;
   });
+}
+
+export function isAllowedPort(port, allowedPorts = [443]) {
+  return Number.isInteger(port) && port >= 1 && port <= 65535 &&
+    Array.isArray(allowedPorts) && allowedPorts.some(candidate => candidate === port);
 }
 
 export async function resolveAllowedTarget(hostname, allowedHosts = [], resolver = lookup) {
@@ -89,4 +101,35 @@ export async function resolveAllowedTarget(hostname, allowedHosts = [], resolver
     throw new Error("Target DNS resolved to a non-public address.");
   }
   return records;
+}
+export async function createPinnedConnectionPlan(
+  hostname,
+  port,
+  allowedHosts = [],
+  allowedPorts = [443],
+  resolver = lookup
+) {
+  const host = normalizeTargetHost(hostname);
+  if (!host || !isAllowedTarget(host, allowedHosts)) {
+    throw new Error("Target host is not allowlisted.");
+  }
+  if (!isAllowedPort(port, allowedPorts)) {
+    throw new Error("Target port is not allowed.");
+  }
+
+  const records = await resolveAllowedTarget(host, allowedHosts, resolver);
+  const addresses = records.map(record => {
+    const family = isIP(record.address);
+    if (!record || typeof record.address !== "string" || family === 0 || record.family !== family) {
+      throw new Error("Target DNS returned an invalid DNS record.");
+    }
+    return Object.freeze({ address: record.address, family });
+  });
+
+  return Object.freeze({
+    hostname: host,
+    port,
+    tlsServerName: host,
+    addresses: Object.freeze(addresses)
+  });
 }
