@@ -118,7 +118,7 @@ test('bounds scanner diagnostic output when clamscan emits excessive stderr', t 
   writeFileSync(file, 'ordinary UTF-8 manuscript text');
   const result = run(root, file, { env: { PATH: bin + path.delimiter + (process.env.PATH || '') } });
   rejected(result);
-  assert.ok(result.stderr.length < 3000, 'scanner diagnostics must remain bounded; observed ' + result.stderr.length + ' characters');
+  assert.ok(result.stderr.length < 1800, 'scanner diagnostics must remain bounded; observed ' + result.stderr.length + ' characters');
   assert.doesNotMatch(result.stdout, /scan_clean_prototype_only/);
 });
 
