@@ -551,8 +551,8 @@ grant select on public.agent_office_owners,
   public.agent_office_audit_events to authenticated;
 
 grant insert,update on public.agent_office_agents to authenticated;
-grant insert,update,delete on public.agent_office_agent_skills,
-  public.agent_office_tool_grants to authenticated;
+grant insert,update,delete on public.agent_office_agent_skills to authenticated;
+grant insert,update on public.agent_office_tool_grants to authenticated;
 grant insert,update on public.agent_office_tasks to authenticated;
 grant insert on public.agent_office_approval_requests to authenticated;
 
