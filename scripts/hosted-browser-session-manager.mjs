@@ -40,42 +40,50 @@ export class BrowserSessionManager {
     }
     const ttl = Number.isInteger(ttlMs) ? Math.max(30_000, Math.min(ttlMs, MAX_TTL_MS)) : DEFAULT_TTL_MS;
     const id = randomUUID();
-    const context = await this.#browser.newContext({
-      serviceWorkers: "block",
-      acceptDownloads: false,
-      ignoreHTTPSErrors: false
-    });
-    const page = await context.newPage();
-    const session = {
-      id, context, page, allowedHosts: [...allowedHosts],
-      status: "active",
-      createdAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + ttl).toISOString(),
-      paused: false,
-      timer: null
-    };
+    let context;
+    try {
+      context = await this.#browser.newContext({
+        serviceWorkers: "block",
+        acceptDownloads: false,
+        ignoreHTTPSErrors: false
+      });
+      const page = await context.newPage();
+      const session = {
+        id, context, page, allowedHosts: [...allowedHosts],
+        status: "active",
+        createdAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + ttl).toISOString(),
+        paused: false,
+        timer: null
+      };
 
-    await context.route("**/*", async route => {
-      if (session.paused || session.status !== "active") {
-        await route.abort("blockedbyclient");
-        return;
-      }
-      try {
-        const target = new URL(route.request().url());
-        if (!["http:", "https:"].includes(target.protocol)) throw new Error("Unsupported protocol.");
-        await resolveAllowedTarget(target.hostname, session.allowedHosts, this.#resolver);
-        await route.continue();
-      } catch {
-        await route.abort("blockedbyclient");
-      }
-    });
+      await context.route("**/*", async route => {
+        if (session.paused || session.status !== "active") {
+          await route.abort("blockedbyclient");
+          return;
+        }
+        try {
+          const target = new URL(route.request().url());
+          if (!["http:", "https:"].includes(target.protocol)) throw new Error("Unsupported protocol.");
+          await resolveAllowedTarget(target.hostname, session.allowedHosts, this.#resolver);
+          await route.continue();
+        } catch {
+          await route.abort("blockedbyclient");
+        }
+      });
 
-    session.timer = setTimeout(() => {
-      void this.stop(id, "expired");
-    }, ttl);
-    session.timer.unref?.();
-    this.#sessions.set(id, session);
-    return this.getSession(id);
+      session.timer = setTimeout(() => {
+        void this.stop(id, "expired");
+      }, ttl);
+      session.timer.unref?.();
+      this.#sessions.set(id, session);
+      return this.getSession(id);
+    } catch (error) {
+      // Initialization can fail after Chromium has allocated a context.
+      // Close that partial context so it cannot leak browser state/resources.
+      if (context) await context.close().catch(() => {});
+      throw error;
+    }
   }
 
   async navigate(id, url) {
