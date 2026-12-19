@@ -68,7 +68,7 @@ export function validateActionApprovalRequest(value: unknown): ValidatedActionAp
 }
 
 const ajv = new Ajv({
-  allErrors: true,
+  allErrors: false,
   strict: true,
   allowUnionTypes: false,
   coerceTypes: false,
@@ -103,7 +103,7 @@ export function validateActionPayload(schema: unknown, payload: unknown): void {
   } catch {
     throw new Error("payload_schema_invalid");
   }
-  if (serialized.length > 8192) throw new Error("payload_schema_too_large");
+  if (new TextEncoder().encode(serialized).byteLength > 8192) throw new Error("payload_schema_too_large");
   inspectSchema(schema);
   let validate: ReturnType<typeof ajv.compile>;
   try {
@@ -137,10 +137,14 @@ export interface ActionApprovalEnvelopeInput {
 }
 
 export async function buildActionApprovalEnvelope(input: ActionApprovalEnvelopeInput) {
-  if (!input.agentId || !input.departmentId || !input.taskId || !input.actionKey ||
-      !input.toolKey || !input.resourceType || !input.grantScope ||
-      !Number.isInteger(input.requiredPermissionLevel) ||
-      !Number.isInteger(input.schemaVersion) || !Number.isInteger(input.catalogVersion) ||
+  if (!UUID_PATTERN.test(input.agentId) || !UUID_PATTERN.test(input.departmentId)
+      || !UUID_PATTERN.test(input.taskId) || !ACTION_KEY_PATTERN.test(input.actionKey)
+      || !ACTION_KEY_PATTERN.test(input.toolKey) || !input.resourceType || input.resourceType.length > 120
+      || !input.grantScope || input.grantScope.length > 240
+      || !Number.isInteger(input.requiredPermissionLevel) || input.requiredPermissionLevel < 0
+      || input.requiredPermissionLevel > 5
+      || !Number.isInteger(input.schemaVersion) || input.schemaVersion < 1
+      || !Number.isInteger(input.catalogVersion) || input.catalogVersion < 1 ||
       (input.resourceId === null && !input.allowNullResourceId)) {
     throw new Error("action_envelope_input_invalid");
   }
