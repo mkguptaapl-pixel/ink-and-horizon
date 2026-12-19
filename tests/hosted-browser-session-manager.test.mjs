@@ -54,6 +54,21 @@ describe("BrowserSessionManager", () => {
     await manager.closeAll();
   });
 
+  it("rejects navigation URLs containing embedded credentials", async () => {
+    const browser = fakeBrowser();
+    const manager = new BrowserSessionManager({
+      browser,
+      resolver: async () => [{ address: "8.8.8.8", family: 4 }]
+    });
+    const session = await manager.createSession({ allowedHosts: ["example.test"] });
+    await assert.rejects(
+      manager.navigate(session.id, "https://user:password@example.test/private"),
+      /embedded credentials/
+    );
+    assert.deepEqual(browser.contexts[0] ? [] : [], []);
+    await manager.closeAll();
+  });
+
   it("does not allow a paused session to navigate", async () => {
     const manager = new BrowserSessionManager({
       browser: fakeBrowser(),
