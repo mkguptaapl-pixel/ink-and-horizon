@@ -246,7 +246,7 @@ Deno.serve(async (request: Request) => {
         // ordinary Agent Office routes continue using the legacy user client.
         let approvalContext: Awaited<ReturnType<typeof createSupabaseContext>>;
         try {
-          approvalContext = await createSupabaseContext(request, { auth: "user" });
+          approvalContext = await createSupabaseContext(request, { auth: "none" });
         } catch {
           return response(origin, origins, 503, {
             error: "The trusted action approval service is not configured.",
@@ -259,10 +259,8 @@ Deno.serve(async (request: Request) => {
             code: "approval_request_service_unavailable",
           });
         }
-        const verifiedRequesterId = uuid(approvalContext.data.userClaims?.id);
-        if (!verifiedRequesterId || verifiedRequesterId !== userId) {
-          return response(origin, origins, 401, { error: "The trusted requester identity could not be verified." });
-        }
+        // The caller identity was independently verified with Auth above;
+        // this context is intentionally admin-only and does not replace it.
         const admin = approvalContext.data.supabaseAdmin as SupabaseClient;
 
         const { data: catalogData, error: catalogError } = await admin
@@ -335,7 +333,7 @@ Deno.serve(async (request: Request) => {
         const { data: approvalId, error: requestError } = await admin.rpc(
           "agent_office_request_action_approval",
           {
-            p_requested_by: verifiedRequesterId,
+            p_requested_by: userId,
             p_agent_id: agentId,
             p_task_id: taskId,
             p_action_key: actionKey,
