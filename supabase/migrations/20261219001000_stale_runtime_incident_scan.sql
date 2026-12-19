@@ -38,6 +38,15 @@ begin
       and a.status not in ('suspended','disabled','failed')
       and h.health_state='stale'
       and (h.heartbeat_age_seconds is null or h.heartbeat_age_seconds>=p_threshold_seconds)
+      -- Do not recreate an incident for the same stale period after Owner resolution.
+      -- A heartbeat newer than the resolution timestamp starts a new stale period.
+      and not exists (
+        select 1 from public.agent_office_incidents resolved_incident
+        where resolved_incident.agent_id=a.id
+          and resolved_incident.incident_key='STALE_HEARTBEAT'
+          and resolved_incident.status='resolved'
+          and resolved_incident.resolved_at>=coalesce(a.last_activity_at,'-infinity'::timestamptz)
+      )
     order by a.agent_key
     for update of a
   loop
