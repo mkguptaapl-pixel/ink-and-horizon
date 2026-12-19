@@ -31,6 +31,7 @@ select
 from public.agent_office_agents a
 left join public.agent_office_executions e
   on e.agent_id=a.id and e.started_at>=pg_catalog.now()-interval '7 days'
+where public.agent_office_has_access(a.department_id,1)
 group by a.id,a.agent_key,a.display_name,a.department_id;
 
 revoke all on public.agent_office_performance_summary from public,anon;
