@@ -6,7 +6,9 @@
 
 Extend the existing Command Center (PR #93) and orchestration/resource coordination layer (PR #94). Reuse the canonical `config/orvania-agent-skill-registry.json`, the 32 existing agent profiles and 29 skill playbooks. Do not create a second profile or skill registry.
 
-The canonical registry maps all 32 existing agent profiles to one of eight departments and gives each a stable Agent key and designation. The migration seeds all 32 profile directory rows and 83 profile-to-skill assignments from that canonical mapping. Every seeded row starts at L0, Idle, Unverified and Not Connected. These are directory entries, not proof of a connected runtime worker; registry synchronization must preserve that distinction.\n\nThe eight database departments are seeded as:
+The canonical registry maps all 32 existing agent profiles to one of eight departments and gives each a stable Agent key and designation. The migration seeds all 32 profile directory rows and 83 profile-to-skill assignments from that canonical mapping. Every seeded row starts at L0, Idle, Unverified and Not Connected. These are directory entries, not proof of a connected runtime worker; registry synchronization must preserve that distinction.
+
+The eight database departments are seeded as:
 1. Executive Office
 2. Technology Department
 3. Quality Assurance Department
@@ -17,6 +19,36 @@ The canonical registry maps all 32 existing agent profiles to one of eight depar
 8. Legal & Compliance Department
 
 The department code is a stable machine identifier. Agent profile-to-department mapping is a separate registry synchronization task; a profile's existence does not create a connected runtime agent.
+
+## Runtime identity and event ingestion — Draft PR #109
+
+The runtime control plane is a separate machine-to-machine endpoint. It is deliberately not an external tool execution gateway.
+
+### Credential lifecycle
+- Only the non-delegable Owner can issue or revoke a runtime credential.
+- Each credential is a cryptographically random 256-bit bearer token with the prefix `orv_rt_`. The database stores only its SHA-256 hash and a short display prefix; plaintext is returned once by the Owner API and never appears in the directory/list response.
+- Credential lifetime is constrained to 1 hour–30 days. Only one non-revoked credential may exist per Agent; an expired credential is retired when the Owner issues a replacement.
+- The Owner workspace masks the one-time token by default, allows explicit reveal/copy, and shows only safe metadata for existing credentials. Store the plaintext only in an approved server-side secret manager. Never place it in browser config, source control, logs, tickets or chat.
+- Owner revocation is immediate at the next request. Suspended, disabled or failed Agents cannot report events even if a credential remains unexpired.
+
+### Runtime endpoint
+- `supabase/functions/agent-runtime/index.ts` accepts POST JSON only, a bounded 4 KiB body, a strict bearer-token shape, UUID event IDs, a fixed event-type allowlist and bounded summary/error fields. Browser-origin requests are rejected; no CORS access is offered.
+- `verify_jwt = false` is set only for this function because its machine credential is not a Supabase Auth JWT. The function independently validates the token by SHA-256 hashing it and calling the ingestion RPC with a server-only `SUPABASE_SERVICE_ROLE_KEY`. The key is never returned to or used by browser code.
+- The ingestion RPC is executable only by `service_role`, validates credential expiry/revocation and Agent state, locks the credential for serialized event handling, and enforces per-Agent event-ID idempotency.
+- Supported events: `heartbeat`, `task_started`, `task_succeeded`, `task_failed`. Heartbeats update liveness but do not verify an Agent. Task events require Owner-verified runtime identity, an exact task assignment, an eligible task state and Owner approval where `approval_required` is true.
+- Runtime task start creates a server-side execution row and marks the Agent busy. Success/failure closes the execution, updates the task and returns the Agent to idle. Agent rows are locked before credential rows in both ingestion and suspension/issuance paths to avoid lock-order deadlocks. Runtime event history stores only bounded summaries and error codes, not arbitrary payloads, credentials or manuscript content.
+- The database trigger permits the trusted service-role path to update only runtime liveness fields and busy/idle operational state. It still prevents the runtime from changing Agent identity, permission level, verification status, verification evidence or reactivating a suspended/disabled/failed Agent.
+
+### Limitations and next gates
+- No worker is connected, no runtime credential has been issued, and no Supabase migration or function has been deployed. All current tests use synthetic users and ephemeral PostgreSQL.
+- This slice does not execute GitHub, email, payment, publishing, storage or other external tools. Tool grants remain governance records. A separate execution gateway must later check exact tool/resource grants, expiry/revocation, task binding and approval for every tool call.
+- Automatic stale-heartbeat detection, worker rate limiting, challenge/response rotation, alert delivery and multi-runtime scheduling are not implemented. Until stale-heartbeat handling is added, a last healthy heartbeat is historical evidence, not proof that a worker is online now.
+- The Owner credential issue/revoke UI is gated by the existing disabled-by-default Agent Office feature flag and the Owner membership check.
+
+### Rollback
+- Do not apply this migration to either hosted Supabase project as part of this Draft PR.
+- If an isolated test deployment is later approved: stop the Agent Runtime Edge Function first, revoke all issued runtime credentials through the Owner RPC, export only required synthetic evidence, then apply a reviewed rollback that drops the runtime RPCs, event/credential tables and related indexes/policies. Do not drop the shared Agent Office guard function override without restoring the prior Owner-only guard from the parent migration.
+- No rollback is needed for the current repository-only Draft PR.
 
 ## Permission model
 
@@ -40,7 +72,7 @@ The department code is a stable machine identifier. Agent profile-to-department 
 - L5 can manage operational agent status and tool-grant/skill records only in its department.
 - Only the Owner can change verification status, permission level or runtime identity/health fields.
 - An agent cannot be marked `verified` unless runtime identity, healthy runtime status, verification timestamp and a non-empty evidence reference are present. New profiles default to `unverified` and `not_connected`.
-- Suspension/disable/failure revokes all active tool-grant records and writes an audit event. The Owner suspension RPC records the supplied reason.
+- Suspension/disable/failure revokes all active tool-grant records and writes an audit event. The runtime migration extends this trigger to revoke active runtime credentials. The runtime migration extends the same terminal-state trigger to revoke runtime credentials. The Owner suspension RPC records the supplied reason.
 - Task creation/update, membership changes, approval decisions and agent suspension produce audit events.
 - Execution history and audit events are read-only to authenticated members; direct browser writes are not granted.
 

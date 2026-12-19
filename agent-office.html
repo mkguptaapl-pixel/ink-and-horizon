@@ -48,6 +48,13 @@
     <form id="skillForm" style="margin-top:14px"><div class="form-grid"><div class="field"><label for="skillAgent">Agent</label><select id="skillAgent" required></select></div><div class="field"><label for="skillId">Skill ID</label><input id="skillId" maxlength="80" placeholder="quality-assurance" required></div></div><button class="btn secondary" type="submit">Assign skill</button><div id="skillMessage" aria-live="polite"></div></form></section>
    <section class="panel"><h2>Department membership</h2><p class="muted">Only verified Auth user UUIDs should be assigned. Membership is enforced by database RLS; L5 cannot grant access.</p><form id="membershipForm"><div class="form-grid"><div class="field wide"><label for="memberUser">Auth user UUID</label><input id="memberUser" maxlength="36" placeholder="Verified Supabase Auth user UUID" required></div><div class="field"><label for="memberDepartment">Department</label><select id="memberDepartment" required></select></div><div class="field"><label for="memberLevel">Permission</label><select id="memberLevel"><option value="0">L0 · View</option><option value="1">L1 · Analyze</option><option value="2">L2 · Draft</option><option value="3">L3 · Approval request</option><option value="4">L4 · Task manager</option><option value="5">L5 · Department admin</option></select></div><div class="field"><label for="memberActive">Membership status</label><select id="memberActive"><option value="true">Active</option><option value="false">Inactive</option></select></div></div><button class="btn" type="submit">Save membership</button><div id="membershipMessage" aria-live="polite"></div></form></section>
   </div>
+  <section class="panel"><h2>Runtime identity &amp; credentials</h2>
+   <p class="muted">Issue a machine credential only to an approved, isolated runtime. The plaintext token is shown once and is never stored. Keep it in a server-side secret manager; do not paste it into browser code, source control or chat.</p>
+   <form id="runtimeCredentialForm"><div class="form-grid"><div class="field"><label for="runtimeAgent">Agent</label><select id="runtimeAgent" required></select></div><div class="field"><label for="runtimeExpiry">Credential lifetime</label><select id="runtimeExpiry"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div></div><button class="btn" type="submit">Issue one-time runtime credential</button><div id="runtimeCredentialMessage" aria-live="polite"></div></form>
+   <div id="runtimeTokenPanel" class="notice hidden"><strong>One-time credential — copy it now</strong><p class="muted">It will not be shown again after this page is refreshed.</p><input id="runtimeToken" type="password" readonly autocomplete="off" aria-label="One-time Agent Runtime credential"><div class="toolbar"><button class="btn secondary" id="revealRuntimeToken" type="button">Reveal token</button><button class="btn" id="copyRuntimeToken" type="button">Copy token</button></div></div>
+   <h3>Issued credentials</h3><div id="runtimeCredentialList" class="records"><div class="empty">No runtime credentials.</div></div>
+   <h3>Recent runtime events</h3><div id="runtimeEventList" class="records"><div class="empty">No runtime events recorded.</div></div>
+  </section>
   <div class="two">
    <section class="panel"><h2>Execution history</h2><div id="executionList" class="records"><div class="empty">No execution history loaded.</div></div></section>
    <section class="panel"><h2>Security &amp; activity audit</h2><div id="auditList" class="records"><div class="empty">No audit events loaded.</div></div></section>
@@ -65,7 +72,7 @@
 const $=id=>document.getElementById(id);
 const supa=window.ORVANIA_SUPABASE_CONFIG||{};
 const office=window.ORVANIA_AGENT_OFFICE_CONFIG||{enabled:false};
-let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[]};
+let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[]};
 const statuses=['active','idle','busy','pending_approval','suspended','disabled','failed'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function notice(id,text,type){$(id).textContent=text;$(id).className='notice '+(type||'');}
@@ -103,7 +110,7 @@ function renderDepartments(){
 function renderAgentSelects(){
  const options=data.agents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.display_name)+' · '+esc(a.agent_key)+'</option>').join('');
  $('taskAgent').innerHTML='<option value="">Unassigned</option>'+options;
- $('grantAgent').innerHTML=options;$('skillAgent').innerHTML=options;
+ $('grantAgent').innerHTML=options;$('skillAgent').innerHTML=options;$('runtimeAgent').innerHTML=options;
 }
 function renderAgents(){
  const q=$('agentSearch').value.trim().toLowerCase(),dept=$('departmentFilter').value,status=$('statusFilter').value;
@@ -154,6 +161,20 @@ function renderGrants(){
   catch(e){alert(e.message);}
  }));
 }
+function renderRuntimeCredentials(){
+ $('runtimeCredentialList').innerHTML=(data.runtimeCredentials||[]).map(c=>{
+  const revoked=Boolean(c.revoked_at),expired=Date.parse(c.expires_at)<=Date.now();
+  return '<div class="record"><div><strong>'+esc(c.agent_name)+' · '+esc(c.token_prefix)+'</strong><small>Created: '+esc(c.created_at)+'<br>Expires: '+esc(c.expires_at)+' · Last used: '+esc(c.last_used_at||'Never')+'<br>Status: '+(revoked?'Revoked':expired?'Expired':'Active')+'</small></div><div class="record-actions">'+(!revoked&&!expired?'<button class="btn danger" data-revoke-runtime="'+esc(c.credential_id)+'">Revoke</button>':'')+'</div></div>';
+ }).join('')||'<div class="empty">No runtime credentials issued.</div>';
+ $('runtimeCredentialList').querySelectorAll('[data-revoke-runtime]').forEach(el=>el.addEventListener('click',async()=>{
+  if(!confirm('Revoke this runtime credential immediately? The connected runtime will no longer be able to report events.'))return;
+  try{await api('POST',{action:'revoke_runtime_credential',credentialId:el.dataset.revokeRuntime});notice('runtimeCredentialMessage','Runtime credential revoked.','success');await loadDirectory();}
+  catch(e){notice('runtimeCredentialMessage',e.message,'error');}
+ }));
+}
+function renderRuntimeEvents(){
+ $('runtimeEventList').innerHTML=(data.runtimeEvents||[]).slice(0,30).map(e=>'<div class="record"><div><strong>'+esc(e.event_type)+' · '+esc(e.agent_id)+'</strong><small>'+esc(e.summary||'No summary')+'<br>Received: '+esc(e.received_at)+' · Event ID: '+esc(e.event_id)+'</small></div></div>').join('')||'<div class="empty">No runtime events recorded.</div>';
+}
 function renderTasks(){
  $('taskList').innerHTML=data.tasks.map(t=>'<div class="record"><div><strong>'+esc(t.title)+'</strong><small>'+esc(departmentName(t.department_id))+' · '+esc(t.status)+' · '+esc(t.priority)+'<br>'+esc(t.description)+'</small></div><span class="pill">'+esc(t.agent_id?data.agents.find(a=>a.id===t.agent_id)?.display_name||'Assigned':'Unassigned')+'</span></div>').join('')||'<div class="empty">No tasks have been assigned.</div>';
 }
@@ -164,7 +185,7 @@ function renderAudit(){
  $('auditList').innerHTML=data.auditEvents.slice(0,40).map(e=>'<div class="record"><div><strong>'+esc(e.action)+' · '+esc(e.outcome)+'</strong><small>'+esc(e.summary)+'<br>'+esc(e.created_at)+'</small></div></div>').join('')||'<div class="empty">No audit events yet.</div>';
 }
 function renderAll(){
- renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderTasks();renderExecutions();renderAudit();
+ renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeEvents();renderTasks();renderExecutions();renderAudit();
  $('metricAgents').textContent=data.agents.length;
  $('metricActive').textContent=data.agents.filter(a=>a.status==='active'||a.status==='busy').length;
  $('metricUnverified').textContent=data.agents.filter(a=>a.verification_status!=='verified').length;
@@ -203,6 +224,27 @@ function bindEvents(){
   if(Number($('grantLevel').value)===5&&!confirm('L5 grants department administration authority. Continue?'))return;
   try{await api('POST',{action:'grant_tool',agentId:$('grantAgent').value,toolKey:$('grantTool').value,resourceScope:$('grantScope').value,permissionLevel:Number($('grantLevel').value)});$('grantForm').reset();notice('grantMessage','Tool grant record created. It does not enable external execution.','success');await loadDirectory();}
   catch(err){notice('grantMessage',err.message,'error');}
+ });
+ $('runtimeCredentialForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!confirm('Issue a one-time machine credential for this Agent? Store it only in an approved server-side secret manager.'))return;
+  try{
+   const days=Number($('runtimeExpiry').value);
+   const expiresAt=new Date(Date.now()+days*86400000).toISOString();
+   const result=await api('POST',{action:'issue_runtime_credential',agentId:$('runtimeAgent').value,expiresAt});
+   $('runtimeToken').value=result.credential.token;
+   show('runtimeTokenPanel',true);
+   notice('runtimeCredentialMessage','Credential issued. Copy it now; plaintext cannot be recovered.','success');
+   await loadDirectory();
+  }catch(err){notice('runtimeCredentialMessage',err.message,'error');}
+ });
+ $('revealRuntimeToken').addEventListener('click',()=>{
+  const field=$('runtimeToken');field.type=field.type==='password'?'text':'password';
+  $('revealRuntimeToken').textContent=field.type==='password'?'Reveal token':'Hide token';
+ });
+ $('copyRuntimeToken').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('runtimeToken').value);notice('runtimeCredentialMessage','One-time credential copied. Store it securely.','success');}
+  catch(err){notice('runtimeCredentialMessage','Clipboard access was blocked. Select and copy the token manually.','error');}
  });
  $('skillForm').addEventListener('submit',async e=>{
   e.preventDefault();

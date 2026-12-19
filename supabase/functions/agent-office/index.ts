@@ -142,6 +142,11 @@ Deno.serve(async (request: Request) => {
   }
 
   if (request.method === "GET") {
+    // Runtime credential metadata is Owner-only. Do not let this privileged RPC
+    // fail the entire directory response for ordinary department members.
+    const { data: isOwner, error: ownerCheckError } = await client.rpc("agent_office_is_owner");
+    if (ownerCheckError) return databaseFailure(origin, origins, ownerCheckError);
+
     const queries = await Promise.all([
       client.from("agent_office_departments").select("*").order("name"),
       client.from("agent_office_agents").select("*").order("display_name"),
@@ -151,9 +156,18 @@ Deno.serve(async (request: Request) => {
       client.from("agent_office_executions").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("agent_office_approval_requests").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("agent_office_audit_events").select("*").order("created_at", { ascending: false }).limit(500),
+      client.from("agent_office_runtime_events").select("*").order("received_at", { ascending: false }).limit(100),
     ]);
     const failed = queries.find((item) => item.error);
     if (failed?.error) return databaseFailure(origin, origins, failed.error);
+
+    let runtimeCredentials: unknown[] = [];
+    if (isOwner === true) {
+      const { data, error } = await client.rpc("agent_office_list_runtime_credentials");
+      if (error) return databaseFailure(origin, origins, error);
+      runtimeCredentials = data ?? [];
+    }
+
     return response(origin, origins, 200, {
       userId: authData.user.id,
       departments: queries[0].data ?? [],
@@ -164,6 +178,8 @@ Deno.serve(async (request: Request) => {
       executions: queries[5].data ?? [],
       approvals: queries[6].data ?? [],
       auditEvents: queries[7].data ?? [],
+      runtimeEvents: queries[8].data ?? [],
+      runtimeCredentials,
     });
   }
 
@@ -217,15 +233,17 @@ Deno.serve(async (request: Request) => {
         const resourceType = textValue(payload.resourceType, 80);
         const summary = textValue(payload.summary, 1000);
         const resourceId = payload.resourceId == null ? null : textValue(payload.resourceId, 200);
+        const taskId = payload.taskId == null ? null : uuid(payload.taskId);
         const digest = payload.payloadSha256 == null ? null : textValue(payload.payloadSha256, 64);
         if (!agentId || !departmentId || !requestedAction || !/^[a-z][a-z0-9._:-]{1,119}$/.test(requestedAction)
-          || !resourceType || !summary || (payload.resourceId != null && !resourceId)
+          || !resourceType || !summary || (payload.taskId != null && !taskId)
+          || (payload.resourceId != null && !resourceId)
           || (payload.payloadSha256 != null && digest === null)
           || (digest !== null && !/^[a-f0-9]{64}$/.test(digest))) {
           return response(origin, origins, 400, { error: "The approval request fields are invalid." });
         }
         const { data, error } = await client.from("agent_office_approval_requests").insert({
-          agent_id: agentId, department_id: departmentId, requested_action: requestedAction,
+          agent_id: agentId, department_id: departmentId, task_id: taskId, requested_action: requestedAction,
           resource_type: resourceType, resource_id: resourceId, request_summary: summary,
           payload_sha256: digest,
         }).select("id,status").single();
@@ -333,6 +351,31 @@ Deno.serve(async (request: Request) => {
           .delete().eq("agent_id", agentId).eq("skill_id", skillId).select("agent_id,skill_id");
         if (error) return databaseFailure(origin, origins, error);
         return response(origin, origins, 200, { ok: true, removed: data?.length ?? 0 });
+      }
+      case "issue_runtime_credential": {
+        const agentId = uuid(payload.agentId);
+        const expiresAt = textValue(payload.expiresAt, 64);
+        if (!agentId || !expiresAt || !Number.isFinite(Date.parse(expiresAt))) {
+          return response(origin, origins, 400, { error: "A valid Agent and expiry timestamp are required." });
+        }
+        const { data, error } = await client.rpc("agent_office_issue_runtime_credential", {
+          p_agent_id: agentId, p_expires_at: expiresAt,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        const issued = Array.isArray(data) ? data[0] : null;
+        if (!issued?.token || !issued?.credential_id) {
+          return response(origin, origins, 500, { error: "The runtime credential could not be issued." });
+        }
+        return response(origin, origins, 201, { ok: true, credential: issued });
+      }
+      case "revoke_runtime_credential": {
+        const credentialId = uuid(payload.credentialId);
+        if (!credentialId) return response(origin, origins, 400, { error: "A valid runtime credential ID is required." });
+        const { data, error } = await client.rpc("agent_office_revoke_runtime_credential", {
+          p_credential_id: credentialId,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
       }
       default:
         return response(origin, origins, 400, { error: "This Agent Office action is not supported." });

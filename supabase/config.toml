@@ -5,3 +5,7 @@ verify_jwt = false
 
 [functions.agent-office]
 verify_jwt = true
+
+[functions.agent-runtime]
+# This endpoint uses short-lived, Owner-issued machine credentials and verifies their SHA-256 hashes server-side.
+verify_jwt = false
