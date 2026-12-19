@@ -560,3 +560,27 @@ The first G1 increment adds a deterministic policy library in `scripts/hosted-br
 This increment does **not** open sockets, pin a real connection, implement HTTP CONNECT, inspect redirects or subresources, enforce gateway-only egress, or provide a container/VM sandbox. It must not be wired into the local Playwright worker as if those guarantees already existed. The future gateway transport must consume the validated numeric address plan, independently enforce destination host/port policy for every connection, preserve TLS verification, and fail closed.
 
 The G0 threat-model review record remains a prerequisite for selecting and implementing the actual gateway/infrastructure. G1 library work can be unit-tested in parallel, but no staging or hosted deployment is authorized until the named reviewer accepts G0 and the isolated network harness proves the controls.
+
+
+## Delivery roadmap and exit criteria
+
+Progress is tracked by verified deliverable gates, not by lines of code or elapsed chat turns. A phase is complete only when its exit evidence is attached to the pull request.
+
+| Phase | Deliverable | Exit evidence | Status |
+|---|---|---|---|
+| P0 — local prototype and baseline controls | Local-only Playwright worker, bounded sessions, lifecycle, sanitizer and CI | Unit tests and repository CI; explicitly not a hosted sandbox | Complete |
+| P1 — threat model and policy core | G0 threat model plus deterministic G1 hostname, port, DNS-answer and immutable dial-plan policy | Reviewer-ready threat model; passing policy/unit CI | Implemented; independent G0 review outstanding |
+| P2 — gateway transport | Real gateway connection handler consumes validated numeric addresses, pins the socket without a second DNS lookup, preserves TLS SNI/certificate verification, and reauthorizes every new destination | Integration tests for TLS, redirects, WebSockets, downloads, subresources, IPv4/IPv6 and fail-closed errors | Not started |
+| P3 — isolated network harness | Reproducible disposable VM/container network with gateway-only egress and enforced deny rules for direct DNS, DoH/DoT, QUIC, UDP/STUN, metadata and internal networks | Automated bypass, DNS-rebinding, mixed-answer and cross-session escape tests against the actual network namespace | Not started |
+| P4 — per-session hosted workload lifecycle | Ephemeral per-session VM/container, least privilege, resource quotas, image pinning, lease fencing, cleanup and kill switch | Host-level isolation, quota, expiry, crash and teardown tests | Not started |
+| P5 — Owner and worker backend integration | CLI-generated/tested Supabase migrations, Owner API actions, separate HMAC-authenticated worker API, atomic leases, append-only events and private evidence | Local Supabase migration/RLS/integration tests; no production DB writes | Not started |
+| P6 — Browser Monitor UI | Browser Monitor inside existing agent-office.html; no duplicate dashboard or Agent registry | Owner/non-Owner, lifecycle, stale state, evidence authorization and failure-path UI tests | Not started |
+| P7 — staging security validation | Isolated staging deployment, independent threat-model review, operational alerts, incident/rollback drills and security sign-off | Signed review record and all acceptance suites green | Not started |
+
+### Progress calculation and schedule estimate
+
+For project reporting, use these provisional weights: P0 15%, P1 20%, P2 15%, P3 15%, P4 10%, P5 10%, P6 5%, P7 10%. P0 is complete and P1 implementation is complete for its code/documentation scope; the independent G0 review remains a release blocker. This places verified implementation progress at approximately 35% (rounded); it is not a claim that hosted production is 35% deployed.
+
+A planning estimate from the current state is **4–8 weeks of focused engineering** to reach a security-reviewed staging candidate, assuming a chosen cloud/VM platform, a working isolated test environment, timely review and no major architecture rework. This is an estimate, not a committed completion date. Production readiness may take longer because it depends on independent security review, provider-level isolation evidence and operational acceptance. The local prototype must not be described as production-ready while P2–P7 remain incomplete.
+
+No live Supabase mutation, production deployment, feature-flag activation or pull-request merge is authorized by this roadmap. Supabase migrations must be generated with the Supabase CLI and validated locally in an isolated environment before any separately approved deployment.
