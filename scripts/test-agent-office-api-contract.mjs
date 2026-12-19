@@ -7,10 +7,12 @@ const ownerUi = await readFile(new URL('../agent-office.html', import.meta.url),
 
 assert.match(config, /\[functions\.agent-office\]\s*verify_jwt\s*=\s*true/,
   'Agent Office Edge Function must require Supabase JWT verification');
-assert.match(source, /client\.auth\.getUser\(accessToken\)/,
-  'Agent Office must validate the supplied user session with Supabase Auth');
-assert.match(source, /Authorization:\s*"Bearer "\s*\+\s*accessToken/,
-  'Database requests must carry the caller user JWT so RLS applies');
+assert.match(source, /createSupabaseContext\(request,\s*\{\s*auth:\s*"user"\s*\}\)/,
+  'Agent Office must validate the caller session with the Supabase server SDK in user mode');
+assert.match(source, /contextResult\.data\.supabase/,
+  'Ordinary Agent Office database operations must use the caller-scoped Supabase client');
+assert.doesNotMatch(source, /client\.auth\.getUser\(accessToken\)|Authorization:\s*"Bearer "\s*\+\s*accessToken/,
+  'The Edge Function must not hand-roll caller JWT parsing or authorization headers');
 assert.match(source, /ORVANIA_ALLOWED_ORIGINS/,
   'Agent Office must enforce an explicit website-origin allowlist');
 assert.match(source, /MAX_BODY_BYTES/,
