@@ -101,4 +101,13 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
     await page.getByLabel('Paper PPI').fill('0');
     await expect(page.locator('#spineStatus')).toContainText('Enter a valid PPI');
   });
+
+  test('changes the visible book thickness with page count', async ({ page }) => {
+    const book = page.locator('#book3d');
+    await page.getByLabel('Page count').fill('240');
+    const first = await book.evaluate(el => getComputedStyle(el).getPropertyValue('--thickness').trim());
+    await page.getByLabel('Page count').fill('600');
+    const second = await book.evaluate(el => getComputedStyle(el).getPropertyValue('--thickness').trim());
+    expect(first).not.toBe(second);
+  });
 });
