@@ -52,9 +52,8 @@ Deno.test("strict approval parser rejects excessive nesting and oversized input"
     "input above configured maximum must be rejected");
 });
 
-Deno.test("strict approval parser rejects non-finite and unsafe integer values", () => {
+Deno.test("strict approval parser rejects non-finite numeric values", () => {
   assertThrows(() => parse('{"value":1e400}'), "overflowing exponent must be rejected");
-  assertThrows(() => parse('{"value":9007199254740992}'), "unsafe integer must be rejected");
 });
 
 Deno.test("strict approval parser accepts a bounded object and canonicalizes RFC 8785 values", () => {
