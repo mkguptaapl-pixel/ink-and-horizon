@@ -210,3 +210,17 @@ This section supersedes earlier PR #122 head and CI status entries in Sections 4
 - PR metadata was checked after the run: PR #122 remains open, Draft, mergeable, and unmerged.
 
 **Release decision remains NOT READY.** Exact-head CI is green for the PR's test scope, but no independent hosted staging review or owner release approval is recorded. Keep the PR Draft; do not merge or deploy. The earlier test run `50495801411` was still in progress on a previous head and is not the verification record for the latest SHA.
+
+
+
+## 14. Isolated preview-host investigation — 19 December 2026
+
+The existing preview preparation candidate was inspected before attempting any staging action.
+
+- PR #101 branch `preview/orvania-cloudflare-pages` is based on `feat/orvania-author-project-contract-workflow` at `0341ddeac98fc7e256b077eac78ba1bffedcc83e`, not on current `main` and not on PR #122's static-only branch.
+- Its documented builder allowlists public pages and assets, strips production metadata and Supabase scripts, adds noindex and a visible test banner, disables forms/file inputs and blocks Supabase network requests. Its exact-head CI/build evidence is recorded in PR #101, but this is not evidence of a hosted deployment.
+- `docs/ORVANIA-TEST-PREVIEW-CLOUDFLARE.md` explicitly states that no Cloudflare account has been connected and no `pages.dev` deployment exists. The owner must manually create a separate Pages project, connect GitHub, and select the preview branch.
+- Repository inspection found no Cloudflare Pages deployment configuration on `main` (no `wrangler.toml`, Pages deployment workflow, `_headers` or `_redirects` files at the inspected paths). The current main package scripts only define Playwright test commands.
+- The preview builder PR #101 is a broad, stacked preview of a different feature branch and includes many author/studio prototype pages. It must not be assumed to be the same release candidate as PR #122.
+
+**Decision: staging host NOT VERIFIED; no deployment performed.** Do not connect a provider account, create hosting resources, attach domains, change DNS or production settings without the owner's explicit action/approval. To keep the staging lane safe, first create a separate preview project from a reviewed, static-only branch based on current `main` (or a reviewed integration SHA), using the established allowlist/sanitization safeguards. Only after the owner connects an approved free preview provider should the generated preview URL be tested. Production remains NOT READY.
