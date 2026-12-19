@@ -3,8 +3,11 @@ const { test, expect } = require('@playwright/test');
 test.describe('ORVANIA author access remains safely gated before launch', () => {
   test('keeps registration, login and recovery controls disabled without approved test configuration', async ({ page }) => {
     const supabaseRequests = [];
+    const sdkRequests = [];
     page.on('request', request => {
-      if (new URL(request.url()).hostname.endsWith('.supabase.co')) supabaseRequests.push(request.url());
+      const url = new URL(request.url());
+      if (url.hostname.endsWith('.supabase.co')) supabaseRequests.push(request.url());
+      if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/@supabase/supabase-js')) sdkRequests.push(request.url());
     });
     await page.goto('author-account.html');
 
@@ -22,6 +25,8 @@ test.describe('ORVANIA author access remains safely gated before launch', () => 
     await expect(page.locator('#recoveryPanel')).toBeHidden();
     expect(await page.evaluate(() => window.ORVANIA_AUTHOR_AUTH_CONFIG?.enabled)).toBe(false);
     expect(supabaseRequests).toHaveLength(0);
+    expect(sdkRequests).toHaveLength(0);
+    expect(await page.evaluate(() => window.supabase)).toBeUndefined();
   });
 
   test('does not expose dashboard or manuscript upload when author authentication is disabled', async ({ page }) => {
