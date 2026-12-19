@@ -112,7 +112,7 @@ test('bounds scanner diagnostic output when clamscan emits excessive stderr', t 
   const bin = mkdtempSync(path.join(tmpdir(), 'orvania-noisy-clam-'));
   t.after(() => rmSync(bin, { recursive: true, force: true }));
   const fakeClam = path.join(bin, 'clamscan');
-  writeFileSync(fakeClam, '#!/bin/sh\nhead -c 200000 /dev/zero | tr \\\\000 X >&2\nexit 2\n', 'utf8');
+  writeFileSync(fakeClam, '#!/bin/sh\nyes X | head -c 200000 >&2\nexit 2\n', 'utf8');
   chmodSync(fakeClam, 0o755);
   const file = path.join(root, 'valid.txt');
   writeFileSync(file, 'ordinary UTF-8 manuscript text');
