@@ -63,3 +63,15 @@ assert.doesNotMatch(source, /from\("agent_office_tool_grants"\)\s*\.(?:insert|up
   "The authenticated Agent Office Edge Function must not bypass Agent-first grant governance with direct table writes");
 
 console.log('Agent Office Edge Function security contract passed.');
+
+const approvalRequestStart = source.indexOf('case "request_approval":');
+const approvalRequestEnd = source.indexOf('case "decide_approval":', approvalRequestStart);
+assert.ok(approvalRequestStart >= 0 && approvalRequestEnd > approvalRequestStart,
+  "Agent Office must retain its approval-request API action");
+const approvalRequestAction = source.slice(approvalRequestStart, approvalRequestEnd);
+assert.match(approvalRequestAction, /client\.rpc\("agent_office_request_approval"/,
+  "Approval creation must use the Agent-first guarded request RPC");
+assert.doesNotMatch(approvalRequestAction, /from\("agent_office_approval_requests"\)\s*\.insert\(/,
+  "The authenticated Agent Office API must not directly INSERT approval rows");
+assert.match(approvalRequestAction, /payloadSha256/,
+  "The approval request API must require and pass a payload digest");
