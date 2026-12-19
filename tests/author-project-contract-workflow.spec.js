@@ -70,6 +70,20 @@ test.describe('ORVANIA Author Project & Contract Workflow — local prototype', 
     await expect(page.locator('#milestoneStatus')).toContainText('No quotation, contract or invoice has been issued');
   });
 
+  test('all local author dashboard destinations resolve', async ({ page }) => {
+    await page.goto('author-dashboard.html');
+    const hrefs = await page.locator('a[href]').evaluateAll(links =>
+      [...new Set(links.map(link => link.getAttribute('href')).filter(Boolean))]
+    );
+    const localTargets = hrefs
+      .map(href => new URL(href, page.url()))
+      .filter(target => target.origin === new URL(page.url()).origin && target.pathname !== new URL(page.url()).pathname);
+    for (const target of localTargets) {
+      const response = await page.request.get(target.href);
+      expect(response.ok(), `Local dashboard destination failed: ${target.pathname}`).toBeTruthy();
+    }
+  });
+
   test('author dashboard links to the project and contract workflow', async ({ page }) => {
     await page.goto('author-dashboard.html');
     await expect(page.locator('a[href="author-project-contract-workflow.html"]')).toHaveAttribute('href', 'author-project-contract-workflow.html');
