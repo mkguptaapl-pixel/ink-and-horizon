@@ -20,7 +20,11 @@ begin
   if has_schema_privilege('anon','private','USAGE') then
     raise exception 'Anonymous client has usage on private helper schema';
   end if;
-  if has_function_privilege('anon','private.is_orvania_admin()','EXECUTE') then
+  if exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='private' and p.proname='is_orvania_admin'
+      and has_function_privilege('anon',p.oid,'EXECUTE')
+  ) then
     raise exception 'Anonymous client can execute private admin helper';
   end if;
   if to_regprocedure('public.is_orvania_admin()') is not null then
