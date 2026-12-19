@@ -157,6 +157,7 @@ Deno.serve(async (request: Request) => {
       client.from("agent_office_agent_drafts").select("*").order("created_at", { ascending: false }).limit(200),
       client.from("agent_office_incidents").select("*").order("last_seen_at", { ascending: false }).limit(200),
       client.from("agent_office_incident_events").select("*").order("created_at", { ascending: false }).limit(500),
+      client.from("agent_office_performance_summary").select("*").order("display_name", { ascending: true }),
     ]);
     const failed = queries.find((item) => item.error);
     if (failed?.error) return databaseFailure(origin, origins, failed.error);
@@ -176,6 +177,7 @@ Deno.serve(async (request: Request) => {
       drafts: queries[11].data ?? [],
       incidents: queries[12].data ?? [],
       incidentEvents: queries[13].data ?? [],
+      performance: queries[14].data ?? [],
     });
   }
 
