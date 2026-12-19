@@ -7,7 +7,7 @@ const migration = await readFile(
 );
 
 for (const bucket of ['orvania-manuscript-quarantine', 'orvania-manuscripts-clean']) {
-  assert.match(migration, new RegExp("['\\"]" + bucket + "['\\"]"), bucket + ' must be created');
+  assert.ok(migration.includes("'" + bucket + "'"), bucket + ' must be created');
 }
 assert.match(
   migration,
