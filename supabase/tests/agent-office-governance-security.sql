@@ -305,7 +305,7 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
-do $
+do $$
 declare v_agent uuid; v_department uuid;
 begin
  select id,department_id into v_agent,v_department from public.agent_office_agents where agent_key='ORV-TEST-TECH-001';
@@ -328,7 +328,7 @@ begin
  exception when insufficient_privilege then null;
  end;
 end;
-$;
+$$;
 commit;
 
 -- Department L5 cannot reactivate an Owner-suspended agent.
