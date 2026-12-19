@@ -301,6 +301,36 @@ end;
 $$;
 commit;
 
+-- A suspended Agent cannot receive new grants, tasks or approval requests.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+do $
+declare v_agent uuid; v_department uuid;
+begin
+ select id,department_id into v_agent,v_department from public.agent_office_agents where agent_key='ORV-TEST-TECH-001';
+ begin
+   insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
+   values(v_agent,'github.write','repository:synthetic',3,auth.uid());
+   raise exception 'A suspended Agent unexpectedly received a new tool grant';
+ exception when insufficient_privilege then null;
+ end;
+ begin
+   insert into public.agent_office_tasks(department_id,agent_id,title,created_by)
+   values(v_department,v_agent,'Must not assign to suspended Agent',auth.uid());
+   raise exception 'A task was unexpectedly assigned to a suspended Agent';
+ exception when insufficient_privilege then null;
+ end;
+ begin
+   insert into public.agent_office_approval_requests(agent_id,department_id,requested_action,resource_type,request_summary)
+   values(v_agent,v_department,'external_publish','publishing_asset','Must not request action for suspended Agent');
+   raise exception 'An approval request was unexpectedly created for a suspended Agent';
+ exception when insufficient_privilege then null;
+ end;
+end;
+$;
+commit;
+
 -- Department L5 cannot reactivate an Owner-suspended agent.
 begin;
 set local role authenticated;
