@@ -83,6 +83,10 @@ begin
     raise exception 'Agent is unavailable for runtime credential issuance' using errcode='42501';
   end if;
 
+  update public.agent_office_runtime_credentials c
+    set revoked_at=pg_catalog.now()
+    where c.agent_id=p_agent_id and c.revoked_at is null and c.expires_at<=pg_catalog.now();
+
   v_token:='orv_rt_'||pg_catalog.encode(public.gen_random_bytes(32),'hex');
   v_prefix:='orv_rt_'||pg_catalog.substr(v_token,8,8);
   insert into public.agent_office_runtime_credentials(
