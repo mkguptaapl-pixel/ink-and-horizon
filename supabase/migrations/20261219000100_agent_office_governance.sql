@@ -218,7 +218,7 @@ grant execute on function public.agent_office_has_access(uuid,integer) to authen
 create or replace function public.agent_office_set_membership(
   p_user_id uuid,
   p_department_id uuid,
-  p_permission_level smallint,
+  p_permission_level integer,
   p_is_active boolean default true
 )
 returns boolean
@@ -247,7 +247,7 @@ begin
   return true;
 end;
 $$;
-revoke all on function public.agent_office_set_membership(uuid,uuid,smallint,boolean) from public,anon;
+revoke all on function public.agent_office_set_membership(uuid,uuid,integer,boolean) from public,anon;
 grant execute on function public.agent_office_set_membership(uuid,uuid,smallint,boolean) to authenticated;
 
 -- Department-level agent managers may edit ordinary profile/status fields,
