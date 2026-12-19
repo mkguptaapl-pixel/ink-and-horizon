@@ -44,7 +44,7 @@ from public.agent_office_issue_runtime_credential(
   (select id from public.agent_office_agents where agent_key='ORV-TECH-004'),
   pg_catalog.now()+interval '1 day'
 );
-select public.agent_office_set_agent_permission_level((select agent_id from draft_test_credential),2);
+select public.agent_office_set_agent_permission_level((select agent_id from draft_test_credential),2::smallint);
 update public.agent_office_agents
 set verification_status='verified',runtime_identity='synthetic-draft-runtime',
     runtime_status='healthy',last_verified_at=pg_catalog.now(),
@@ -101,7 +101,7 @@ begin;
 set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 select public.agent_office_review_draft((select draft_id from draft_test_id),'approved','Synthetic Owner review');
-select public.agent_office_set_agent_permission_level((select agent_id from draft_test_credential),1);
+select public.agent_office_set_agent_permission_level((select agent_id from draft_test_credential),1::smallint);
 commit;
 
 do $$
