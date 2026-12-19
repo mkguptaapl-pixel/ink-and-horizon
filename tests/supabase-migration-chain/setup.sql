@@ -145,11 +145,11 @@ $orvania_lock_check$;
 
 \ir ../../supabase/migrations/20261216000300_admin_only_catalogue_deletes.sql
 \ir ../../supabase/migrations/20261216000400_private_admin_rls_helpers.sql
-\ir ../../supabase/migrations/20261216000500_revoke_browser_non_dml_table_privileges.sql
 
 -- Reproduce Supabase postgres default ACL extras found on the disposable project.
 grant truncate, references, trigger on table public.books to anon, authenticated;
 alter default privileges for role postgres in schema public grant truncate, references, trigger on tables to anon, authenticated;
+\ir ../../supabase/migrations/20261216000500_revoke_browser_non_dml_table_privileges.sql
 
 -- Simulate unexpected broad permissive policies after the security migration.
 create policy "Fixture broad author delete"
