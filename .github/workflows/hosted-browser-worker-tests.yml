@@ -43,3 +43,5 @@ jobs:
           node --check tests/hosted-browser-lifecycle.test.mjs
           node --check scripts/hosted-browser-event-sanitizer.mjs
           node --check tests/hosted-browser-event-sanitizer.test.mjs
+          node --check scripts/hosted-browser-gateway-dialer.mjs
+          node --check tests/hosted-browser-gateway-dialer.test.mjs
