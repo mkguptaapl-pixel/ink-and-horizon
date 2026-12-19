@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { timingSafeEqual } from "node:crypto";
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { BrowserSessionManager } from "./hosted-browser-session-manager.mjs";
 
@@ -126,7 +127,7 @@ async function main() {
   process.once("SIGTERM", () => void shutdown());
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Worker startup failed.") + "\n");
     process.exitCode = 1;
