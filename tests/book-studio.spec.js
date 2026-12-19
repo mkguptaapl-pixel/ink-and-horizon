@@ -58,4 +58,27 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
     await expect(page.locator('#book3d')).toHaveAttribute('data-theme', 'midnight');
     await expect(page.locator('#coverTitle')).toHaveText('The Salt Pan Letters');
   });
+
+  test('previews a selected cover image locally without uploading it', async ({ page }) => {
+    const cover = page.locator('#coverImageInput');
+    await expect(cover).toHaveAttribute('type', 'file');
+    await cover.setInputFiles({
+      name: 'sample-cover.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p6sAAAAASUVORK5CYII=', 'base64')
+    });
+    await expect(page.locator('#coverArtwork')).toBeVisible();
+    await expect(page.locator('#coverArtwork')).toHaveAttribute('src', /^blob:/);
+    await expect(page.locator('#studioNotice')).toContainText('stays on this device');
+  });
+
+  test('rejects a non-image file in the cover image selector', async ({ page }) => {
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#coverImageInput').setInputFiles({
+      name: 'not-an-image.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('not an image')
+    });
+    await expect(page.locator('#coverArtwork')).toBeHidden();
+  });
 });
