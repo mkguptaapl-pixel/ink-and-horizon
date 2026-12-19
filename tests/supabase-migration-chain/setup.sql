@@ -56,16 +56,20 @@ as $$
   select (string_to_array(object_name, '/'))[array_length(string_to_array(object_name, '/'), 1)];
 $$;
 alter table storage.objects enable row level security;
--- Simulate a pre-existing broad permissive policy. PostgreSQL permissive policies
--- combine with OR, so the new restrictive migration must still deny this bucket.
-create policy "Fixture broad storage access"
+-- Simulate pre-existing broad permissive policies for BOTH browser roles.
+-- PostgreSQL permissive policies combine with OR, so the new restrictive migration
+-- must still deny this bucket even if another migration grants broad access.
+create policy "Fixture broad authenticated storage access"
 on storage.objects for all to authenticated
+using (true) with check (true);
+create policy "Fixture broad anonymous storage access"
+on storage.objects for all to anon
 using (true) with check (true);
 -- Simulate a pre-existing bucket whose public flag was not corrected by ON CONFLICT DO NOTHING.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('orvania-manuscripts','orvania-manuscripts',true,52428800,array['text/plain']);
 grant usage on schema storage to anon, authenticated;
-grant select, insert on storage.objects to authenticated;
+grant select, insert on storage.objects to anon, authenticated;
 grant select on storage.buckets to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 
