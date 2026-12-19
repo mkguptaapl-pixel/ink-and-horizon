@@ -79,8 +79,10 @@ export class BrowserSessionManager {
   }
 
   async navigate(id, url) {
-    const session = this.#requireActive(id);
-    if (session.paused) throw new Error("Browser session is paused.");
+    const session = this.#sessions.get(id);
+    if (!session) throw new Error("Browser session not found.");
+    if (session.paused || session.status === "paused") throw new Error("Browser session is paused.");
+    if (session.status !== "active") throw new Error("Browser session is not active.");
     let target;
     try {
       target = new URL(url);
