@@ -34,7 +34,7 @@ The runtime control plane is a separate machine-to-machine endpoint. It is delib
 - `verify_jwt = false` is set only for this function because its machine credential is not a Supabase Auth JWT. The function independently validates the token by SHA-256 hashing it and calling the ingestion RPC with a server-only `SUPABASE_SERVICE_ROLE_KEY`. The key is never returned to or used by browser code.
 - The ingestion RPC is executable only by `service_role`, validates credential expiry/revocation and Agent state, locks the credential for serialized event handling, and enforces per-Agent event-ID idempotency.
 - Supported events: `heartbeat`, `task_started`, `task_succeeded`, `task_failed`. Heartbeats update liveness but do not verify an Agent. Task events require Owner-verified runtime identity, an exact task assignment, an eligible task state and Owner approval where `approval_required` is true.
-- Runtime task start creates a server-side execution row and marks the Agent busy. Success/failure closes the execution, updates the task and returns the Agent to idle. Runtime event history stores only bounded summaries and error codes, not arbitrary payloads, credentials or manuscript content.
+- Runtime task start creates a server-side execution row and marks the Agent busy. Success/failure closes the execution, updates the task and returns the Agent to idle. Agent rows are locked before credential rows in both ingestion and suspension/issuance paths to avoid lock-order deadlocks. Runtime event history stores only bounded summaries and error codes, not arbitrary payloads, credentials or manuscript content.
 - The database trigger permits the trusted service-role path to update only runtime liveness fields and busy/idle operational state. It still prevents the runtime from changing Agent identity, permission level, verification status, verification evidence or reactivating a suspended/disabled/failed Agent.
 
 ### Limitations and next gates
@@ -70,7 +70,7 @@ The runtime control plane is a separate machine-to-machine endpoint. It is delib
 - L5 can manage operational agent status and tool-grant/skill records only in its department.
 - Only the Owner can change verification status, permission level or runtime identity/health fields.
 - An agent cannot be marked `verified` unless runtime identity, healthy runtime status, verification timestamp and a non-empty evidence reference are present. New profiles default to `unverified` and `not_connected`.
-- Suspension/disable/failure revokes all active tool-grant records and writes an audit event. The Owner suspension RPC records the supplied reason.
+- Suspension/disable/failure revokes all active tool-grant records and writes an audit event. The runtime migration extends the same terminal-state trigger to revoke runtime credentials. The Owner suspension RPC records the supplied reason.
 - Task creation/update, membership changes, approval decisions and agent suspension produce audit events.
 - Execution history and audit events are read-only to authenticated members; direct browser writes are not granted.
 
