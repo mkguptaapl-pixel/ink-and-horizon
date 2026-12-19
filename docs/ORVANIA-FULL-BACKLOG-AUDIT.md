@@ -78,3 +78,11 @@ PR #94 latest head `57981e0af2a424944116ebf347e4c9627c2a695b` still has the Play
 - PR #94 head is now `2e0fae43c5820828b30cfa366cefa62bcc5b2baa`, Draft and GitHub-reported mergeable against `feat/orvania-command-center-dashboard` (base SHA `e8d8991f0069b97afe2469821ebf9b63e420b14e`). Exact-head run [#50448198222](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50448198222) is active; ClamAV, PostgreSQL security and Playwright jobs were all in progress at refresh time.
 - The immediately preceding PR #94 head `57981e0` had ClamAV and PostgreSQL pass while Playwright remained in progress; that evidence is superseded for current-head sign-off.
 - PR #94 compare reports 30 commits ahead / 1 behind (diverged) but GitHub currently reports mergeable. Keep Draft; do not merge or deploy.
+
+
+## Additional security and integration review — 19 Dec 2026
+
+- PR #43: exact-head review found a P1 anti-abuse gap: the non-empty honeypot returns 202 before trusted IP extraction and the atomic per-IP rate-limit RPC. A bot can repeatedly invoke the function through the honeypot path without consuming the existing quota. Owner comment [#7861519539](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/43#issuecomment-7861519539) requests moving rate-limit consumption before the honeypot response and adding no-insert/quota regression tests. This is separate from the exact-route IP provenance gate; PR #43 remains blocked and diverged.
+- PR #45 anti-abuse review independently documents the same EA-01 P1, plus distributed-IP/global-budget limitations, origin-not-authentication, and privacy-safe telemetry. It is a review plan, not a runtime fix.
+- PR #59/#88: both owners received explicit hand-off comments [#7861514194](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/59#issuecomment-7861514194) and [#7861514563](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/88#issuecomment-7861514563). Shared files remain integrator-owned; no branch edits performed.
+- PR #94 head `eb2ea0efd37f3fe382b7e014389381dc6d392756` exact-head workflow [#50448273127](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50448273127) completed successfully: Playwright, disposable ClamAV EICAR, and PostgreSQL enquiry-migration security jobs all passed. This validates that SHA only; subsequent documentation commits require fresh CI.
