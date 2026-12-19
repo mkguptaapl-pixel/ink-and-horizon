@@ -323,9 +323,80 @@ end;
 $;
 revoke all on function public.agent_office_audit_task_change() from public,anon,authenticated;
 drop trigger if exists on_agent_office_task_change on public.agent_office_tasks;
+-- Task creator/department identity is immutable after creation; assignment and
+-- update timestamps are set by the database rather than trusted to the browser.
+create or replace function public.agent_office_guard_task_write()
+returns trigger
+language plpgsql security invoker
+set search_path = ''
+as $
+begin
+  if tg_op='INSERT' then
+    new.created_by := (select auth.uid());
+    new.created_at := pg_catalog.now();
+    new.updated_at := pg_catalog.now();
+    if new.agent_id is not null then new.assigned_by := (select auth.uid()); end if;
+  else
+    if new.department_id is distinct from old.department_id
+       or new.created_by is distinct from old.created_by
+       or new.created_at is distinct from old.created_at then
+      raise exception 'Task creator and department identity are immutable'
+        using errcode='42501';
+    end if;
+    if new.agent_id is distinct from old.agent_id then
+      new.assigned_by := (select auth.uid());
+    else
+      new.assigned_by := old.assigned_by;
+    end if;
+    new.updated_at := pg_catalog.now();
+  end if;
+  return new;
+end;
+$;
+revoke all on function public.agent_office_guard_task_write() from public,anon,authenticated;
+drop trigger if exists before_agent_office_task_write on public.agent_office_tasks;
+create trigger before_agent_office_task_write
+before insert or update on public.agent_office_tasks
+for each row execute function public.agent_office_guard_task_write();
+
 create trigger on_agent_office_task_change
 after insert or update on public.agent_office_tasks
 for each row execute function public.agent_office_audit_task_change();
+
+-- A department manager cannot forge the grantor, backdate a grant or restore a
+-- revoked grant. Revocation is monotonic; a new grant requires a new row.
+create or replace function public.agent_office_guard_tool_grant_write()
+returns trigger
+language plpgsql security invoker
+set search_path = ''
+as $
+begin
+  if tg_op='INSERT' then
+    new.granted_by := (select auth.uid());
+    new.granted_at := pg_catalog.now();
+    new.revoked_at := null;
+  else
+    if new.granted_by is distinct from old.granted_by
+       or new.granted_at is distinct from old.granted_at then
+      raise exception 'Tool grant actor and creation time are immutable'
+        using errcode='42501';
+    end if;
+    if old.revoked_at is not null and new.revoked_at is null then
+      raise exception 'A revoked tool grant cannot be restored; create a new grant'
+        using errcode='42501';
+    end if;
+    if old.revoked_at is null and new.revoked_at is not null then
+      new.revoked_at := pg_catalog.now();
+    end if;
+  end if;
+  return new;
+end;
+$;
+revoke all on function public.agent_office_guard_tool_grant_write() from public,anon,authenticated;
+drop trigger if exists before_agent_office_tool_grant_write on public.agent_office_tool_grants;
+create trigger before_agent_office_tool_grant_write
+before insert or update on public.agent_office_tool_grants
+for each row execute function public.agent_office_guard_tool_grant_write();
 
 -- Tool-grant creation, change, revocation and deletion are always auditable.
 create or replace function public.agent_office_audit_tool_grant_change()
