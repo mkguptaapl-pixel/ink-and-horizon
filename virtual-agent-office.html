@@ -204,7 +204,7 @@ async function ownerSession(nextSession){
   await loadOffice();
   if(session?.access_token!==initiatingToken)return;
   if(refreshTimer)clearInterval(refreshTimer);
-  refreshTimer=setInterval(()=>{if(!document.hidden&&session?.access_token===initiatingToken)loadOffice().catch(error=>{if(session?.access_token===initiatingToken)$('lastRefresh').textContent='Refresh failed: '+error.message;});},30000);
+  refreshTimer=setInterval(()=>{const activeToken=session?.access_token;if(!document.hidden&&activeToken)loadOffice().catch(error=>{if(session?.access_token===activeToken)$('lastRefresh').textContent='Refresh failed: '+error.message;});},30000);
  }
  catch(error){if(session?.access_token!==initiatingToken)return;$('liveTruthNotice').textContent=error.message;$('liveTruthNotice').classList.add('error');}
 }
