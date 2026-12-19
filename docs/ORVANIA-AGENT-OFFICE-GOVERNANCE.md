@@ -121,3 +121,16 @@ The function is not deployed. Before any approved deployment, configure exact al
 `agent-office-config.js` defaults `enabled: false`. While disabled, the page makes no authentication or API request. When enabled, the page requires an Auth session and a successful `agent_office_is_owner()` RPC before requesting any directory data. An Admin/Editor role alone is not sufficient. The Owner page is not enabled in production by this PR.
 
 For a future isolated test only: after applying both migrations and deploying the Edge Function to the approved disposable project, configure `supabase-config.js` with that test project's URL and public anon/publishable key, set `ORVANIA_ALLOWED_ORIGINS` to the exact isolated test origin, then enable the feature flag. Never add a service-role key to browser configuration. No such deployment or configuration has been performed.
+
+## Tool authorization preflight — Draft PR #110
+
+The authorization preflight is a server-side policy decision endpoint, not an execution gateway.
+
+The Agent's own Owner-controlled `permission_level` is an authority ceiling: the Agent must be L3 or higher as well as hold an active exact-scope L3+ tool grant. A tool grant cannot elevate an L0/L1/L2 Agent. The preflight returns `agent_permission_level_below_l3` when the Agent-level ceiling is not met.
+
+- `supabase/functions/agent-tool-authorize/index.ts` accepts machine-to-machine POST requests using the Owner-issued runtime bearer credential. It rejects browser Origin requests, bounds JSON to 4 KiB, validates exact field shapes, hashes the token and calls a service-role-only RPC. The service-role key is server-side only.
+- `agent_office_authorize_tool_call` denies by default. It requires a valid, unexpired, unrevoked runtime credential; an Agent that is Owner-verified, runtime-healthy and currently busy; a task assigned to that Agent in the running state; an active exact `tool_key` + `resource_type:resource_id` grant at L3 or above; and an Owner-approved request matching the exact task, requested action, resource type, resource ID and SHA-256 payload digest.
+- Every decision writes an Agent Office audit event with an allow/deny outcome and a bounded reason. The endpoint returns only the policy decision and reason; it never invokes GitHub, email, payments, publishing, storage or any other external tool.
+- The preflight result is **not a durable execution permit**. Grant revocation, Agent suspension or approval changes can occur after the decision transaction commits. A future trusted tool gateway must revalidate immediately before each external call and ensure the external execution path cannot bypass the gateway. This PR does not provide that atomic execute path.
+- Tests use the existing synthetic Owner, a synthetic Agent, task, tool grant and approval in ephemeral PostgreSQL. They verify exact scope, exact payload digest, task/approval binding, L3 minimum, grant revocation and service-role-only RPC access. No external action is executed.
+- Rollback: disable the `agent-tool-authorize` Edge Function first, then drop only `public.agent_office_authorize_tool_call(text,text,text,text,text,text,uuid,uuid)` in the isolated test environment. No table rollback is required. Do not remove the shared runtime credential or Agent Office migrations.
