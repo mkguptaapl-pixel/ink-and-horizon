@@ -78,4 +78,17 @@ test.describe('ORVANIA Command Center', () => {
     await expect(page.getByRole('alert')).toContainText('GitHub data could not be loaded');
     await expect(page.getByText('No live project status is available')).toBeVisible();
   });
+
+  test('distinguishes conflict-free draft pull requests from merge-ready pull requests', async ({ page }) => {
+    await mockCommandCenterApi(page);
+    await page.goto('command-center.html');
+
+    const authorWorkflow = page.locator('.pr-card').filter({ hasText: '#87 · Author Project & Contract Workflow' });
+    const mobileHomepage = page.locator('.pr-card').filter({ hasText: '#88 · Mobile Homepage Interactions' });
+
+    await expect(authorWorkflow.getByText('No merge conflicts', { exact: true })).toBeVisible();
+    await expect(authorWorkflow.getByText('Draft · not merge-ready', { exact: true })).toBeVisible();
+    await expect(mobileHomepage.getByText('Merge conflicts detected', { exact: true })).toBeVisible();
+  });
+
 });
