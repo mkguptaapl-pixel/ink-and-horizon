@@ -77,7 +77,7 @@ select public.agent_office_create_draft(
   'Draft body for isolated L2 review.'
 );
 select public.agent_office_update_draft(
-  (select pg_catalog.encode(public.digest(public.convert_to(token,'UTF8'),'sha256'),'hex') from draft_test_credential),
+  (select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') from draft_test_credential),
   (select draft_id from draft_test_id),
   'Synthetic QA draft revised',
   'Revised draft body for isolated L2 review.'
