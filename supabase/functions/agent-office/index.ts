@@ -1,5 +1,5 @@
 import { createSupabaseContext } from "npm:@supabase/server@1.10.0";
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.1";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.1";
 import { parseStrictApprovalJson } from "./approval-envelope.ts";
 import { buildActionApprovalEnvelope, validateActionApprovalRequest } from "./action-request.ts";
 
@@ -111,21 +111,25 @@ Deno.serve(async (request: Request) => {
     return response(origin, origins, 405, { error: "Method not allowed." });
   }
 
-  let contextResult: Awaited<ReturnType<typeof createSupabaseContext>>;
-  try {
-    contextResult = await createSupabaseContext(request, { auth: "user" });
-  } catch {
-    return response(origin, origins, 503, { error: "Agent Office authentication context is unavailable." });
+  // Preserve the existing caller-authenticated path for all ordinary Agent
+  // Office routes. Older projects may not yet have created the new named
+  // publishable/secret keys required by the server SDK.
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const authorization = request.headers.get("authorization") ?? "";
+  const accessToken = authorization.match(/^Bearer\\s+(.+)$/i)?.[1]?.trim() ?? "";
+  if (!supabaseUrl || !anonKey || !accessToken) {
+    return response(origin, origins, 401, { error: "A valid signed-in session is required." });
   }
-  if (contextResult.error || !contextResult.data) {
+  const client = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { Authorization: "Bearer " + accessToken } },
+  });
+  const { data: authData, error: authError } = await client.auth.getUser(accessToken);
+  if (authError || !authData.user?.id) {
     return response(origin, origins, 401, { error: "Your session is invalid or expired." });
   }
-
-  // The server SDK supplies caller-scoped and server-only clients. Secret keys
-  // are never read from the environment, returned to the browser or logged.
-  const client = contextResult.data.supabase as SupabaseClient;
-  const admin = contextResult.data.supabaseAdmin as SupabaseClient;
-  const userId = uuid(contextResult.data.userClaims?.id);
+  const userId = uuid(authData.user.id);
   if (!userId) return response(origin, origins, 401, { error: "A valid signed-in session is required." });
 
   if (request.method === "GET") {
@@ -237,6 +241,30 @@ Deno.serve(async (request: Request) => {
           payload: actionPayload,
         } = requestInput;
 
+        // Only the explicitly enabled action-request path creates a privileged
+        // server context. Missing new Supabase keys fail this path closed while
+        // ordinary Agent Office routes continue using the legacy user client.
+        let approvalContext: Awaited<ReturnType<typeof createSupabaseContext>>;
+        try {
+          approvalContext = await createSupabaseContext(request, { auth: "user" });
+        } catch {
+          return response(origin, origins, 503, {
+            error: "The trusted action approval service is not configured.",
+            code: "approval_request_service_unavailable",
+          });
+        }
+        if (approvalContext.error || !approvalContext.data) {
+          return response(origin, origins, 503, {
+            error: "The trusted action approval service is not configured.",
+            code: "approval_request_service_unavailable",
+          });
+        }
+        const verifiedRequesterId = uuid(approvalContext.data.userClaims?.id);
+        if (!verifiedRequesterId || verifiedRequesterId !== userId) {
+          return response(origin, origins, 401, { error: "The trusted requester identity could not be verified." });
+        }
+        const admin = approvalContext.data.supabaseAdmin as SupabaseClient;
+
         const { data: catalogData, error: catalogError } = await admin
           .from("agent_office_action_catalog")
           .select("*")
@@ -307,7 +335,7 @@ Deno.serve(async (request: Request) => {
         const { data: approvalId, error: requestError } = await admin.rpc(
           "agent_office_request_action_approval",
           {
-            p_requested_by: userId,
+            p_requested_by: verifiedRequesterId,
             p_agent_id: agentId,
             p_task_id: taskId,
             p_action_key: actionKey,
