@@ -1,0 +1,295 @@
+# ORVANIA PUBLISHING — Central Project Hub
+
+**Product:** ORVANIA PUBLISHING — Where Every Story Begins  
+**Repository:** `mkguptaapl-pixel/ink-and-horizon`  
+**Default branch:** `main`  
+**Hub status:** Coordination source proposed in Draft PR; not yet merged into `main`.  
+**Last verified:** 19 December 2026  
+**Owner:** Project Owner (Mayank K. Gupta)
+
+> This hub is the concise coordination index. It records verified repository state and points to the detailed specifications. A status here never overrides the exact source branch, commit, CI evidence, independent review or explicit release approval.
+
+## 1. Operating principles
+
+1. Preserve the existing live website, authentication, catalogue, Supabase records and RLS.
+2. Work on isolated branches and reviewable pull requests. No direct feature commits to `main`.
+3. Routine safe coding, tests and documentation may proceed autonomously. Do not ask the owner about minor implementation choices.
+4. Never merge a PR, deploy to production, or change production database/schema/data, DNS, secrets, storage, accounts, billing or hosting settings without explicit owner approval.
+5. Production approval must identify the exact immutable commit SHA and deployment scope.
+6. Treat author identities, enquiries, manuscripts, contracts, payment and royalty data as confidential. Use synthetic data for tests.
+7. No paid API, subscription, hosting upgrade or external purchase without explicit approval.
+8. A green CI run proves only the tested scope at that exact SHA. It does not prove staging, production readiness, security certification or business readiness.
+9. Missing evidence is **NOT VERIFIED**, never PASS.
+10. Public website, author authentication, private manuscript handling, Agent Office execution, payments/royalties and infrastructure changes are separate release-risk lanes.
+
+## 2. Release lifecycle and decision states
+
+`Development → QA / Testing → Risk Assessment → Isolated Staging → Release Candidate → Project Owner Approval → Production → Smoke Tests / Monitoring / Rollback`
+
+Use only these release decisions:
+
+- **NOT READY** — required evidence or acceptance criteria are incomplete.
+- **HOLD** — a blocker, failed check, unresolved risk or missing approval prevents progression.
+- **READY FOR OWNER APPROVAL** — all required evidence for the stated scope is present; this is not permission to deploy.
+
+Risk tiers:
+
+| Tier | Scope | Minimum control |
+|---|---|---|
+| R0 | Documentation or isolated low-impact static changes | Review, exact-head CI, rollback/revert note |
+| R1 | Public UI, navigation, accessibility, SEO and non-sensitive client behavior | Desktop/mobile checks, accessibility review, exact-head CI, visual review |
+| R2 | Admin, authentication, enquiry handling, server functions and non-production data flows | Independent security review, synthetic end-to-end tests, authorization/RLS checks, isolated staging |
+| R3 | Private manuscripts, production personal data, payments, royalties, production migrations, secrets, DNS, hosting/account controls | Explicit owner approval, security and operational review, backup/restore and rollback evidence, exact-SHA release record |
+
+## 3. Canonical documents
+
+Read `AGENTS.md` and `.github/copilot-instructions.md` before repository changes. Then consult the relevant product and security specifications.
+
+| Document | Purpose |
+|---|---|
+| `AGENTS.md` | Mandatory engineering, privacy, testing, cost and delivery rules |
+| `.github/copilot-instructions.md` | Repository-specific coding instructions |
+| `docs/ORVANIA-MASTER-DEVELOPMENT-ROADMAP.md` | Product modules, phased delivery and release principles |
+| `docs/ORVANIA-AGENT-TEAM.md` | Specialist roles, hand-offs and integration boundaries |
+| `docs/ORVANIA-MASTER-PROMPT-IMPLEMENTATION-MAP.md` | Master Prompt traceability and capability status; currently present on PR #55 branch, not verified on main |
+| `docs/ORVANIA-RELEASE-MANAGER-RUNBOOK.md` | Release manager procedure; present on PR #119 branch, not merged |
+| `docs/PRODUCTION-RELEASE-RISK-GATES.md` | Release risk gates; present on PR #118 branch, not merged |
+| `docs/ORVANIA-RELEASE-INVENTORY-2026-12-19.md` | Public-site PR inventory snapshot; present on PR #119 branch, not merged |
+
+The root-level `ORVANIA-PROJECT-HUB.md` did not exist on the inspected `main` or PR #55 foundation branch at the time this hub branch was created. This file is intended to become the single coordination index after review and merge.
+
+## 4. Verified open PR register
+
+Snapshot captured 19 December 2026. All listed PRs were open and Draft when checked unless noted otherwise.
+
+| PR | Workstream | Base → head branch | Exact head SHA | Exact-head CI | Current interpretation |
+|---|---|---|---|---|---|
+| #55 | Public foundation, enquiry endpoint/admin inbox and migration | `main` → `chore/orvania-brand-cleanup` | `3342a862df7580a3d315037c651f9d014b410f4f` | Run 50299306728: success | Foundation candidate, but not static-only; includes backend and migration scope |
+| #56 | Public website polish | `chore/orvania-brand-cleanup` → `feat/orvania-professional-website-v2` | `3c74335e805de63d6d49c7dbe2800068904fdfbc` | Run 50285008469: success | Dependent/overlapping website changes; inspect base SHA and full diff before integration |
+| #58 | Branded 404, robots and sitemap | `chore/orvania-brand-cleanup` → `feat/orvania-safe-seo-error-pages` | `fdd388ed6a1ed2127833b3b7867508302609f841` | Run 50299573891: success | Small public-site candidate; still depends on foundation branch |
+| #59 | Homepage refresh, package paths, inactive account preview | `chore/orvania-brand-cleanup` → `feat/orvania-homepage-visual-refresh` | `96a6a833c834b25233b4a164310ff0f316cf896e` | Run 50492661742: in progress at last check | Do not clear until full Playwright workflow completes |
+| #60 | Author access and packages | `feat/orvania-homepage-visual-refresh` → `feat/orvania-author-journey-packages` | `0f6ef1f83aec3185bc6a08f4c596c8714fa50e23` | Run 50337023698: success | Higher-risk author/auth and Supabase scope; separate from public static release |
+| #88 | Mobile homepage interactions/help | `feat/orvania-author-project-contract-workflow` → `fix/orvania-mobile-homepage-interactions` | `ab825077eb3cc7bb8ea08900434f50347fd12f7c` | Run 50434380753: success | Broad author-workflow base; do not assume static-only |
+| #90 | SEO, AI discovery and contrast | `feat/orvania-author-project-contract-workflow` → `feat/orvania-seo-ai-discovery` | `e23f070dbb5bb5502e23398820da79fee3615885` | Run 50378607055: success | Review overlap and base ancestry |
+| #91 | Tablet navigation | `feat/orvania-seo-ai-discovery` → `fix/orvania-tablet-navigation-overflow` | `63a2573b796b6dfd45d7b436b4de1df891c54d26` | Run 50426927415: success | Stacked on #90 |
+| #101 | Isolated static preview preparation | `feat/orvania-author-project-contract-workflow` → `preview/orvania-cloudflare-pages` | `2ee009160db49baa49b725f5810c754e365ec637` | Run 50461491986: success | Preparation only; not evidence of an actual hosted staging deployment |
+| #102 | Responsive multi-viewport matrix | `fix/orvania-tablet-navigation-overflow` → `test/responsive-multi-viewport-matrix` | `28ea80b9b15e0594c37f77584d872e9b04b7d691` | Run 50466542560: success | Stacked on #91 |
+| #118 | Production release risk gates | `main` → `docs/production-release-risk-gates` | `919f233ce5cf5fbedf06a0a6b0f4217cacb69a90` | Exact-head CI not rechecked in this snapshot | Documentation-only Draft PR |
+| #119 | Release Manager agent and runbook | `main` → `docs/orvania-release-manager-agent` | `93c9c1143f7ec8ef84f82b2a35980d1538b55852` | Run 50492948120: success | Documentation-only Draft PR; proposed agent is read-only and not active on main |
+
+PR #59 run 50492661742 has a successful disposable PostgreSQL migration/security job and successful Deno type-check/browser setup steps. Its Playwright website test job was still running at the last check; no full-workflow pass is claimed.
+
+PR #119 exact-head workflow run 50492948120 completed successfully, including the website test job and report upload. This is CI evidence for the docs branch's tested repository state, not a production release approval.
+
+## 5. Dependency and integration rules
+
+- PR #55 is a parent foundation targeting `main`; it contains 24 files, including public pages, admin UI, Supabase Edge Function, migration, SQL security/runtime tests and workflow changes. It is not a static-only public website change.
+- PR #56, #58 and #59 touch overlapping public-site files and are not safe to merge as unrelated siblings without a reviewed integration plan.
+- PR #59 changes `index.html`, `publishing-services.html`, `playwright.config.js` and `tests/public-site.spec.js`, and adds `author-account.html` plus a competitor benchmark. Its author account page is explicitly a disabled preview, not working authentication.
+- PR #60 is based on an earlier #59 branch SHA, not the latest #59 head recorded above. Reconcile ancestry and shared files before any integration.
+- PR #88 and PR #90 originate from the broader author project/contract workflow. PR #91 is stacked on #90; PR #102 is stacked on #91. Do not treat their green tests as proof they are independent of author/backend scope.
+- PR #101 is a preview-preparation branch. A successful preparation CI run does not prove an isolated hosted environment exists or has been validated.
+- Never merge sibling or stacked PRs blindly. Compare merge bases and exact file diffs, resolve overlapping files, and run the complete test matrix on the proposed integrated SHA.
+
+## 6. Public-site integration lane
+
+Goal: prepare a reviewable public website release candidate without importing private or higher-risk runtime scope.
+
+Allowed candidate scope (only after source inspection and tests):
+- Public static pages and assets.
+- Public navigation, responsive layout, accessible interactions and content.
+- Publishing service/package information with no invented prices or guaranteed outcomes.
+- Public 404, robots and sitemap files.
+- Static SEO metadata and public discovery improvements.
+
+Keep out of this lane:
+- Admin login/inbox and admin data mutations.
+- Author authentication, account creation, password recovery and private dashboards.
+- Supabase migrations, RLS/policy changes and production data.
+- Manuscript upload, storage, processing and AI provider credentials.
+- Agent Office runtime or tools with write/execute authority.
+- Payments, orders, contracts, sales and royalty ledgers.
+- DNS, production secrets, hosting/account settings and deployment changes.
+
+The public enquiry form is not automatically considered static: it invokes a server function and writes personal data. It must be assessed as a separate R2 service with its own security, privacy and operational evidence.
+
+## 7. Next work queue
+
+1. Poll PR #59 run 50492661742 until terminal. If it fails, inspect Playwright output and report artifact before editing; do not mask failures by increasing timeouts.
+2. Keep PR #119 and #118 Draft pending review; no merge is authorized by a passing CI run.
+3. Build a dedicated public-static integration branch from the current `main` SHA only after mapping the exact static file changes and shared-file conflicts. Do not cherry-pick the entire #55 foundation.
+4. Add or preserve focused tests for desktop/mobile navigation, language toggle, search/filter, enquiry form boundaries, 404, robots, sitemap, keyboard access and reduced motion as applicable.
+5. Verify an isolated staging host and environment before calling anything staging-tested. No production DNS or hosting changes.
+6. Conduct independent security/privacy review for the public enquiry endpoint and admin inbox before any release involving them.
+7. Update this hub whenever PR heads, CI states, dependencies, decisions or release evidence materially change.
+
+## 8. Owner approval record
+
+No production approval is recorded in this hub.
+
+A production release record must include:
+- Approved release scope and risk tier.
+- Exact immutable commit SHA.
+- Exact PR(s) and review evidence.
+- Exact-head CI and staging evidence.
+- Independent security/privacy review where applicable.
+- Backup/restore and rollback plan.
+- Explicit Project Owner approval and timestamp.
+- Deployment operator, production target, smoke-test results and monitoring window.
+
+**Current release decision: NOT READY.** This is a coordination snapshot, not a request to merge or deploy.
+
+
+## 9. CI and public-static lane refresh — 19 December 2026, 13:31 UTC
+
+This addendum supersedes earlier in-progress labels above where the same PR/SHA is listed.
+
+| PR | Exact SHA / run | Latest verified result | Interpretation |
+|---|---|---|---|
+| #121 Central Project Hub | `491993d775ae3d854f577fc92d80cb98e9b49956` / run `50493155149` | Completed success; website test and report upload passed | Documentation-only Draft PR; no merge or release authorization |
+| #59 Homepage refresh | `96a6a833c834b25233b4a164310ff0f316cf896e` / run `50492661742` | Failed: 30 passed, 6 failed; Playwright job ran about 6.6 minutes | Six failures were 30-second timeouts affecting mobile navigation, search/filter, enquiry submission and consent, and homepage expectations. This does not prove all are product defects; inspect traces/report before changing code. Keep HOLD. |
+| #122 Public static foundation | `5c036e59187d432ba16fb2d5ec85a4081480457e` / run `50493352800` | In progress at refresh time | Test-first change adds branded 404/search-discovery regression coverage and static 404/robots/sitemap files on a branch directly from main. Await exact-head completion. |
+
+PR #122 is deliberately limited to four files: `404.html`, `robots.txt`, `sitemap.xml`, and `tests/public-site.spec.js`. It does not import PR #55's Supabase function/migration/admin inbox or PR #59's homepage/account preview. The first test-only commit `2220cfd436c7403ef5713dc89011afb6bdb43b75` was superseded by the implementation commit and its workflow was cancelled by GitHub concurrency; it is not a test result for the final implementation.
+
+**Updated release decision: NOT READY.** PR #59 has failed exact-head CI, PR #122's exact-head CI is pending, and no isolated hosted staging evidence or owner release approval is recorded.
+
+
+## 10. Public-static test correction and final-head evidence — 19 December 2026, 13:33 UTC
+
+PR #122's initial exact-head run `50493352800` failed because Playwright was pointed at the existing hosted GitHub Pages URL, where the new branch's un-deployed `404.html` could not exist. The browser received HTTP 404 before it could inspect the page. This was a test-environment mismatch, not evidence that the 404 HTML itself was malformed.
+
+The branch was corrected by:
+- adding `scripts/serve-static.mjs`, a read-only local HTTP server restricted to GET/HEAD, with path traversal protection and explicit MIME types;
+- configuring Playwright to use that loopback server by default, while preserving an explicitly supplied `BASE_URL` for intentional remote testing;
+- adding XML MIME handling for `sitemap.xml`.
+
+Final PR #122 head `83ae281f7628d9e5543080be2b3ea0bb8ff09f13` passed workflow run `50493506914`: Playwright website tests completed successfully and the report upload completed. PR #122 remains Draft and unmerged.
+
+PR #121's updated hub head `13ae7effaa56940dedf4cef79829b8b3aa5e0d5a` passed workflow run `50493425196`.
+
+PR #59 remains HOLD: exact-head run `50492661742` failed with 30 passed and 6 timed-out tests (30-second timeout), primarily in mobile-project interactions. No fix is claimed; inspect the report/traces and diagnose before modifying it.
+
+**Current release decision remains NOT READY.** PR #122 is a narrowly scoped static/test-infrastructure candidate with green exact-head CI, but it has not been independently reviewed or tested on an isolated hosted staging target. Do not merge or deploy automatically.
+
+
+## 11. PR #59 failure-artifact inspection — 19 December 2026, 13:34 UTC
+
+The failed Playwright artifact for run `50492661742` was downloaded and inspected. The exact-head result remains **30 passed / 6 failed**. The migration-security job passed; the website test job failed.
+
+Additional evidence from the report:
+- The mobile-project screenshot for the homepage clarity test shows the desktop navigation and large enquiry action still laid out across the top, with content clipped horizontally; the expected compact mobile menu is not visible in that captured state.
+- The mobile navigation test log reports `#menuBtn` as not visible when attempting interaction.
+- Search/filter and enquiry-consent tests report repeated Playwright element-stability waits; the consent checkbox is found in the DOM but remains unstable during click attempts.
+- These findings narrow the investigation to responsive viewport/media-query behaviour and layout/interaction stability. They do not yet establish whether the primary defect is in the site CSS, browser viewport configuration, or test setup. Do not raise timeouts or weaken assertions as a substitute for diagnosis.
+
+A review comment was added to PR #59 documenting the exact-head failure, the artifact observations and the required targeted diagnosis. PR #59 remains **HOLD** pending a reproducible root cause, targeted fix and full desktop/mobile re-run.
+
+No application code, production environment, DNS, database, storage, secrets, hosting configuration or live deployment was changed during this inspection.
+
+
+## 12. Coordination status after artifact review — 19 December 2026, 13:37 UTC
+
+- PR #121 remains open and Draft. The hub branch received a further documentation-only refresh after the prior hub head `13ae7effaa56940dedf4cef79829b8b3aa5e0d5a`, which passed run `50493425196`. No new workflow run was returned for the latest documentation-only refresh when checked against both `pull_request` and `push` events. Do not claim the latest documentation commit has fresh CI evidence.
+- PR #122 remains open and Draft at `83ae281f7628d9e5543080be2b3ea0bb8ff09f13`; exact-head run `50493506914` completed successfully.
+- PR #59 remains blocked at exact head `96a6a833c834b25233b4a164310ff0f316cf896e`; run `50492661742` failed with 30 passed and 6 failed. Artifact review findings and the PR comment are recorded in Section 11.
+- No PR was merged, no production deployment was initiated, and no production data, database, DNS, secrets, storage, hosting or account settings were changed.
+
+**Release decision remains NOT READY.** The static 404/robots/sitemap candidate is test-green but still requires review and an isolated hosted staging check. The homepage refresh remains HOLD pending diagnosis and a full passing regression suite.
+
+
+
+## 13. PR #122 root-relative 404 fix and exact-head CI — 19 December 2026, 14:00 UTC
+
+This section supersedes earlier PR #122 head and CI status entries in Sections 4 and 10–12.
+
+- PR #122 latest head: `f99dc68ea53d576b09a91c56465163baafa821fe`.
+- A test-first regression check demonstrated that nested-path 404 navigation used relative paths (test-only head `a027403caf43a195d10fe3d91a71f452b3a44a66`: 18 passed, 2 failed).
+- The home and services links were corrected to root-relative paths. A subsequent source review found the logo image source was still relative; that was corrected in the latest commit as well.
+- Exact-head workflow run `50495875853` completed successfully. The Playwright website-test step and test-report upload both completed successfully. Artifact `orvania-playwright-report`, ID `17313160785`.
+- PR metadata was checked after the run: PR #122 remains open, Draft, mergeable, and unmerged.
+
+**Release decision remains NOT READY.** Exact-head CI is green for the PR's test scope, but no independent hosted staging review or owner release approval is recorded. Keep the PR Draft; do not merge or deploy. The earlier test run `50495801411` was still in progress on a previous head and is not the verification record for the latest SHA.
+
+
+
+## 14. Isolated preview-host investigation — 19 December 2026
+
+The existing preview preparation candidate was inspected before attempting any staging action.
+
+- PR #101 branch `preview/orvania-cloudflare-pages` is based on `feat/orvania-author-project-contract-workflow` at `0341ddeac98fc7e256b077eac78ba1bffedcc83e`, not on current `main` and not on PR #122's static-only branch.
+- Its documented builder allowlists public pages and assets, strips production metadata and Supabase scripts, adds noindex and a visible test banner, disables forms/file inputs and blocks Supabase network requests. Its exact-head CI/build evidence is recorded in PR #101, but this is not evidence of a hosted deployment.
+- `docs/ORVANIA-TEST-PREVIEW-CLOUDFLARE.md` explicitly states that no Cloudflare account has been connected and no `pages.dev` deployment exists. The owner must manually create a separate Pages project, connect GitHub, and select the preview branch.
+- Repository inspection found no Cloudflare Pages deployment configuration on `main` (no `wrangler.toml`, Pages deployment workflow, `_headers` or `_redirects` files at the inspected paths). The current main package scripts only define Playwright test commands.
+- The preview builder PR #101 is a broad, stacked preview of a different feature branch and includes many author/studio prototype pages. It must not be assumed to be the same release candidate as PR #122.
+
+**Decision: staging host NOT VERIFIED; no deployment performed.** Do not connect a provider account, create hosting resources, attach domains, change DNS or production settings without the owner's explicit action/approval. To keep the staging lane safe, first create a separate preview project from a reviewed, static-only branch based on current `main` (or a reviewed integration SHA), using the established allowlist/sanitization safeguards. Only after the owner connects an approved free preview provider should the generated preview URL be tested. Production remains NOT READY.
+
+
+
+## 15. Mainline-based static preview candidate — 19 December 2026
+
+A separate preview candidate was created from the verified current `main` baseline, avoiding PR #101's older stacked author-workflow branch.
+
+- New branch: `feat/orvania-mainline-static-preview`, created from main SHA `73a8917bf6c89a25ebbe89f4882cfb2abfd23d41`.
+- Draft PR #123: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/123
+- Latest head at this entry: `60745f92c01e3bdbd3fa2c991a9ed356dfd4c4a6`.
+- Scope is deliberately narrow: only `index.html`, `publishing-services.html`, `404.html`, and `assets/`.
+- Preview builder excludes admin, author account/dashboard, Supabase config, migrations, functions, manuscript/private data and repository internals; adds noindex and a visible preview banner; strips Supabase SDK/config script tags; blocks form submissions and Supabase network calls; disables file uploads; restricts output to repository-local `dist-preview/`.
+- Added tests in `tests/mainline-static-preview.test.mjs`, CI steps to run them/build/upload a short-lived artifact, and owner setup/safety documentation in `docs/ORVANIA-MAINLINE-STATIC-PREVIEW.md`.
+- During source review, an escaping issue in the sanitization regex was caught and corrected before declaring CI verification.
+
+**Verification state: PENDING.** At the time of this update, GitHub returned no workflow run or combined status for the latest head. Do not claim test success until an exact-head CI run completes. PR remains Draft, no merge/deploy, no provider connection, no DNS/custom-domain or production changes. Hosted staging remains NOT VERIFIED.
+
+
+
+### PR #123 follow-up hardening — 19 December 2026
+
+Latest preview branch head: `d4f1841eae4aeb89632744a9a8125df757a92cfe`.
+
+- Added an early-in-head Content Security Policy: `connect-src 'self'`, `form-action 'none'`, `frame-src 'none'`, `object-src 'none'`; public fonts/images retain limited external allowlists.
+- Moved the preview runtime guard into the document head so it executes before ordinary page scripts; added a regression assertion for that ordering.
+- Added CSP assertion and enabled push-trigger workflow on the dedicated preview branch.
+- Clarified that 404 is included only when present; current mainline did not contain `404.html` at the time of inspection.
+- Exact-head GitHub Actions workflow runs and combined status remain unavailable/empty for the latest head. Therefore all test and artifact outcomes remain **NOT VERIFIED**. Do not infer a pass from the configured workflow.
+
+
+## 16. PR #123 browser-level verification and documentation refresh — 19 December 2026
+
+This section supersedes the earlier PR #123 pending-verification notes in Section 15 and its follow-up.
+
+- Draft PR #123: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/123
+- Latest verified head: `bffdef263e17e9d45b986bef79ae5a765efd8f08`.
+- Exact-head GitHub Actions run: `50497843144` — **success**.
+- All workflow steps completed successfully: Node safety tests, isolated preview build, artifact upload, Playwright browser installation, website/browser regression tests, and test-report upload.
+- The preceding code head `b7bb5812ba0fa6b21a2a0082699e1f8cd6645ef5` also passed exact-head run `50496653546`; the documentation-only follow-up was then tested independently on `bffdef2...`.
+- Updated `docs/ORVANIA-MAINLINE-STATIC-PREVIEW.md` records the exact-head run, test coverage, preview boundaries and owner-only hosting setup.
+
+**Interpretation:** PR #123 has green exact-head CI for its isolated static-preview builder and browser-test scope. This is not an independently reviewed hosted staging deployment, does not prove production readiness, and does not authorize merge or release. Keep PR #123 Draft until owner review and a separate staging-host review are completed.
+
+**Next gate:** identify an owner-approved free preview host and have the owner connect/authorize it. No provider account is connected by this work. No hosting resources, DNS, custom domain, secrets, production data, database, storage, accounts, billing, merge or deployment were changed.
+
+**Release decision remains NOT READY for production.**
+
+## 17. Staging-host decision — Cloudflare Pages Direct Upload recommended, owner authorization required — 19 December 2026
+
+A current official-documentation review compared the safe deployment paths for the static-only preview.
+
+**Recommendation:** use a new, separate Cloudflare Pages project with **Direct Upload / dashboard drag-and-drop**, not Git integration, for this first visual staging review.
+
+Rationale:
+- Cloudflare documents Direct Upload as a way to deploy prebuilt static assets and supports drag-and-drop of a folder or ZIP. It serves the project on a provider-generated `<project>.pages.dev` hostname. (Official docs: https://developers.cloudflare.com/pages/get-started/direct-upload/)
+- This avoids installing a Cloudflare GitHub App or granting Cloudflare repository access for a visual-only review. Git integration would authorize repository access and can automatically create preview deployments for branch/PR changes. (Official docs: https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/)
+- Important trade-off: Cloudflare states that a Direct Upload project cannot later be converted to Git integration; a separate new project would be needed for that change. Decide before creating it.
+- Drag-and-drop upload has documented limits of 1,000 files and 25 MiB per file; confirm the generated preview output fits before upload. (Official docs: https://developers.cloudflare.com/pages/get-started/direct-upload/)
+
+**Owner-only setup checklist:**
+1. Owner signs in to their Cloudflare account and creates a brand-new Pages project using Direct Upload / Drag and drop.
+2. Use a neutral preview-only project name; do not use or attach `orvaniaglobal.com` or `www.orvaniaglobal.com`.
+3. Upload only the contents of the `dist-preview/` artifact generated by PR #123 exact-head CI. Do not upload repository root, source repo, admin pages, functions, configuration, secrets, or manuscript data.
+4. Keep the generated `pages.dev` hostname separate from production. Use synthetic/public content only.
+5. Send the generated URL back for review. Then test the landing page, services page, responsive layouts, navigation, noindex/CSP headers, disabled forms/uploads, and blocked backend calls. Treat the result as **staging review only**, not a production release.
+
+**Current state:** no Cloudflare account has been accessed or connected; no Pages project or deployment exists; no repository permission, API token, GitHub secret, DNS, custom domain, paid plan, production configuration, merge or deployment has been changed. The staging URL remains **NOT VERIFIED** until the owner completes the steps above and provides the generated URL.
+
+**Release decision remains NOT READY for production.**
