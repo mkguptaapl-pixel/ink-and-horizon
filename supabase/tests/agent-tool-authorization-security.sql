@@ -153,6 +153,28 @@ end;
 $exact_scope$;
 commit;
 
+-- The RPC also accepts the canonical JSON claims GUC when the individual role GUC is absent.
+begin;
+set local role service_role;
+set local request.jwt.claim.role='';
+set local request.jwt.claims='{"role":"service_role"}';
+do $json_claims$
+declare v_hash text; v_result jsonb; v_task uuid; v_approval uuid;
+begin
+ select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') into v_hash from tool_preflight_credential;
+ select task_id into v_task from tool_preflight_task;
+ select approval_id into v_approval from tool_preflight_approval;
+ v_result:=public.agent_office_authorize_tool_call(
+   v_hash,'github.write','repository','mkguptaapl-pixel/ink-and-horizon',
+   'repository.create_issue',
+   pg_catalog.encode(public.digest(pg_catalog.convert_to('{"title":"Synthetic issue"}','UTF8'),'sha256'),'hex'),
+   v_task,v_approval
+ );
+ if v_result->>'allowed'<>'true' then raise exception 'JSON-only service-role claims were not accepted: %',v_result; end if;
+end;
+$json_claims$;
+commit;
+
 -- A lower-than-L3 grant is never sufficient for an external tool operation.
 begin;
 set local role authenticated;
