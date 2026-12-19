@@ -27,6 +27,12 @@ describe("hosted browser network policy", () => {
     assert.equal(isPublicAddress("8.8.8.8"), true);
   });
 
+  it("rejects IPv6 special-purpose protocol-assignment space conservatively", () => {
+    for (const address of ["2001:0002::1", "2001:0010::1", "2001:0020::1"]) {
+      assert.equal(isPublicAddress(address), false, address);
+    }
+  });
+
   it("rejects IPv6 6to4 transition addresses that can encode IPv4 destinations", () => {
     for (const address of ["2002:0808:0808::1", "2002:0a00:0001::1"]) {
       assert.equal(isPublicAddress(address), false, address);
