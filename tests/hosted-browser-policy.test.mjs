@@ -36,7 +36,7 @@ describe("hosted browser network policy", () => {
 
   it("rejects a hostname if any DNS answer resolves to a non-public address", async () => {
     await assert.rejects(
-      resolveAllowedTarget("mixed.example.test", ["example.test"], async () => [
+      resolveAllowedTarget("mixed.example.test", ["mixed.example.test"], async () => [
         { address: "8.8.8.8", family: 4 },
         { address: "127.0.0.1", family: 4 }
       ]),
@@ -46,7 +46,7 @@ describe("hosted browser network policy", () => {
 
   it("rejects a hostname with no DNS answers", async () => {
     await assert.rejects(
-      resolveAllowedTarget("empty.example.test", ["example.test"], async () => []),
+      resolveAllowedTarget("empty.example.test", ["empty.example.test"], async () => []),
       /DNS/
     );
   });
