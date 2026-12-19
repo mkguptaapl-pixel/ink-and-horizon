@@ -167,11 +167,17 @@ When a token hash or permit ID is used to discover the Agent, an initial non-loc
 
 ### 6.2 Existing mutation paths are prerequisites
 
-Before a permit migration is implemented, inspect and update every existing function/trigger that touches these records, including Agent suspension/failure, runtime credential revocation, tool-grant revocation, task cancellation, approval decision/revocation and permit lifecycle transitions.
+Before a permit migration is implemented, inspect and update every existing function/trigger that touches these records, including Agent suspension/failure, runtime credential revocation, tool-grant revocation, task status changes/cancellation, approval decision/revocation and permit lifecycle transitions.
 
-The current runtime migration's Agent status trigger updates tool grants before runtime credentials, which is compatible with the order above. Runtime event ingestion locks Agent, then credential, then task, also preserving the relative order of the classes it touches. The current Owner credential-revoke RPC updates the credential row before reading Agent metadata without an Agent lock; it must be refactored to resolve the Agent, lock Agent first, then lock/revalidate the credential before it can safely participate in a shared permit/revocation protocol.
+The current repository code has these observed behaviors on the #133 base:
 
-No assumption is made here that approval revocation or task cancellation already follows this order. Their actual definitions must be located and reviewed before implementation. Tests MUST cover the updated functions together, not only the new permit RPC.
+- The Agent status trigger updates the Agent row, then revokes tool grants before runtime credentials. This matches the relative order of those row classes.
+- Runtime event ingestion resolves the credential's Agent ID without a row lock, then locks Agent, credential and task in that order; after re-reading the credential under lock it preserves the proposed relative order.
+- The Owner runtime-credential revoke RPC currently updates/locks the credential row first, then reads Agent department metadata without locking Agent. It MUST be refactored to resolve the Agent ID without a lock, lock Agent first, then lock and revalidate the credential.
+- The Owner approval-decision RPC currently updates a pending approval row directly and supports only `approved` or `rejected`; it does not lock Agent, grant, credential or task first. The current approval table has only `pending`, `approved` and `rejected` states. The future reservation/revocation lifecycle therefore requires a coordinated schema/RPC change; it is not present today.
+- Task status is currently writable through the department-scoped task table policy and audited by a trigger; the observed schema includes `cancelled`, but no dedicated cancellation RPC was found in this migration. Before permit work, task cancellation/status transitions that can affect an approval must be routed through a guarded transaction that acquires Agent and any relevant grants/credential before task, approval and permit rows. Direct table updates must not remain an alternate cancellation path.
+
+These are prerequisites, not claims that current code already implements the future lock protocol. Any new or existing mutator that touches multiple classes must acquire them in the order above; single-row paths must be reviewed for indirect trigger effects and foreign-key lock interactions. Tests MUST cover the updated functions/triggers together, not only the new permit RPC.
 
 ### 6.3 Deadlock and stale-state proof
 
