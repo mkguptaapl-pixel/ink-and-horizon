@@ -146,3 +146,26 @@ The 20 acceptance areas above currently break down as follows:
 - **13 NOT VERIFIED / NOT IMPLEMENTED in the main baseline:** end-to-end services/enquiry; complete authentication lifecycle; author dashboard/project workspace; AI manuscript review; Cover Studio; reader end-to-end acceptance; marketplace; payments; live distribution/business integrations; audiobook/video-book production; full admin/owner acceptance; accessibility; hosted browser/device and performance acceptance.
 
 This is an evidence-status count, not a percentage of all product development. Some rows group multiple capabilities; open Draft PRs may add features but are not merged/released. No row is fully accepted for production based on this matrix.
+
+
+## Parallel workstream verification — 20 December 2026
+
+The following open Draft PR heads were checked independently. CI evidence is tied to the exact SHA and does not authorize merging or production activation.
+
+| Workstream | Draft PR / exact head | CI result | Verified scope and remaining boundary |
+|---|---|---|---|
+| Author Dashboard / account gate | [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87), `d2273521851f95c7f67b6793b69ea0a735f7437c` | IN PROGRESS — run [50529438950](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529438950) | Account/dashboard regression tests are present; auth remains intentionally disabled, manuscript upload unavailable. Wait for all 3 jobs and test isolated hosted auth separately. |
+| Manuscript processing security | [#15](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/15), `f7905f2d2b72d38bb8354197159650148c6e6ffe` | PASS — run [49622723962](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49622723962) | Local scanner/parser harness, container tests, in-memory job ledger and related security tests. No durable hosted queue, live Storage promotion, author download or AI provider execution. |
+| Editorial readiness | [#71](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/71), `12fc1b9eb3755a101d75826a499c503f4db149b1` | PASS — run [50454236853](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50454236853), 3 jobs | Browser-local structural checks only; not AI editing, plagiarism detection or editorial approval. |
+| Authentication helper / RLS | [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92), `1f972d5b2d94fc870d8259b5fee7daf6df769573` | PASS — run [50451565214](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50451565214), 3 jobs | Ephemeral PostgreSQL grant/policy role-matrix tests; hosted disposable Supabase and production review remain outstanding. |
+| Reader / bookshelf / 3D | [#93](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/93), `890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91` | PASS — run [50446135365](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446135365), 3 jobs | Synthetic Playwright coverage for EPUB/PDF local reader, sanitization, navigation, notes/bookmarks and CSS 3D interaction. No cloud sync, DRM, purchase entitlement or full immersive WebGL environment. |
+| Full-site QA matrix | [#130](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/130), `42cf58b4cbe71c5f99868779de4ac06cbb9a038e` | PASS — run [50529385589](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529385589) | Documentation and acceptance-matrix workflow only; it does not itself execute every site acceptance test. |
+| Inventory / royalty prototype tests | [#131](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/131), `66559cef12af15a5fae4b8e7c2b167100cdd76cc` | PASS — run [50529209125](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529209125) | 10 local browser prototype cases; live stock, retailer, bank, contract, accounting and payout integrations remain absent. |
+
+### Next parallel execution order
+
+1. Complete PR #87's currently running three-job CI and inspect any failure before changing the branch.
+2. Review manuscript pipeline's actual changed code against the quarantine-first state machine; CI harness success alone is not a hosted upload security sign-off.
+3. Add hosted preview smoke tests only after a known isolated preview artifact is deployed by the owner; no production domain or credentials.
+4. Audit missing product capabilities (Cover Studio, actual AI review, payments, audio/video production) separately from the local prototypes and label each as not implemented until code and tests prove otherwise.
+5. Keep all PRs Draft and unmerged; integrate only after dependency and changed-file conflict review.
