@@ -1,6 +1,72 @@
 import { Ajv } from "npm:ajv@8.17.1";
 import { canonicalizeApprovalValue } from "./approval-envelope.ts";
 
+export interface ValidatedActionApprovalRequest {
+  agentId: string;
+  taskId: string;
+  actionKey: string;
+  grantScope: string;
+  requestSummary: string;
+  resourceId: string | null;
+  payload: Record<string, unknown>;
+}
+
+const ACTION_REQUEST_KEYS = new Set([
+  "action", "agentId", "taskId", "actionKey", "grantScope",
+  "requestSummary", "resourceId", "payload",
+]);
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const ACTION_KEY_PATTERN = /^[a-z][a-z0-9._:-]{1,119}$/;
+const CONTROL_CHARACTERS = /[\\x00-\\x1f\\x7f]/;
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+export function validateActionApprovalRequest(value: unknown): ValidatedActionApprovalRequest {
+  if (!isPlainObject(value)) throw new Error("action_request_invalid");
+  const keys = Object.keys(value);
+  if (keys.length !== ACTION_REQUEST_KEYS.size || keys.some((key) => !ACTION_REQUEST_KEYS.has(key))) {
+    throw new Error("action_request_fields_invalid");
+  }
+  if (value.action !== "request_approval") throw new Error("action_request_action_invalid");
+  if (typeof value.agentId !== "string" || !UUID_PATTERN.test(value.agentId)
+    || typeof value.taskId !== "string" || !UUID_PATTERN.test(value.taskId)) {
+    throw new Error("action_request_identity_invalid");
+  }
+  if (typeof value.actionKey !== "string" || !ACTION_KEY_PATTERN.test(value.actionKey)) {
+    throw new Error("action_request_key_invalid");
+  }
+  if (typeof value.grantScope !== "string" || value.grantScope.length < 1
+    || value.grantScope.length > 240 || value.grantScope.trim() !== value.grantScope
+    || /[*?]/.test(value.grantScope) || CONTROL_CHARACTERS.test(value.grantScope)) {
+    throw new Error("action_request_scope_invalid");
+  }
+  if (typeof value.requestSummary !== "string" || value.requestSummary.trim().length < 2
+    || value.requestSummary.trim().length > 1000 || value.requestSummary.includes("\\u0000")) {
+    throw new Error("action_request_summary_invalid");
+  }
+  if (value.resourceId !== null && (typeof value.resourceId !== "string"
+    || value.resourceId.length < 1 || value.resourceId.length > 1024
+    || value.resourceId.trim() !== value.resourceId
+    || CONTROL_CHARACTERS.test(value.resourceId))) {
+    throw new Error("action_request_resource_invalid");
+  }
+  if (!isPlainObject(value.payload)) throw new Error("action_request_payload_invalid");
+
+  return {
+    agentId: value.agentId,
+    taskId: value.taskId,
+    actionKey: value.actionKey,
+    grantScope: value.grantScope,
+    requestSummary: value.requestSummary.trim(),
+    resourceId: value.resourceId as string | null,
+    payload: value.payload,
+  };
+}
+
 const ajv = new Ajv({
   allErrors: true,
   strict: true,
