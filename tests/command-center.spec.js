@@ -31,7 +31,7 @@ async function mockCommandCenterApi(page, { fail = false } = {}) {
   await page.route('https://raw.githubusercontent.com/**', async route => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
       agents: {
-        'orvania-coordinator.agent.md': ['command-orchestrator', 'product-manager', 'release-auditor'],
+        'orvania-coordinator': ['command-orchestrator', 'product-manager', 'release-auditor'],
         'orvania-frontend.agent.md': ['frontend-engineering', 'ui-ux-accessibility', 'quality-assurance']
       }
     }) });
@@ -48,8 +48,8 @@ test.describe('ORVANIA Command Center', () => {
     await expect(page.getByText('AI Agent Registry', { exact: true })).toBeVisible();
     await expect(page.getByText('orvania-coordinator.agent.md')).toBeVisible();
     await expect(page.getByText('#87 · Author Project & Contract Workflow')).toBeVisible();
-    await expect(page.getByText('CI attention required')).toBeVisible();
-    await expect(page.getByText('Read-only public GitHub data')).toBeVisible();
+    await expect(page.getByText('failure')).toBeVisible();
+    await expect(page.getByText('Read-only preview.')).toBeVisible();
   });
 
   test('filters pull requests without changing repository state', async ({ page }) => {
