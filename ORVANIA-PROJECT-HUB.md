@@ -246,3 +246,116 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - No production code/config/data, credentials, DNS, paid service, author private data, or live submission flow changed. PR remains Draft.
 
 | 2026-12-19 | Hindi/English metadata + mobile-menu Escape regression | Current coordinating session | `feat/orvania-command-center-dashboard` / `0bf057c09d6a7fab64a6d78d5e8546c9f53bb790` | Implemented; exact-head CI #50445837889 queued. Next: wait for full Playwright/security/ClamAV result, fix any failure, then continue public-site accessibility and responsive checks. |
+
+
+## 17. Parallel Orchestrator v1 — 19 Dec 2026
+- Added Draft PR [#94](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/94), branch `agent/command-center/orchestrator-v1`, based on the current Command Center branch.
+- New files: `docs/ORVANIA-PARALLEL-ORCHESTRATION.md`, `config/orvania-parallel-task-board.json`, `config/orvania-resource-locks.json`.
+- Task board contains 8 bounded tasks; initial lock ledger contains 13 resource records. Both JSON files parsed successfully; task statuses and required lock fields validated.
+- Live PR changed-file checks identified shared-file conflicts: `index.html` and `tests/public-site.spec.js` across PRs #87/#88/#90/#91/#93; `.github/workflows/playwright.yml` across #92/#93; `tests/author-project-contract-workflow.spec.js` across #87/#89; and `author-dashboard.html` across #87/#88. These resources are write-frozen for integrator reconciliation.
+- PR #90 SEO assets, PR #92 isolated SQL migration/test files and PR #89 payments architecture document have distinct review-only ownership for parallel review. Their shared files remain excluded from those review scopes.
+- This is a coordination ledger, not an atomic distributed lock service. It does not prove that autonomous background agents are running. Only tool-supported work actually performed will be reported as executed.
+- No application code, production database, DNS, credentials, paid service or live workflow was changed. PR #94 is Draft; no merge/deployment.
+
+| 2026-12-19 | Parallel orchestration protocol and lock registry | command-center-orchestrator | `agent/command-center/orchestrator-v1` | Draft PR #94 created. Next: validate task plan, finish PR #93 exact-head CI, perform read-only reviews of PRs #90/#92/#89, then integrate contested files sequentially. |
+
+
+## 18. Parallel review findings and Playwright failure triage — 19 Dec 2026
+- PR #93 workflow [#50445837889](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50445837889) completed with Playwright failure: 324 passed, 2 failed, 2 skipped; PostgreSQL security/migration and ClamAV jobs passed. Both failures were the same Hindi meta-description assertion on desktop/mobile; the configured Hindi description was correct but the expected regex used different wording.
+- Integrator corrected only the assertion in `tests/public-site.spec.js` on PR #93, commit `890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91`. Exact-head rerun pending. Shared test file remains write-frozen for all non-integrator tasks.
+- Parallel read-only reviews of PRs #90, #92 and #89 were performed. PR90 has documented contrast/static checks but full manual WCAG and Nu HTML validation remain open; crawler policy requires owner approval; homepage/tests overlap PR93. PR92 migration design pins SECURITY DEFINER search_path, revokes anon/PUBLIC execution and preserves authenticated access; final sign-off waits for exact-head CI/schema compatibility; workflow YAML overlaps PR93. PR89 is architecture-only with no live provider; its currency formatting test edit overlaps PR87 and needs owner review.
+- These were coordinator-led read-only inspections, not separate autonomous agents. No PR90/#92/#89 branch files were modified.
+- PR #94 adds the protocol, 9-task board and 16-resource lock registry. JSON parsing/status/required-lock checks passed. PR #94 remains Draft; no merge/deploy.
+
+
+## 19. Owner-facing parallel review hand-offs — 19 Dec 2026
+- Posted read-only review findings to PR #90 (comment 7861215921): AI crawler policy needs owner approval; full manual WCAG and HTML validation remain open; shared homepage/test files stay frozen.
+- Posted read-only security findings to PR #92 (comment 7861216278): migration has useful least-privilege controls, but add authenticated non-admin/admin runtime policy tests before security sign-off; verify parent schema/helper signatures. Workflow remains integrator-owned.
+- Posted architecture findings to PR #89 (comment 7861216613): keep jurisdiction-specific legal/accounting gates; confirm currency formatting/rounding expectation with PR #87 owner because the author workflow test is shared.
+- Updated task board with findings and comment IDs. No PR #89/#90/#92 files were modified.
+- Latest observed PR #93 run #50446135365: PostgreSQL security and ClamAV jobs passed; Playwright remained in progress. PR #94 run #50446169327: same two jobs passed; Playwright remained in progress. Recheck exact-head jobs before any green status claim.
+
+
+## 20. Exact-head QA and current orchestration CI — 19 Dec 2026
+- PR #93 exact-head workflow [#50446135365](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446135365) on commit `890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91` completed successfully: Playwright, ephemeral PostgreSQL security/migration and disposable ClamAV EICAR all passed. The Hindi metadata assertion fix is therefore verified on the exact PR93 head.
+- PR #94 earlier workflow [#50446169327](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446169327) passed all three jobs on `ce1bc396`; however, the current PR94 head is `bcb6f80454014d326218c86babfcff5bfc6caf8b`, for which exact-head workflow [#50446320045](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446320045) is still running. PostgreSQL job passed; Playwright and ClamAV were in progress at last check.
+- PR #93 and PR #94 are both still Draft. GitHub currently reports both mergeable; this does not authorize merge. PR #94 remains stacked on the Command Center branch and must preserve dependency order.
+- Task board marks QA-PR93-001 and QA-PR93-FIX-001 done based on the exact-head successful run. Shared homepage, tests and workflow locks remain frozen for integrator-only reconciliation; no other PR branch was changed.
+- Security boundary unchanged: no production database, DNS, secrets, paid services, author intake, payment activation, merge or deployment.
+
+
+## 21. Dependency-aware PR integration queue — 19 Dec 2026
+- Added `docs/ORVANIA-PR-INTEGRATION-QUEUE.md` in commit `cbd1d501f7fadbdcb15d36daf64cef2038d41bb0`.
+- Re-queried live PR #87–#93 metadata and exact changed-file lists. Document records dependency graph (#87 parent; #88/#89/#90/#93 children; #91/#92 children of #90; #94 stacked on #93), current GitHub mergeability snapshot, and exact shared-file clash matrix.
+- Identified #88 as non-mergeable and requiring its owner to repair/reconcile; #89 currency test belongs to #87 owner; #90 manual WCAG/crawler approval remains open; #92 needs authenticated runtime authorization matrix/schema compatibility; #91 must follow #90; #92/#93 workflow edits require integrator reconciliation.
+- No PR branches were modified, no shared application file was edited, and no merge/rebase/force-push/deployment was performed. Added INT-QUEUE-001 to task board and released its single-file lock after commit.
+
+
+## 22. Shared-file owner hand-offs — 19 Dec 2026
+- PR #88 comment 7861255194: requested owner-led resolution of its non-mergeable mobile interaction delta on its own branch; no force-push or edits by integrator.
+- PR #91 comment 7861255541: requested tablet overflow work remain isolated pending integrator-owned homepage/test reconciliation and exact-head responsive/keyboard evidence.
+- PR #87 comment 7861255927: confirmed originating ownership for author dashboard and author-project contract test changes; PR #88/#89 changes should arrive through owner-approved hand-offs.
+- Updated task board evidence. No source branch was modified. Shared resources remain write-frozen; all PRs remain Draft.
+
+
+## 23. Exact-head validation of PR #94 — 19 Dec 2026
+- PR #93 remains open, Draft and GitHub-reported mergeable. Its exact-head workflow #50446135365 on `890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91` completed successfully across Playwright, ephemeral PostgreSQL security/migration checks and disposable ClamAV EICAR integration.
+- PR #94 remains open, Draft and GitHub-reported mergeable. Current head: `f19574fe323cbb3c697edcabe48f425bc303f7b2`; exact-head workflow [#50446638891](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446638891) completed successfully. GitHub reports the website test workflow green; this run contains the consolidated website/CI test workflow.
+- Earlier PR94 status notes referring to `bcb6f804`, `4ec1c4a` or pending run #50446562243 are historical and superseded by the exact-head evidence above.
+- PR #94's current branch is reported mergeable against its configured base. This is not merge approval; both PRs remain Draft and unmerged.
+- Orchestrator and Release Auditor profiles/skills were read from the repository registry. No specialist background workers are claimed to be running.
+- No production database, DNS, credentials, paid services, author intake, payments, deployment or merge was touched.
+
+| 2026-12-19 | PR #94 exact-head CI verification | command-center-orchestrator | `agent/command-center/orchestrator-v1` / `f19574fe` | Exact-head workflow #50446638891 successful; PR #93 exact-head workflow #50446135365 successful. Next: proceed with one-owner-at-a-time integration planning; shared files remain frozen pending owner hand-offs. |
+
+
+## 24. Full backlog sweep — legacy PRs and current work (19 Dec 2026)
+- The user clarified that prior work must be completed alongside new work. The integrator therefore refreshed exact-head GitHub Actions runs for PR #80–#94 and branch topology for #88.
+- PR #80–#93: each current head has a completed successful ORVANIA Website Tests workflow. This is CI evidence only; all PRs remain Draft and no merge is authorized.
+- PR #94 current head `bc78214c6d3fae4ac6e39da19b147ffe60e93eb1`: exact-head run [#50447492253](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50447492253) — PostgreSQL security/migration and disposable ClamAV jobs passed; Playwright test job remains in progress.
+- PR #88 compare against PR #87 base: 13 commits ahead, 17 behind, diverged. It modifies four shared paths: `author-dashboard.html`, `index.html`, `tests/author-project-contract-workflow.spec.js`, and `tests/public-site.spec.js`. Its last exact-head test run passed (292 passed, 2 skipped), but the branch must be reconciled with explicit owner hand-off; no force-push/rebase/copying of patches was performed.
+- PR #89/#90/#92 reviews remain open despite green CI. Required follow-ups: #89 currency rounding hand-off; #90 manual WCAG and owner decision on crawler policy; #92 authenticated non-admin/admin runtime policy matrix and parent schema compatibility.
+- Updated the integration queue and task board with the full sweep and blockers. No production changes, merge, deployment, paid services or live workflows activated.
+
+| 2026-12-19 | Full backlog CI sweep | command-center-integrator | PR #80–#94 | Exact-head runs #80–#93 green; PR #94 partial pending Playwright; PR #88 divergence explicitly tracked. |
+
+
+## 25. Full historical backlog audit — PR #1 through #94 (19 Dec 2026)
+- User requested that previous work be completed together with new development. The audit therefore expanded from #80–#94 to every open Draft PR returned by GitHub (#1–#94, including gaps where no PR exists).
+- Added [docs/ORVANIA-FULL-BACKLOG-AUDIT.md](docs/ORVANIA-FULL-BACKLOG-AUDIT.md) with exact-head CI evidence, workstream grouping, stale/diverged branch comparisons and ordered follow-ups.
+- Exact-head CI status: PR #1–#93 runs are mostly green; exceptions include PR #59 (30 passed, 6 failed), and no run found for #10, #12, #37, #39, #43 and #71. PR #94 previous head `bc78214c` passed all 3 jobs; latest head `111d692` has run #50447731129 queued.
+- Branch divergence tracked: #1 (126 ahead / 45 behind), #32 (15/17), #43 (23/43), #45 (5/11), #56 (12/45), #88 (13/17). These are not safe to integrate by blind merge/cherry-pick. #88 also touches four shared files.
+- PR #59 exact-head failure logs show pointer interception from the homepage authors section/enquiry textarea. A review comment was posted to PR #59 (comment #7861440818) requesting owner-controlled reconciliation with the later verified PR #88 fix; no contested source file was edited.
+- All PRs remain Draft. No merge, deploy, production database/DNS/secrets, live author intake, payment, payout, distribution or email activation occurred.
+
+| 2026-12-19 | Historical backlog sweep #1–#94 | command-center-integrator | PRs #1–#94 | Full audit recorded; PR59 and six diverged branches tracked as blockers; PR94 latest exact-head CI queued. |
+
+
+## 26. Legacy architecture and editorial-studio reviews (19 Dec 2026)
+- Completed read-only reviews of PR #10, #12, #37, #39 and #71; posted precise owner hand-offs.
+- PR #10: author identity mapping must be DB-enforced and child/project ownership protected by composite constraints before implementation; manuscript upload stays blocked until identity/RLS Slice A passes.
+- PR #12: add explicit legacy DOC macro/embedded-object parser tests, upload-capability expiry/replay tests and quarantine denial checks through both Storage and application download routes.
+- PR #37: QA agent policy is acceptable as a draft, but the existence of an agent profile does not prove execution; require dated verdict artifacts.
+- PR #39: specialist specs are acceptable planning material; require canonical versioned contracts and cross-workstream contract tests before implementation.
+- PR #71: exact-head CI evidence is missing for `490e817`; owner requested to attach Playwright evidence. Keep browser-only/no-upload boundary.
+- PR #94 current head `57981e0`: ClamAV and PostgreSQL security jobs pass; Playwright remains in progress.
+
+| 2026-12-19 | Architecture/editorial review | command-center-integrator | PR #10/#12/#37/#39/#71 | Five owner comments posted; no source code or production settings changed. |
+
+
+## 27. PR #94 latest exact-head CI refresh (19 Dec 2026)
+- Latest PR #94 head: `2e0fae43c5820828b30cfa366cefa62bcc5b2baa`; GitHub reports Draft and mergeable against the command-center dashboard base.
+- Exact-head workflow [#50448198222](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50448198222) is active. At the latest check, Playwright, disposable ClamAV EICAR and PostgreSQL migration/security jobs were all in progress. Earlier head run evidence is not substituted for this latest SHA.
+- PR #94 branch compares as 30 commits ahead / 1 behind; no force-push, rebase, merge or deployment performed.
+
+| 2026-12-19 | PR94 latest exact-head CI refresh | command-center-integrator | `2e0fae43` | Workflow #50448198222 active; all three jobs in progress. |
+
+
+## 28. Public enquiry anti-abuse P1 and PR94 exact-head QA completion (19 Dec 2026)
+- PR #43 P1: honeypot requests currently return 202 before trusted-IP extraction and atomic per-IP rate-limit consumption. This lets repeated honeypot requests bypass the existing quota. Owner hand-off [#7861519539](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/43#issuecomment-7861519539) requests rate-limit-before-honeypot ordering plus no-insert/quota regression tests. Exact-route IP provenance remains a separate release gate; PR #43 remains blocked.
+- PR #45 anti-abuse review independently records this P1 and correctly distinguishes Origin allowlisting from authentication. Its document is review guidance, not a runtime remediation.
+- PR #94 exact head `eb2ea0efd37f3fe382b7e014389381dc6d392756` passed workflow [#50448273127](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50448273127): Playwright, disposable ClamAV EICAR, and PostgreSQL enquiry-migration security jobs all succeeded. The QA task is marked done for that exact SHA only; later commits must be revalidated.
+- PR #59/#88 owners received explicit integration hand-off comments. Shared homepage and public-site tests remain untouched by this coordinator.
+
+| 2026-12-19 | PR43 honeypot rate-limit bypass finding | command-center-integrator | PR #43 / #45 | P1 owner comment posted; implementation and regression test remain blocked pending branch ownership. |
+| 2026-12-19 | PR94 exact-head QA | command-center-integrator | `eb2ea0e` / run #50448273127 | All three jobs passed; evidence recorded for this SHA only. |

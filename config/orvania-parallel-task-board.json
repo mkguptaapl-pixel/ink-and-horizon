@@ -1,0 +1,422 @@
+{
+  "version": 1,
+  "project": "ORVANIA PUBLISHING",
+  "updatedUtcDate": "2026-12-19",
+  "coordinationBranch": "agent/command-center/orchestrator-v1",
+  "integrationBase": "feat/orvania-command-center-dashboard",
+  "policy": "One writer per exact resource. Existing PR branches retain ownership until explicit hand-off. Draft-only; no merge or deployment.",
+  "statuses": [
+    "todo",
+    "doing",
+    "blocked",
+    "review",
+    "done"
+  ],
+  "tasks": [
+    {
+      "id": "ORC-001",
+      "owner": "command-center-orchestrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "done",
+      "files": [
+        "docs/ORVANIA-PARALLEL-ORCHESTRATION.md",
+        "config/orvania-parallel-task-board.json",
+        "config/orvania-resource-locks.json"
+      ],
+      "dependsOn": [],
+      "parallel": false,
+      "summary": "Introduce the orchestration policy, task ledger and initial lock ledger.",
+      "evidence": "Protocol/task board/lock ledger committed; latest PR94 head f19574fe323cbb3c697edcabe48f425bc303f7b2 exact-head workflow #50446638891 completed successfully."
+    },
+    {
+      "id": "QA-PR93-001",
+      "owner": "command-center-integrator",
+      "branch": "feat/orvania-command-center-dashboard",
+      "pr": 93,
+      "status": "done",
+      "files": [
+        "index.html",
+        "tests/public-site.spec.js",
+        "ORVANIA-PROJECT-HUB.md"
+      ],
+      "dependsOn": [
+        "ORC-001"
+      ],
+      "parallel": false,
+      "summary": "Complete bilingual metadata and mobile Escape regression CI; shared files remain integrator-owned.",
+      "evidence": "Exact-head run #50446135365 on 890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91 completed successfully: Playwright, ephemeral PostgreSQL security/migration and disposable ClamAV EICAR jobs all passed."
+    },
+    {
+      "id": "SEO-PR90-REV",
+      "owner": "seo-content-reviewer",
+      "branch": "feat/orvania-seo-ai-discovery",
+      "pr": 90,
+      "status": "review",
+      "files": [
+        "docs/ORVANIA-SEO-AI-DISCOVERY-AUDIT.md",
+        "publishing-services.html",
+        "llms.txt",
+        "robots.txt",
+        "sitemap.xml"
+      ],
+      "dependsOn": [
+        "PR87-base"
+      ],
+      "parallel": true,
+      "summary": "Read-only review of disjoint SEO deliverables; do not edit index.html, tests/public-site.spec.js or README without owner lock.",
+      "evidence": "Patch inspected; homepage and test paths are contested.",
+      "reviewFindings": [
+        "PR90's homepage and tests/public-site.spec.js changes overlap PR93; those paths remain frozen for integrator reconciliation.",
+        "SEO branch records its Nu HTML Checker attempt as unavailable and its accessibility checks as sampled contrast only; full manual WCAG review remains open.",
+        "Robots crawler policy is proposed and needs owner approval; robots.txt is not access control.",
+        "Posted owner-facing review comment #7861215921: owner approval for AI crawler policy, full manual WCAG and shared-file reconciliation required before release."
+      ]
+    },
+    {
+      "id": "SEC-PR92-REV",
+      "owner": "application-security-reviewer",
+      "branch": "security/restrict-admin-helper-execution",
+      "pr": 92,
+      "status": "review",
+      "files": [
+        "supabase/migrations/20261219000100_restrict_admin_helper_execution.sql",
+        "supabase/tests/admin-helper-execution-security.sql"
+      ],
+      "dependsOn": [
+        "PR90-base"
+      ],
+      "parallel": true,
+      "summary": "Read-only review and disposable SQL validation; do not edit .github/workflows/playwright.yml.",
+      "evidence": "Patch inspected; workflow file overlaps PR93.",
+      "reviewFindings": [
+        "Migration pins SECURITY DEFINER helpers to an empty search_path, revokes PUBLIC/anon execution, preserves authenticated execution, and separates anon catalogue policies.",
+        "Review remains provisional until PR92 exact-head CI and baseline schema compatibility are verified; no hosted or production database was touched.",
+        "The PR workflow file overlaps PR93 and is excluded from this review lock.",
+        "Posted owner-facing review comment #7861216278: add authenticated non-admin/admin runtime policy matrix before security sign-off; verify intended parent schema/helper signatures."
+      ]
+    },
+    {
+      "id": "PAY-PR89-REV",
+      "owner": "payments-architecture-reviewer",
+      "branch": "feat/orvania-payment-invoicing-architecture",
+      "pr": 89,
+      "status": "review",
+      "files": [
+        "docs/ORVANIA-PAYMENTS-INVOICING-ARCHITECTURE.md"
+      ],
+      "dependsOn": [
+        "PR87-base"
+      ],
+      "parallel": true,
+      "summary": "Read-only review of architecture specification only; test file is contested.",
+      "evidence": "Patch inspected; no gateway/invoice/payout production integration.",
+      "reviewFindings": [
+        "Architecture document explicitly states no live payment provider, invoice issuer, tax engine, bank or payout rail is active.",
+        "PR89 also changes tests/author-project-contract-workflow.spec.js, which overlaps PR87; keep that file frozen until hand-off.",
+        "The currency formatting expectation change needs owner review against intended INR decimal/rounding rules.",
+        "Posted owner-facing review comment #7861216613: confirm currency formatting/rounding with PR87 owner; shared test remains frozen."
+      ]
+    },
+    {
+      "id": "NAV-CLASH-001",
+      "owner": "command-center-integrator",
+      "branch": "integration-queue/shared-homepage",
+      "status": "blocked",
+      "files": [
+        "index.html",
+        "tests/public-site.spec.js",
+        "author-dashboard.html"
+      ],
+      "dependsOn": [
+        "QA-PR93-001"
+      ],
+      "parallel": false,
+      "summary": "Reconcile mobile/tablet/SEO/homepage changes across PR87, #88, #90, #91 and #93; do not edit until branch-level diff comparison and owner hand-off.",
+      "evidence": "Owner hand-offs posted: PR #88 comment 7861255194 asks its owner to resolve non-mergeable mobile changes on its own branch; PR #91 comment 7861255541 freezes homepage/tablet writes pending integrator queue; PR #87 comment 7861255927 confirms originating ownership for author dashboard and author-project tests. No branches edited."
+    },
+    {
+      "id": "WF-CLASH-001",
+      "owner": "command-center-integrator",
+      "branch": "integration-queue/workflow",
+      "status": "blocked",
+      "files": [
+        ".github/workflows/playwright.yml"
+      ],
+      "dependsOn": [
+        "QA-PR93-001",
+        "SEC-PR92-REV"
+      ],
+      "parallel": false,
+      "summary": "Reconcile workflow additions from PR92 and PR93 in one owner-controlled integration change.",
+      "evidence": "Filename overlap verified."
+    },
+    {
+      "id": "AUTH-BASE-001",
+      "owner": "author-workflow-owner",
+      "branch": "feat/orvania-author-project-contract-workflow",
+      "pr": 87,
+      "status": "review",
+      "files": [
+        "author-account.html",
+        "author-project-contract-workflow.html",
+        "docs/ORVANIA-AUTHOR-PROJECT-CONTRACT-WORKFLOW.md",
+        "tests/author-account-security-gate.spec.js"
+      ],
+      "dependsOn": [],
+      "parallel": true,
+      "summary": "Keep author-workflow files on PR87 owner; do not overlap author-dashboard.html or shared test file without hand-off.",
+      "evidence": "PR #87 owner hand-off comment 7861255927 posted; author-dashboard and author-project test ownership confirmed for coordinated changes."
+    },
+    {
+      "id": "QA-PR93-FIX-001",
+      "owner": "command-center-integrator",
+      "branch": "feat/orvania-command-center-dashboard",
+      "pr": 93,
+      "status": "done",
+      "files": [
+        "tests/public-site.spec.js"
+      ],
+      "dependsOn": [
+        "QA-PR93-001"
+      ],
+      "parallel": false,
+      "summary": "Correct the failing Hindi metadata assertion to match the actual configured Hindi copy.",
+      "evidence": "Hindi metadata assertion corrected in 890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91; exact-head workflow #50446135365 succeeded."
+    },
+    {
+      "id": "INT-QUEUE-001",
+      "owner": "command-center-integrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "done",
+      "files": [
+        "docs/ORVANIA-PR-INTEGRATION-QUEUE.md"
+      ],
+      "dependsOn": [
+        "QA-PR93-001"
+      ],
+      "parallel": false,
+      "summary": "Publish dependency-aware PR queue and exact shared-file clash matrix using live GitHub PR metadata.",
+      "evidence": "Created in commit cbd1d501f7fadbdcb15d36daf64cef2038d41bb0; no PR branch modified, no merge/rebase performed."
+    },
+    {
+      "id": "QA-PR94-001",
+      "owner": "command-center-integrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "pr": 94,
+      "status": "done",
+      "files": [
+        "docs/ORVANIA-PARALLEL-ORCHESTRATION.md",
+        "docs/ORVANIA-PR-INTEGRATION-QUEUE.md",
+        "config/orvania-parallel-task-board.json",
+        "config/orvania-resource-locks.json",
+        "ORVANIA-PROJECT-HUB.md"
+      ],
+      "dependsOn": [
+        "ORC-001"
+      ],
+      "parallel": false,
+      "summary": "Verify PR94 current exact-head CI and refresh coordination evidence.",
+      "evidence": "Exact-head PR #94 SHA eb2ea0efd37f3fe382b7e014389381dc6d392756 validated by workflow #50448273127; Playwright, disposable ClamAV EICAR and PostgreSQL enquiry-migration security jobs all passed. Any later commit requires a new exact-head run."
+    },
+    {
+      "id": "QA-LEGACY-PR80-93",
+      "owner": "command-center-integrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "done",
+      "dependsOn": [
+        "ORC-001"
+      ],
+      "parallel": true,
+      "files": [],
+      "summary": "Recheck latest exact-head workflow runs for legacy stacked feature PRs #80–#93.",
+      "evidence": "Current PR heads for #80 through #93 each have a completed successful ORVANIA Website Tests workflow. Does not authorize merge or deployment."
+    },
+    {
+      "id": "PR88-RECONCILE-001",
+      "owner": "mobile-homepage-pr-owner + command-center-integrator",
+      "branch": "fix/orvania-mobile-homepage-interactions",
+      "pr": 88,
+      "status": "blocked",
+      "dependsOn": [
+        "AUTH-BASE-001",
+        "NAV-CLASH-001"
+      ],
+      "parallel": false,
+      "files": [
+        "author-dashboard.html",
+        "index.html",
+        "tests/author-project-contract-workflow.spec.js",
+        "tests/public-site.spec.js"
+      ],
+      "summary": "Resolve PR88 branch divergence against #87 without force-push or history rewrite.",
+      "evidence": "GitHub compare: 13 commits ahead, 17 behind; merge-base a290a6d4646117bf313a2c1a85fb3ef2fc1800fe. Exact-head CI on ab825077 passed, but branch reconciliation needs owner hand-off."
+    },
+    {
+      "id": "LEGACY-BACKLOG-AUDIT-001",
+      "owner": "command-center-integrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "done",
+      "parallel": true,
+      "files": [
+        "docs/ORVANIA-FULL-BACKLOG-AUDIT.md",
+        "docs/ORVANIA-PR-INTEGRATION-QUEUE.md",
+        "config/orvania-parallel-task-board.json"
+      ],
+      "summary": "Audit all open Draft PRs #1–#94, exact-head CI and branch divergence.",
+      "evidence": "Audited PR #1–#94 workstreams. PR #1–#93 head runs mostly green with identified exceptions; PR59 failed 30/6; PR94 latest head CI queued. See full backlog audit."
+    },
+    {
+      "id": "LEGACY-PR59-PLAYWRIGHT-FIX",
+      "owner": "command-center-integrator + homepage-owner",
+      "branch": "feat/orvania-command-center-dashboard",
+      "pr": 59,
+      "status": "blocked",
+      "parallel": false,
+      "files": [
+        "index.html",
+        "tests/public-site.spec.js"
+      ],
+      "dependsOn": [
+        "PR88-RECONCILE-001",
+        "NAV-CLASH-001"
+      ],
+      "summary": "Repair six Playwright failures in PR59 homepage author journey.",
+      "evidence": "Run #50300893413 failed 6 tests (30 passed). Trace logs show #authors section/enquiry textarea intercept pointer events. PR88 has related verified fix but conflicts with current shared files; owner-controlled reconciliation required."
+    },
+    {
+      "id": "LEGACY-RECONCILE-001",
+      "owner": "command-center-integrator + respective PR owners",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "blocked",
+      "parallel": false,
+      "files": [],
+      "dependsOn": [
+        "LEGACY-BACKLOG-AUDIT-001"
+      ],
+      "summary": "Safely reconcile stale/diverged branches #1, #32, #43, #45, #56 and #88.",
+      "evidence": "Branch comparisons show divergence: #1 126/45, #32 15/17, #43 23/43, #45 5/11, #56 12/45, #88 13/17 (ahead/behind). No history rewriting or force-push."
+    },
+    {
+      "id": "REVIEW-PR10-PORTAL-001",
+      "owner": "command-center-integrator",
+      "branch": "phase-2/author-portal-plan",
+      "pr": 10,
+      "status": "review",
+      "parallel": true,
+      "files": [
+        "docs/ORVANIA-PHASE-2-AUTHOR-PORTAL.md"
+      ],
+      "summary": "Review Phase 2 author portal architecture and identify implementation gates.",
+      "evidence": "Read-only review comment #7861472916: DB-enforced mapping/composite ownership constraints required before implementation; upload remains gated."
+    },
+    {
+      "id": "REVIEW-PR12-MANUSCRIPT-001",
+      "owner": "command-center-integrator",
+      "branch": "phase-2/manuscript-workflow-spec",
+      "pr": 12,
+      "status": "review",
+      "parallel": true,
+      "files": [
+        "docs/ORVANIA-MANUSCRIPT-WORKFLOW.md"
+      ],
+      "summary": "Review manuscript workflow security and parser acceptance criteria.",
+      "evidence": "Read-only review comment #7861473234: legacy DOC parser safety, upload capability expiry/replay and quarantine route denial require explicit tests."
+    },
+    {
+      "id": "REVIEW-PR37-RELEASE-QA-001",
+      "owner": "command-center-integrator",
+      "branch": "qa/orvania-independent-release-gate",
+      "pr": 37,
+      "status": "review",
+      "parallel": true,
+      "files": [
+        ".github/agents/orvania-release-qa.agent.md"
+      ],
+      "summary": "Review independent release QA agent policy.",
+      "evidence": "Read-only review comment #7861473512: PASS as draft policy only; require dated verdict artifacts; no autonomous worker execution assumed."
+    },
+    {
+      "id": "REVIEW-PR39-SPECIALIST-SPECS-001",
+      "owner": "command-center-integrator",
+      "branch": "docs/agent-workstream-deliverables",
+      "pr": 39,
+      "status": "review",
+      "parallel": true,
+      "files": [
+        "docs/ORVANIA-AI-PLATFORM.md",
+        "docs/ORVANIA-BACKEND-SECURITY.md",
+        "docs/ORVANIA-INTEGRATION-PLAN.md",
+        "docs/ORVANIA-QA-STRATEGY.md"
+      ],
+      "summary": "Review specialist workstream documentation and shared contracts.",
+      "evidence": "Read-only review comment #7861473892: PASS as planning bundle only; canonical contracts and contract tests required."
+    },
+    {
+      "id": "QA-PR71-EDITORIAL-STUDIO-001",
+      "owner": "editorial-studio-pr-owner",
+      "branch": "feat/orvania-editorial-readiness-studio",
+      "pr": 71,
+      "status": "blocked",
+      "parallel": false,
+      "files": [
+        "editorial-readiness-studio.html",
+        "tests/editorial-readiness-studio.spec.js",
+        "author-dashboard.html"
+      ],
+      "summary": "Obtain successful exact-head Playwright run for editorial readiness studio.",
+      "evidence": "Read-only review comment #7861474237: PR head 490e817 has no reported CI run; retain browser-only privacy boundary."
+    },
+    {
+      "id": "SEC-PR43-HONEYPOT-RATELIMIT-001",
+      "owner": "public-enquiry-implementation-owner",
+      "branch": "security/enquiry-rate-limit-notifications",
+      "pr": 43,
+      "status": "blocked",
+      "parallel": false,
+      "files": [
+        "supabase/functions/public-enquiry/index.ts",
+        "supabase/functions/public-enquiry/validation_test.ts"
+      ],
+      "summary": "Fix honeypot path bypassing per-IP atomic rate limit; preserve no-persist behaviour and add regression coverage.",
+      "evidence": "P1 finding posted in comment #7861519539. Move trusted IP/rate-limit before honeypot return; test quota consumption, repeated honeypot throttling, no DB insert, and fail-closed RPC/IP behaviour. Separate exact-route IP provenance gate remains blocked."
+    }
+  ],
+  "parallelBatches": [
+    {
+      "id": "BATCH-READONLY-01",
+      "tasks": [
+        "SEO-PR90-REV",
+        "SEC-PR92-REV",
+        "PAY-PR89-REV"
+      ],
+      "mode": "read-only review",
+      "writeConflicts": false,
+      "notes": "Coordinator performed read-only patch/file inspection for all three scopes in one parallel tool batch. This is not evidence of three autonomous agent workers. No files in those PR branches were edited."
+    },
+    {
+      "id": "BATCH-INTEGRATION-02",
+      "tasks": [
+        "QA-PR93-001",
+        "NAV-CLASH-001",
+        "WF-CLASH-001"
+      ],
+      "mode": "sequential",
+      "writeConflicts": true,
+      "notes": "Integrator must finish current PR93 checks, then reconcile contested files one at a time."
+    }
+  ],
+  "qualityGates": [
+    "qa",
+    "security",
+    "accessibility",
+    "performance",
+    "release-auditor"
+  ],
+  "releasePolicy": {
+    "allPullRequestsDraft": true,
+    "mergeAllowed": false,
+    "deployAllowed": false,
+    "paidServicesAllowed": false,
+    "productionChangesAllowed": false
+  }
+}
