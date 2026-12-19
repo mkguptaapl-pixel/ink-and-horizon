@@ -38,7 +38,7 @@ async function openAgentOffice(page,{owner=true}={}) {
   }));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
-    tasks:[],executions:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
+    tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
     }],auditEvents:[]
@@ -57,6 +57,8 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='assign_skill') current.skills.push({agent_id:payload.agentId,skill_id:payload.skillId});
     if(payload.action==='remove_skill') current.skills=current.skills.filter(s=>!(s.agent_id===payload.agentId&&s.skill_id===payload.skillId));
     if(payload.action==='revoke_tool') current.toolGrants=current.toolGrants.map(g=>g.id===payload.grantId?{...g,revoked_at:'2026-12-19T12:00:00Z'}:g);
+    if(payload.action==='issue_runtime_credential') current.runtimeCredentials.push({credential_id:'runtime-credential-1',agent_id:payload.agentId,agent_name:agent.display_name,token_prefix:'orv_rt_ab12cd34',created_at:'2026-12-19T12:00:00Z',expires_at:payload.expiresAt,revoked_at:null,last_used_at:null});
+    if(payload.action==='revoke_runtime_credential') current.runtimeCredentials=current.runtimeCredentials.map(g=>g.credential_id===payload.credentialId?{...g,revoked_at:'2026-12-19T12:05:00Z'}:g);
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});
   });
   await page.goto('agent-office.html');
@@ -92,6 +94,16 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#agentGrid')).toContainText('Synthetic Test Agent');
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
+    page.on('dialog',dialog=>dialog.accept('Synthetic runtime credential approval'));
+    await page.locator('#runtimeAgent').selectOption('agent-synthetic-1');
+    await page.getByRole('button',{name:'Issue one-time runtime credential'}).click();
+    await expect(page.locator('#runtimeTokenPanel')).toBeVisible();
+    await expect(page.locator('#runtimeToken')).toHaveValue(/^orv_rt_[a-f0-9]{64}$/);
+    await expect(page.locator('#runtimeCredentialList')).toContainText('orv_rt_ab12cd34');
+    await page.locator('[data-revoke-runtime="runtime-credential-1"]').click();
+    expect(actions.some(a=>a.action==='issue_runtime_credential'&&a.agentId==='agent-synthetic-1')).toBe(true);
+    expect(actions.some(a=>a.action==='revoke_runtime_credential'&&a.credentialId==='runtime-credential-1')).toBe(true);
+
     await page.locator('#taskDepartment').selectOption('dept-1');
     await page.locator('#taskTitle').fill('Synthetic QA task');
     await page.getByRole('button',{name:'Create task'}).click();
@@ -104,7 +116,6 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#agentGrid')).toContainText('quality-assurance');
     expect(actions.some(a=>a.action==='assign_skill'&&a.skillId==='quality-assurance')).toBe(true);
 
-    page.on('dialog',dialog=>dialog.accept('Synthetic approval decision'));
     await page.getByRole('button',{name:'Remove skill quality-assurance from Synthetic Test Agent'}).click();
     expect(actions.some(a=>a.action==='remove_skill'&&a.skillId==='quality-assurance')).toBe(true);
     await page.getByRole('button',{name:'Revoke'}).click();
