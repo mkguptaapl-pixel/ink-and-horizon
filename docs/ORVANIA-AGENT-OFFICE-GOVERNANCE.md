@@ -202,3 +202,15 @@ If this isolated-only feature is deployed under a separately approved rollout, r
 - Agent Office GET returns the derived view and the Owner workspace displays performance summaries. Values are calculated from recorded executions; the UI does not invent scores or accept Agent-supplied metric values.
 - CI uses synthetic verified runtime credentials and three tasks (two succeeded, one failed) through the existing service-only runtime ingestion RPC, then verifies 3 executions, 2 successes, 1 failure, 66.7% success, duration availability and department RLS. The test also verifies Finance cannot see Technology Agent performance.
 - Performance data is only as complete as the recorded execution history. No worker telemetry feed, CPU/memory/resource metrics, scheduled aggregation or external monitoring is implemented. No migrations/functions were deployed to either Supabase project.
+
+
+## Isometric Virtual Agent Office — Draft PR #120
+
+- Added `virtual-agent-office.html`, a responsive single-window office floor with department zones and clickable Agent desks. The visual layer is a CSS isometric-style floor; it does not create or simulate autonomous workers.
+- The page reuses the existing `agent-office-config.js` feature flag, Supabase browser-safe URL/public key, Supabase Auth session, non-delegable `agent_office_is_owner()` RPC and JWT-authenticated `agent-office` Edge Function GET. It does not create a second workforce registry or bypass RLS.
+- The floor shows directory profiles, assigned tasks, department, permission level, verification status, runtime health and latest recorded runtime event. A task without an Agent assignment is explicitly labelled **Unassigned**.
+- A runtime is labelled **Connected** only when its Agent is Owner-verified and the derived runtime-health record says `healthy`; stale heartbeat is labelled **Stale heartbeat**. Missing health/verification evidence is labelled **Not connected** even if a profile's descriptive status says busy/active.
+- The Owner view refreshes from the authenticated API on demand and every 30 seconds while the page is visible. It does not claim token/cost/CPU/memory telemetry, scheduled alerts, background agent execution or external tool invocation.
+- The page is feature-gated and remains disabled by default. No production Auth, database, RLS, Edge Function, feature flag, secrets, runtime credentials or deployment settings were changed.
+- Playwright tests in `tests/virtual-agent-office.spec.js` cover disabled-by-default behavior, Owner denial before data load, desk/task rendering, recorded activity, department filtering and unassigned task attribution. Exact-head GitHub Actions is the authoritative result.
+- Rollback before merge: close Draft PR #120. If later deployed, remove the Virtual Office link and page, but retain the existing Agent Office governance/runtime tables and APIs.
