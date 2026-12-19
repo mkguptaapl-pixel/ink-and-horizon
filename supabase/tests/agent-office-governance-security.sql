@@ -117,13 +117,20 @@ begin;
 set local role authenticated;
 set local request.jwt.claim.sub='88888888-8888-4888-8888-888888888888';
 insert into public.agent_office_tasks(department_id,title,created_by)
-select id,'Synthetic QA task',auth.uid()
+select id,'Synthetic QA task','66666666-6666-4666-8666-666666666666'::uuid
 from public.agent_office_departments where code='technology';
 do $$
 declare v_count integer;
 begin
  select count(*) into v_count from public.agent_office_tasks;
  if v_count<>1 then raise exception 'L4 must be able to create a task in its department'; end if;
+ if not exists(select 1 from public.agent_office_tasks where created_by=auth.uid()) then
+   raise exception 'Task creator identity must be set by the database, not spoofed by the client'; end if;
+ begin
+   update public.agent_office_tasks set created_by='66666666-6666-4666-8666-666666666666';
+   raise exception 'L4 unexpectedly changed immutable task creator identity';
+ exception when insufficient_privilege then null;
+ end;
  if not exists(select 1 from public.agent_office_audit_events where action='task.created' and target_type='task') then
    raise exception 'Task creation must produce an audit event'; end if;
 end;
@@ -139,8 +146,15 @@ declare v_agent uuid; v_approval uuid; v_grant uuid;
 begin
  select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
  insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
- values(v_agent,'docs.read','department:technology',1,auth.uid()) returning id into v_grant;
+ values(v_agent,'docs.read','department:technology',1,'66666666-6666-4666-8666-666666666666') returning id into v_grant;
+ if not exists(select 1 from public.agent_office_tool_grants where id=v_grant and granted_by=auth.uid()) then
+   raise exception 'Tool grant creator identity must be set by the database, not spoofed by the client'; end if;
  update public.agent_office_tool_grants set revoked_at=pg_catalog.now() where id=v_grant;
+ begin
+   update public.agent_office_tool_grants set revoked_at=null where id=v_grant;
+   raise exception 'A revoked tool grant was unexpectedly restored';
+ exception when insufficient_privilege then null;
+ end;
  if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='tool_grant.created')
     or not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='tool_grant.revoked') then
    raise exception 'Tool grant lifecycle changes must be audited';
