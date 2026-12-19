@@ -47,7 +47,7 @@ export function validateWorkerConfig({ token, allowedHosts, port }) {
     throw new Error("ORVANIA_BROWSER_WORKER_TOKEN must contain at least 32 characters.");
   }
   if (!Array.isArray(allowedHosts) || allowedHosts.length === 0 || allowedHosts.length > 20 ||
-    allowedHosts.some(host => typeof host !== "string" || !/^[a-z0-9.-]+$/i.test(host) && !host.includes(".."))) {
+    allowedHosts.some(host => typeof host !== "string" || !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*$/i.test(host) || !host.includes("."))) {
     throw new Error("An explicit ORVANIA_BROWSER_ALLOWED_HOSTS allowlist is required.");
   }
   if (!Number.isInteger(port) || port < 1024 || port > 65535) {
