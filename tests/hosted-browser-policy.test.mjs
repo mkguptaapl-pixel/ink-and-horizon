@@ -17,6 +17,7 @@ describe("hosted browser network policy", () => {
     assert.equal(isAllowedTarget("localhost", ["localhost"]), false);
     assert.equal(isAllowedTarget("metadata.google.internal", ["google.internal"]), false);
     assert.equal(isAllowedTarget("", ["example.test"]), false);
+    assert.equal(isAllowedTarget("bad..example.test", ["bad..example.test"]), false);
   });
 
   it("rejects private, loopback, link-local, multicast and metadata IPv4 addresses", () => {
