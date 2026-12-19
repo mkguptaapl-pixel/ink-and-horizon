@@ -46,4 +46,16 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
     expect(externalScripts).toBe(0);
     await expect(page.locator('#studioNotice')).toContainText('Preview only');
   });
+
+  test('updates trim size and displayed physical dimensions', async ({ page }) => {
+    await page.getByLabel('Trim size').selectOption('6x9');
+    await expect(page.locator('#book3d')).toHaveAttribute('data-trim', '6x9');
+    await expect(page.locator('#trimDimensions')).toHaveText('6 × 9 in');
+  });
+
+  test('changes the cover theme without changing book text', async ({ page }) => {
+    await page.getByLabel('Cover theme').selectOption('midnight');
+    await expect(page.locator('#book3d')).toHaveAttribute('data-theme', 'midnight');
+    await expect(page.locator('#coverTitle')).toHaveText('The Salt Pan Letters');
+  });
 });
