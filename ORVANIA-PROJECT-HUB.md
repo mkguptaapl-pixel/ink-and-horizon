@@ -65,6 +65,7 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 | [#90](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/90) | SEO, AI Discovery & WCAG | `feat/orvania-seo-ai-discovery` | `e23f070` | **Not mergeable** |
 | [#91](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/91) | Tablet Navigation Overflow | `fix/orvania-tablet-navigation-overflow` | `63a2573` | Mergeable |
 | [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92) | Supabase Admin Helper Execution Hardening | `security/restrict-admin-helper-execution` | `cdd317e` | Mergeable |
+| [#93](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/93) | Command Center + expanded specialist agent registry | `feat/orvania-command-center-dashboard` | `aff3ede` | Mergeable |
 | [#93](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/93) | Command Center Dashboard + specialist agent registry | `feat/orvania-command-center-dashboard` | `pending` | Mergeable (verify live) |
 
 ### Dependency / branch structure
@@ -155,12 +156,31 @@ When finishing a task, append or update a concise row and include:
 - Next: open Draft PR against `feat/orvania-author-project-contract-workflow`, review CI, refine failures, then extend the dashboard with hub-derived roadmap/task summaries only after confirming robust parsing and source-of-truth rules.
 
 
-## Command Center Task Feed
-The Command Center reads this small, owner-visible queue to show current work. Update statuses when work changes; GitHub PRs and CI remain the authoritative execution evidence.
+## 10. Expanded AI Agent Team, MX Reader and 3D experience (19 Dec 2026)
 
-- [in-progress] Validate Command Center CI and review its exact-head results.
-- [in-progress] Verify PR #87 author-access regression CI on its latest exact commit.
+The canonical registry now contains 32 reusable agent profiles and 29 skill playbooks, including 10 new dedicated specialists: Payments & Commerce Engineer; Legal & Compliance Agent; Localization & Language Quality Agent; Brand & Cover Design Agent; MX Reader Experience Agent; Immersive Web & 3D Experience Agent; Publishing Integrations Agent; Community & Reviews Agent; Email & Lifecycle Marketing Agent; and Documentation & Knowledge Agent. Each profile maps to a dedicated skill with required inputs, outputs, acceptance criteria and guardrails. Existing editorial, customer-support, SEO, finance/royalties and publishing-operations roles are reused rather than duplicated.
+
+**MX Reader direction:** an ORVANIA-branded reader experience with EPUB-first reflowable reading, accessible PDF fallback, English/Hindi and Devanagari typography, bookmarks, highlights, notes, reading progress, library sync and offline entitlement subject to rights/security review. This is not represented as affiliation with a third-party product.
+
+**Futuristic 3D website direction:** responsive 360-degree book previews, 3D covers, immersive editorial scenes and virtual bookshelf. Progressive enhancement is mandatory: 2D fallback, keyboard/touch controls, reduced-motion support, lazy-loaded optimized assets and no WebGL-only core navigation.
+
+**Safety:** payment providers, legal documents, external integrations, email campaigns and community moderation remain planning/design only until separately approved. No live payments, paid services, legal sign-off or production changes are activated.
+
+## Command Center Task Feed
+The Command Center reads this owner-visible queue to show current work. GitHub PRs and CI remain the authoritative execution evidence.
+
+- [complete] First Command Center exact-head CI run #50441643058 passed 3/3 jobs on `9f669dd`; later commits require a new exact-head run.
+- [complete] PR #87 author-access regression CI passed all 3 jobs on exact head `0341dde` in run #50441368142.
+- [in-progress] Validate the expanded agent registry and Command Center acceptance tests on the latest PR #93 head.
 - [blocked] Resolve stacked PR branch-divergence blockers (#88, #89 and #90) without force-push or history rewriting.
-- [pending] Extend Command Center with richer project milestone tracking after the first dashboard's data-source and accessibility review.
+- [pending] Define MX Reader MVP architecture and synthetic EPUB/PDF acceptance fixtures.
+- [pending] Prepare a progressive-enhancement 3D website prototype brief and device performance budget.
 - [pending] Complete private manuscript quarantine, storage authorization and cross-author security review using synthetic data and disposable environments only.
-\n\n## 11. Latest hand-off — expanded agent team / Command Center\n- PR #93 / branch `feat/orvania-command-center-dashboard`.\n- Added 10 dedicated specialist skill playbooks and agent profiles; registry now maps 29 skills to 32 profiles.\n- Updated `command-center.html` with an MX Reader Experience entry and a futuristic 3D roadmap note; expanded Playwright assertions.\n- Latest pre-update exact-head run #50441643058 passed 3/3 jobs on `9f669dd`; all commits after that run require fresh exact-head CI.\n- No live payment, external email, third-party integration, legal publication, 3D runtime deployment, production data or deployment was enabled.\n- Next: verify registry and Playwright tests on the latest head, then refine the reader and 3D architecture.\n
+
+## 11. Latest hand-off — expanded agent team / Command Center
+- PR #93 / branch `feat/orvania-command-center-dashboard`.
+- Added 10 dedicated specialist skill playbooks and profiles; canonical registry now maps 29 skills to 32 profiles.
+- Added MX Reader Experience to the module directory and updated the 3D experience roadmap; Playwright assertions cover both.
+- Latest pre-update CI run #50441643058 passed 3/3 jobs on `9f669dd`; commits after that run require fresh exact-head CI.
+- No live payment, external email, third-party integration, legal publication, 3D runtime deployment, production data or deployment was enabled.
+- Next: verify the latest registry and Playwright tests, then refine MX Reader and 3D architecture.
