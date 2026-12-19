@@ -67,7 +67,7 @@ begin;
 set local role authenticated;
 set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
 select public.agent_office_set_tool_grant(
-  (select id from public.agent_office_agents where agent_key='ORV-TECH-001'),
+  (select id from public.agent_office_agents where agent_key='ORV-TECH-002'),
   'approval.test','department:technology',3,null,false
 );
 commit;
@@ -91,7 +91,7 @@ declare
   v_approval uuid;
 begin
   select id,department_id into v_agent,v_department
-  from public.agent_office_agents where agent_key='ORV-TECH-001';
+  from public.agent_office_agents where agent_key='ORV-TECH-002';
   select id into v_grant from public.agent_office_tool_grants
   where agent_id=v_agent and tool_key='approval.test'
     and resource_scope='department:technology' and revoked_at is null;
@@ -163,7 +163,7 @@ do $orphan$
 declare v_agent uuid; v_department uuid;
 begin
   select id,department_id into v_agent,v_department
-  from public.agent_office_agents where agent_key='ORV-TECH-001';
+  from public.agent_office_agents where agent_key='ORV-TECH-002';
   begin
     insert into public.agent_office_approval_requests(
       agent_id,department_id,requested_action,resource_type,request_summary,
@@ -185,7 +185,7 @@ declare
   v_agent uuid; v_department uuid; v_task uuid; v_grant uuid; v_approval uuid;
 begin
   select id,department_id into v_agent,v_department
-  from public.agent_office_agents where agent_key='ORV-TECH-001';
+  from public.agent_office_agents where agent_key='ORV-TECH-002';
   select id into v_task from public.agent_office_tasks
   where agent_id=v_agent and title='Synthetic action-envelope schema test';
   select id into v_grant from public.agent_office_tool_grants
