@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "project": "ORVANIA PUBLISHING",
+  "updatedUtcDate": "2026-12-19",
+  "coordinationBranch": "agent/command-center/orchestrator-v1",
+  "integrationBase": "feat/orvania-command-center-dashboard",
+  "policy": "One writer per exact resource. Existing PR branches retain ownership until explicit hand-off. Draft-only; no merge or deployment.",
+  "statuses": [
+    "todo",
+    "doing",
+    "blocked",
+    "review",
+    "done"
+  ],
+  "tasks": [
+    {
+      "id": "ORC-001",
+      "owner": "command-center-orchestrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "done",
+      "files": [
+        "docs/ORVANIA-PARALLEL-ORCHESTRATION.md",
+        "config/orvania-parallel-task-board.json",
+        "config/orvania-resource-locks.json"
+      ],
+      "dependsOn": [],
+      "parallel": false,
+      "summary": "Introduce the orchestration policy, task ledger and initial lock ledger.",
+      "evidence": "This branch; documentation/config only."
+    },
+    {
+      "id": "QA-PR93-001",
+      "owner": "command-center-integrator",
+      "branch": "feat/orvania-command-center-dashboard",
+      "pr": 93,
+      "status": "doing",
+      "files": [
+        "index.html",
+        "tests/public-site.spec.js",
+        "ORVANIA-PROJECT-HUB.md"
+      ],
+      "dependsOn": [
+        "ORC-001"
+      ],
+      "parallel": false,
+      "summary": "Complete bilingual metadata and mobile Escape regression CI; shared files remain integrator-owned.",
+      "evidence": "Exact code head 0bf057c; workflow #50445837889 was in progress at last verified check; hub-only commit e8d8991 follows."
+    },
+    {
+      "id": "SEO-PR90-REV",
+      "owner": "seo-content-reviewer",
+      "branch": "feat/orvania-seo-ai-discovery",
+      "pr": 90,
+      "status": "review",
+      "files": [
+        "docs/ORVANIA-SEO-AI-DISCOVERY-AUDIT.md",
+        "publishing-services.html",
+        "llms.txt",
+        "robots.txt",
+        "sitemap.xml"
+      ],
+      "dependsOn": [
+        "PR87-base"
+      ],
+      "parallel": true,
+      "summary": "Read-only review of disjoint SEO deliverables; do not edit index.html, tests/public-site.spec.js or README without owner lock.",
+      "evidence": "Patch inspected; homepage and test paths are contested."
+    },
+    {
+      "id": "SEC-PR92-REV",
+      "owner": "application-security-reviewer",
+      "branch": "security/restrict-admin-helper-execution",
+      "pr": 92,
+      "status": "review",
+      "files": [
+        "supabase/migrations/20261219000100_restrict_admin_helper_execution.sql",
+        "supabase/tests/admin-helper-execution-security.sql"
+      ],
+      "dependsOn": [
+        "PR90-base"
+      ],
+      "parallel": true,
+      "summary": "Read-only review and disposable SQL validation; do not edit .github/workflows/playwright.yml.",
+      "evidence": "Patch inspected; workflow file overlaps PR93."
+    },
+    {
+      "id": "PAY-PR89-REV",
+      "owner": "payments-architecture-reviewer",
+      "branch": "feat/orvania-payment-invoicing-architecture",
+      "pr": 89,
+      "status": "review",
+      "files": [
+        "docs/ORVANIA-PAYMENTS-INVOICING-ARCHITECTURE.md"
+      ],
+      "dependsOn": [
+        "PR87-base"
+      ],
+      "parallel": true,
+      "summary": "Read-only review of architecture specification only; test file is contested.",
+      "evidence": "Patch inspected; no gateway/invoice/payout production integration."
+    },
+    {
+      "id": "NAV-CLASH-001",
+      "owner": "command-center-integrator",
+      "branch": "integration-queue/shared-homepage",
+      "status": "blocked",
+      "files": [
+        "index.html",
+        "tests/public-site.spec.js",
+        "author-dashboard.html"
+      ],
+      "dependsOn": [
+        "QA-PR93-001"
+      ],
+      "parallel": false,
+      "summary": "Reconcile mobile/tablet/SEO/homepage changes across PR87, #88, #90, #91 and #93; do not edit until branch-level diff comparison and owner hand-off.",
+      "evidence": "Filename overlap verified through GitHub PR file lists."
+    },
+    {
+      "id": "WF-CLASH-001",
+      "owner": "command-center-integrator",
+      "branch": "integration-queue/workflow",
+      "status": "blocked",
+      "files": [
+        ".github/workflows/playwright.yml"
+      ],
+      "dependsOn": [
+        "QA-PR93-001",
+        "SEC-PR92-REV"
+      ],
+      "parallel": false,
+      "summary": "Reconcile workflow additions from PR92 and PR93 in one owner-controlled integration change.",
+      "evidence": "Filename overlap verified."
+    },
+    {
+      "id": "AUTH-BASE-001",
+      "owner": "author-workflow-owner",
+      "branch": "feat/orvania-author-project-contract-workflow",
+      "pr": 87,
+      "status": "review",
+      "files": [
+        "author-account.html",
+        "author-project-contract-workflow.html",
+        "docs/ORVANIA-AUTHOR-PROJECT-CONTRACT-WORKFLOW.md",
+        "tests/author-account-security-gate.spec.js"
+      ],
+      "dependsOn": [],
+      "parallel": true,
+      "summary": "Keep author-workflow files on PR87 owner; do not overlap author-dashboard.html or shared test file without hand-off.",
+      "evidence": "PR87 changed-file list inspected."
+    }
+  ],
+  "parallelBatches": [
+    {
+      "id": "BATCH-READONLY-01",
+      "tasks": [
+        "SEO-PR90-REV",
+        "SEC-PR92-REV",
+        "PAY-PR89-REV"
+      ],
+      "mode": "read-only review",
+      "writeConflicts": false,
+      "notes": "Reviews may run concurrently; no shared writes. Actual separate agent execution is not claimed."
+    },
+    {
+      "id": "BATCH-INTEGRATION-02",
+      "tasks": [
+        "QA-PR93-001",
+        "NAV-CLASH-001",
+        "WF-CLASH-001"
+      ],
+      "mode": "sequential",
+      "writeConflicts": true,
+      "notes": "Integrator must finish current PR93 checks, then reconcile contested files one at a time."
+    }
+  ],
+  "qualityGates": [
+    "qa",
+    "security",
+    "accessibility",
+    "performance",
+    "release-auditor"
+  ],
+  "releasePolicy": {
+    "allPullRequestsDraft": true,
+    "mergeAllowed": false,
+    "deployAllowed": false,
+    "paidServicesAllowed": false,
+    "productionChangesAllowed": false
+  }
+}
