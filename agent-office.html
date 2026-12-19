@@ -53,6 +53,7 @@
    <form id="runtimeCredentialForm"><div class="form-grid"><div class="field"><label for="runtimeAgent">Agent</label><select id="runtimeAgent" required></select></div><div class="field"><label for="runtimeExpiry">Credential lifetime</label><select id="runtimeExpiry"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div></div><button class="btn" type="submit">Issue one-time runtime credential</button><div id="runtimeCredentialMessage" aria-live="polite"></div></form>
    <div id="runtimeTokenPanel" class="notice hidden"><strong>One-time credential — copy it now</strong><p class="muted">It will not be shown again after this page is refreshed.</p><input id="runtimeToken" type="password" readonly autocomplete="off" aria-label="One-time Agent Runtime credential"><div class="toolbar"><button class="btn secondary" id="revealRuntimeToken" type="button">Reveal token</button><button class="btn" id="copyRuntimeToken" type="button">Copy token</button></div></div>
    <h3>Issued credentials</h3><div id="runtimeCredentialList" class="records"><div class="empty">No runtime credentials.</div></div>
+   <h3>Runtime health</h3><div id="runtimeHealthList" class="records"><div class="empty">No runtime health data.</div></div>
    <h3>Recent runtime events</h3><div id="runtimeEventList" class="records"><div class="empty">No runtime events recorded.</div></div>
   </section>
   <div class="two">
@@ -72,7 +73,7 @@
 const $=id=>document.getElementById(id);
 const supa=window.ORVANIA_SUPABASE_CONFIG||{};
 const office=window.ORVANIA_AGENT_OFFICE_CONFIG||{enabled:false};
-let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[]};
+let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[],runtimeHealth:[]};
 const statuses=['active','idle','busy','pending_approval','suspended','disabled','failed'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function notice(id,text,type){$(id).textContent=text;$(id).className='notice '+(type||'');}
@@ -121,9 +122,12 @@ function renderAgents(){
  $('agentGrid').innerHTML=rows.map(a=>{
   const skills=skillsFor(a).map(s=>'<span class="tag">'+esc(s)+' <button class="skill-remove" type="button" aria-label="Remove skill '+esc(s)+' from '+esc(a.display_name)+'" data-remove-skill="'+esc(s)+'" data-skill-agent="'+esc(a.id)+'">×</button></span>').join('');
   const responsibilities=Array.isArray(a.responsibilities)?a.responsibilities.join(' · '):'';
+  const health=data.runtimeHealth.find(h=>h.agent_id===a.id);
+  const runtimeLabel=health?health.health_state:a.runtime_status;
+  const heartbeatAge=health&&health.heartbeat_age_seconds!=null?Math.floor(Number(health.heartbeat_age_seconds)/60)+'m ago':'No heartbeat yet';
   const state=a.status==='suspended'||a.status==='disabled'||a.status==='failed'?'red':a.status==='active'||a.status==='busy'?'green':'amber';
   const options=statuses.map(s=>'<option value="'+s+'"'+(s===a.status?' selected':'')+'>'+s.replace(/_/g,' ')+'</option>').join('');
-  return '<article class="agent"><div class="agent-head"><div><strong>'+esc(a.display_name)+'</strong><div class="key">'+esc(a.agent_key)+' · '+esc(a.designation)+'</div></div><span class="pill '+state+'">'+esc(a.status)+'</span></div><p>'+esc(departmentName(a.department_id))+' · '+esc(a.verification_status)+' · '+esc(a.runtime_status)+' · L'+esc(a.permission_level)+'</p><p>'+esc(a.description||a.role_description||'')+'</p><p class="muted">'+esc(responsibilities)+'</p><div class="tags">'+skills+'</div><div class="agent-actions"><select aria-label="Change status for '+esc(a.display_name)+'" data-agent-status="'+esc(a.id)+'">'+options+'</select><button class="btn danger" type="button" data-suspend-agent="'+esc(a.id)+'">Suspend</button></div></article>';
+  return '<article class="agent"><div class="agent-head"><div><strong>'+esc(a.display_name)+'</strong><div class="key">'+esc(a.agent_key)+' · '+esc(a.designation)+'</div></div><span class="pill '+state+'">'+esc(a.status)+'</span></div><p>'+esc(departmentName(a.department_id))+' · '+esc(a.verification_status)+' · Runtime: '+esc(runtimeLabel)+' ('+esc(heartbeatAge)+') · L'+esc(a.permission_level)+'</p><p>'+esc(a.description||a.role_description||'')+'</p><p class="muted">'+esc(responsibilities)+'</p><div class="tags">'+skills+'</div><div class="agent-actions"><select aria-label="Change status for '+esc(a.display_name)+'" data-agent-status="'+esc(a.id)+'">'+options+'</select><button class="btn danger" type="button" data-suspend-agent="'+esc(a.id)+'">Suspend</button></div></article>';
  }).join('')||'<div class="empty">No Agents match these filters.</div>';
  $('agentGrid').querySelectorAll('[data-agent-status]').forEach(el=>el.addEventListener('change',async()=>{
   try{await api('POST',{action:'update_agent_status',agentId:el.dataset.agentStatus,status:el.value});await loadDirectory();}
@@ -172,6 +176,13 @@ function renderRuntimeCredentials(){
   catch(e){notice('runtimeCredentialMessage',e.message,'error');}
  }));
 }
+function renderRuntimeHealth(){
+ $('runtimeHealthList').innerHTML=(data.runtimeHealth||[]).map(h=>{
+  const age=h.heartbeat_age_seconds==null?'No heartbeat yet':Number(h.heartbeat_age_seconds)<60?Math.floor(Number(h.heartbeat_age_seconds))+'s ago':Math.floor(Number(h.heartbeat_age_seconds)/60)+'m ago';
+  const stale=h.health_state==='stale';
+  return '<div class="record"><div><strong>'+esc(h.display_name)+' · '+esc(h.health_state)+'</strong><small>'+esc(h.agent_key)+' · Last heartbeat: '+esc(age)+'<br>Verification: '+esc(h.verification_status)+' · Agent state: '+esc(h.agent_status)+'</small></div><span class="pill '+(stale?'amber':'')+'">'+(stale?'STALE':'RUNTIME')+'</span></div>';
+ }).join('')||'<div class="empty">No runtime health data.</div>';
+}
 function renderRuntimeEvents(){
  $('runtimeEventList').innerHTML=(data.runtimeEvents||[]).slice(0,30).map(e=>'<div class="record"><div><strong>'+esc(e.event_type)+' · '+esc(e.agent_id)+'</strong><small>'+esc(e.summary||'No summary')+'<br>Received: '+esc(e.received_at)+' · Event ID: '+esc(e.event_id)+'</small></div></div>').join('')||'<div class="empty">No runtime events recorded.</div>';
 }
@@ -185,7 +196,7 @@ function renderAudit(){
  $('auditList').innerHTML=data.auditEvents.slice(0,40).map(e=>'<div class="record"><div><strong>'+esc(e.action)+' · '+esc(e.outcome)+'</strong><small>'+esc(e.summary)+'<br>'+esc(e.created_at)+'</small></div></div>').join('')||'<div class="empty">No audit events yet.</div>';
 }
 function renderAll(){
- renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeEvents();renderTasks();renderExecutions();renderAudit();
+ renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderRuntimeEvents();renderTasks();renderExecutions();renderAudit();
  $('metricAgents').textContent=data.agents.length;
  $('metricActive').textContent=data.agents.filter(a=>a.status==='active'||a.status==='busy').length;
  $('metricUnverified').textContent=data.agents.filter(a=>a.verification_status!=='verified').length;
