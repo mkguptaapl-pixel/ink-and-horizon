@@ -98,5 +98,9 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     page.on('dialog',dialog=>dialog.accept('Synthetic approval decision'));
     await page.getByRole('button',{name:'Approve'}).click();
     expect(actions.some(a=>a.action==='decide_approval'&&a.decision==='approved')).toBe(true);
+
+    await page.getByRole('button',{name:'Suspend'}).click();
+    expect(actions.some(a=>a.action==='suspend_agent'&&a.agentId==='agent-synthetic-1')).toBe(true);
+    await expect(page.locator('#agentGrid')).toContainText('suspended');
   });
 });
