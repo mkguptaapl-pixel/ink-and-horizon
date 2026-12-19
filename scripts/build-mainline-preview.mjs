@@ -58,7 +58,7 @@ function sanitize(html) {
     .replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '')
     .replace(/<meta\b[^>]*property=["']og:url["'][^>]*>/gi, '')
     .replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi, '');
-  result = result.replace(/<head\b[^>]*>/i, match => match + '<meta http-equiv="Content-Security-Policy" content="default-src \'self\' data:; img-src \'self\' data: https:; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' data: https://fonts.gstatic.com; script-src \'self\' \'unsafe-inline\' https:; connect-src \'self\'; form-action \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'self\'">' + STYLE + '<meta name="robots" content="noindex,nofollow">' + RUNTIME);
+  result = result.replace(/<head\b[^>]*>/i, match => match + '<meta http-equiv="Content-Security-Policy" content="default-src \'self\' data:; img-src \'self\' data: https:; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' data: https://fonts.gstatic.com; script-src \'self\' \'unsafe-inline\'; connect-src \'self\'; form-action \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'self\'">' + STYLE + '<meta name="robots" content="noindex,nofollow">' + RUNTIME);
   result = result.replace(/(<body\b[^>]*>)/i, '$1<div id="orvania-preview-banner" role="note">ORVANIA TEST PREVIEW · NON-PRODUCTION · FOR REVIEW ONLY</div>');
   return result;
 }
