@@ -103,12 +103,14 @@ insert into public.admin_users(user_id,role) values
 insert into public.authors(id,name,is_public) values
 ('20000000-0000-4000-8000-000000000001','Author A',false),
 ('20000000-0000-4000-8000-000000000002','Author B',false),
-('20000000-0000-4000-8000-000000000003','Author C',false);
+('20000000-0000-4000-8000-000000000003','Author C',false),
+('20000000-0000-4000-8000-000000000004','Public Author D',true);
 
 insert into public.books(id,title,author_id,status) values
 ('21000000-0000-4000-8000-000000000001','Author A private title','20000000-0000-4000-8000-000000000001','draft'),
 ('21000000-0000-4000-8000-000000000002','Author B private title','20000000-0000-4000-8000-000000000002','draft'),
-('21000000-0000-4000-8000-000000000003','Delete guard test book','20000000-0000-4000-8000-000000000003','draft');
+('21000000-0000-4000-8000-000000000003','Delete guard test book','20000000-0000-4000-8000-000000000003','draft'),
+('21000000-0000-4000-8000-000000000004','Public catalogue title','20000000-0000-4000-8000-000000000004','published');
 
 \ir ../../supabase/migrations/20261215000000_author_accounts_foundation.sql
 
