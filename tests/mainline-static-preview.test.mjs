@@ -8,7 +8,7 @@ import { buildPreview } from '../scripts/build-mainline-preview.mjs';
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orvania-mainline-preview-'));
   fs.mkdirSync(path.join(root, 'assets'));
-  fs.writeFileSync(path.join(root, 'index.html'), '<html><head><link rel="canonical" href="https://orvaniaglobal.com/"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script></head><body><form><input type="file"><button type="submit">Send</button></form></body></html>');
+  fs.writeFileSync(path.join(root, 'index.html'), '<html><head><script>window.previewProbe = true;</script><link rel="canonical" href="https://orvaniaglobal.com/"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script></head><body><form><input type="file"><button type="submit">Send</button></form></body></html>');
   fs.writeFileSync(path.join(root, 'publishing-services.html'), '<html><head></head><body><h1>Services</h1></body></html>');
   fs.writeFileSync(path.join(root, '404.html'), '<html><head></head><body>Not found</body></html>');
   fs.writeFileSync(path.join(root, 'admin.html'), '<html>Private admin</html>');
@@ -36,6 +36,7 @@ test('preview removes production metadata and Supabase script references', () =>
     assert.match(html, /Content-Security-Policy/);
     assert.match(html, /connect-src ['\"]self['\"]/);
     assert.match(html, /TEST PREVIEW/);
+    assert.ok(html.indexOf('orvania-preview-runtime') < html.indexOf('previewProbe'), 'guards must load before page scripts');
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
