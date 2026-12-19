@@ -48,7 +48,8 @@ Before selecting this option, verify in an isolated disposable project that the 
 3. Prevent upsert/overwrite and prevent token use for another object, method, bucket, or clean bucket.
 4. Enforce the 50 MiB ceiling at the bucket/global level and reject larger bodies even if a client lies about declared size.
 5. Demonstrate expiry, replay, concurrent upload, abandoned upload and account-suspension behavior.
-6. Keep S3 credentials server-side only and document rotation and least-privilege scope.
+6. Decide and prove the credential model. Supabase's generated S3 access-key pair provides full access to all S3 operations across all buckets and bypasses Storage RLS; treat it as a project-wide privileged secret, never as a least-privilege or bucket-scoped credential. Do not introduce it into a browser, CI logs, or a general-purpose upload gateway. If evaluating user-JWT session-token authentication instead, prove the exact presigning flow and RLS behavior end to end; do not assume that a user-scoped S3 session token and query-presigned PUT are interchangeable.
+7. Document key rotation, secret isolation, blast radius, and a safe recovery procedure before any server-side S3 key is generated.
 
 Do not assume AWS S3 behavior is identical at the Supabase-compatible endpoint. If content-length binding or short expiry cannot be proven, this option fails the gate. No S3 connection, keys or settings may be created in production.
 
