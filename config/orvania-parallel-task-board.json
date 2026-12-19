@@ -44,7 +44,7 @@
       ],
       "parallel": false,
       "summary": "Complete bilingual metadata and mobile Escape regression CI; shared files remain integrator-owned.",
-      "evidence": "Run #50445837889 failed 2 metadata assertions (324 passed, 2 skipped). Root cause: expected Hindi meta-description text in the test did not match the configured Hindi copy. Corrected the assertion in PR93 commit 890249c; exact-head rerun pending."
+      "evidence": "Fix commit 890249c. Latest observed run #50446135365: PostgreSQL and ClamAV passed; Playwright still running."
     },
     {
       "id": "SEO-PR90-REV",
@@ -68,7 +68,8 @@
       "reviewFindings": [
         "PR90's homepage and tests/public-site.spec.js changes overlap PR93; those paths remain frozen for integrator reconciliation.",
         "SEO branch records its Nu HTML Checker attempt as unavailable and its accessibility checks as sampled contrast only; full manual WCAG review remains open.",
-        "Robots crawler policy is proposed and needs owner approval; robots.txt is not access control."
+        "Robots crawler policy is proposed and needs owner approval; robots.txt is not access control.",
+        "Posted owner-facing review comment #7861215921: owner approval for AI crawler policy, full manual WCAG and shared-file reconciliation required before release."
       ]
     },
     {
@@ -90,7 +91,8 @@
       "reviewFindings": [
         "Migration pins SECURITY DEFINER helpers to an empty search_path, revokes PUBLIC/anon execution, preserves authenticated execution, and separates anon catalogue policies.",
         "Review remains provisional until PR92 exact-head CI and baseline schema compatibility are verified; no hosted or production database was touched.",
-        "The PR workflow file overlaps PR93 and is excluded from this review lock."
+        "The PR workflow file overlaps PR93 and is excluded from this review lock.",
+        "Posted owner-facing review comment #7861216278: add authenticated non-admin/admin runtime policy matrix before security sign-off; verify intended parent schema/helper signatures."
       ]
     },
     {
@@ -111,7 +113,8 @@
       "reviewFindings": [
         "Architecture document explicitly states no live payment provider, invoice issuer, tax engine, bank or payout rail is active.",
         "PR89 also changes tests/author-project-contract-workflow.spec.js, which overlaps PR87; keep that file frozen until hand-off.",
-        "The currency formatting expectation change needs owner review against intended INR decimal/rounding rules."
+        "The currency formatting expectation change needs owner review against intended INR decimal/rounding rules.",
+        "Posted owner-facing review comment #7861216613: confirm currency formatting/rounding with PR87 owner; shared test remains frozen."
       ]
     },
     {
