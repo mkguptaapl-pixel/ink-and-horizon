@@ -307,3 +307,14 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - No production database, DNS, credentials, paid services, author intake, payments, deployment or merge was touched.
 
 | 2026-12-19 | PR #94 exact-head CI verification | command-center-orchestrator | `agent/command-center/orchestrator-v1` / `f19574fe` | Exact-head workflow #50446638891 successful; PR #93 exact-head workflow #50446135365 successful. Next: proceed with one-owner-at-a-time integration planning; shared files remain frozen pending owner hand-offs. |
+
+
+## 24. Full backlog sweep — legacy PRs and current work (19 Dec 2026)
+- The user clarified that prior work must be completed alongside new work. The integrator therefore refreshed exact-head GitHub Actions runs for PR #80–#94 and branch topology for #88.
+- PR #80–#93: each current head has a completed successful ORVANIA Website Tests workflow. This is CI evidence only; all PRs remain Draft and no merge is authorized.
+- PR #94 current head `bc78214c6d3fae4ac6e39da19b147ffe60e93eb1`: exact-head run [#50447492253](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50447492253) — PostgreSQL security/migration and disposable ClamAV jobs passed; Playwright test job remains in progress.
+- PR #88 compare against PR #87 base: 13 commits ahead, 17 behind, diverged. It modifies four shared paths: `author-dashboard.html`, `index.html`, `tests/author-project-contract-workflow.spec.js`, and `tests/public-site.spec.js`. Its last exact-head test run passed (292 passed, 2 skipped), but the branch must be reconciled with explicit owner hand-off; no force-push/rebase/copying of patches was performed.
+- PR #89/#90/#92 reviews remain open despite green CI. Required follow-ups: #89 currency rounding hand-off; #90 manual WCAG and owner decision on crawler policy; #92 authenticated non-admin/admin runtime policy matrix and parent schema compatibility.
+- Updated the integration queue and task board with the full sweep and blockers. No production changes, merge, deployment, paid services or live workflows activated.
+
+| 2026-12-19 | Full backlog CI sweep | command-center-integrator | PR #80–#94 | Exact-head runs #80–#93 green; PR #94 partial pending Playwright; PR #88 divergence explicitly tracked. |
