@@ -72,7 +72,7 @@
 const $=id=>document.getElementById(id);
 const supa=window.ORVANIA_SUPABASE_CONFIG||{};
 const office=window.ORVANIA_AGENT_OFFICE_CONFIG||{enabled:false};
-let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[]};
+let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],actionEnvelopes:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[]};
 const statuses=['active','idle','busy','pending_approval','suspended','disabled','failed'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function notice(id,text,type){$(id).textContent=text;$(id).className='notice '+(type||'');}
@@ -90,7 +90,12 @@ async function api(method,payload){
 }
 async function loadDirectory(){
  const result=await api('GET');
- data=result;
+ // This page is shown only after the Owner RPC succeeds. The table's RLS
+ // independently restricts canonical action payloads to authenticated Owners.
+ const {data:envelopes,error}=await client.from('agent_office_action_approval_envelopes')
+  .select('*').order('created_at',{ascending:false}).limit(500);
+ if(error)throw error;
+ data={...result,actionEnvelopes:envelopes||[]};
  renderAll();
 }
 function departmentName(id){return data.departments.find(d=>d.id===id)?.name||'Unknown department';}
@@ -143,11 +148,31 @@ function renderAgents(){
 }
 function renderApprovals(){
  const pending=data.approvals.filter(a=>a.status==='pending');
- $('approvalList').innerHTML=pending.map(a=>'<div class="record"><div><strong>'+esc(a.requested_action)+' · '+esc(a.resource_type)+'</strong><small>'+esc(a.request_summary)+'<br>'+esc(departmentName(a.department_id))+' · Agent '+esc(a.agent_id)+'</small></div><div class="record-actions"><button class="btn" data-approval="'+esc(a.id)+'" data-decision="approved">Approve</button><button class="btn danger" data-approval="'+esc(a.id)+'" data-decision="rejected">Reject</button></div></div>').join('')||'<div class="empty">No pending approval requests.</div>';
+ $('approvalList').innerHTML=pending.map(a=>{
+  if(a.request_kind==='action'){
+   const env=(data.actionEnvelopes||[]).find(e=>e.approval_request_id===a.id);
+   const usable=Boolean(env&&typeof env.canonical_payload==='string'&&typeof env.canonical_envelope==='string');
+   const resourceId=env&&env.resource_id!==null?esc(env.resource_id):'(null — catalog-permitted only)';
+   const details=env?'<div class="approval-envelope"><strong>Immutable action envelope</strong><div class="muted">Action: '+esc(env.action_key)+' · Tool: '+esc(env.tool_key)+'</div><div class="muted">Resource: '+esc(env.resource_type)+' / '+resourceId+'</div><div class="muted">Grant scope: '+esc(env.grant_scope)+' · Required permission: L'+esc(env.required_permission_level)+'</div><div class="muted">Exact grant ID: '+esc(env.tool_grant_id)+'</div><div class="muted">Schema/catalog version: '+esc(env.schema_version)+' / '+esc(env.catalog_version)+'</div><div class="muted">Payload SHA-256: <code>'+esc(env.payload_sha256)+'</code></div><div class="muted">Envelope SHA-256: <code>'+esc(env.envelope_sha256)+'</code></div><details><summary>Exact canonical payload</summary><pre class="approval-canonical">'+esc(env.canonical_payload)+'</pre></details><details><summary>Exact canonical envelope</summary><pre class="approval-canonical">'+esc(env.canonical_envelope)+'</pre></details></div>':'<div class="notice error">Immutable action envelope is missing. Decision is disabled.</div>';
+   return '<div class="record approval-action"><div><strong>'+esc(a.requested_action)+' · '+esc(a.resource_type)+'</strong><small>'+esc(a.request_summary)+'<br>'+esc(departmentName(a.department_id))+' · Agent '+esc(a.agent_id)+'<br>Task '+esc(a.task_id||'Not assigned')+'</small>'+details+'</div><div class="record-actions"><button class="btn" data-action-approval="'+esc(a.id)+'" data-decision="approved" '+(usable?'':'disabled')+'>Approve action</button><button class="btn danger" data-action-approval="'+esc(a.id)+'" data-decision="rejected" '+(usable?'':'disabled')+'>Reject action</button></div></div>';
+  }
+  return '<div class="record"><div><strong>'+esc(a.requested_action)+' · '+esc(a.resource_type)+'</strong><small>'+esc(a.request_summary)+'<br>'+esc(departmentName(a.department_id))+' · Agent '+esc(a.agent_id)+'</small></div><div class="record-actions"><button class="btn" data-approval="'+esc(a.id)+'" data-decision="approved">Approve</button><button class="btn danger" data-approval="'+esc(a.id)+'" data-decision="rejected">Reject</button></div></div>';
+ }).join('')||'<div class="empty">No pending approval requests.</div>';
  $('approvalList').querySelectorAll('[data-approval]').forEach(el=>el.addEventListener('click',async()=>{
   const note=prompt('Optional decision note:')||'';
   try{await api('POST',{action:'decide_approval',approvalId:el.dataset.approval,decision:el.dataset.decision,note});await loadDirectory();}
   catch(e){alert(e.message);}
+ }));
+ $('approvalList').querySelectorAll('[data-action-approval]').forEach(el=>el.addEventListener('click',async()=>{
+  const note=prompt('Optional Owner decision note:')||'';
+  try{
+   const {data:decided,error}=await client.rpc('agent_office_decide_action_approval',{
+    p_approval_id:el.dataset.actionApproval,p_decision:el.dataset.decision,p_note:note
+   });
+   if(error)throw error;
+   if(decided!==true)throw new Error('Decision was not recorded. Recheck the Agent, runtime, catalog, exact grant, task and envelope integrity.');
+   await loadDirectory();
+  }catch(e){alert(e.message);}
  }));
 }
 function renderGrants(){
