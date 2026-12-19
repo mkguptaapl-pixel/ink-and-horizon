@@ -195,3 +195,11 @@ When finishing a task, append or update a concise row and include:
 - Exact-head CI [#50484868877](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50484868877) completed successfully across all three jobs: ephemeral PostgreSQL incident/RLS security, Deno/static contracts and Playwright, and disposable ClamAV. PR #115 description updated to reflect completed evidence.
 - PR #115 remains open Draft, stacked on #114. No hosted migration, real runtime worker, credentials, external notifications, merge or deployment was performed.
 - Next safe action: inspect PR #116 stale-runtime incident scanning for correct Owner gating, bounded workload and idempotency; preserve dependency order.
+
+
+## 37. Stale-runtime scan resolution lifecycle hardening — 19 Dec 2026
+- Focused review of Draft PR #116 found a lifecycle edge case: after the Owner resolved a `STALE_HEARTBEAT` incident, a later manual scan could create another incident for the same unchanged stale period because the partial unique index excludes resolved rows.
+- Updated `supabase/migrations/20261219001000_stale_runtime_incident_scan.sql` to suppress recreation while a resolved stale-heartbeat incident is newer than or equal to the Agent's last heartbeat. A heartbeat newer than the resolution timestamp starts a new stale period and may create a distinct incident.
+- Extended `supabase/tests/stale-runtime-incident-scan-security.sql` to verify both behaviors: repeated scan after resolution does not duplicate the same stale period; a later heartbeat followed by a new stale interval creates a new incident. The test fixture was corrected so the original heartbeat remains stale during the post-resolution assertion.
+- Current PR #116 head: `306c84fc82b3cd6ee269b481681168697b2be294`. Exact-head workflow [#50498197971](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50498197971) is running; do not claim this follow-up passed until all three jobs finish. Earlier head runs are not final evidence for the current code.
+- PR #116 remains Draft. No hosted migration, worker, credential, feature activation, merge or deployment was performed.
