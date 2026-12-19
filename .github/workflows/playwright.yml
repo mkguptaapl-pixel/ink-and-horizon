@@ -41,6 +41,8 @@ jobs:
         run: deno check --config supabase/functions/submit-author-enquiry/deno.json supabase/functions/submit-author-enquiry/index.ts
       - name: Type-check Agent Office Edge Function
         run: deno check --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/index.ts
+      - name: Test strict Agent Office approval JSON and JCS boundary
+        run: deno test --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/approval-envelope.test.ts
       - name: Type-check Agent Runtime Edge Function
         run: deno check --config supabase/functions/agent-runtime/deno.json supabase/functions/agent-runtime/index.ts
       - name: Type-check Agent Tool Authorization Edge Function
