@@ -48,4 +48,18 @@ assert.ok(ownerCheckIndex >= 0 && credentialListIndex > ownerCheckIndex,
 assert.ok(ownerGateIndex > ownerCheckIndex && credentialListIndex > ownerGateIndex,
   'Only a verified Owner may invoke the Owner-only runtime credential listing RPC');
 
+
+const grantAction = source.split('case "grant_tool":')[1]?.split('case "revoke_tool":')[0] ?? "";
+const revokeAction = source.split('case "revoke_tool":')[1]?.split('case "assign_skill":')[0] ?? "";
+assert.match(grantAction, /client\.rpc\("agent_office_set_tool_grant"/,
+  "Grant creation must use the Agent-first governance RPC after direct authenticated grant writes are revoked");
+assert.match(grantAction, /p_revoke:\s*false/,
+  "Grant creation must call the governance RPC in create/update mode");
+assert.match(revokeAction, /client\.rpc\("agent_office_revoke_tool_grant"/,
+  "Grant revocation must use the Agent-first ID-specific governance RPC");
+assert.match(revokeAction, /p_grant_id:\s*grantId/,
+  "Grant revocation must target the exact selected grant ID, preventing tuple-reuse races");
+assert.doesNotMatch(source, /from\("agent_office_tool_grants"\)\s*\.(?:insert|update|delete)\(/,
+  "The authenticated Agent Office Edge Function must not bypass Agent-first grant governance with direct table writes");
+
 console.log('Agent Office Edge Function security contract passed.');
