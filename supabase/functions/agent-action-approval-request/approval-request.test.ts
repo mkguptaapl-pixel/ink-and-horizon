@@ -60,11 +60,11 @@ Deno.test("request parser accepts only the exact bounded action request contract
     "wildcard grant scope must be rejected",
   );
   assertThrows(
-    () => parseActionApprovalRequest(encoder.encode(JSON.stringify({ ...validRequest, grantScope: "repository:repo\\nname" }))),
+    () => parseActionApprovalRequest(encoder.encode(JSON.stringify({ ...validRequest, grantScope: "repository:repo\nname" }))),
     "control characters in grant scope must be rejected",
   );
   assertThrows(
-    () => parseActionApprovalRequest(encoder.encode(JSON.stringify({ ...validRequest, resourceId: "repo\\nname" }))),
+    () => parseActionApprovalRequest(encoder.encode(JSON.stringify({ ...validRequest, resourceId: "repo\nname" }))),
     "control characters in resource ID must be rejected",
   );
 });
