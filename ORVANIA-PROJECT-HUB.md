@@ -690,3 +690,12 @@ When finishing a task, append or update a concise row and include:
 - Updated `docs/ORVANIA-ONE-TIME-EXECUTION-PERMIT-DESIGN.md` in commit `9c48331bf6924e548a5b4b8b589b083fbf74a848`. Exact-head workflow lookup: no pull_request workflow run returned; no green result is claimed for this commit.
 - PR #134 remains Draft/open/unmerged and design-only. PR #133 remains preflight-only. No code, permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
 - Next: obtain exact-head CI status, request independent security review of these state-fabrication findings, and only then scope a separate governance remediation PR. No gateway implementation yet.
+
+
+## 88. PR #134 active execution binding and lock-order extension — 20 Dec 2026
+- Further reviewed the actual preflight SQL and runtime ingestion path. The current `agent_office_authorize_tool_call` checks Agent `busy` and task `running`, but does not require or validate a matching active execution row. A task/Agent status pair alone is insufficient proof that this Agent is executing this task.
+- Updated the permit envelope and proposed permit schema to include immutable `execution_id`. Future issuance/dispatch must lock the active execution row after the task row and verify it is still running, unfinished, and bound to the expected Agent/task/runtime identity. The global order now explicitly includes Execution between Task and Approval: Agent → Tool Grants → Runtime Credentials → Task → Execution → Approval → Permit → Kill Switch.
+- Confirmed runtime event ingestion inserts an execution after locking Task on task start and locks the existing execution after Task on completion/failure, consistent with the new relative ordering. Updated the design to include that observed behavior and align cancellation/approval lock prerequisites.
+- Latest design commit: `f60c10a744f3b4e6140b45c7f63b31d1f61fb98d`. Exact-head workflow lookup: no pull_request run returned; no green result is claimed.
+- PR #134 remains Draft/open/unmerged and design-only. No permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
+- Next: exact-head CI verification and independent review of the newly documented Agent/task state-fabrication paths and active-execution binding. No gateway implementation until separate authorization.
