@@ -164,6 +164,11 @@ begin
    raise exception 'L4 unexpectedly changed immutable task creator identity';
  exception when insufficient_privilege then null;
  end;
+ begin
+   update public.agent_office_tasks set status='completed';
+   raise exception 'L4 unexpectedly marked a task completed without a trusted runtime event or Owner override';
+ exception when insufficient_privilege then null;
+ end;
  if not exists(select 1 from public.agent_office_audit_events where action='task.created' and target_type='task') then
    raise exception 'Task creation must produce an audit event'; end if;
 end;
