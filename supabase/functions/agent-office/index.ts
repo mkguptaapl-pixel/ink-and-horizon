@@ -327,24 +327,11 @@ Deno.serve(async (request: Request) => {
       case "revoke_tool": {
         const grantId = uuid(payload.grantId);
         if (!grantId) return response(origin, origins, 400, { error: "A valid tool grant ID is required." });
-        // Resolve the selected row to its immutable Agent/tool/scope tuple.
-        // The governance RPC then locks the Agent first and rechecks that exact
-        // active grant before revoking it.
-        const { data: grant, error: lookupError } = await client.from("agent_office_tool_grants")
-          .select("agent_id,tool_key,resource_scope")
-          .eq("id", grantId).is("revoked_at", null).maybeSingle();
-        if (lookupError) return databaseFailure(origin, origins, lookupError);
-        if (!grant) return response(origin, origins, 404, { error: "Active tool grant not found." });
-        const { data, error } = await client.rpc("agent_office_set_tool_grant", {
-          p_agent_id: grant.agent_id,
-          p_tool_key: grant.tool_key,
-          p_resource_scope: grant.resource_scope,
-          p_permission_level: 0,
-          p_expires_at: null,
-          p_revoke: true,
+        const { data, error } = await client.rpc("agent_office_revoke_tool_grant", {
+          p_grant_id: grantId,
         });
         if (error) return databaseFailure(origin, origins, error);
-        return response(origin, origins, data === true ? 200 : 409, { ok: data === true });
+        return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
       }
       case "assign_skill": {
         const agentId = uuid(payload.agentId);
