@@ -553,7 +553,7 @@ set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 with new_task as (
   insert into public.agent_office_tasks(department_id,agent_id,title,approval_required,created_by,assigned_by)
   select a.department_id,a.id,'Owner governance assignment test',true,auth.uid(),auth.uid()
-  from public.agent_office_agents a where a.agent_key='ORV-TECH-001'
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-002'
   returning id,department_id,agent_id
 ), new_approval as (
   insert into public.agent_office_approval_requests(
