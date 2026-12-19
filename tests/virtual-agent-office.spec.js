@@ -40,7 +40,7 @@ async function openVirtualOffice(page, { enabled = true, owner = true, officeSna
       auth:{
         getSession:async()=>({data:{session:null},error:null}),
         signInWithPassword:async({email})=>({data:{session:{access_token:'synthetic-jwt',user:{id:'owner-id',email}}},error:null}),
-        onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},
+        onAuthStateChange(callback){window.__AUTH_CHANGE__=callback;return {data:{subscription:{unsubscribe(){}}}}},
         signOut:async()=>({error:null})
       },
       rpc:async(name)=>name==='agent_office_is_owner'?({data:window.__OFFICE_OWNER__===true,error:null}):({data:null,error:null})
@@ -142,4 +142,21 @@ test.describe('ORVANIA Virtual Agent Office', () => {
     await expect(page.locator('#taskBoard')).toContainText('Review mobile regression suite');
     await expect(page.locator('#taskBoard')).toContainText('Unassigned');
   });
+  test('clears workforce data when the Owner session is revoked in another tab', async ({ page }) => {
+    await openVirtualOffice(page);
+    await page.getByLabel('Email address').fill('owner@example.test');
+    await page.getByLabel('Password').fill('synthetic-password');
+    await page.getByRole('button', { name: 'Sign in securely' }).click();
+
+    await expect(page.locator('#officeDashboard')).toBeVisible();
+    await expect(page.locator('#floorPlan')).toContainText('Development Agent');
+
+    await page.evaluate(() => window.__AUTH_CHANGE__('SIGNED_OUT', null));
+
+    await expect(page.locator('#officeDashboard')).toBeHidden();
+    await expect(page.locator('#loginPanel')).toBeVisible();
+    await expect(page.locator('#floorPlan')).not.toContainText('Development Agent');
+    await expect(page.locator('#taskBoard')).not.toContainText('Review mobile regression suite');
+  });
+
 });
