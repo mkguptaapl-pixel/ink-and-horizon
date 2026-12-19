@@ -72,15 +72,15 @@ grant select,insert on action_rpc_task_ref to authenticated,service_role;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
-insert into action_rpc_task_ref(task_id)
-select id from (
+with created_task as (
   insert into public.agent_office_tasks(
     department_id,agent_id,title,approval_required,created_by,assigned_by
   )
   select a.department_id,a.id,'Synthetic service-only action request RPC',true,auth.uid(),auth.uid()
   from public.agent_office_agents a where a.agent_key='ORV-TECH-002'
   returning id
-) as created;
+)
+insert into action_rpc_task_ref(task_id) select id from created_task;
 commit;
 
 create temporary table action_rpc_approval_ref(approval_id uuid);
