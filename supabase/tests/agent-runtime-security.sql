@@ -307,7 +307,6 @@ update public.agent_office_agents set status='active'
 where id=(select agent_id from issued_before_l5_attempt);
 commit;
 
--- Owner suspension still revokes both tool grants and runtime credentials.
 -- L5 must not bypass Owner-only terminal lifecycle transitions after the runtime trigger replaces the governance trigger.
 create temporary table issued_before_l5_attempt (credential_id uuid,token text,agent_id uuid);
 grant select,insert on issued_before_l5_attempt to authenticated,service_role;
@@ -344,16 +343,55 @@ begin
     exception when insufficient_privilege then null;
     end;
     if not exists(select 1 from public.agent_office_agents where id=v_agent and status='idle')
-       or not exists(select 1 from public.agent_office_runtime_credentials
-         where id=(select credential_id from issued_before_l5_attempt) and revoked_at is null)
        or not exists(select 1 from public.agent_office_tool_grants
          where id=(select grant_id from l5_guard_tool_grant) and revoked_at is null) then
-      raise exception 'Denied L5 terminal transition changed Agent status or revoked runtime/tool credentials';
+      raise exception 'Denied L5 terminal transition changed Agent status or revoked its active tool grant';
     end if;
   end loop;
 end;
 $runtime_l5_terminal_guard$;
 rollback;
+
+do $runtime_l5_preserves_credentials$
+begin
+  if not exists(select 1 from public.agent_office_runtime_credentials
+      where id=(select credential_id from issued_before_l5_attempt) and revoked_at is null)
+     or not exists(select 1 from public.agent_office_tool_grants
+      where id=(select grant_id from l5_guard_tool_grant) and revoked_at is null) then
+    raise exception 'Denied L5 terminal transition revoked an active runtime credential or tool grant';
+  end if;
+end;
+$runtime_l5_preserves_credentials$;
+
+-- The trusted service role may mark runtime failure; the runtime trigger must revoke all active grants and credentials.
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+update public.agent_office_agents set status='failed'
+where id=(select agent_id from issued_before_l5_attempt);
+do $runtime_failure_transition$
+begin
+  if not exists(select 1 from public.agent_office_agents
+    where id=(select agent_id from issued_before_l5_attempt) and status='failed') then
+    raise exception 'Trusted service_role could not record runtime failure';
+  end if;
+  if exists(select 1 from public.agent_office_runtime_credentials
+    where agent_id=(select agent_id from issued_before_l5_attempt) and revoked_at is null)
+     or exists(select 1 from public.agent_office_tool_grants
+       where agent_id=(select agent_id from issued_before_l5_attempt) and revoked_at is null) then
+    raise exception 'Runtime failure must revoke all active credentials and tool grants';
+  end if;
+end;
+$runtime_failure_transition$;
+commit;
+
+-- Only Owner can reactivate the failed Agent before the separate suspension/revocation test.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update public.agent_office_agents set status='active'
+where id=(select agent_id from issued_before_l5_attempt);
+commit;
 
 -- Owner suspension still revokes both tool grants and runtime credentials.
 create temporary table issued_before_suspend (credential_id uuid,token text,agent_id uuid);
@@ -370,28 +408,35 @@ from public.agent_office_issue_runtime_credential(
 update public.agent_office_agents set status='suspended'
 where id=(select agent_id from issued_before_suspend);
 commit;
-do $$
+do $owner_suspension_revokes_credentials$
 begin
- if not exists(select 1 from public.agent_office_runtime_credentials c join issued_before_suspend i on i.credential_id=c.id where c.revoked_at is not null) then
+ if not exists(select 1 from public.agent_office_runtime_credentials c
+   join issued_before_suspend i on i.credential_id=c.id where c.revoked_at is not null) then
    raise exception 'Suspending an Agent must revoke its active runtime credential';
  end if;
+ if exists(select 1 from public.agent_office_tool_grants g
+   where g.agent_id=(select agent_id from issued_before_suspend) and g.revoked_at is null) then
+   raise exception 'Suspending an Agent must revoke all active tool grants';
+ end if;
 end;
-$$;
+$owner_suspension_revokes_credentials$;
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $$
+do $suspended_runtime_denied$
 declare v_hash text;
 begin
- select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') into v_hash from issued_before_suspend;
+ select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
+ into v_hash from issued_before_suspend;
  begin
-   perform public.agent_office_ingest_runtime_event(v_hash,'ffffffff-ffff-4fff-8fff-ffffffffffff','heartbeat',null,'Must be rejected after suspension','');
+   perform public.agent_office_ingest_runtime_event(v_hash,'ffffffff-ffff-4fff-8fff-ffffffffffff',
+     'heartbeat',null,'Must be rejected after suspension','');
    raise exception 'A suspended Agent runtime credential was accepted';
  exception when insufficient_privilege then null;
  end;
 end;
-$$;
+$suspended_runtime_denied$;
 rollback;
 
 select 'PASS' as result,
- 'Runtime credential issuance, hash-only storage, Owner revocation, suspension revocation, heartbeat attestation, event replay protection, assigned-task lifecycle and approval gate verified.' as verification;
+ 'Runtime credential issuance, hash-only storage, Owner revocation, L5 terminal-state denial, trusted service-role failure revocation, suspension revocation, heartbeat attestation, event replay protection, assigned-task lifecycle and approval gate verified.' as verification;
