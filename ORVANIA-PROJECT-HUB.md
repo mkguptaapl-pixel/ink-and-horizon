@@ -419,3 +419,16 @@ A fresh PR API reconciliation found that PR #21's target branch has advanced bey
 - PR #22 CI [49625458344](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49625458344) passed for its own head, but that does not prove it includes the latest PR #21 changes.
 
 **Decision:** Do not treat PR #22 or downstream PRs #23–29 as a fully validated sequential stack until the gateway branch ancestry is reconciled and affected downstream PRs are retested on the corrected base. No merge. The next engineering step is to inspect PR #21's latest changes and failing-run logs, wait for exact-head CI, then rebase/reconcile PR #22 and rerun its disposable PostgreSQL integration tests. Keep all branches Draft/open.
+
+
+## 20 December 2026 — Worker gateway authorization-order regression
+
+- Reviewed the existing manuscript queue/gateway stack (#17–29) rather than duplicating it. The SQL lease RPCs remain intentionally inert (no role grants); the worker gateway is an adapter-driven local prototype, not a deployed authenticator.
+- Independent review found a concrete information-disclosure/abuse issue in PR #21: currentLease() queried the job store before authenticating the worker. This allowed unauthenticated requests to cause lookups for guessed job IDs and return different failure paths for existing vs missing leases.
+- Added a regression test first on PR #21 branch. Exact-head run [50530886168](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530886168) failed as expected on commit 81af903d7b4936dd08d163a0f971610d3c2fe8d6.
+- Reordered the gateway so transport authentication and active-principal resolution occur before any job lookup; invalid/revoked/capability failures now return a generic WORKER_ACCESS_DENIED response. The test also asserts the job store is not queried for unauthenticated requests.
+- Latest PR #21 head: e6906678a30098dd7bee52e0c9089fe39defcc43. Exact-head CI [50531067321](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531067321) is IN PROGRESS at handoff. Gateway test step has passed; browser installation is running. Overall workflow is not yet green.
+- The first implementation CI run [50530940618](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530940618) failed because existing tests expected detailed authorization messages; these assertions were updated to the new generic denial contract. Do not claim final pass until exact-head run 50531067321 completes.
+- PR #15 scanner diagnostic cap is now fully green on exact head 3d979294706d88be06144942218d467540aada45, run [50530555065](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530555065).
+
+No PR was merged. No production database, upload, worker credentials, manuscript data or deployment was activated.
