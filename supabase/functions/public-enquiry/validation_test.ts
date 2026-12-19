@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { isClientIpTrustEnabled, parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
+import { authorizeEnquiry, isClientIpTrustEnabled, parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
 
 const valid = {
   authorName: "Test Author",
@@ -77,4 +77,53 @@ Deno.test("gateway client-IP trust remains disabled unless explicitly confirmed"
   assertEquals(isClientIpTrustEnabled(""), false);
   assertEquals(isClientIpTrustEnabled("TRUE"), false);
   assertEquals(isClientIpTrustEnabled("true"), true);
+});
+
+
+Deno.test("honeypot enquiry consumes the rate-limit allowance but is not persisted", async () => {
+  let remaining = 1;
+  const result = await authorizeEnquiry({ ...valid, website: "bot-filled" }, async () => {
+    remaining -= 1;
+    return remaining >= 0;
+  });
+
+  assertEquals(result, { allowed: true, shouldPersist: false });
+  assertEquals(remaining, 0);
+});
+
+Deno.test("repeated honeypot enquiries are rate-limited after the allowance is exhausted", async () => {
+  let remaining = 2;
+  const consume = async () => {
+    if (remaining <= 0) return false;
+    remaining -= 1;
+    return true;
+  };
+
+  const first = await authorizeEnquiry({ ...valid, website: "bot-one" }, consume);
+  const second = await authorizeEnquiry({ ...valid, website: "bot-two" }, consume);
+  const third = await authorizeEnquiry({ ...valid, website: "bot-three" }, consume);
+
+  assertEquals(first, { allowed: true, shouldPersist: false });
+  assertEquals(second, { allowed: true, shouldPersist: false });
+  assertEquals(third, { allowed: false, shouldPersist: false });
+});
+
+Deno.test("normal enquiry is eligible for persistence only after rate-limit approval", async () => {
+  const allowed = await authorizeEnquiry(valid, async () => true);
+  const blocked = await authorizeEnquiry(valid, async () => false);
+
+  assertEquals(allowed, { allowed: true, shouldPersist: true });
+  assertEquals(blocked, { allowed: false, shouldPersist: false });
+});
+
+Deno.test("rate-limit provider errors fail closed by propagating", async () => {
+  let failed = false;
+  try {
+    await authorizeEnquiry({ ...valid, website: "bot" }, async () => {
+      throw new Error("rate limit unavailable");
+    });
+  } catch {
+    failed = true;
+  }
+  assertEquals(failed, true);
 });
