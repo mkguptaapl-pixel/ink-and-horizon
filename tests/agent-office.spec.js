@@ -37,7 +37,7 @@ async function openAgentOffice(page,{owner=true}={}) {
     };}};`
   }));
   let current = {
-    userId:'synthetic-owner-id',departments,agents:[agent],skills:[],toolGrants:[],
+    userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
     tasks:[],executions:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
