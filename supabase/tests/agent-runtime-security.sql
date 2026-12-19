@@ -623,5 +623,71 @@ begin
 end;
 $owner_governance_persisted$;
 
+-- A non-Owner cannot call human approval/assignment/cancellation RPCs.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='88888888-8888-4888-8888-888888888888';
+do $non_owner_governance_denied$
+declare v_task uuid; v_approval uuid;
+begin
+  select task_id,approval_id into v_task,v_approval from owner_task_governance_refs;
+  begin
+    perform public.agent_office_assign_task(v_task,null);
+    raise exception 'Non-Owner unexpectedly assigned a task';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.agent_office_cancel_task(v_task,'Non-Owner attempt');
+    raise exception 'Non-Owner unexpectedly cancelled a task';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.agent_office_decide_approval(v_approval,'rejected','Non-Owner attempt');
+    raise exception 'Non-Owner unexpectedly decided an approval';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$non_owner_governance_denied$;
+rollback;
+
+-- A queued task with a running execution cannot be reassigned or cancelled.
+create temporary table active_execution_guard_ref(task_id uuid,agent_id uuid,department_id uuid);
+grant select,insert on active_execution_guard_ref to authenticated;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+with new_task as (
+  insert into public.agent_office_tasks(department_id,agent_id,title,created_by,assigned_by)
+  select a.department_id,a.id,'Active execution guard test',auth.uid(),auth.uid()
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-002'
+  returning id,agent_id,department_id
+)
+insert into active_execution_guard_ref select id,agent_id,department_id from new_task;
+insert into public.agent_office_executions(task_id,agent_id,department_id,status,started_at)
+select task_id,agent_id,department_id,'running',pg_catalog.now() from active_execution_guard_ref;
+do $active_execution_guard$
+declare v_task uuid; v_agent uuid;
+begin
+  select task_id,agent_id into v_task,v_agent from active_execution_guard_ref;
+  if public.agent_office_assign_task(v_task,null) is distinct from false then
+    raise exception 'Owner assignment must refuse a task with a running execution';
+  end if;
+  if public.agent_office_cancel_task(v_task,'Must not cancel active execution') is distinct from false then
+    raise exception 'Owner cancellation must refuse a task with a running execution';
+  end if;
+end;
+$active_execution_guard$;
+commit;
+do $active_execution_guard_persisted$
+declare v_task uuid;
+begin
+  select task_id into v_task from active_execution_guard_ref;
+  if not exists(select 1 from public.agent_office_tasks where id=v_task and status='queued')
+     or not exists(select 1 from public.agent_office_executions where task_id=v_task and status='running') then
+    raise exception 'Active execution guard changed task or execution state';
+  end if;
+end;
+$active_execution_guard_persisted$;
+
 select 'PASS' as result,
  'Runtime credential issuance, hash-only storage, Owner revocation, L5 terminal-state denial, trusted service-role failure revocation, suspension revocation, heartbeat attestation, event replay protection, assigned-task lifecycle and approval gate verified.' as verification;
