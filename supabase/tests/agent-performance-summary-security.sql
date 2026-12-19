@@ -19,7 +19,7 @@ end;
 $perf$;
 
 create temporary table performance_test_ref(
-  agent_id uuid,task_one uuid,task_two uuid,task_three uuid,token text
+  agent_id uuid,department_id uuid,task_one uuid,task_two uuid,task_three uuid,token text
 );
 grant select,insert on performance_test_ref to authenticated,service_role;
 
@@ -55,8 +55,8 @@ begin
   insert into public.agent_office_tasks(department_id,agent_id,title,created_by,assigned_by)
   values(v_department,v_agent,'Performance success task two',auth.uid(),auth.uid())
   returning id into v_task_three;
-  insert into performance_test_ref(agent_id,task_one,task_two,task_three,token)
-  values(v_agent,v_task_one,v_task_two,v_task_three,v_token);
+  insert into performance_test_ref(agent_id,department_id,task_one,task_two,task_three,token)
+  values(v_agent,v_department,v_task_one,v_task_two,v_task_three,v_token);
 end;
 $perf$;
 commit;
@@ -133,9 +133,15 @@ begin;
 set local role authenticated;
 set local request.jwt.claim.sub='99999999-9999-4999-8999-999999999999';
 do $perf$
+declare v_department uuid; v_agent uuid;
 begin
-  if exists(select 1 from public.agent_office_performance_summary
-    where agent_id=(select agent_id from performance_test_ref)) then
+  select department_id,agent_id into v_department,v_agent from performance_test_ref;
+  raise notice 'finance diagnostics uid=% current_user=% owner=% dept=% has_access=% base_agent_visible=% memberships=%',
+    auth.uid(),current_user,public.agent_office_is_owner(),
+    v_department,public.agent_office_has_access(v_department,1),
+    exists(select 1 from public.agent_office_agents where id=v_agent),
+    (select count(*) from public.agent_office_memberships where user_id=auth.uid());
+  if exists(select 1 from public.agent_office_performance_summary where agent_id=v_agent) then
     raise exception 'Finance member can see another department performance summary';
   end if;
 end;
