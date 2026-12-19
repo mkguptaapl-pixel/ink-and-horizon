@@ -39,6 +39,7 @@ begin
      or has_table_privilege('authenticated','public.agent_office_owners','DELETE')
      or has_table_privilege('authenticated','public.agent_office_approval_requests','UPDATE')
      or has_table_privilege('authenticated','public.agent_office_executions','INSERT')
+     or has_table_privilege('authenticated','public.agent_office_tool_grants','DELETE')
      or has_table_privilege('authenticated','public.agent_office_audit_events','INSERT')
      or has_table_privilege('authenticated','public.agent_office_audit_events','UPDATE')
      or has_table_privilege('authenticated','public.agent_office_audit_events','DELETE') then
