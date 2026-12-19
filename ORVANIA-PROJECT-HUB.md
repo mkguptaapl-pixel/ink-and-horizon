@@ -406,3 +406,16 @@ Do not mark PR #15's new stderr cap as accepted until run 50530555065 completes 
 2. Keep disposable live validation blocked until the owner explicitly approves creation/use of a separate disposable project and the protected environment is verified. Never use production project ref `oorbdbpjfzypqhvjimfy`.
 3. Keep author sign-in/project creation/upload and clean artifact downloads disabled until live evidence and the complete trusted processing/promotion path exist.
 4. Keep all PRs Draft/open. A general “proceed” is not approval to merge, provision external services, apply migrations or enable uploads.
+
+
+## 20 December 2026 — Dependency ancestry blocker found in worker-gateway stack
+
+A fresh PR API reconciliation found that PR #21's target branch has advanced beyond the base snapshot recorded by PR #22:
+
+- PR #21 current head: `e6906678a30098dd7bee52e0c9089fe39defcc43`.
+- PR #22 still records base SHA: `a42da2f74c955c612de409d3b7e1367d889a2a6e` on branch `phase-2/worker-auth-gateway-prototype`.
+- PR #22 head: `ba346790fd1534e6c86379f9b9841febe8087ae4`.
+- PR #21 latest exact-head CI [50531067321](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531067321) is **IN PROGRESS**. Earlier exact-head attempts [50530992714](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530992714) and [50530940618](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530940618) failed on earlier heads.
+- PR #22 CI [49625458344](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49625458344) passed for its own head, but that does not prove it includes the latest PR #21 changes.
+
+**Decision:** Do not treat PR #22 or downstream PRs #23–29 as a fully validated sequential stack until the gateway branch ancestry is reconciled and affected downstream PRs are retested on the corrected base. No merge. The next engineering step is to inspect PR #21's latest changes and failing-run logs, wait for exact-head CI, then rebase/reconcile PR #22 and rerun its disposable PostgreSQL integration tests. Keep all branches Draft/open.
