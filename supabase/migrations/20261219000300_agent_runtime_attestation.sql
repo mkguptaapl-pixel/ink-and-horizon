@@ -175,12 +175,29 @@ language plpgsql security definer
 set search_path = ''
 as $fn$
 declare v_runtime_service boolean:=
-  coalesce(pg_catalog.current_setting('request.jwt.claim.role',true),'')='service_role';
+  coalesce(
+    nullif(pg_catalog.current_setting('request.jwt.claim.role',true),''),
+    nullif((nullif(pg_catalog.current_setting('request.jwt.claims',true),'')::jsonb ->> 'role'),''),
+    ''
+  )='service_role';
 begin
   if not public.agent_office_is_owner()
      and old.status in ('suspended','disabled','failed')
      and new.status not in ('suspended','disabled','failed') then
     raise exception 'Only the Agent Office Owner may reactivate a suspended, disabled or failed agent'
+      using errcode='42501';
+  end if;
+
+  -- Preserve the governance terminal-state boundary when this runtime migration
+  -- replaces the Agent update trigger: L5 cannot suspend/disable/fail an Agent.
+  -- Only the trusted service role may mark a runtime failure; Owner may do all three.
+  if not public.agent_office_is_owner()
+     and new.status is distinct from old.status
+     and (
+       new.status in ('suspended','disabled')
+       or (new.status='failed' and not v_runtime_service)
+     ) then
+    raise exception 'Only the Agent Office Owner may suspend or disable an Agent; runtime failure is service-managed'
       using errcode='42501';
   end if;
 
