@@ -73,3 +73,7 @@ A filename intersection means the branches are not safe for simultaneous writes,
 - No production database/schema/data, secrets, DNS, payments, payouts, email, manuscript intake or paid services.
 - No force-push, history rewrite, automatic rebase or edits to another owner's branch.
 - If a task needs a locked file, send a change request to its current owner.
+
+
+## Historical backlog audit
+The full PR #1–#94 register, exact-head CI exceptions and diverged branches are documented in [ORVANIA-FULL-BACKLOG-AUDIT.md](ORVANIA-FULL-BACKLOG-AUDIT.md). PR #59 is blocked on homepage pointer interception; six diverged branches require owner-controlled reconciliation. Do not merge stale snapshots.
