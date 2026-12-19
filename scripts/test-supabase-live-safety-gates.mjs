@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { assertStorageAccessDenied } from './assert-storage-access-denied.mjs';
@@ -76,5 +77,34 @@ assert.throws(
   /unexpectedly succeeded/
 );
 
+
+const workflow = await readFile(
+  new URL('../.github/workflows/supabase-live-integration.yml', import.meta.url),
+  'utf8'
+);
+assert.match(
+  workflow,
+  /environment:\\s*orvania-disposable-supabase/,
+  'Hosted live validation must require the protected disposable Supabase GitHub Environment'
+);
+for (const secretName of [
+  'ORVANIA_TEST_SUPABASE_URL',
+  'ORVANIA_TEST_SUPABASE_ANON_KEY',
+  'ORVANIA_TEST_AUTHOR_A_EMAIL',
+  'ORVANIA_TEST_AUTHOR_A_PASSWORD',
+  'ORVANIA_TEST_AUTHOR_B_EMAIL',
+  'ORVANIA_TEST_AUTHOR_B_PASSWORD',
+  'ORVANIA_TEST_LEGACY_OBJECT_PATH',
+]) {
+  assert.ok(
+    workflow.includes('secrets.' + secretName),
+    'Hosted live validation must read environment-scoped ' + secretName
+  );
+}
+assert.doesNotMatch(
+  workflow,
+  /secrets\\.(?:SUPABASE_URL|SUPABASE_ANON_KEY|AUTHOR_A_EMAIL|AUTHOR_A_PASSWORD|AUTHOR_B_EMAIL|AUTHOR_B_PASSWORD)\\b/,
+  'Hosted live validation must not fall back to repository-wide generic secrets'
+);
 
 console.log('Live Supabase safety gates passed: production project, missing opt-in, transport failures, unexpected success, and non-policy HTTP errors are rejected.');
