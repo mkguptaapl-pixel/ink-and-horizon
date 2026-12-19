@@ -78,4 +78,15 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(xml).toContain('https://orvaniaglobal.com/publishing-services.html');
  });
 
+
+ test('local test server never exposes repository internals or configuration', async ({ request, baseURL }) => {
+  const deniedPaths = ['AGENTS.md', 'package.json', 'supabase-config.js', '.github/workflows/playwright.yml'];
+  for (const path of deniedPaths) {
+   const response = await request.get(new URL(path, baseURL).toString());
+   expect(response.status(), 'Repository-internal path must not be served: ' + path).toBe(404);
+  }
+  const traversal = await request.get(new URL('/%2e%2e%2fAGENTS.md', baseURL).toString());
+  expect(traversal.status(), 'Encoded traversal must not expose repository files').toBe(404);
+ });
+
 });
