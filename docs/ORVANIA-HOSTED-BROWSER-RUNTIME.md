@@ -386,3 +386,11 @@ This is a verified integration map and acceptance contract only. No UI file has 
 - PR-triggered Hosted Browser Worker Tests run #50542874580 passed: 42 tests, 0 failures, 0 skipped; all 8 JavaScript syntax checks passed.
 - PR-triggered ORVANIA Website Tests run #50542874673 passed, including website Playwright tests, Edge Function type/security checks, ephemeral PostgreSQL migration/RLS checks and disposable ClamAV EICAR integration.
 - This is not a complete defense against arbitrary network-specific NAT64 prefixes or DNS rebinding. Production still requires an enforced egress firewall/proxy and isolated per-session containers/VMs; DNS validation and Playwright routing remain defense-in-depth only.
+
+### IPv4 reserved and special-purpose range regression coverage — validated
+
+- Added test-first regression coverage for representative IPv4 special-purpose and reserved ranges: 0.0.0.0/8, 100.64.0.0/10, 192.0.0.0/24, documentation ranges, 192.88.99.0/24, benchmarking, multicast, reserved and limited-broadcast addresses. The test also confirms that 8.8.8.8 remains accepted.
+- Test-only commit: e777610870ae2bed263d2efd17dbe22a495815a5. Hosted Browser Worker Tests run #50543205338 passed; the expanded suite includes 14 IPv4 special-purpose/reserved cases, and all 8 JavaScript syntax checks passed.
+- PR ORVANIA Website Tests run #50543205360 passed, including website Playwright tests, Edge Function type/security checks, ephemeral PostgreSQL migration/RLS checks and disposable ClamAV EICAR integration. The preceding NAT64 documentation commit's Website Tests run #50543168826 also passed.
+- This is representative regression coverage, not a claim that every IANA special-purpose allocation or every possible routing/translation mechanism has been exhaustively proven. Production still requires enforced egress firewall/proxy, DNS-rebinding protection and per-session container/VM isolation.
+- No live Supabase project, production configuration or hosted infrastructure was changed.
