@@ -275,3 +275,11 @@ When finishing a task, append or update a concise row and include:
 - Updated `tests/admin-ui.spec.js` to mock `supabase-config.js` as well as the SDK, so admin UI browser tests no longer rely on exposing the real project config.
 - Current PR #122 head `9ff9b794eebc27914d269799f355448daa99b107`; exact-head PR CI [#50504986810](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50504986810) passed all workflow steps including desktop/mobile Playwright tests and artifact upload.
 - PR #122 remains Draft and unmerged. This protects only the local test server; it does not establish hosted staging or production readiness.
+
+
+## 46. Mainline preview builder symlink isolation — 19 Dec 2026
+- Security review identified that the mainline static preview builder could copy symlinked allowlisted pages or asset entries. A symlink could point at runner files (including checkout metadata) and be included in the uploaded preview artifact.
+- Added regression tests for a symlinked public page, a symlinked file inside `assets/`, and a symlinked `assets/` directory. Test-first commit `be5ff19b0b820218806602dfdd3da4c2c83da344` failed as expected in [run #50505054121](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50505054121) with three missing-expected-exception assertions.
+- Added recursive symlink rejection in `scripts/build-mainline-preview.mjs`. Current PR #123 head: `bd1314880d6385af80be79061f10d6db521b743b`; exact-head push [#50505212982](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50505212982) and PR [#50505218960](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50505218960) passed all steps.
+- Downloaded artifact [#17316038297](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50505212982/artifacts/17316038297) and verified it contains only `404.html`, `index.html`, `publishing-services.html` and `assets/orvania-logo.svg`; no `admin.html` or Supabase config. Preview banner and noindex metadata are present.
+- PR #123 remains Draft. CSP script-source hardening is in stacked PR #124 and must pass exact-head CI before any hosted preview deployment.
