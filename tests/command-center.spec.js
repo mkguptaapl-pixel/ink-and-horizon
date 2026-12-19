@@ -33,7 +33,9 @@ async function mockCommandCenterApi(page, { fail = false } = {}) {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
         agents: {
           'orvania-coordinator.agent.md': ['command-orchestrator', 'product-manager', 'release-auditor'],
-          'orvania-frontend.agent.md': ['frontend-engineering', 'ui-ux-accessibility', 'quality-assurance']
+          'orvania-frontend.agent.md': ['frontend-engineering', 'ui-ux-accessibility', 'quality-assurance'],
+          'orvania-mx-reader.agent.md': ['mx-reader-experience'],
+          'orvania-immersive-3d.agent.md': ['immersive-web-3d-experience']
         }
       }) });
       return;
