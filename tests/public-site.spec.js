@@ -521,6 +521,25 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.getByRole('link', { name: 'Publishing services' })).toHaveAttribute('href', '/publishing-services.html');
   });
 
+  test('language switch updates the document title and search description in both directions', async ({ page }) => {
+    await openPublicHomepage(page);
+    const description = page.locator('meta[name="description"]');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle('ORVANIA PUBLISHING | Thoughtful Publishing for Independent Authors');
+    await expect(description).toHaveAttribute('content', /Explore books and publishing services with ORVANIA PUBLISHING/);
+
+    await page.locator('#langBtn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+    await expect(page).toHaveTitle('ORVANIA PUBLISHING | स्वतंत्र लेखकों के लिए सार्थक प्रकाशन');
+    await expect(description).toHaveAttribute('content', /ORVANIA PUBLISHING के साथ पुस्तकें और प्रकाशन सेवाएँ खोजें/);
+    await expect(page.locator('.hero h1')).toContainText('आपकी कहानी को चाहिए');
+
+    await page.locator('#langBtn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle('ORVANIA PUBLISHING | Thoughtful Publishing for Independent Authors');
+    await expect(description).toHaveAttribute('content', /Explore books and publishing services with ORVANIA PUBLISHING/);
+  });
+
   test('publishing packages show three distinct service pathways', async ({ page }) => {
     await page.goto('publishing-services.html#packages');
     await expect(page.locator('#packages .package-card')).toHaveCount(3);
