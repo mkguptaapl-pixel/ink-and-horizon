@@ -1,7 +1,7 @@
 name: ORVANIA Website Tests
 on:
   push:
-    branches: [main, feat/orvania-mainline-static-preview]
+    branches: [main, feat/orvania-mainline-static-preview, fix/orvania-preview-script-csp]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
