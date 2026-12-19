@@ -359,3 +359,12 @@ The current UI has two related pages on the Agent Office branch:
 7. Add UI tests for non-Owner denial, disabled feature flag, empty/loading/error states, expired sessions, stale leases, duplicate requests, control failures and evidence authorization.
 
 This is a verified integration map and acceptance contract only. No UI file has been changed and no Browser Monitor has been represented as implemented.
+
+
+### IPv6 transition-address hardening — 20 Dec 2026
+
+- Security review identified that IPv6 6to4 addresses (`2002::/16`) were treated as globally routable even though the address embeds an IPv4 destination. This could create an alternate route around the IPv4 private-address policy.
+- Added a regression test first; it failed against the previous implementation (`2002:0808:0808::1` was incorrectly classified public), confirming the gap.
+- Updated `isPublicAddress()` to reject the entire 6to4 transition prefix. Existing conservative IPv6 global-unicast, documentation and Teredo/benchmarking checks remain in place.
+- Latest fix commit: `ca8dff970e5439ef1353059d52bb7a7b782e6845`; PR Hosted Browser Worker Tests run #50538839898 passed 39 tests, 0 failures, 0 skipped, with all 8 JavaScript syntax checks passing.
+- The PR-triggered ORVANIA Website Tests run #50538839907 is still running at the time of this update. No live Supabase project or production environment was changed.
