@@ -1,0 +1,140 @@
+# ORVANIA PUBLISHING — Central Project Hub
+
+**Product:** ORVANIA PUBLISHING — Where Every Story Begins  
+**Repository:** `mkguptaapl-pixel/ink-and-horizon`  
+**Default branch:** `main`  
+**Hub status:** Coordination source proposed in Draft PR; not yet merged into `main`.  
+**Last verified:** 19 December 2026  
+**Owner:** Project Owner (Mayank K. Gupta)
+
+> This hub is the concise coordination index. It records verified repository state and points to the detailed specifications. A status here never overrides the exact source branch, commit, CI evidence, independent review or explicit release approval.
+
+## 1. Operating principles
+
+1. Preserve the existing live website, authentication, catalogue, Supabase records and RLS.
+2. Work on isolated branches and reviewable pull requests. No direct feature commits to `main`.
+3. Routine safe coding, tests and documentation may proceed autonomously. Do not ask the owner about minor implementation choices.
+4. Never merge a PR, deploy to production, or change production database/schema/data, DNS, secrets, storage, accounts, billing or hosting settings without explicit owner approval.
+5. Production approval must identify the exact immutable commit SHA and deployment scope.
+6. Treat author identities, enquiries, manuscripts, contracts, payment and royalty data as confidential. Use synthetic data for tests.
+7. No paid API, subscription, hosting upgrade or external purchase without explicit approval.
+8. A green CI run proves only the tested scope at that exact SHA. It does not prove staging, production readiness, security certification or business readiness.
+9. Missing evidence is **NOT VERIFIED**, never PASS.
+10. Public website, author authentication, private manuscript handling, Agent Office execution, payments/royalties and infrastructure changes are separate release-risk lanes.
+
+## 2. Release lifecycle and decision states
+
+`Development → QA / Testing → Risk Assessment → Isolated Staging → Release Candidate → Project Owner Approval → Production → Smoke Tests / Monitoring / Rollback`
+
+Use only these release decisions:
+
+- **NOT READY** — required evidence or acceptance criteria are incomplete.
+- **HOLD** — a blocker, failed check, unresolved risk or missing approval prevents progression.
+- **READY FOR OWNER APPROVAL** — all required evidence for the stated scope is present; this is not permission to deploy.
+
+Risk tiers:
+
+| Tier | Scope | Minimum control |
+|---|---|---|
+| R0 | Documentation or isolated low-impact static changes | Review, exact-head CI, rollback/revert note |
+| R1 | Public UI, navigation, accessibility, SEO and non-sensitive client behavior | Desktop/mobile checks, accessibility review, exact-head CI, visual review |
+| R2 | Admin, authentication, enquiry handling, server functions and non-production data flows | Independent security review, synthetic end-to-end tests, authorization/RLS checks, isolated staging |
+| R3 | Private manuscripts, production personal data, payments, royalties, production migrations, secrets, DNS, hosting/account controls | Explicit owner approval, security and operational review, backup/restore and rollback evidence, exact-SHA release record |
+
+## 3. Canonical documents
+
+Read `AGENTS.md` and `.github/copilot-instructions.md` before repository changes. Then consult the relevant product and security specifications.
+
+| Document | Purpose |
+|---|---|
+| `AGENTS.md` | Mandatory engineering, privacy, testing, cost and delivery rules |
+| `.github/copilot-instructions.md` | Repository-specific coding instructions |
+| `docs/ORVANIA-MASTER-DEVELOPMENT-ROADMAP.md` | Product modules, phased delivery and release principles |
+| `docs/ORVANIA-AGENT-TEAM.md` | Specialist roles, hand-offs and integration boundaries |
+| `docs/ORVANIA-MASTER-PROMPT-IMPLEMENTATION-MAP.md` | Master Prompt traceability and capability status; currently present on PR #55 branch, not verified on main |
+| `docs/ORVANIA-RELEASE-MANAGER-RUNBOOK.md` | Release manager procedure; present on PR #119 branch, not merged |
+| `docs/PRODUCTION-RELEASE-RISK-GATES.md` | Release risk gates; present on PR #118 branch, not merged |
+| `docs/ORVANIA-RELEASE-INVENTORY-2026-12-19.md` | Public-site PR inventory snapshot; present on PR #119 branch, not merged |
+
+The root-level `ORVANIA-PROJECT-HUB.md` did not exist on the inspected `main` or PR #55 foundation branch at the time this hub branch was created. This file is intended to become the single coordination index after review and merge.
+
+## 4. Verified open PR register
+
+Snapshot captured 19 December 2026. All listed PRs were open and Draft when checked unless noted otherwise.
+
+| PR | Workstream | Base → head branch | Exact head SHA | Exact-head CI | Current interpretation |
+|---|---|---|---|---|---|
+| #55 | Public foundation, enquiry endpoint/admin inbox and migration | `main` → `chore/orvania-brand-cleanup` | `3342a862df7580a3d315037c651f9d014b410f4f` | Run 50299306728: success | Foundation candidate, but not static-only; includes backend and migration scope |
+| #56 | Public website polish | `chore/orvania-brand-cleanup` → `feat/orvania-professional-website-v2` | `3c74335e805de63d6d49c7dbe2800068904fdfbc` | Run 50285008469: success | Dependent/overlapping website changes; inspect base SHA and full diff before integration |
+| #58 | Branded 404, robots and sitemap | `chore/orvania-brand-cleanup` → `feat/orvania-safe-seo-error-pages` | `fdd388ed6a1ed2127833b3b7867508302609f841` | Run 50299573891: success | Small public-site candidate; still depends on foundation branch |
+| #59 | Homepage refresh, package paths, inactive account preview | `chore/orvania-brand-cleanup` → `feat/orvania-homepage-visual-refresh` | `96a6a833c834b25233b4a164310ff0f316cf896e` | Run 50492661742: in progress at last check | Do not clear until full Playwright workflow completes |
+| #60 | Author access and packages | `feat/orvania-homepage-visual-refresh` → `feat/orvania-author-journey-packages` | `0f6ef1f83aec3185bc6a08f4c596c8714fa50e23` | Run 50337023698: success | Higher-risk author/auth and Supabase scope; separate from public static release |
+| #88 | Mobile homepage interactions/help | `feat/orvania-author-project-contract-workflow` → `fix/orvania-mobile-homepage-interactions` | `ab825077eb3cc7bb8ea08900434f50347fd12f7c` | Run 50434380753: success | Broad author-workflow base; do not assume static-only |
+| #90 | SEO, AI discovery and contrast | `feat/orvania-author-project-contract-workflow` → `feat/orvania-seo-ai-discovery` | `e23f070dbb5bb5502e23398820da79fee3615885` | Run 50378607055: success | Review overlap and base ancestry |
+| #91 | Tablet navigation | `feat/orvania-seo-ai-discovery` → `fix/orvania-tablet-navigation-overflow` | `63a2573b796b6dfd45d7b436b4de1df891c54d26` | Run 50426927415: success | Stacked on #90 |
+| #101 | Isolated static preview preparation | `feat/orvania-author-project-contract-workflow` → `preview/orvania-cloudflare-pages` | `2ee009160db49baa49b725f5810c754e365ec637` | Run 50461491986: success | Preparation only; not evidence of an actual hosted staging deployment |
+| #102 | Responsive multi-viewport matrix | `fix/orvania-tablet-navigation-overflow` → `test/responsive-multi-viewport-matrix` | `28ea80b9b15e0594c37f77584d872e9b04b7d691` | Run 50466542560: success | Stacked on #91 |
+| #118 | Production release risk gates | `main` → `docs/production-release-risk-gates` | `919f233ce5cf5fbedf06a0a6b0f4217cacb69a90` | Exact-head CI not rechecked in this snapshot | Documentation-only Draft PR |
+| #119 | Release Manager agent and runbook | `main` → `docs/orvania-release-manager-agent` | `93c9c1143f7ec8ef84f82b2a35980d1538b55852` | Run 50492948120: success | Documentation-only Draft PR; proposed agent is read-only and not active on main |
+
+PR #59 run 50492661742 has a successful disposable PostgreSQL migration/security job and successful Deno type-check/browser setup steps. Its Playwright website test job was still running at the last check; no full-workflow pass is claimed.
+
+PR #119 exact-head workflow run 50492948120 completed successfully, including the website test job and report upload. This is CI evidence for the docs branch's tested repository state, not a production release approval.
+
+## 5. Dependency and integration rules
+
+- PR #55 is a parent foundation targeting `main`; it contains 24 files, including public pages, admin UI, Supabase Edge Function, migration, SQL security/runtime tests and workflow changes. It is not a static-only public website change.
+- PR #56, #58 and #59 touch overlapping public-site files and are not safe to merge as unrelated siblings without a reviewed integration plan.
+- PR #59 changes `index.html`, `publishing-services.html`, `playwright.config.js` and `tests/public-site.spec.js`, and adds `author-account.html` plus a competitor benchmark. Its author account page is explicitly a disabled preview, not working authentication.
+- PR #60 is based on an earlier #59 branch SHA, not the latest #59 head recorded above. Reconcile ancestry and shared files before any integration.
+- PR #88 and PR #90 originate from the broader author project/contract workflow. PR #91 is stacked on #90; PR #102 is stacked on #91. Do not treat their green tests as proof they are independent of author/backend scope.
+- PR #101 is a preview-preparation branch. A successful preparation CI run does not prove an isolated hosted environment exists or has been validated.
+- Never merge sibling or stacked PRs blindly. Compare merge bases and exact file diffs, resolve overlapping files, and run the complete test matrix on the proposed integrated SHA.
+
+## 6. Public-site integration lane
+
+Goal: prepare a reviewable public website release candidate without importing private or higher-risk runtime scope.
+
+Allowed candidate scope (only after source inspection and tests):
+- Public static pages and assets.
+- Public navigation, responsive layout, accessible interactions and content.
+- Publishing service/package information with no invented prices or guaranteed outcomes.
+- Public 404, robots and sitemap files.
+- Static SEO metadata and public discovery improvements.
+
+Keep out of this lane:
+- Admin login/inbox and admin data mutations.
+- Author authentication, account creation, password recovery and private dashboards.
+- Supabase migrations, RLS/policy changes and production data.
+- Manuscript upload, storage, processing and AI provider credentials.
+- Agent Office runtime or tools with write/execute authority.
+- Payments, orders, contracts, sales and royalty ledgers.
+- DNS, production secrets, hosting/account settings and deployment changes.
+
+The public enquiry form is not automatically considered static: it invokes a server function and writes personal data. It must be assessed as a separate R2 service with its own security, privacy and operational evidence.
+
+## 7. Next work queue
+
+1. Poll PR #59 run 50492661742 until terminal. If it fails, inspect Playwright output and report artifact before editing; do not mask failures by increasing timeouts.
+2. Keep PR #119 and #118 Draft pending review; no merge is authorized by a passing CI run.
+3. Build a dedicated public-static integration branch from the current `main` SHA only after mapping the exact static file changes and shared-file conflicts. Do not cherry-pick the entire #55 foundation.
+4. Add or preserve focused tests for desktop/mobile navigation, language toggle, search/filter, enquiry form boundaries, 404, robots, sitemap, keyboard access and reduced motion as applicable.
+5. Verify an isolated staging host and environment before calling anything staging-tested. No production DNS or hosting changes.
+6. Conduct independent security/privacy review for the public enquiry endpoint and admin inbox before any release involving them.
+7. Update this hub whenever PR heads, CI states, dependencies, decisions or release evidence materially change.
+
+## 8. Owner approval record
+
+No production approval is recorded in this hub.
+
+A production release record must include:
+- Approved release scope and risk tier.
+- Exact immutable commit SHA.
+- Exact PR(s) and review evidence.
+- Exact-head CI and staging evidence.
+- Independent security/privacy review where applicable.
+- Backup/restore and rollback plan.
+- Explicit Project Owner approval and timestamp.
+- Deployment operator, production target, smoke-test results and monitoring window.
+
+**Current release decision: NOT READY.** This is a coordination snapshot, not a request to merge or deploy.
