@@ -268,7 +268,7 @@ test('rejects EPUB manifest paths that escape the archive root', async ({ page }
   const oldHref = Buffer.from('chapter-one.xhtml');
   const hrefOffset = archive.indexOf(oldHref, opfOffset);
   expect(hrefOffset).toBeGreaterThan(opfOffset);
-  archive.write('..%2F..%2Foutside.xhtml', hrefOffset, 'utf8');
+  archive.write('..%2F../xhtmlxxxx', hrefOffset, 'utf8');
   await page.locator('#bookFile').setInputFiles({
     name: 'path-traversal.epub',
     mimeType: 'application/epub+zip',
