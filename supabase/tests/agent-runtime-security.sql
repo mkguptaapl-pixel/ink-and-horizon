@@ -1,6 +1,12 @@
 -- ORVANIA Agent Runtime credential and event-ingestion security tests.
 -- Ephemeral PostgreSQL CI only. Synthetic identities and tasks; never run on hosted projects.
 
+-- Model the standard Supabase service_role table privileges so trigger tests
+-- exercise database authorization rather than failing at table ACL checks.
+grant select, update on public.agent_office_agents,
+  public.agent_office_tool_grants, public.agent_office_runtime_credentials
+  to service_role;
+
 do $$
 begin
   if not exists (
