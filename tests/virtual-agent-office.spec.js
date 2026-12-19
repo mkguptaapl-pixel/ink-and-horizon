@@ -24,7 +24,7 @@ const snapshot = {
   executions: []
 };
 
-async function openVirtualOffice(page, { enabled = true, owner = true, officeSnapshot = snapshot, deferApi = false } = {}) {
+async function openVirtualOffice(page, { enabled = true, owner = true, officeSnapshot = snapshot, deferApi = false, fakeClock = false } = {}) {
   await page.addInitScript(({ ownerValue }) => { window.__OFFICE_OWNER__ = ownerValue; }, { ownerValue: owner });
   await page.route('**/supabase-config.js', route => route.fulfill({
     status: 200, contentType: 'application/javascript',
@@ -47,14 +47,17 @@ async function openVirtualOffice(page, { enabled = true, owner = true, officeSna
     };}};`
   }));
   let apiCalls = 0, releaseApi;
+  const authorizationHeaders = [];
   const apiGate = new Promise(resolve => { releaseApi = resolve; });
   await page.route('https://office.test/functions/v1/agent-office', async route => {
     apiCalls += 1;
+    authorizationHeaders.push(route.request().headers()['authorization'] || '');
     if (deferApi) await apiGate;
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(officeSnapshot) });
   });
+  if (fakeClock) await page.clock.install();
   await page.goto('/virtual-agent-office.html');
-  return { getApiCalls: () => apiCalls, releaseApi: () => releaseApi?.() };
+  return { getApiCalls: () => apiCalls, getAuthorizationHeaders: () => authorizationHeaders, releaseApi: () => releaseApi?.() };
 }
 
 test.describe('ORVANIA Virtual Agent Office', () => {
@@ -144,6 +147,30 @@ test.describe('ORVANIA Virtual Agent Office', () => {
     await expect(page.locator('#taskBoard')).toContainText('Review mobile regression suite');
     await expect(page.locator('#taskBoard')).toContainText('Unassigned');
   });
+  test('restarts Owner polling with the refreshed access token', async ({ page }) => {
+    const office = await openVirtualOffice(page, { fakeClock: true });
+    await page.getByLabel('Email address').fill('owner@example.test');
+    await page.getByLabel('Password').fill('synthetic-password');
+    await page.getByRole('button', { name: 'Sign in securely' }).click();
+
+    await expect.poll(() => office.getApiCalls()).toBe(1);
+    expect(office.getAuthorizationHeaders()).toEqual(['Bearer synthetic-jwt']);
+
+    await page.evaluate(() => window.__AUTH_CHANGE__('TOKEN_REFRESHED', {
+      access_token: 'refreshed-jwt', user: { id: 'owner-id', email: 'owner@example.test' }
+    }));
+
+    await page.clock.fastForward(30000);
+    await expect.poll(() => office.getApiCalls()).toBe(2);
+    expect(office.getAuthorizationHeaders()).toEqual(['Bearer synthetic-jwt', 'Bearer refreshed-jwt']);
+
+    await page.clock.fastForward(30000);
+    await expect.poll(() => office.getApiCalls()).toBe(3);
+    expect(office.getAuthorizationHeaders()).toEqual([
+      'Bearer synthetic-jwt', 'Bearer refreshed-jwt', 'Bearer refreshed-jwt'
+    ]);
+  });
+
   test('clears workforce data when the Owner session is revoked in another tab', async ({ page }) => {
     await openVirtualOffice(page);
     await page.getByLabel('Email address').fill('owner@example.test');
