@@ -297,3 +297,38 @@ The connected Supabase account exposes two active ORVANIA-named projects. Read-o
 - The Supabase migration-list endpoint returned an empty list for both projects. Treat this as migration-history visibility, not proof that the live schema has never been changed.
 
 This means the Agent Office schema in the GitHub feature branch is not yet installed in either inspected ORVANIA project. Do not apply browser-session DDL to either project until the owner explicitly confirms the intended development target and the project has an isolated development branch or disposable local environment. No database writes, migrations, branches, functions or buckets were created during this inventory.
+
+## Existing Virtual Agent Office UI integration review (20 Dec 2026)
+
+Reviewed `virtual-agent-office.html`, `agent-office-config.js`, `supabase/functions/agent-office/index.ts`, and `tests/virtual-agent-office.spec.js` on the current Agent Office base branch.
+
+### Confirmed integration points
+
+- `virtual-agent-office.html` is the canonical Owner-only visual workspace: it already renders the isometric floor, canonical Agent profiles, departments, task assignments, runtime health and recorded runtime events.
+- Its existing dashboard is hidden until the signed-in Supabase user passes the non-delegable `agent_office_is_owner()` check. The config defaults to `enabled: false`; do not change that default in this prototype.
+- The existing `agent-office` Edge Function is the browser-facing API and currently returns one snapshot containing departments, Agents, skills, grants, tasks, executions, approvals, audit events, runtime credentials metadata, runtime events/health, drafts, incidents and performance.
+- The existing Playwright suite covers disabled-by-default behavior, Owner denial, truthful runtime state, Agent/task detail, department filtering and all 32 canonical Agent profiles.
+
+### Integration placement decision
+
+Add Browser Monitor as another panel/section inside the authenticated `#officeDashboard` in `virtual-agent-office.html`, adjacent to the existing task/runtime activity surfaces. Keep the isometric floor, Agent detail panel, login flow and canonical directory intact. Reuse the existing refresh/auth lifecycle and add bounded browser-session/event collections to the existing snapshot only after the Owner gate is enforced server-side. No new page, dashboard, login, Agent registry, or parallel task model.
+
+### Required UI/API regression coverage before implementation
+
+- Feature remains disabled and makes zero API calls unless explicitly enabled in an isolated test environment.
+- Non-Owner is denied before any browser-session data is rendered.
+- Owner sees only real persisted sessions/events; empty state is explicit and never simulated.
+- Session create requires explicit confirmation and an eligible canonical task; no client-supplied Agent identity is trusted.
+- Pause/resume/stop controls reflect server responses, are disabled while pending, and handle terminal/expired/conflict states without optimistic updates.
+- Session events show sanitized origin-only values and bounded summaries; no full URLs, secrets, page text, cookies or browser storage.
+- Evidence viewing requires a short-lived Owner-authorized URL and must not expose storage object keys or public buckets.
+- Refresh, sign-out, Owner revocation and API errors clear or hide protected browser-session data.
+- Existing 32-Agent floor, task details, filters and Owner authorization tests remain green.
+
+### CI status correction (20 Dec 2026)
+
+The latest runs associated with head commit `ac0e19291c1d24bb8dd20fa06430daf44f13bfc0` are both complete and successful:
+- ORVANIA Hosted Browser Worker Tests run #50532248921: success, including the worker unit/lifecycle/event-sanitization suite and JavaScript syntax checks.
+- ORVANIA Website Tests run #50531975566: success, including 342 Playwright tests, migration security checks and the disposable ClamAV EICAR integration test.
+
+These are CI results for the current head commit; they do not mean the browser-session database/API/UI integration is implemented or deployed.
