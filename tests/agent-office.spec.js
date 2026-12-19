@@ -27,7 +27,7 @@ async function openAgentOffice(page,{owner=true}={}) {
   await page.route(/agent-office-config\.js(?:\?.*)?$/,route=>route.fulfill({
     status:200,contentType:'application/javascript',body:'/* synthetic feature flag injected before page scripts */'
   }));
-  await page.route(/cdn\\.jsdelivr\\.net\\/npm\\/@supabase\\/supabase-js@2/,route=>route.fulfill({
+  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2/,route=>route.fulfill({
     status:200,contentType:'application/javascript',
     body:`window.supabase={createClient(){return {
       auth:{
