@@ -24,7 +24,7 @@ const snapshot = {
   executions: []
 };
 
-async function openVirtualOffice(page, { enabled = true, owner = true, officeSnapshot = snapshot } = {}) {
+async function openVirtualOffice(page, { enabled = true, owner = true, officeSnapshot = snapshot, deferApi = false } = {}) {
   await page.addInitScript(({ ownerValue }) => { window.__OFFICE_OWNER__ = ownerValue; }, { ownerValue: owner });
   await page.route('**/supabase-config.js', route => route.fulfill({
     status: 200, contentType: 'application/javascript',
@@ -46,13 +46,15 @@ async function openVirtualOffice(page, { enabled = true, owner = true, officeSna
       rpc:async(name)=>name==='agent_office_is_owner'?({data:window.__OFFICE_OWNER__===true,error:null}):({data:null,error:null})
     };}};`
   }));
-  let apiCalls = 0;
+  let apiCalls = 0, releaseApi;
+  const apiGate = new Promise(resolve => { releaseApi = resolve; });
   await page.route('https://office.test/functions/v1/agent-office', async route => {
     apiCalls += 1;
+    if (deferApi) await apiGate;
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(officeSnapshot) });
   });
   await page.goto('/virtual-agent-office.html');
-  return { getApiCalls: () => apiCalls };
+  return { getApiCalls: () => apiCalls, releaseApi: () => releaseApi?.() };
 }
 
 test.describe('ORVANIA Virtual Agent Office', () => {
@@ -157,6 +159,23 @@ test.describe('ORVANIA Virtual Agent Office', () => {
     await expect(page.locator('#loginPanel')).toBeVisible();
     await expect(page.locator('#floorPlan')).not.toContainText('Development Agent');
     await expect(page.locator('#taskBoard')).not.toContainText('Review mobile regression suite');
+  });
+
+  test('does not restore workforce data when an in-flight API response arrives after sign-out', async ({ page }) => {
+    const office = await openVirtualOffice(page, { deferApi: true });
+    await page.getByLabel('Email address').fill('owner@example.test');
+    await page.getByLabel('Password').fill('synthetic-password');
+    await page.getByRole('button', { name: 'Sign in securely' }).click();
+
+    await expect.poll(() => office.getApiCalls()).toBe(1);
+    await page.evaluate(() => window.__AUTH_CHANGE__('SIGNED_OUT', null));
+    await expect(page.locator('#officeDashboard')).toBeHidden();
+    await expect(page.locator('#floorPlan')).not.toContainText('Development Agent');
+
+    office.releaseApi();
+    await expect(page.locator('#floorPlan')).not.toContainText('Development Agent');
+    await expect(page.locator('#taskBoard')).not.toContainText('Review mobile regression suite');
+    await expect(page.locator('#metricAgents')).toHaveText('—');
   });
 
 });
