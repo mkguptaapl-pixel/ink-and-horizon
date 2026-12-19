@@ -41,9 +41,9 @@ async function openAgentOffice(page,{owner=true}={}) {
       }
     };}};
   },{owner,envelope:actionEnvelope});
-  await page.route(/supabase-config\\.js/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
-  await page.route(/agent-office-config\\.js/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
-  await page.route(/cdn\\.jsdelivr\\.net/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
+  await page.route(/supabase-config\.js/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
+  await page.route(/agent-office-config\.js/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
+  await page.route(/cdn\.jsdelivr\.net/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
     tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],
