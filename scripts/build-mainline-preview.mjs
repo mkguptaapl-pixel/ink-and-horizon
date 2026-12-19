@@ -1,0 +1,81 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PUBLIC_FILES = ['index.html', 'publishing-services.html', '404.html'];
+
+const STYLE = `<style id="orvania-preview-style">
+#orvania-preview-banner{position:relative;z-index:2147483000;background:#8b2f24;color:#fff;padding:10px 14px;text-align:center;font:700 12px/1.4 Arial,sans-serif;letter-spacing:1px}
+</style>`;
+
+const RUNTIME = `<script id="orvania-preview-runtime">
+(() => {
+  'use strict';
+  const blocked = (value) => {
+    try {
+      const raw = typeof value === 'string' ? value : value && value.url;
+      const host = new URL(raw, location.href).hostname.toLowerCase();
+      return host === 'supabase.co' || host.endsWith('.supabase.co') ||
+        host === 'supabase.in' || host.endsWith('.supabase.in');
+    } catch { return false; }
+  };
+  document.addEventListener('submit', event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => blocked(input)
+    ? Promise.reject(new Error('Supabase access is disabled in this test preview.'))
+    : nativeFetch(input, init);
+  const nativeOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+    if (blocked(url)) throw new Error('Supabase access is disabled in this test preview.');
+    return nativeOpen.call(this, method, url, ...rest);
+  };
+  if (navigator.sendBeacon) {
+    const nativeBeacon = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = (url, data) => blocked(url) ? false : nativeBeacon(url, data);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="file"]').forEach(input => { input.disabled = true; });
+    document.querySelectorAll('form button[type="submit"], form input[type="submit"]').forEach(input => { input.disabled = true; });
+  }, { once: true });
+})();
+</script>`;
+
+function sanitize(html) {
+  let result = html
+    .replace(/<script\\b[^>]*src=["'][^"']*(?:supabase-js|supabase-config\\.js|author-auth-config\\.js)[^"']*["'][^>]*>\\s*<\\/script>/gi, '')
+    .replace(/<link\\b[^>]*rel=["']canonical["'][^>]*>/gi, '')
+    .replace(/<meta\\b[^>]*property=["']og:url["'][^>]*>/gi, '')
+    .replace(/<meta\\b[^>]*name=["']robots["'][^>]*>/gi, '');
+  result = result.replace(/<\\/head>/i, STYLE + '<meta name="robots" content="noindex,nofollow"></head>');
+  result = result.replace(/(<body\\b[^>]*>)/i, '$1<div id="orvania-preview-banner" role="note">ORVANIA TEST PREVIEW · NON-PRODUCTION · FOR REVIEW ONLY</div>');
+  return result.replace(/<\\/body>/i, RUNTIME + '</body>');
+}
+
+export function buildPreview({ rootDir, outputDir } = {}) {
+  const root = path.resolve(rootDir || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  const output = path.resolve(outputDir || path.join(root, 'dist-preview'));
+  if (output !== path.join(root, 'dist-preview')) throw new Error('Preview output must be the repository-local dist-preview directory.');
+  if (!fs.existsSync(path.join(root, 'index.html'))) throw new Error('Source directory must contain index.html.');
+
+  fs.rmSync(output, { recursive: true, force: true });
+  fs.mkdirSync(output, { recursive: true });
+  let copied = 0;
+  for (const file of PUBLIC_FILES) {
+    const source = path.join(root, file);
+    if (!fs.existsSync(source) || !fs.statSync(source).isFile()) continue;
+    fs.writeFileSync(path.join(output, file), sanitize(fs.readFileSync(source, 'utf8')));
+    copied += 1;
+  }
+  if (!fs.existsSync(path.join(output, 'index.html'))) throw new Error('Preview build did not produce index.html.');
+  const assets = path.join(root, 'assets');
+  if (fs.existsSync(assets) && fs.statSync(assets).isDirectory()) {
+    fs.cpSync(assets, path.join(output, 'assets'), { recursive: true });
+  }
+  process.stdout.write('ORVANIA isolated mainline preview built: ' + copied + ' public pages.\\n');
+  return output;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) buildPreview();
