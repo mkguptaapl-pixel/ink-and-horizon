@@ -608,6 +608,18 @@ begin
         and payload_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') then
     raise exception 'Owner approval decision did not preserve the immutable payload digest';
   end if;
+  if exists(select 1 from public.agent_office_audit_events
+      where ((action='approval.approved' and target_id=v_approval::text)
+          or (action in ('task.assigned','task.cancelled') and target_id=v_task::text))
+        and (actor_user_id is distinct from '66666666-6666-4666-8666-666666666666'::uuid
+          or actor_agent_id is not null)) then
+    raise exception 'Human governance audit events must identify the Owner user, not the target Agent, as actor';
+  end if;
+  if (select count(*) from public.agent_office_audit_events
+      where ((action='approval.approved' and target_id=v_approval::text)
+          or (action in ('task.assigned','task.cancelled') and target_id=v_task::text))) <> 3 then
+    raise exception 'Expected exactly three Owner governance audit events';
+  end if;
 end;
 $owner_governance_persisted$;
 
