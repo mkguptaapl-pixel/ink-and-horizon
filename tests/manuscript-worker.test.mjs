@@ -107,6 +107,21 @@ test('fails closed when the malware scanner executable is unavailable', t => {
   assert.doesNotMatch(result.stdout, /scan_clean_prototype_only/);
 });
 
+test('bounds scanner diagnostic output when clamscan emits excessive stderr', t => {
+  const root = fixture(t);
+  const bin = mkdtempSync(path.join(tmpdir(), 'orvania-noisy-clam-'));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  const fakeClam = path.join(bin, 'clamscan');
+  writeFileSync(fakeClam, '#!/bin/sh\nhead -c 200000 /dev/zero | tr \\\\000 X >&2\nexit 2\n', 'utf8');
+  chmodSync(fakeClam, 0o755);
+  const file = path.join(root, 'valid.txt');
+  writeFileSync(file, 'ordinary UTF-8 manuscript text');
+  const result = run(root, file, { env: { PATH: bin + path.delimiter + (process.env.PATH || '') } });
+  rejected(result);
+  assert.ok(result.stderr.length < 3000, 'scanner diagnostics must remain bounded');
+  assert.doesNotMatch(result.stdout, /scan_clean_prototype_only/);
+});
+
 test('accepts DOCX and ODT extensions for malware scanning', t => {
   const root = fixture(t);
   const bin = mkdtempSync(path.join(tmpdir(), 'orvania-fake-clam-'));
