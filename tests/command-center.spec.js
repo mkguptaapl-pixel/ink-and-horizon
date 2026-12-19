@@ -38,8 +38,8 @@ async function mockCommandCenterApi(page, { fail = false } = {}) {
       }) });
       return;
     }
-    await route.fulfill({ status: 200, contentType: 'text/markdown', body: '## Command Center Task Feed\\n\\n- [in-progress] Validate Command Center CI and review its exact-head results\\n- [blocked] Resolve the stacked PR branch-divergence blockers safely\\n' });
-  });;
+    await route.fulfill({ status: 200, contentType: 'text/markdown', body: '## Command Center Task Feed\n\n- [in-progress] Validate Command Center CI and review its exact-head results\n- [blocked] Resolve the stacked PR branch-divergence blockers safely\n' });
+  });
 }
 
 test.describe('ORVANIA Command Center', () => {
