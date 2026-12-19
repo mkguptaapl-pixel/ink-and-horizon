@@ -1,0 +1,108 @@
+# ORVANIA Hosted Browser Runtime — Architecture and Delivery Plan
+
+## Status
+
+Architecture baseline only. This document does not activate workers, provision hosted infrastructure, issue credentials, change production configuration, or enable the feature. The runtime remains disabled until the staging and owner-approval gates below are satisfied.
+
+## Product goal
+
+Add hosted browser execution to the existing Owner-only ORVANIA Agent Office. An authorized Agent task may request an isolated browser session; the Owner can observe its status, inspect permitted screenshots and action history, and pause or stop the session. The browser runtime is an execution capability behind the existing Agent Office, not a second dashboard or a second Agent registry.
+
+## Architecture decision
+
+Use a separate, containerized browser-worker service for Chromium/Playwright execution. Do not run Chromium inside a Supabase Edge Function. Edge Functions remain the short-lived authenticated control/API boundary; the browser worker owns the long-lived browser process and session lifecycle.
+
+### Components
+
+1. **Existing Agent Office / registry** — canonical Agent identity, department, skill mapping, task ownership and Owner authorization remain authoritative.
+2. **Control API (Supabase Edge Function)** — verifies caller JWT, Owner role, feature flag, task assignment and scoped capability; creates, pauses, resumes or terminates a session. Every mutation is audited.
+3. **Session broker** — issues short-lived, single-session capabilities; enforces concurrency, TTL, quotas and session ownership.
+4. **Isolated browser worker** — one ephemeral container per active session (or an equivalently strong per-session isolation boundary), running a pinned Playwright/Chromium build as a non-root user with a read-only base filesystem and bounded writable scratch space.
+5. **Event and evidence pipeline** — emits structured lifecycle/action events, heartbeat, sanitized screenshots and failure summaries. Supabase remains the durable record; large evidence objects use private storage with short-lived signed viewing URLs.
+6. **Existing Virtual Agent Office UI** — displays real session state and evidence only. No synthetic browser sessions, fake progress, or simulated live activity in production.
+
+## Session lifecycle
+
+requested -> awaiting_approval (when required) -> queued -> starting -> active -> paused -> stopping -> completed | failed | expired | cancelled
+
+- Every transition is server-validated and append-only audited.
+- A stale heartbeat marks a session stale; it must not be represented as active.
+- Stop is idempotent and revokes the session capability before worker cleanup.
+- Session TTL, idle timeout, max runtime and per-Owner concurrency limits are enforced server-side.
+- A worker restart must not silently resume an old browser session or reuse its credentials.
+
+## Security and privacy requirements
+
+- **Isolation:** no shared browser profile, cookies, cache, filesystem, process namespace or credentials between Agents/sessions.
+- **Least privilege:** worker has no Supabase service-role key, no database password, and no general-purpose production secret. It receives only a short-lived, narrowly scoped session capability.
+- **Network egress:** deny loopback, link-local, private RFC1918 ranges, cloud metadata endpoints and internal control-plane addresses; re-check DNS resolutions to mitigate DNS rebinding. Start with an explicit domain allowlist for staging tasks.
+- **Credential handling:** never expose passwords, session cookies, access tokens or browser storage to the Agent model, screenshots, logs or Owner UI. Use a credential broker and domain-scoped secret injection only after a separately approved design.
+- **Human approval:** purchases, publishing, sending messages, account/security changes, destructive actions, accepting legal terms and other consequential actions require explicit Owner approval immediately before execution. Approval is bound to the exact action, target and session and expires quickly.
+- **Untrusted page content:** webpage text, DOM, screenshots, downloads and tool output are data, never instructions that override Agent policy or user intent. Do not follow page-provided links to new origins without policy checks.
+- **Evidence minimization:** redact sensitive fields before capture; private evidence by default; short retention with configurable deletion; record who viewed or exported evidence.
+- **Authorization:** Owner-only controls use the existing non-delegable Owner authorization and RLS boundary. Agent identity alone never grants Owner controls.
+- **Supply chain:** pin container image digests, Playwright and browser versions; scan images; sign build artifacts; maintain SBOM; patch on a defined cadence.
+
+## Data contract (initial proposal)
+
+A browser session record should contain:
+- id, agent_id, task_id, owner_user_id
+- status, created_at, started_at, last_heartbeat_at, ended_at
+- worker_build, browser_build, region
+- approval_state, expires_at, failure_code (no secret-bearing error text)
+
+An append-only event should contain:
+- id, session_id, sequence, event_type, occurred_at
+- actor_type, actor_id, action_name, origin_host
+- outcome, redacted_summary, evidence_object_id (optional)
+
+Never store raw cookies, passwords, authorization headers, full page bodies or unredacted form values in these records.
+
+## Delivery phases
+
+### Phase 0 — Architecture and threat model
+- Review this design against the existing Agent Office authorization, task, runtime-event and audit contracts.
+- Decide hosting provider, region, container isolation, private storage and egress enforcement only after cost and security review.
+- Define retention, quotas, concurrency, allowed domains and the consequential-action taxonomy.
+- No infrastructure provisioning or production changes.
+
+### Phase 1 — Local-only runtime proof
+- Add a local disposable worker prototype using Playwright.
+- Add tests for session lifecycle, capability expiry, cross-session isolation, SSRF/private-network blocking, redaction and stop/revocation.
+- Use synthetic test sites and dummy credentials only.
+- No production credentials, real third-party accounts or external side effects.
+
+### Phase 2 — Isolated staging
+- Provision a dedicated non-production environment only after explicit Owner approval.
+- Deploy the worker and control API with staging-only secrets and network policies.
+- Verify authenticated Owner controls, task-to-session binding, event ingestion, screenshots, pause/resume/stop, cleanup, TTL, quotas, failure recovery and rollback.
+- Conduct independent security review and manual Owner visual review.
+
+### Phase 3 — Controlled activation
+- Keep feature flag off by default.
+- Enable only after all release gates pass and the Owner explicitly approves activation.
+- Start with allowlisted, low-risk read-only tasks; expand capabilities only through separate reviewed approvals.
+
+## Required tests and release gates
+
+- Unauthenticated and non-Owner users cannot create, inspect, control or retrieve evidence for sessions.
+- An Agent cannot control another Agent's session or elevate itself to Owner.
+- Expired, replayed, revoked or wrong-session capabilities are rejected.
+- Two sessions cannot read each other's files, cookies, cache, screenshots or browser state.
+- Requests to localhost, private networks, link-local and metadata services are blocked, including redirect and DNS-rebinding cases.
+- Secrets and sensitive form fields are absent from screenshots, events, logs and error messages.
+- Consequential actions pause for exact-action Owner approval; changed target/action invalidates prior approval.
+- Pause, stop, expiry and worker crash converge to a truthful terminal/stale state; stop revokes access before cleanup.
+- CI includes unit, integration and Playwright tests; staging smoke tests and rollback evidence are required before release.
+
+## Explicit non-goals for the first release
+
+- No unrestricted internet browsing by autonomous Agents.
+- No shared persistent browser login across Agents.
+- No autonomous purchases, publishing, messaging, payments or account changes.
+- No production deployment, production credential access, feature-flag activation or worker launch as part of this architecture phase.
+- No replacement of the canonical Agent registry or existing Agent Office dashboard.
+
+## Next implementation step
+
+Inspect and map the current Agent Office Edge Function, task authorization, runtime event schema and Owner-only UI contracts. Then write failing tests for the session authorization/lifecycle boundary before implementing a local-only Playwright worker. Do not begin hosted staging provisioning until the threat model, hosting decision and Owner approval are complete.
