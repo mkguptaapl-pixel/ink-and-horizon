@@ -236,3 +236,14 @@ When finishing a task, append or update a concise row and include:
 - No hosted preview was created, no hosting provider/account/DNS/custom domain/GitHub Pages configuration was changed, and no backend, author login, enquiry, manuscript upload, payment or Agent runtime was enabled. A CI artifact is not hosted staging and cannot be called live.
 - Focused review is repository-level only; it does not establish independent security approval or production readiness. Staging/production remain BLOCKED pending the required isolated hosted environment, secrets, rollback/restore evidence, smoke tests, independent review and explicit exact-SHA Owner approval.
 - Next safe action: compare current mainline public-site branches for shared-file overlap and choose one canonical preview integration path; keep the static preview separate from production and from author/backend features.
+
+
+## 42. Isolated preview external-script CSP hardening — 19 Dec 2026
+- During the #122/#123 public-site branch audit, identified that #123's preview CSP blocked Supabase network connections but still permitted arbitrary HTTPS script sources via `script-src`. This was unnecessarily broad for a backend-free static preview.
+- Opened stacked Draft PR #124 against #123: [security: restrict isolated preview scripts to local sources](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/124).
+- TDD red phase: test-only commit `087d68d1c995e30d36349a8d596df630b76dca6c` failed as expected because the generated policy still contained `script-src 'self' 'unsafe-inline' https:`. Evidence: [run #50499795936](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50499795936).
+- Fix commit `efee8830cd1e193f0ad4d9997cf8f59f2f46c2dc` removes external HTTPS script permission. Inline page code and same-origin scripts remain allowed; the existing CSP still limits connections to self and the builder strips the Supabase SDK/config script references.
+- Exact-head CI [#50499840516](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50499840516) passed all steps: Node safety tests, isolated preview build, artifact upload, Playwright browser tests and test-report upload.
+- PR #124 remains Draft and stacked on #123. This is a focused CSP hardening, not a full independent security review. No hosted preview, merge, deployment, production configuration or live feature activation occurred.
+- Integration choice remains: #122 and #123 are sibling candidates on main; #124 depends on #123. Do not merge sibling branches blindly. Select and review the static preview path after the dependency and changed-file overlap audit.
+- Production and hosted staging remain BLOCKED pending isolated hosted staging, secrets, rollback/restore evidence, smoke tests, independent review and explicit exact-SHA Owner approval.
