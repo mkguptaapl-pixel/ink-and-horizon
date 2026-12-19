@@ -51,6 +51,9 @@ begin
   if (select count(*) from public.agent_office_agents) <> 32 then
     raise exception 'All 32 canonical Agent profiles must be provisioned in the directory';
   end if;
+  if (select count(*) from public.agent_office_audit_events where action='agent.registered') <> 32 then
+    raise exception 'Every canonical Agent profile registration must be audited';
+  end if;
   if exists(select 1 from public.agent_office_agents a
     left join public.agent_office_agent_skills s on s.agent_id=a.id
     where s.agent_id is null) then
@@ -171,6 +174,11 @@ begin
  begin
    update public.agent_office_tool_grants set revoked_at=null where id=v_grant;
    raise exception 'A revoked tool grant was unexpectedly restored';
+ exception when insufficient_privilege then null;
+ end;
+ begin
+   update public.agent_office_tool_grants set resource_scope='repository:other' where id=v_grant;
+   raise exception 'A tool grant resource scope was unexpectedly mutable';
  exception when insufficient_privilege then null;
  end;
  if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='tool_grant.created')
