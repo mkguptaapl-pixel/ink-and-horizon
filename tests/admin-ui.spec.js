@@ -7,11 +7,28 @@ async function openMockAdmin(page, role = 'admin') {
     window.__ORVANIA_TEST_ROLE__ = value;
   }, role);
 
+  await page.route('**/supabase-config.js', route =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: 'window.ORVANIA_SUPABASE_CONFIG = { url: \\"https://orvania-test.supabase.co\\", anonKey: \\"test-public-anon-key\\" };'
+    })
+  );
+
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route =>
     route.fulfill({
       status: 200,
       contentType: 'application/javascript',
       body: MOCK_SUPABASE
+    })
+  );
+
+  // Keep admin UI tests isolated from the real project configuration.
+  await page.route('**/supabase-config.js', route =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: "window.ORVANIA_SUPABASE_CONFIG = { url: 'https://mock.supabase.test', anonKey: 'mock-publishable-key' };"
     })
   );
 
