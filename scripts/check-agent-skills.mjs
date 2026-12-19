@@ -76,10 +76,13 @@ if (!fs.existsSync(officeMigrationPath)) {
     errors.push('Agent Office profile seeds must default to idle, unverified, not connected and L0');
   }
   for (const [profile, entry] of Object.entries(metadata)) {
-    const profileTuple = `'${entry.agent_key}', '${registry.agents[profile] ? (registry.agent_metadata[profile] && profile.replace('.agent.md','')) : ''}'`;
-    const expectedIdentity = `'${entry.agent_key}', '${profile.replace('.agent.md','')}'`;
-    if (!migration.includes(`'${entry.agent_key}'`) || !migration.includes(`'.github/agents/${profile}'`) || !migration.includes(`'${entry.department}'`)) {
-      errors.push(`Agent Office migration is missing profile seed identity: ${profile}`);
+    const profileSource = fs.readFileSync(path.join(root, '.github/agents', profile), 'utf8');
+    const profileFrontmatter = (profileSource.match(/^---\\s*\\n([\\s\\S]*?)\\n---/) || [])[1] || '';
+    const displayName = (profileFrontmatter.match(/^name:\\s*(.+)$/m) || [])[1]?.trim() || profile;
+    const quote = value => String(value).replaceAll("'", "''");
+    const expectedIdentity = `'${entry.agent_key}', '${quote(displayName)}', '.github/agents/${profile}', '${entry.department}'`;
+    if (!migration.includes(expectedIdentity)) {
+      errors.push(`Agent Office migration is missing canonical profile seed identity: ${profile}`);
     }
     for (const skill of registry.agents[profile] || []) {
       if (!migration.includes(`('${entry.agent_key}', '${skill}')`)) {
