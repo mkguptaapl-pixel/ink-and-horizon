@@ -38,6 +38,10 @@
   </section>
   <div class="layout">
     <div>
+      <section class="panel" aria-labelledby="tasksTitle">
+        <div class="panel-head"><div><h2 id="tasksTitle">Project Roadmap &amp; Active Tasks</h2><p>Current priorities from the shared project hub.</p></div><a href="ORVANIA-PROJECT-HUB.md">Open project hub ↗</a></div>
+        <div id="taskList" class="list" aria-live="polite"><div class="empty">Loading current priorities…</div></div>
+      </section>
       <section class="panel" aria-labelledby="modulesTitle">
         <div class="panel-head"><div><h2 id="modulesTitle">Publishing Operations</h2><p>Direct links to the current website workspaces.</p></div><span class="pill">Module directory</span></div>
         <div class="modules">
@@ -89,6 +93,7 @@
   const repository = 'ink-and-horizon';
   const api = 'https://api.github.com/repos/' + owner + '/' + repository;
   const registryUrl = 'https://raw.githubusercontent.com/' + owner + '/' + repository + '/feat/orvania-author-project-contract-workflow/config/orvania-agent-skill-registry.json';
+  const hubUrl = 'https://raw.githubusercontent.com/' + owner + '/' + repository + '/feat/orvania-command-center-dashboard/ORVANIA-PROJECT-HUB.md';
   const $ = id => document.getElementById(id);
   let pullRequests = [];
 
@@ -105,6 +110,20 @@
     const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
     if (!response.ok) throw new Error('GitHub request failed (' + response.status + ')');
     return response.json();
+  }
+  async function getText(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Project hub request failed (' + response.status + ')');
+    return response.text();
+  }
+  function renderTasks(markdown) {
+    const section = markdown.match(/^## Command Center Task Feed\\s*([\\s\\S]*?)(?=^## |$)/m);
+    const rows = section ? [...section[1].matchAll(/^- \\[([a-z-]+)\\] (.+)$/gm)] : [];
+    const labels = { 'in-progress': ['In progress', 'amber'], blocked: ['Blocked', 'red'], pending: ['Next', ''], complete: ['Complete', 'green'] };
+    $('taskList').innerHTML = rows.length ? rows.map(([, status, task]) => {
+      const [label, tone] = labels[status] || ['Planned', ''];
+      return '<article class="pr-card"><div class="pr-top"><strong>' + escapeHtml(task) + '</strong>' + pill(label, tone) + '</div></article>';
+    }).join('') : '<div class="empty">No active tasks are published in the project hub.</div>';
   }
   function renderPullRequests() {
     const filter = $('prFilter').value;
@@ -142,11 +161,12 @@
   }
   async function load() {
     try {
-      const [prs, runs, branches, registry] = await Promise.all([
+      const [prs, runs, branches, registry, hubMarkdown] = await Promise.all([
         getJson(api + '/pulls?state=open&per_page=100'),
         getJson(api + '/actions/runs?per_page=8'),
         getJson(api + '/branches?per_page=100'),
-        getJson(registryUrl)
+        getJson(registryUrl),
+        getText(hubUrl)
       ]);
       pullRequests = Array.isArray(prs) ? prs : [];
       $('metricPrs').textContent = pullRequests.length;
@@ -156,6 +176,7 @@
       renderCi(runs);
       renderBranches(Array.isArray(branches) ? branches : []);
       renderAgents(registry);
+      renderTasks(hubMarkdown);
       $('lastUpdated').textContent = new Date().toLocaleString();
     } catch (error) {
       $('loadError').hidden = false;
@@ -170,6 +191,7 @@
       $('branchList').innerHTML = '<div class="empty">No live branch status is available.</div>';
       $('agentList').innerHTML = '<div class="empty">Agent registry could not be loaded.</div>';
       $('agentCount').textContent = 'Unavailable';
+      $('taskList').innerHTML = '<div class="empty">Project priorities could not be loaded from the shared hub.</div>';
     }
   }
   $('prFilter').addEventListener('change', renderPullRequests);
