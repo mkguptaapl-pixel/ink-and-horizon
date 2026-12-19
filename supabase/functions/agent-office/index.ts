@@ -197,9 +197,10 @@ Deno.serve(async (request: Request) => {
         const description = typeof payload.description === "string" ? payload.description.slice(0, 5000) : "";
         const agentId = payload.agentId === undefined || payload.agentId === null ? null : uuid(payload.agentId);
         const allowedPriorities = ["low", "normal", "high", "critical"];
-        const priority = payload.priority == null ? "normal" : payload.priority;
+        const priority = payload.priority == null ? "normal" : String(payload.priority);
         if (!departmentId || !title || (payload.agentId != null && !agentId)
-          || !allowedPriorities.includes(String(priority))) {
+          || !allowedPriorities.includes(priority)
+          || (payload.approvalRequired != null && typeof payload.approvalRequired !== "boolean")) {
           return response(origin, origins, 400, { error: "A valid department, title and optional Agent are required." });
         }
         const { data, error } = await client.from("agent_office_tasks").insert({
@@ -258,7 +259,8 @@ Deno.serve(async (request: Request) => {
         const userId = uuid(payload.userId);
         const departmentId = uuid(payload.departmentId);
         const permissionLevel = integerLevel(payload.permissionLevel);
-        if (!userId || !departmentId || permissionLevel === null) {
+        if (!userId || !departmentId || permissionLevel === null
+          || (payload.isActive != null && typeof payload.isActive !== "boolean")) {
           return response(origin, origins, 400, { error: "The department membership fields are invalid." });
         }
         const { data, error } = await client.rpc("agent_office_set_membership", {
