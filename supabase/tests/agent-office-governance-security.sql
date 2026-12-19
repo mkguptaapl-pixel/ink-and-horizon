@@ -246,8 +246,30 @@ begin
    raise exception 'Agent suspension must write an audit event with the supplied reason';
  end if;
 end;
-$$;
+$;
 commit;
+
+-- Department L5 cannot reactivate an Owner-suspended agent.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+do $
+begin
+  begin
+    update public.agent_office_agents set status='active' where agent_key='ORV-TECH-001';
+    raise exception 'Department L5 unexpectedly reactivated a suspended agent';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+commit;
+do $
+begin
+  if not exists(select 1 from public.agent_office_agents where agent_key='ORV-TECH-001' and status='suspended') then
+    raise exception 'Owner-suspended agent must remain suspended after a department-level reactivation attempt';
+  end if;
+end;
+$;
 
 select 'PASS' as result,
  'Agent Office RLS, department isolation, L3/L4 boundaries, owner approval, suspension, grant revocation and audit trail verified.' as verification;
