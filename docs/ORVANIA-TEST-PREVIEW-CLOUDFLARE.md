@@ -1,77 +1,72 @@
-# ORVANIA PUBLISHING — Isolated Static Test Preview
+# ORVANIA PUBLISHING — Cloudflare Pages Direct Upload Preview
 
-**Status:** Draft preview infrastructure; not deployed.  
+**Status:** Draft; no Cloudflare project or deployment has been created.  
 **Source branch:** `preview/orvania-cloudflare-pages`  
-**Output directory:** `dist-preview/`  
-**Purpose:** Let the owner review the current public-facing website and browser-only studio prototypes on a separate test hostname without touching `orvaniaglobal.com`.
+**Build output:** `dist-preview/`  
+**Pages project:** `orvania-preview`  
+**Production branch:** `main`  
+**Preview branch alias:** `preview`  
+**Expected preview URL:** `https://preview.orvania-preview.pages.dev`
 
-## 1. Safety contract
+## 1. What this preview contains
 
-The preview build is deliberately not a production mirror.
+The isolated builder produces 22 public HTML pages and the public logo asset. It is static-only:
+- no real author login or registration;
+- no admin page or Supabase configuration;
+- no manuscript upload or enquiry submission;
+- no payments, payouts or distribution;
+- no production backend, secrets or database.
 
-It:
-- Copies only the explicit public-page allowlist and `assets/`.
-- Excludes `admin.html`, Supabase configuration, author-auth config files, `CNAME`, repository documentation, migrations, workflows, scanner services, tests and other source internals.
-- Removes production canonical and Open Graph URL metadata.
-- Adds `noindex,nofollow` and a visible non-production banner.
-- Replaces author auth configuration with a disabled, empty stub.
-- Removes Supabase SDK/config script tags and blocks Supabase network calls through `fetch`, XHR and `sendBeacon`.
-- Blocks all form submissions and disables file inputs / submit controls.
-- Keeps browser-only studio interactions and local sample data where the page itself supports them.
+Every page receives a visible NON-PRODUCTION banner, `noindex,nofollow` and a restrictive Content Security Policy. The builder refuses symlinked public pages/assets and does not publish hidden asset files.
 
-The preview must never be used for real author registration, login, manuscript upload, enquiry submission, admin access, payments, payouts or distribution. It is not a staging backend and has no database.
+## 2. Cloudflare deployment method
 
-## 2. Build locally or in CI
+Use **Cloudflare Pages Direct Upload** through the manually gated GitHub Actions workflow in PR #125. Do not connect this Pages project to GitHub.
 
-Requirements: Node.js 20+; no additional package is needed by the preview builder.
+The workflow:
+1. Runs only on manual dispatch from `main`, requiring the exact text `DEPLOY_PREVIEW`.
+2. Checks out the fixed preview source branch `preview/orvania-cloudflare-pages` on a GitHub Ubuntu runner.
+3. Runs the preview security tests and builds `dist-preview/`.
+4. Uploads the tested artifact to the deployment job; the deploy job does not check out or execute preview-branch code.
+5. Creates the Direct Upload project `orvania-preview` if absent, with production branch `main`.
+6. Refuses deployment if the project is Git-integrated, has a different production branch, or has a custom domain.
+7. Deploys only with `--branch=preview`, not `main`.
 
-```bash
-node scripts/build-preview.mjs
-```
+Cloudflare Direct Upload is intended for prebuilt assets and can use Wrangler. A Direct Upload project cannot later be switched to Git integration; choose Direct Upload deliberately. Official guide: https://developers.cloudflare.com/pages/get-started/direct-upload/
 
-The script writes the static site to `dist-preview/`. It refuses output paths outside the repository-local directory.
+## 3. One-time GitHub secret setup
 
-Run the safety tests:
+After PR #125 has been reviewed and merged to `main`:
 
-```bash
-node --test tests/static-preview-build.test.mjs
-```
+1. Open GitHub repository **Settings → Environments**.
+2. Create an environment named `orvania-preview`.
+3. Add these environment secrets:
+   - `CLOUDFLARE_API_TOKEN`: the Cloudflare API token **value**.
+   - `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+4. If available, configure an Owner/reviewer approval rule for the environment.
 
-The generated directory is a build artifact and must not be committed.
+The API token must be a custom token with **Account → Cloudflare Pages → Edit** permission, scoped only to the ORVANIA Cloudflare account. Cloudflare's official CI guide: https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/
 
-## 3. Cloudflare Pages — owner setup
+**Important:** Wrangler needs the token value, not the token ID. Cloudflare displays the token value only when it is created. If it was not saved, create a replacement token and revoke the unused one. Never paste the token into ChatGPT, a GitHub issue, a commit or a normal text file.
 
-Cloudflare Pages is selected for a separate static preview hostname. Use the Free plan only; this build uses static assets and no Pages Functions, Workers, database or paid add-ons.
+## 4. Owner-triggered preview deployment
 
-1. Sign in to Cloudflare and open **Workers & Pages**.
-2. Create a new Pages project and connect the GitHub repository `mkguptaapl-pixel/ink-and-horizon`.
-3. Name the project `orvania-test-preview` if that name is available.
-4. Set the production branch to exactly `preview/orvania-cloudflare-pages`.
-5. Set the build configuration:
-   - Framework preset: **None**
-   - Root directory: `/`
-   - Build command: `node scripts/build-preview.mjs`
-   - Build output directory: `dist-preview`
-6. Save and wait for the first deployment. Cloudflare will display the project's own `*.pages.dev` URL.
+Once PR #125 is merged and the environment secrets are configured:
 
-### Do not configure
+1. Open **GitHub → Actions → ORVANIA Cloudflare Pages Preview (manual)**.
+2. Select **Run workflow** on branch `main`.
+3. Enter exactly `DEPLOY_PREVIEW`.
+4. Wait for the build/test job and the `orvania-preview` environment gate.
+5. Open `https://preview.orvania-preview.pages.dev` and review the pages.
 
-- Do not attach `orvaniaglobal.com`, `www.orvaniaglobal.com`, or any production custom domain.
-- Do not change the existing GitHub Pages configuration, CNAME, DNS or production hosting.
-- Do not add Supabase, payment, email, AI-provider or other production secrets/environment variables.
-- Do not enable Pages Functions or connect a database for this preview.
+The preview branch alias is separate from the Pages project's production branch. The workflow must always deploy with `--branch=preview`.
 
-Setting the preview branch as the Pages project's production branch makes the separate `pages.dev` project serve only this test branch. It does not make it the ORVANIA production website.
+## 5. Explicitly prohibited
 
-## 4. Updating the preview
+- Do not attach `orvaniaglobal.com` or `www.orvaniaglobal.com`.
+- Do not change DNS, GitHub Pages, production hosting, production Supabase or production secrets.
+- Do not deploy with `--branch=main`.
+- Do not enable Pages Functions, Workers, live forms or backend integrations.
+- Do not treat a successful preview deployment as production approval.
 
-After the Cloudflare project is connected, each push to `preview/orvania-cloudflare-pages` triggers a new preview build. Changes from other PRs are not included unless deliberately integrated into this branch and reviewed.
-
-The branch is intentionally based on PR #87's author-workflow feature stack. The preview shows that branch's public site and UI prototypes, not all unmerged PRs in the repository.
-
-## 5. Release and review boundary
-
-- Cloudflare account connection and first deployment are owner actions; no provider account or external hosting settings are changed by this PR.
-- A successful static build or Pages deployment does not prove production readiness, backend integration, authentication, storage security or service fulfilment.
-- Keep this PR Draft until the owner has opened the preview URL and confirmed the visible pages.
-- Production deployment remains a separate decision requiring explicit owner approval.
+No Cloudflare project, deployment, custom domain or DNS change has been made. Production remains BLOCKED pending independent review, hosted smoke tests, rollback/restore evidence and explicit exact-SHA Owner approval.
