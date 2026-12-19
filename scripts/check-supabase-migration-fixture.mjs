@@ -61,7 +61,7 @@ assert.match(run, /Admin account-manager helper should return true/i);
 
 
 const browserAclMigration = await read('../supabase/migrations/20261216000500_revoke_browser_non_dml_table_privileges.sql');
-assert.match(browserAclMigration, /revoke truncate, references, trigger[\\s\\S]*?from anon, authenticated/i);
-assert.match(browserAclMigration, /alter default privileges for role postgres in schema public[\\s\\S]*?revoke truncate, references, trigger on tables[\\s\\S]*?from anon, authenticated/i);
+assert.match(browserAclMigration, /revoke truncate, references, trigger[\s\S]*?from anon, authenticated/i);
+assert.match(browserAclMigration, /alter default privileges for role postgres in schema public[\s\S]*?revoke truncate, references, trigger on tables[\s\S]*?from anon, authenticated/i);
 
 console.log('Supabase migration fixture static contract checks passed.');
