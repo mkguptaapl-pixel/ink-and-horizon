@@ -248,3 +248,91 @@
   var summary=form.elements.note.value.trim();
   var consent=form.elements.privacyConsent.checked;
   var status=document.getElementById('enquiryStatus');
+  var submitButton=form.querySelector('button[type="submit"]');
+  if(!form.reportValidity())return;
+  if(!consent){status.textContent='Please read the privacy notice and provide consent.';return;}
+  var cfg=window.ORVANIA_SUPABASE_CONFIG||{};
+  if(!window.supabase||!cfg.url||!cfg.anonKey){
+   status.textContent='Online enquiries are not configured yet. Your details have not been sent.';
+   return;
+  }
+  submitButton.disabled=true;
+  submitButton.textContent=language==='hi'?'भेजा जा रहा है…':'Sending…';
+  status.textContent='';
+  try{
+   var client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
+   var result=await client.functions.invoke('submit-author-enquiry',{body:{
+    name:name,email:email,bookTitle:book,type:type,summary:summary,
+    privacyConsent:consent,privacyNoticeVersion:'2026-12-18-v1',
+    website:form.elements.website.value
+   }});
+   if(result.error||!result.data||result.data.ok!==true){
+    status.textContent=(language==='hi'?'पूछताछ जमा नहीं हो सकी। कोई रिकॉर्ड सेव नहीं हुआ। कृपया बाद में फिर प्रयास करें।':'Your enquiry could not be submitted. No record was saved. Please try again later.');
+    return;
+   }
+   form.reset();
+   status.textContent=language==='hi'?'धन्यवाद। आपकी पूछताछ सफलतापूर्वक प्राप्त हुई है।':'Thank you. Your publishing enquiry has been received.';
+  }catch(error){
+   console.warn('ORVANIA enquiry submission failed.',error&&error.name?error.name:'unknown');
+   status.textContent=language==='hi'?'पूछताछ भेजने में समस्या हुई। कृपया बाद में पुनः प्रयास करें।':'We could not send your enquiry. Please try again later.';
+  }finally{
+   submitButton.disabled=false;
+   submitButton.textContent=language==='hi'?'प्रकाशन पूछताछ भेजें →':'Send publishing enquiry →';
+  }
+ });
+
+ // Public catalogue requests are read-only. UI tests use fixture responses and never write to Supabase.
+ async function loadOrvaniaPublicCatalogue(){
+  var cfg=window.ORVANIA_SUPABASE_CONFIG||{};
+  if(!window.supabase||!cfg.url||!cfg.anonKey)return;
+  var client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  var bookGrid=document.getElementById('bookGrid'),authorGrid=document.querySelector('.author-grid');
+  try{
+   var bookResult=await client.from('books').select('id,title,genre,authors(name)').eq('status','published').order('created_at',{ascending:false});
+   if(!bookResult.error&&Array.isArray(bookResult.data)&&bookGrid){
+    var existingTitles=new Set();
+    bookGrid.querySelectorAll('.book-card h3').forEach(function(title){existingTitles.add(title.textContent.trim().toLowerCase());});
+    bookResult.data.forEach(function(book){
+     var titleText=(book.title||'').trim(),titleKey=titleText.toLowerCase();
+     if(!titleText||existingTitles.has(titleKey))return;
+     existingTitles.add(titleKey);
+     var genre=(book.genre||'').trim(),normalized=genre.toLowerCase().replace(/[^a-z0-9]+/g,' ');
+     var card=document.createElement('article');card.className='book-card';card.setAttribute('data-category',normalized);
+     var cover=document.createElement('div');cover.className='book-art alt';
+     var coverText=document.createElement('span');coverText.textContent=titleText;cover.appendChild(coverText);
+     var tag=document.createElement('div');tag.className='tag';tag.textContent=genre||'Published book';
+     var title=document.createElement('h3');title.textContent=titleText;
+     var by=document.createElement('div');by.className='book-author';by.textContent=book.authors&&book.authors.name?book.authors.name:'ORVANIA PUBLISHING';
+     var description=document.createElement('p');description.textContent=genre?'Genre: '+genre:'Published title in the ORVANIA catalogue.';
+     var foot=document.createElement('div');foot.className='card-foot';
+     var status=document.createElement('span');status.className='card-status';status.textContent='Published title';
+     var link=document.createElement('a');link.href='#publishing';link.textContent=language==='hi'?'पूछताछ →':'Enquire →';link.setAttribute('data-dynamic-enquiry','true');
+     foot.appendChild(status);foot.appendChild(link);
+     card.appendChild(cover);card.appendChild(tag);card.appendChild(title);card.appendChild(by);card.appendChild(description);card.appendChild(foot);
+     bookGrid.insertBefore(card,document.getElementById('bookEmpty'));
+    });
+   }
+   var authorResult=await client.from('authors').select('id,name,bio').eq('is_public',true).order('name');
+   if(!authorResult.error&&Array.isArray(authorResult.data)&&authorGrid){
+    var existingAuthors=new Set();
+    authorGrid.querySelectorAll('.author-card h3').forEach(function(name){existingAuthors.add(name.textContent.trim().toLowerCase());});
+    authorResult.data.forEach(function(author){
+     var authorName=(author.name||'').trim(),authorKey=authorName.toLowerCase();
+     if(!authorName||existingAuthors.has(authorKey))return;
+     existingAuthors.add(authorKey);
+     var card=document.createElement('article');card.className='author-card';
+     var initial=document.createElement('div');initial.className='author-avatar';initial.textContent=authorName.charAt(0).toUpperCase();
+     var name=document.createElement('h3');name.textContent=authorName;
+     var role=document.createElement('div');role.className='author-role';role.textContent='Independent author';
+     var bio=document.createElement('p');bio.textContent=author.bio||'Author at ORVANIA PUBLISHING.';
+     card.appendChild(initial);card.appendChild(name);card.appendChild(role);card.appendChild(bio);authorGrid.appendChild(card);
+    });
+   }
+   filterBooks();
+  }catch(error){console.warn('ORVANIA public catalogue could not be loaded.',error);}
+ }
+ loadOrvaniaPublicCatalogue();
+})();
+</script>
+</body>
+</html>
