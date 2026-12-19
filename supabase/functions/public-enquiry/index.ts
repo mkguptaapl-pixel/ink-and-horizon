@@ -1,4 +1,4 @@
-import { isClientIpTrustEnabled, parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
+import { authorizeEnquiry, isClientIpTrustEnabled, parseAllowedOrigins, trustedClientIp, validateEnquiry } from "./validation.ts";
 
 const jsonHeaders = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const origins = parseAllowedOrigins(Deno.env.get("ALLOWED_ORIGINS") ?? "");
@@ -106,27 +106,30 @@ Deno.serve(async (request) => {
   const validation = validateEnquiry(body);
   if (!validation.ok) return response(400, { error: validation.reason }, origin);
 
-  // Honeypot submissions receive the same success response but are never stored.
-  if (validation.value.website) return response(202, { accepted: true }, origin);
-
   // Never trust the caller-controlled first element of X-Forwarded-For.
   // Missing or malformed gateway client context must not disable rate limiting.
   const clientIp = trustedClientIp(request.headers);
   if (!clientIp) return response(503, { error: "client_context_unavailable" }, origin);
 
   try {
-    const keyHash = await hmacHex(hmacSecret, clientIp);
-    const rateLimit = await fetch(new URL("/rest/v1/rpc/consume_public_enquiry_rate_limit", supabaseUrl), {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        apikey: serviceKey,
-        authorization: `Bearer ${serviceKey}`,
-      },
-      body: JSON.stringify({ p_key_hash: keyHash }),
+    const authorization = await authorizeEnquiry(validation.value, async () => {
+      const keyHash = await hmacHex(hmacSecret, clientIp);
+      const rateLimit = await fetch(new URL("/rest/v1/rpc/consume_public_enquiry_rate_limit", supabaseUrl), {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          apikey: serviceKey,
+          authorization: `Bearer ${serviceKey}`,
+        },
+        body: JSON.stringify({ p_key_hash: keyHash }),
+      });
+      if (!rateLimit.ok) throw new Error(`Rate-limit check failed: ${rateLimit.status}`);
+      return await rateLimit.json() === true;
     });
-    if (!rateLimit.ok) throw new Error(`Rate-limit check failed: ${rateLimit.status}`);
-    if (await rateLimit.json() !== true) return response(429, { error: "rate_limit_exceeded" }, origin);
+
+    if (!authorization.allowed) return response(429, { error: "rate_limit_exceeded" }, origin);
+    // Honeypot submissions consume quota but receive the same generic success response.
+    if (!authorization.shouldPersist) return response(202, { accepted: true }, origin);
 
     await supabasePost("/rest/v1/public_enquiries", {
       author_name: validation.value.authorName,
