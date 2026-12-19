@@ -1,6 +1,14 @@
 -- Immutable Agent Office action-envelope schema and access-control tests.
 -- Ephemeral PostgreSQL CI only. Synthetic fixtures; never run against hosted projects.
 
+-- The schema gate runs before the runtime test file, so grant only the
+-- disposable service_role fixture privileges it needs here.
+grant select on public.agent_office_agents, public.agent_office_tool_grants to service_role;
+grant select,insert on public.agent_office_tasks, public.agent_office_approval_requests to service_role;
+grant usage on schema auth to service_role;
+grant execute on function auth.uid() to service_role;
+
+
 do $schema$
 begin
   if not exists (
