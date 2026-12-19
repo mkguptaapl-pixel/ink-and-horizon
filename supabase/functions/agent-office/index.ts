@@ -241,9 +241,34 @@ Deno.serve(async (request: Request) => {
           payload: actionPayload,
         } = requestInput;
 
-        // Only the explicitly enabled action-request path creates a privileged
-        // server context. Missing new Supabase keys fail this path closed while
-        // ordinary Agent Office routes continue using the legacy user client.
+        // Check Agent visibility and the caller's L3/Owner authority through
+        // RLS before reading the private action catalog or creating an admin client.
+        const { data: agentData, error: agentError } = await client
+          .from("agent_office_agents")
+          .select("id,department_id")
+          .eq("id", agentId)
+          .maybeSingle();
+        if (agentError) return databaseFailure(origin, origins, agentError);
+        const agent = agentData as unknown as Record<string, unknown> | null;
+        const departmentId = agent ? uuid(agent.department_id) : null;
+        if (!agent || !departmentId) {
+          return response(origin, origins, 403, { error: "The requested Agent is not available to this user." });
+        }
+
+        const [ownerResult, membershipResult] = await Promise.all([
+          client.from("agent_office_owners").select("user_id").eq("user_id", userId).maybeSingle(),
+          client.from("agent_office_memberships").select("permission_level")
+            .eq("user_id", userId).eq("department_id", departmentId)
+            .eq("is_active", true).gte("permission_level", 3).maybeSingle(),
+        ]);
+        if (ownerResult.error) return databaseFailure(origin, origins, ownerResult.error);
+        if (membershipResult.error) return databaseFailure(origin, origins, membershipResult.error);
+        if (!ownerResult.data && !membershipResult.data) {
+          return response(origin, origins, 403, { error: "Active department L3 or Owner authority is required." });
+        }
+
+        // Only the explicitly enabled and pre-authorized action path creates
+        // a privileged server context. Missing new Supabase keys fail closed.
         let approvalContext: Awaited<ReturnType<typeof createSupabaseContext>>;
         try {
           approvalContext = await createSupabaseContext(request, { auth: "none" });
@@ -278,19 +303,6 @@ Deno.serve(async (request: Request) => {
           });
         }
 
-        // Use the caller-RLS client for Agent visibility; the request RPC
-        // independently revalidates department membership and Agent state.
-        const { data: agentData, error: agentError } = await client
-          .from("agent_office_agents")
-          .select("id,department_id")
-          .eq("id", agentId)
-          .maybeSingle();
-        if (agentError) return databaseFailure(origin, origins, agentError);
-        const agent = agentData as unknown as Record<string, unknown> | null;
-        if (!agent) {
-          return response(origin, origins, 403, { error: "The requested Agent is not available to this user." });
-        }
-
         const requiredPermissionLevel = integerLevel(catalog.required_permission_level);
         const schemaVersion = typeof catalog.schema_version === "number" && Number.isInteger(catalog.schema_version)
           ? catalog.schema_version : null;
@@ -298,7 +310,6 @@ Deno.serve(async (request: Request) => {
           ? catalog.catalog_version : null;
         const toolKey = textValue(catalog.tool_key, 120);
         const resourceType = textValue(catalog.resource_type, 120);
-        const departmentId = uuid(agent.department_id);
         if (resourceId === null && catalog.allow_null_resource_id !== true) {
           return response(origin, origins, 400, {
             error: "This action requires an explicit resource ID.",
@@ -306,7 +317,7 @@ Deno.serve(async (request: Request) => {
           });
         }
         if (requiredPermissionLevel === null || schemaVersion === null || catalogVersion === null ||
-            !toolKey || !resourceType || !departmentId) {
+            !toolKey || !resourceType) {
           return response(origin, origins, 503, {
             error: "The server-owned action catalog entry is incomplete.",
             code: "action_catalog_invalid",
