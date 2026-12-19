@@ -210,6 +210,16 @@ Before selecting implementation runtime:
 - Define secrets manager, queue, worker identity, metrics/alerts and backup/restore plan.
 - Obtain explicit author consent and document AI provider retention/training policy before any external manuscript processing.
 
+### 9.1 Upload transport gate (required before capability issuance)
+
+**No upload capability may be issued until the selected transport passes the transport-specific verification gate.** The current Supabase Storage `createSignedUploadUrl` mechanism is not approved as the default: its documented token lifetime is two hours, Storage checks policies when the URL is created, and an individual signed upload URL cannot be revoked. **A database session expiry does not revoke a previously issued Storage token.** A later account suspension or database-state transition must not be mistaken for token revocation.
+
+Do not describe a standard Storage signed-upload token as single-use or five-minute. The one-object path and no-upsert default reduce overwrite risk, but the token remains a bearer capability for its documented lifetime. The same two-hour expiry applies to resumable uploads using a signed URL.
+
+The preferred feasibility candidate is an S3-compatible SigV4 presigned PUT with a server-selected short expiry (target five minutes), exact quarantine object key, method and required headers. This remains unapproved until a disposable Supabase project proves expiry, exact path/method binding, content-length enforcement, no overwrite, replay behavior, and denial of all other object operations. Supabase S3 compatibility must be explicitly enabled in that disposable project; do not change production Storage settings or create production S3 credentials. If this candidate cannot meet the gate, assess a separately hosted upload gateway. Do not proxy 50 MiB bodies through an Edge Function by default.
+
+For files above 6 MB, use a tested resumable or S3 path. The 50 MiB bucket limit is not sufficient by itself: the project-wide Storage file size limit must also be at least the accepted maximum. A bucket-level limit cannot override a lower global limit.
+
 ## 10. Non-goals
 
 This contract does not claim implementation, security certification, legal compliance, plagiarism detection, copyright clearance, or guaranteed publication outcomes. No production system should be enabled solely because these endpoint contracts have been documented.
