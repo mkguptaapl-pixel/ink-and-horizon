@@ -78,7 +78,7 @@ export function parseActionApprovalRequest(bytes: Uint8Array): ActionApprovalReq
   }
   if (!boundedText(input.grantScope, 1, 240)
     || input.grantScope.trim() !== input.grantScope
-    || /[*?]/.test(input.grantScope)) {
+    || /[*?\\u0000-\\u001f\\u007f]/.test(input.grantScope)) {
     fail("Action approval grant scope must be explicit and contain no wildcard.");
   }
   if (!boundedText(input.requestSummary, 2, 1000)) {
@@ -177,6 +177,40 @@ export function validateActionPayloadSchema(
     && (!Number.isInteger(schema.maxProperties) || (schema.maxProperties as number) < 1
       || (schema.maxProperties as number) > propertyNames.length)) {
     fail("Catalog maxProperties is invalid.");
+  }
+  for (const [name, propertySchema] of Object.entries(properties)) {
+    if (!boundedText(name, 1, 80) || /[\\u0000-\\u001f\\u007f]/.test(name)
+      || !plainObject(propertySchema)
+      || Object.keys(propertySchema).some((key) => !PROPERTY_SCHEMA_KEYS.has(key))
+      || !["string", "number", "integer", "boolean", "null"].includes(String(propertySchema.type))) {
+      fail("Catalog property schema is unsupported for " + name + ".");
+    }
+    if (propertySchema.minLength !== undefined
+      && (!Number.isInteger(propertySchema.minLength) || (propertySchema.minLength as number) < 0)) {
+      fail("Catalog minimum string length is invalid.");
+    }
+    if (propertySchema.maxLength !== undefined
+      && (!Number.isInteger(propertySchema.maxLength) || (propertySchema.maxLength as number) < 0
+        || (propertySchema.maxLength as number) > 4096)) {
+      fail("Catalog maximum string length is invalid.");
+    }
+    if (propertySchema.minimum !== undefined
+      && (typeof propertySchema.minimum !== "number" || !Number.isFinite(propertySchema.minimum))) {
+      fail("Catalog numeric minimum is invalid.");
+    }
+    if (propertySchema.maximum !== undefined
+      && (typeof propertySchema.maximum !== "number" || !Number.isFinite(propertySchema.maximum))) {
+      fail("Catalog numeric maximum is invalid.");
+    }
+    if (propertySchema.minimum !== undefined && propertySchema.maximum !== undefined
+      && (propertySchema.minimum as number) > (propertySchema.maximum as number)) {
+      fail("Catalog numeric range is invalid.");
+    }
+    if (propertySchema.enum !== undefined
+      && (!Array.isArray(propertySchema.enum) || propertySchema.enum.length === 0
+        || propertySchema.enum.length > 100 || propertySchema.enum.some((entry) => !isPrimitive(entry)))) {
+      fail("Catalog enum is invalid.");
+    }
   }
   const required = schema.required === undefined ? [] : schema.required;
   if (!Array.isArray(required) || required.some((name) => typeof name !== "string")
