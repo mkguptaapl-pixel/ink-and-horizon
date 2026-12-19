@@ -1,8 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import {
-  canonicalizeApprovalValue,
-  parseStrictApprovalJson,
-} from "../agent-office/approval-envelope.ts";
+import type { ActionApprovalRequest } from "./approval-request.ts";
 import {
   buildActionApprovalEnvelope,
   parseActionApprovalRequest,
@@ -128,11 +125,10 @@ Deno.serve(async (request: Request) => {
   }
 
   let requestBytes: Uint8Array;
-  let input;
+  let input: ActionApprovalRequest;
   try {
     requestBytes = await readBoundedBody(request);
-    // Strict scanner runs against the original UTF-8 bytes before JSON parsing.
-    parseStrictApprovalJson(requestBytes);
+    // The parser scans the original UTF-8 bytes before JSON.parse.
     input = parseActionApprovalRequest(requestBytes);
   } catch (error) {
     const tooLarge = error instanceof Error && error.message === "body-too-large";
