@@ -38,7 +38,7 @@ async function openAgentOffice(page,{owner=true}={}) {
   }));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],toolGrants:[],
-    tasks:[],executions:[],approvals:[{
+    tasks:[],executions:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
     }],auditEvents:[]
@@ -56,6 +56,7 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='suspend_agent') current.agents=current.agents.map(a=>a.id===payload.agentId?{...a,status:'suspended'}:a);
     if(payload.action==='assign_skill') current.skills.push({agent_id:payload.agentId,skill_id:payload.skillId});
     if(payload.action==='remove_skill') current.skills=current.skills.filter(s=>!(s.agent_id===payload.agentId&&s.skill_id===payload.skillId));
+    if(payload.action==='revoke_tool') current.toolGrants=current.toolGrants.map(g=>g.id===payload.grantId?{...g,revoked_at:'2026-12-19T12:00:00Z'}:g);
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});
   });
   await page.goto('agent-office.html');
@@ -106,6 +107,8 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     page.on('dialog',dialog=>dialog.accept('Synthetic approval decision'));
     await page.getByRole('button',{name:'Remove skill quality-assurance from Synthetic Test Agent'}).click();
     expect(actions.some(a=>a.action==='remove_skill'&&a.skillId==='quality-assurance')).toBe(true);
+    await page.getByRole('button',{name:'Revoke'}).click();
+    expect(actions.some(a=>a.action==='revoke_tool'&&a.grantId==='grant-1')).toBe(true);
     await page.getByRole('button',{name:'Approve'}).click();
     expect(actions.some(a=>a.action==='decide_approval'&&a.decision==='approved')).toBe(true);
 
