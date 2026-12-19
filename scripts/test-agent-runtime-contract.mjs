@@ -11,7 +11,7 @@ for (const marker of [
   "agent_office_issue_runtime_credential", "agent_office_revoke_runtime_credential",
   "agent_office_ingest_runtime_event", "service_role",
   "task_started", "task_succeeded", "task_failed", "heartbeat",
-  "payload_sha256", "approval_required", "revoked_at", "expires_at",
+  "digest(", "approval_required", "revoked_at", "expires_at",
 ]) assert.ok(migration.includes(marker), `Runtime migration is missing: ${marker}`);
 
 for (const marker of [
