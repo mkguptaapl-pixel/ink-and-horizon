@@ -33,7 +33,7 @@ The department code is a stable machine identifier. Agent profile-to-department 
 
 ## Enforcement implemented
 
-- All Agent Office tables have RLS enabled and anonymous privileges revoked.
+- All Agent Office tables have RLS enabled and anonymous privileges revoked. Schema migration: `20261219000100_agent_office_governance.sql`; directory/skill seed migration: `20261219000200_agent_office_registry_seed.sql`.
 - Department membership is checked in SQL authorization helpers; users cannot self-enrol or elevate their own permission level.
 - L3 approval requests are stored as pending. Only the Owner decision RPC can approve/reject them.
 - L4 task creation/update is limited to the assigned department.
