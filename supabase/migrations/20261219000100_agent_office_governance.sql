@@ -192,7 +192,7 @@ $$;
 
 create or replace function public.agent_office_has_access(
   p_department_id uuid,
-  p_required_level smallint default 0
+  p_required_level integer default 0
 )
 returns boolean
 language sql stable security definer
@@ -209,7 +209,7 @@ as $$
 $$;
 
 revoke all on function public.agent_office_is_owner() from public, anon;
-revoke all on function public.agent_office_has_access(uuid,smallint) from public, anon;
+revoke all on function public.agent_office_has_access(uuid,integer) from public, anon;
 grant execute on function public.agent_office_is_owner() to authenticated;
 grant execute on function public.agent_office_has_access(uuid,smallint) to authenticated;
 
