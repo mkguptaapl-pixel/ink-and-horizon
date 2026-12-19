@@ -343,10 +343,10 @@ All IDs below were queried by current PR head SHA and returned completed/success
 - Owner-only `agent_office_update_incident` supports acknowledge/resolve, appends timeline and audit records, and prevents non-Owner changes. Resolved incidents are terminal; a subsequent failure creates a new incident.
 - Agent Office GET returns RLS-scoped incident/event history; the Owner UI includes in-app incident triage. No email/SMS/webhook or third-party alert is sent.
 - Exact-head #50484570985 passed ephemeral PostgreSQL/RLS/incident tests using the actual service-only runtime ingestion RPC, Deno/static contracts, Playwright Owner triage and disposable ClamAV. Test-first RED and follow-up failures were corrected and retained in commit history.
-- **Still not implemented:** scheduled heartbeat scans/alert delivery, performance metric ingestion, multi-runtime scheduling, and external tool execution gateway. This incident queue does not execute actions or notify external channels.
+- **Still not implemented:** scheduled heartbeat alert delivery, live resource-metric ingestion, multi-runtime scheduling, and external tool execution gateway. This incident queue does not execute actions or notify external channels.
 - No migration/function deployed to either Supabase project; no Owner bootstrap, runtime worker/credential, production data/settings, secrets, DNS, payments, distribution or external tool calls changed. Agent Office feature flag remains disabled.
 
-| 2026-12-19 | Runtime incident telemetry and Owner triage / #115 | Agent Office reliability | `feat/orvania-agent-runtime-incidents` / `a03e999` | Implementation exact-head #50484570985 passed all three jobs; latest docs-only head #50484868877 queued. |
+| 2026-12-19 | Runtime incident telemetry and Owner triage / #115 | Agent Office reliability | `feat/orvania-agent-runtime-incidents` / `a03e999` | Implementation exact-head #50484570985 passed all three jobs; latest docs-only head #50484868877 passed all three jobs. |
 
 
 ## 38. Owner-triggered stale runtime incident scan — 19 Dec 2026
@@ -357,6 +357,18 @@ All IDs below were queried by current PR head SHA and returned completed/success
 - Implementation exact-head [#50485183742](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50485183742) passed all three jobs: PostgreSQL/RLS stale-scan tests, Deno/static contracts and Playwright, and disposable ClamAV. Test-first RED #50485047290 failed before the RPC/UI implementation.
 - No migration/function deployed, no runtime worker/credential issued, no production data/settings/secrets, DNS, payments, distribution or external tool calls changed. Agent Office remains disabled by default.
 
-| 2026-12-19 | Owner-triggered stale runtime scan / #116 | Agent Office reliability | `feat/orvania-stale-runtime-incident-scan` / `890bd5f` | Implementation exact-head #50485183742 passed all three jobs; latest docs-only head #50485318159 running. |
+| 2026-12-19 | Owner-triggered stale runtime scan / #116 | Agent Office reliability | `feat/orvania-stale-runtime-incident-scan` / `890bd5f` | Implementation exact-head #50485183742 passed all three jobs; latest docs-only head #50485318159 passed all three jobs. |
+
+
+## 39. Seven-day Agent performance summary — 19 Dec 2026
+- Draft PR [#117](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/117), branch `feat/orvania-agent-performance-summary`, stacks on #116. Current head `2282a82f41195e9017009c32c89e6298daf3970f`; exact-head workflow [#50486330004](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50486330004) passed all three jobs.
+- Additive migration `20261219001100_agent_performance_summary.sql` creates read-only security-invoker view `agent_office_performance_summary`, deriving last-seven-day execution count, succeeded/failed counts, success percentage, average duration and last execution time from existing execution records.
+- View explicitly requires L1 department Analyze access via `agent_office_has_access(department_id,1)`, in addition to underlying table RLS. Owner and L1+ department members see only their own scope; L0 directory readers do not see performance data.
+- Agent Office GET returns the view and Owner UI displays performance cards. Values are derived from recorded executions; no agent-supplied or fabricated metric values.
+- Exact-head tests create a synthetic runtime, two successful tasks and one failed task through the service-only ingestion RPC, verify 3/2/1 counts and 66.7% success, check duration, and verify a dedicated Finance identity cannot read Technology performance. Deno/static contracts, Playwright and disposable ClamAV also passed.
+- **Still not implemented:** live CPU/memory/token/cost metrics, background scheduling, scheduled alert delivery, multi-runtime scheduling, trusted tool execution gateway, real worker connection and Owner bootstrap. The current summary only reflects persisted execution history.
+- No migration/function deployed to either Supabase project; no real runtime credentials/workers, production data/settings, secrets, DNS, payments, distribution or external tool calls changed. Agent Office remains disabled.
+
+| 2026-12-19 | Seven-day Agent performance summary / #117 | Agent Office observability | `feat/orvania-agent-performance-summary` / `2282a82` | Exact-head #50486330004 passed all 3 jobs: PostgreSQL/RLS calculations, Deno/static contracts/Playwright and disposable ClamAV. |
 
 | 2026-12-19 | Runtime HMAC challenge/response and nonce replay protection / #114 | Agent Office runtime security | `feat/orvania-runtime-challenge-response` / `df6fa78` | All three exact-head CI jobs passed: Deno/HMAC, static contracts, SQL/RLS, Playwright and ClamAV (#50483564859). |
