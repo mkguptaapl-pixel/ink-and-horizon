@@ -631,7 +631,7 @@ on public.agent_office_tasks for update to authenticated
 using (public.agent_office_has_access(department_id,4))
 with check (public.agent_office_has_access(department_id,4) and
   (agent_id is null or exists(select 1 from public.agent_office_agents a
-    where a.id=agent_id and a.department_id=department_id)));
+    where a.id=agent_office_tasks.agent_id and a.department_id=agent_office_tasks.department_id)));
 
 create policy "Agent Office scoped execution read"
 on public.agent_office_executions for select to authenticated
@@ -647,7 +647,7 @@ with check (
   and requested_by=(select auth.uid())
   and status='pending' and decided_by is null and decided_at is null
   and exists(select 1 from public.agent_office_agents a
-    where a.id=agent_id and a.department_id=department_id)
+    where a.id=agent_office_approval_requests.agent_id and a.department_id=agent_office_approval_requests.department_id)
 );
 
 create policy "Agent Office scoped audit read"
