@@ -337,6 +337,7 @@ begin
   );
   insert into action_rpc_second_approval_ref values(v_approval);
 end;
+$second_request$;
 commit;
 
 -- Revoke the exact grant, then ensure approval is refused but Owner rejection remains possible.
