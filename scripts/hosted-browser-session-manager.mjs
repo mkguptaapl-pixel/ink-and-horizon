@@ -65,6 +65,7 @@ export class BrowserSessionManager {
         try {
           const target = new URL(route.request().url());
           if (!["http:", "https:"].includes(target.protocol)) throw new Error("Unsupported protocol.");
+          if (target.username || target.password) throw new Error("Embedded credentials are not allowed.");
           await resolveAllowedTarget(target.hostname, session.allowedHosts, this.#resolver);
           await route.continue();
         } catch {
@@ -98,6 +99,7 @@ export class BrowserSessionManager {
       throw new Error("A valid absolute HTTP(S) URL is required.");
     }
     if (!["http:", "https:"].includes(target.protocol)) throw new Error("Unsupported protocol.");
+    if (target.username || target.password) throw new Error("Embedded credentials are not allowed.");
     await resolveAllowedTarget(target.hostname, session.allowedHosts, this.#resolver);
     await session.page.goto(target.href, { waitUntil: "domcontentloaded", timeout: 20_000 });
     return this.getSession(id);
