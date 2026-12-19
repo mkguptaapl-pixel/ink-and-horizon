@@ -699,3 +699,11 @@ When finishing a task, append or update a concise row and include:
 - Latest design commit: `f60c10a744f3b4e6140b45c7f63b31d1f61fb98d`. Exact-head workflow lookup: no pull_request run returned; no green result is claimed.
 - PR #134 remains Draft/open/unmerged and design-only. No permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
 - Next: exact-head CI verification and independent review of the newly documented Agent/task state-fabrication paths and active-execution binding. No gateway implementation until separate authorization.
+
+
+## 89. PR #134 CI reconciliation and execution-row design verification — 20 Dec 2026
+- CI reconciliation: workflow [#50534531537](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50534531537) has now completed 3/3 GREEN for exact design commit `69ce9a61c57bed67eb4633008c60526b4329d38c` (main test, disposable ClamAV EICAR integration, Author Enquiry migration security checks). This is not CI evidence for subsequent documentation commits `9c48331...`, `484c348...` or `f60c10a...`.
+- Exact-head workflow lookup for latest design commit `f60c10a744f3b4e6140b45c7f63b31d1f61fb98d` returned no pull_request run. No exact-head green claim is made for the latest revision.
+- Latest design revision binds immutable `execution_id` to the permit and extends lock order with Execution after Task and before Approval. This follows inspected runtime ingestion behavior: task-start inserts execution after task lock; completion/failure locks execution after task. Preflight itself does not validate an active execution row and remains a non-locking snapshot only.
+- PR #134 remains Draft/open/unmerged and design-only. No permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
+- Next: obtain exact-head CI for the latest design revision and independent review. A separately scoped governance-remediation PR may address the L5 Agent-status and L4 task-status fabrication paths, task insert defaults, grant mutation and credential-revocation lock order; do not combine this with gateway implementation.
