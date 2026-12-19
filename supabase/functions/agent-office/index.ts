@@ -196,8 +196,10 @@ Deno.serve(async (request: Request) => {
         const title = textValue(payload.title, 180);
         const description = typeof payload.description === "string" ? payload.description.slice(0, 5000) : "";
         const agentId = payload.agentId === undefined || payload.agentId === null ? null : uuid(payload.agentId);
-        const priority = ["low", "normal", "high", "critical"].includes(String(payload.priority)) ? payload.priority : "normal";
-        if (!departmentId || !title || (payload.agentId != null && !agentId)) {
+        const allowedPriorities = ["low", "normal", "high", "critical"];
+        const priority = payload.priority == null ? "normal" : payload.priority;
+        if (!departmentId || !title || (payload.agentId != null && !agentId)
+          || !allowedPriorities.includes(String(priority))) {
           return response(origin, origins, 400, { error: "A valid department, title and optional Agent are required." });
         }
         const { data, error } = await client.from("agent_office_tasks").insert({
@@ -217,6 +219,7 @@ Deno.serve(async (request: Request) => {
         const digest = payload.payloadSha256 == null ? null : textValue(payload.payloadSha256, 64);
         if (!agentId || !departmentId || !requestedAction || !/^[a-z][a-z0-9._:-]{1,119}$/.test(requestedAction)
           || !resourceType || !summary || (payload.resourceId != null && !resourceId)
+          || (payload.payloadSha256 != null && digest === null)
           || (digest !== null && !/^[a-f0-9]{64}$/.test(digest))) {
           return response(origin, origins, 400, { error: "The approval request fields are invalid." });
         }
@@ -286,6 +289,7 @@ Deno.serve(async (request: Request) => {
         const expiresAt = payload.expiresAt == null ? null : textValue(payload.expiresAt, 64);
         if (!agentId || !toolKey || !/^[a-z0-9][a-z0-9._:-]{1,119}$/.test(toolKey)
           || !resourceScope || permissionLevel === null
+          || (payload.expiresAt != null && expiresAt === null)
           || (expiresAt !== null && (!Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) <= Date.now()))) {
           return response(origin, origins, 400, { error: "The tool grant fields are invalid." });
         }
