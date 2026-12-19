@@ -67,11 +67,13 @@ console.log('Agent Office Edge Function security contract passed.');
 const approvalRequestStart = source.indexOf('case "request_approval":');
 const approvalRequestEnd = source.indexOf('case "decide_approval":', approvalRequestStart);
 assert.ok(approvalRequestStart >= 0 && approvalRequestEnd > approvalRequestStart,
-  "Agent Office must retain its approval-request API action");
+  "Agent Office must retain an explicit request_approval API action");
 const approvalRequestAction = source.slice(approvalRequestStart, approvalRequestEnd);
-assert.match(approvalRequestAction, /client\.rpc\("agent_office_request_approval"/,
-  "Approval creation must use the Agent-first guarded request RPC");
-assert.doesNotMatch(approvalRequestAction, /from\("agent_office_approval_requests"\)\s*\.insert\(/,
-  "The authenticated Agent Office API must not directly INSERT approval rows");
-assert.match(approvalRequestAction, /payloadSha256/,
-  "The approval request API must require and pass a payload digest");
+assert.match(approvalRequestAction, /approval_requests_disabled/,
+  "Approval request creation must fail closed until a trusted canonicalization boundary exists");
+assert.match(approvalRequestAction, /response\(origin,\s*origins,\s*503/,
+  "Disabled approval creation must return HTTP 503 rather than accept an unverified request");
+assert.doesNotMatch(approvalRequestAction, /agent_office_request_approval|from\(["']agent_office_approval_requests["']\)\s*\.insert\(/,
+  "The caller-JWT endpoint must not invoke a digest-accepting RPC or directly INSERT approval rows");
+assert.doesNotMatch(approvalRequestAction, /payloadSha256|payload_sha256/,
+  "The disabled caller-JWT path must not accept or forward a caller-supplied digest");
