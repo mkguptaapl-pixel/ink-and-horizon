@@ -783,6 +783,17 @@ When finishing a task, append or update a concise row and include:
 - Next: independently audit Owner approval-decision and task-cancellation/lifecycle mutation paths for Agent-first lock order and state-transition integrity; keep all PRs Draft/open/unmerged and gateway work blocked pending review.
 
 
+## 101. Approval-decision and task-cancellation lock-path audit — 20 Dec 2026
+- Reviewed the Agent Office governance migration `20261219000100_agent_office_governance.sql`, runtime attestation migration `20261219000300_agent_runtime_attestation.sql`, and the stacked PR #136/#137 governance migrations.
+- Confirmed `agent_office_decide_approval(uuid,text,text)` currently checks Owner authority, then directly UPDATEs the pending approval row and writes an audit event. It does not first lock/revalidate the referenced Agent, exact active grant(s), runtime credential(s), task, or active execution. It also does not bind an Owner decision to an immutable whole-action envelope digest beyond the existing request fields. This is insufficient for the proposed one-time permit lifecycle and inconsistent with the intended Agent-first serialization order. Do not use it as a dispatch-grade approval primitive.
+- The approval table currently allows only pending/approved/rejected; there is no reservation/consumption/revocation lifecycle. The current preflight merely checks approved state and writes an authorization audit event; it is not a concurrency barrier.
+- Task lifecycle review: the original L4 task UPDATE policy was broad. PR #136 narrows authenticated updates to title/description/priority/due_at and its trigger rejects lifecycle status changes unless Owner or trusted service role; L4 task INSERT is forced to queued. Thus browser L4 cannot directly cancel or forge runtime lifecycle status after #136.
+- No dedicated task-cancellation RPC was found in the inspected Agent Office governance/runtime migrations. Authenticated task status/assignment updates are now unavailable through the narrowed column grants, including ordinary Owner browser SQL unless a separately granted guarded path is added. Trusted runtime ingestion controls running/completed/failed transitions. A safe human cancellation/assignment path therefore remains unimplemented rather than being treated as complete.
+- Follow-up remediation required before permit/gateway implementation: introduce guarded Agent-first Owner approval-decision RPC that locks Agent → exact grants → exact runtime credential(s) → task → active execution (when applicable) → approval, revalidates all cross-bindings, and stores the exact immutable approved envelope digest; define reservation/revocation/consumption semantics separately. Add guarded task assignment/cancellation RPCs with Agent-first locking and explicit allowed source/target states; ensure cancellation coordinates with any running execution and cannot silently mark an in-flight provider action as cancelled.
+- This is an audit finding only. No code, hosted database, credentials, workers, connector dispatch, production settings, merge or deployment changed. PRs remain Draft/open/unmerged; PR #134 remains design-only. No project-wide progress percentage change.
+
+
+
 ## PR #93 historical workstream notes carried forward from its branch
 These notes preserve the original Command Center, specialist-agent, MX Reader, 3D preview, virtual bookshelf, Living Library hero, AUTO-ROUTER and bilingual metadata implementation history. Historical CI snapshots are superseded by current exact-head results recorded below.
 
@@ -890,13 +901,8 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 
 | 2026-12-19 | Hindi/English metadata + mobile-menu Escape regression | Current coordinating session | `feat/orvania-command-center-dashboard` / `0bf057c09d6a7fab64a6d78d5e8546c9f53bb790` | Implemented; exact-head CI #50445837889 queued. Next: wait for full Playwright/security/ClamAV result, fix any failure, then continue public-site accessibility and responsive checks. |
 
-## 101. PR #93 documentation reconciliation — 20 Dec 2026
-- PR #93 remains open and Draft; branch `feat/orvania-command-center-dashboard` targets `feat/orvania-author-project-contract-workflow`. No merge or deployment.
-- Branch comparison from merge base `0341ddeac98fc7e256b077eac78ba1bffedcc83e` showed 76 base-only and 86 PR-only commits before the documentation fix. The only overlapping changed path was `ORVANIA-PROJECT-HUB.md`.
-- Reconciled by preserving the latest canonical base-branch hub in full and carrying forward the PR #93-specific historical workstream notes. No force-push, rebase, reset, or base-branch change.
-- Latest PR #93 head after documentation reconciliation: `d41f0ba3279c27c690214c545f956702738e7230` (follow-up reconciliation commit is being added after the base hub advanced; verify live head before relying on this SHA).
-
-## 102. PR #135 reader / 3D preview security regression validation — 20 Dec 2026
-- PR #135 head `c803e76a346a35a48fb5a2527bd849a9142c6e07` passed all 3 GitHub Actions jobs in run [#50535395133](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535395133).
-- Playwright: 336 passed, 0 failed, 0 flaky, 2 intentionally skipped. New EPUB actual-expansion and ZIP metadata tests, plus 3D back-cover tests, passed on desktop and mobile.
-- MX Reader remains local-only. The 3D preview remains a CSS mockup, not a WebGL/GLB or print-ready proof. No live upload, payment, production data, merge or deployment.
+## 102. PR #93 / #135 current validation hand-off — 20 Dec 2026
+- PR #93 remains open and Draft, targeting `feat/orvania-author-project-contract-workflow`. No merge or deployment.
+- The only overlapping changed path identified by branch comparison is `ORVANIA-PROJECT-HUB.md`; PR #93's historical Command Center notes are retained below the latest canonical hub ledger.
+- PR #135 head `c803e76a346a35a48fb5a2527bd849a9142c6e07` passed all 3 CI jobs in run [#50535395133](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535395133); Playwright: 336 passed, 0 failed, 0 flaky, 2 skipped. New ZIP expansion/metadata and 3D back-cover regression tests passed on desktop and mobile.
+- The 3D preview is a CSS mockup; MX Reader remains local-only. No live uploads, payments, production data, merge or deployment.
