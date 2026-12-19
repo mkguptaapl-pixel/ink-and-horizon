@@ -37,6 +37,33 @@ for (const id of actualSkills) if (!skillIds.has(id)) errors.push(`Unregistered 
 const actualProfiles = fs.readdirSync(path.join(root, '.github/agents')).filter(name => name.endsWith('.agent.md'));
 for (const profile of actualProfiles) if (!profilePaths.has(profile)) errors.push(`Unregistered agent profile: ${profile}`);
 
+// Agent Office directory metadata is part of the same canonical registry.
+const requiredDepartments = [
+  'executive-office','technology','quality-assurance','publishing',
+  'creative-studio','marketing','finance','legal-compliance'
+];
+const departments = registry.departments || [];
+const departmentIds = new Set(departments.map(item => item.code));
+if (departments.length !== 8 || departmentIds.size !== 8) {
+  errors.push('Agent Office registry must define exactly eight unique departments');
+}
+for (const code of requiredDepartments) {
+  if (!departmentIds.has(code)) errors.push(`Missing Agent Office department: ${code}`);
+}
+const metadata = registry.agent_metadata || {};
+for (const profile of profilePaths) {
+  const entry = metadata[profile];
+  if (!entry) { errors.push(`Missing Agent Office metadata for profile: ${profile}`); continue; }
+  if (!departmentIds.has(entry.department)) errors.push(`Unknown department for ${profile}: ${entry.department}`);
+  if (!entry.designation || typeof entry.designation !== 'string') errors.push(`Missing designation for ${profile}`);
+  if (!/^ORV-[A-Z0-9-]{3,40}$/.test(entry.agent_key || '')) errors.push(`Invalid Agent Office key for ${profile}`);
+}
+for (const profile of Object.keys(metadata)) {
+  if (!profilePaths.has(profile)) errors.push(`Agent Office metadata references an unknown profile: ${profile}`);
+}
+const agentKeys = Object.values(metadata).map(entry => entry.agent_key);
+if (new Set(agentKeys).size !== agentKeys.length) errors.push('Agent Office agent keys must be unique');
+
 if (errors.length) {
   console.error('ORVANIA agent-skill registry validation failed:');
   for (const error of errors) console.error(`- ${error}`);
