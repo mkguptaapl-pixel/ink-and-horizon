@@ -6,7 +6,7 @@
 
 ## Purpose and boundaries
 
-This preview is intentionally limited to the current mainline public website. It copies only:
+This preview is intentionally limited to the current mainline public website. It copies only (and skips an optional page if that file does not exist on the source branch):
 - `index.html`
 - `publishing-services.html`
 - `404.html`
