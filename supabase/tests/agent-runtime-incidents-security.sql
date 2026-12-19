@@ -58,8 +58,10 @@ commit;
 do $$
 declare v_count integer; v_incident uuid;
 begin
-  select count(*),max(id) into v_count,v_incident
+  select count(*) into v_count
   from public.agent_office_incidents where incident_key='TEST_FAILURE' and status='open';
+  select id into v_incident from public.agent_office_incidents
+  where incident_key='TEST_FAILURE' and status='open' limit 1;
   if v_count<>1 then raise exception 'Repeated runtime failures must group into one active incident'; end if;
   if not exists(select 1 from public.agent_office_incidents where id=v_incident and occurrence_count=2) then
     raise exception 'Incident occurrence counter did not increase';
