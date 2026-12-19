@@ -7,7 +7,7 @@ const migration = await readFile(
 );
 
 for (const bucket of ['orvania-manuscript-quarantine', 'orvania-manuscripts-clean']) {
-  assert.match(migration, new RegExp("['\"]" + bucket + "['\"]"), bucket + ' must be created');
+  assert.match(migration, new RegExp("['\\"]" + bucket + "['\\"]"), bucket + ' must be created');
 }
 assert.match(
   migration,
@@ -16,8 +16,8 @@ assert.match(
 );
 assert.match(
   migration,
-  /file_size_limit\s*=\s*52428800/i,
-  'Dedicated buckets must enforce the 50 MiB pilot limit'
+  /file_size_limit[\s\S]*?values[\s\S]*?false,\s*52428800/i,
+  'Dedicated buckets must enforce the 50 MiB pilot limit in their inserted configuration'
 );
 assert.match(
   migration,
