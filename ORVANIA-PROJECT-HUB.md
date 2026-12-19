@@ -359,3 +359,16 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 
 | 2026-12-19 | PR43 honeypot rate-limit bypass finding | command-center-integrator | PR #43 / #45 | P1 owner comment posted; implementation and regression test remain blocked pending branch ownership. |
 | 2026-12-19 | PR94 exact-head QA | command-center-integrator | `eb2ea0e` / run #50448273127 | All three jobs passed; evidence recorded for this SHA only. |
+
+
+## 29. Isometric Virtual Agent Office — Draft PR #120 (19 Dec 2026)
+
+- Created Draft PR [#120](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/120), branch `feat/orvania-virtual-agent-office`, stacked on PR #117 / `feat/orvania-agent-performance-summary`. Preserve the existing dependency chain #117 → #116 → #115 → #114 → #113 → #112 → #111 → #110 → #109 → #108 → #94 → #93.
+- Added `virtual-agent-office.html`: responsive isometric-style department floor, clickable Agent desks, department/activity filters, Agent detail view, task board, runtime health and latest recorded activity. Added a navigation link from `agent-office.html`.
+- Added `tests/virtual-agent-office.spec.js` for disabled-by-default behavior, Owner-only access, directory/task rendering, activity evidence, department filtering and unassigned task attribution.
+- The UI reuses the existing feature flag, Supabase Auth, Owner RPC and JWT/RLS-scoped Agent Office API. It does not create a second Agent registry, run workers, execute tools, create tasks or issue credentials.
+- Truthfulness rule: only a verified Agent with a healthy runtime-health record is labelled Connected; stale records are labelled Stale heartbeat; missing verification/health evidence is Not connected. A task without an Agent ID remains Unassigned.
+- Automatic refresh is on-demand and every 30 seconds while the page is visible. This is polling of recorded API data, not a real-time event stream or proof of autonomous execution.
+- Feature flag remains disabled by default. No production Supabase deployment/configuration, secrets, credentials, author/customer data, DNS, payments or distribution changed.
+- Exact-head workflow for implementation commit `995cbc0e01d274e7ae5c9fa48cd8ce75bc59ff64`: run [#50493138093](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50493138093) was queued at last check; do not claim CI passed until all jobs complete on the latest PR head.
+- Next: review exact-head CI, fix any failures, inspect desktop/mobile/keyboard/accessibility behavior, then request owner review. Do not merge or deploy automatically.
