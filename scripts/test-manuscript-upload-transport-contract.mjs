@@ -37,4 +37,18 @@ assert.match(apiContract, /`extension` \(allowlisted: docx, odt, txt\)/i,
 assert.doesNotMatch(apiContract, /`extension` \(allowlisted:[^)]*(?:pdf|rtf)/i,
   'Legacy PDF/RTF metadata support must not enable those formats for quarantine upload');
 
+
+assert.match(decision, /Session Token[\\s\\S]*?user JWT[\\s\\S]*?RLS/i,
+  'Decision must document the user-JWT S3 session-token mode and RLS scope');
+assert.match(decision, /accessKeyId[\\s\\S]*?project_ref[\\s\\S]*?secretAccessKey[\\s\\S]*?anonKey[\\s\\S]*?sessionToken[\\s\\S]*?valid JWT/i,
+  'Decision must record the documented S3 session-token credential tuple');
+assert.match(decision, /publishableKey[\\s\\S]*?not yet supported/i,
+  'Decision must record the current publishable-key limitation');
+assert.match(decision, /project-wide Storage access[\\s\\S]*?bypass RLS/i,
+  'Decision must explicitly reject project-wide generated S3 keys for author-facing uploads');
+assert.match(apiContract, /user JWT[\\s\\S]*?session token[\\s\\S]*?RLS/i,
+  'API contract must require user-JWT session-token authentication for the S3 feasibility candidate');
+assert.match(apiContract, /must not use generated S3 access keys/i,
+  'API contract must prohibit generated project-wide S3 keys for author upload capabilities');
+
 console.log('Manuscript upload transport security contract passed.');
