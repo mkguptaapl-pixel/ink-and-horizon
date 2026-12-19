@@ -27,7 +27,7 @@ begin
     raise exception 'anon must not execute Agent Office authorization helpers';
   end if;
   if not has_function_privilege('authenticated','public.agent_office_has_access(uuid,integer)','EXECUTE')
-     or not has_function_privilege('authenticated','public.agent_office_set_membership(uuid,uuid,smallint,boolean)','EXECUTE') then
+     or not has_function_privilege('authenticated','public.agent_office_set_membership(uuid,uuid,integer,boolean)','EXECUTE') then
     raise exception 'authenticated is missing Agent Office access helper';
   end if;
   if not has_function_privilege('authenticated','public.agent_office_decide_approval(uuid,text,text)','EXECUTE')
