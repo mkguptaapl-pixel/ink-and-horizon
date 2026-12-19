@@ -1037,3 +1037,11 @@ When finishing a task, append or update a concise row and include:
 - PR #142 remains exact-head green at `76f4beccc791fe03795e8b657b690a6f6b2d2a32` with workflow #50554822848 3/3 SUCCESS (334 Playwright passed, 2 skipped). PR #142 remains Draft/open/unmerged with no independent security review recorded.
 - Action request feature remains default-off by code; catalog empty by migration design. No hosted Supabase changes, secrets, workers, permits, external dispatch, production activation, merge or deployment.
 
+## 131. PR #144 idempotency lock-order refinement — 20 Dec 2026
+- Refined the design to explicitly prevent an implicit Agent/task/approval FK key-share lock before the idempotency reservation's place in the proposed lock order. The reservation begins with requester, key, envelope digest and nullable result; approval linkage is attached only after Agent/task locks or omitted if it would reverse lock order.
+- Added requirement that idempotency-reservation triggers must not acquire Agent/grant/credential/task locks and that every request path follows the same order.
+- Current PR #144 head `ae9d2fcfaf61bd55f873321897f75a3a4cc95219`, Draft/open/unmerged, design-only.
+- Exact-head workflow [#50555284739](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50555284739) is in progress; no CI success is claimed yet.
+- Product/security decisions remain open: permanent one-shot action fingerprint versus Owner-controlled retry after rejection, and server-owned rate-limit thresholds/window. No defaults invented.
+- No migration, RPC, Edge Function, runtime, hosted Supabase or production behavior changes. PR #142 remains green, Draft/open/unmerged, default-off by code, with an empty-by-default catalog.
+
