@@ -50,7 +50,7 @@ function runClamScan(file) {
       else resolve(verdict);
     }
     child.stderr.setEncoding('utf8');
-    child.stderr.on('data', chunk => { stderr += chunk.slice(0, 2048); });
+    child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(0, 2048); });
     child.on('error', error => finish(error));
     child.on('close', code => {
       if (code === 0) finish(null, 'clean');
