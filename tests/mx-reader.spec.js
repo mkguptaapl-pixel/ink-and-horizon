@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const zlib = require('node:zlib');
 
 function crc32(buffer) {
   let crc = 0xffffffff;
@@ -9,33 +10,34 @@ function crc32(buffer) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function makeStoredZip(entries) {
+function makeStoredZip(entries, method = 0) {
   const local = [], central = [];
   let offset = 0;
   for (const [name, value] of Object.entries(entries)) {
     const nameBytes = Buffer.from(name);
     const data = Buffer.from(value);
+    const packed = method === 8 ? zlib.deflateRawSync(data) : data;
     const crc = crc32(data);
     const localHeader = Buffer.alloc(30);
     localHeader.writeUInt32LE(0x04034b50, 0);
     localHeader.writeUInt16LE(20, 4);
     localHeader.writeUInt16LE(0, 6);
-    localHeader.writeUInt16LE(0, 8);
+    localHeader.writeUInt16LE(method, 8);
     localHeader.writeUInt32LE(crc, 14);
-    localHeader.writeUInt32LE(data.length, 18);
+    localHeader.writeUInt32LE(packed.length, 18);
     localHeader.writeUInt32LE(data.length, 22);
     localHeader.writeUInt16LE(nameBytes.length, 26);
     localHeader.writeUInt16LE(0, 28);
-    local.push(localHeader, nameBytes, data);
+    local.push(localHeader, nameBytes, packed);
 
     const centralHeader = Buffer.alloc(46);
     centralHeader.writeUInt32LE(0x02014b50, 0);
     centralHeader.writeUInt16LE(20, 4);
     centralHeader.writeUInt16LE(20, 6);
     centralHeader.writeUInt16LE(0, 8);
-    centralHeader.writeUInt16LE(0, 10);
+    centralHeader.writeUInt16LE(method, 10);
     centralHeader.writeUInt32LE(crc, 16);
-    centralHeader.writeUInt32LE(data.length, 20);
+    centralHeader.writeUInt32LE(packed.length, 20);
     centralHeader.writeUInt32LE(data.length, 24);
     centralHeader.writeUInt16LE(nameBytes.length, 28);
     centralHeader.writeUInt16LE(0, 30);
@@ -43,7 +45,7 @@ function makeStoredZip(entries) {
     centralHeader.writeUInt32LE(0, 38);
     centralHeader.writeUInt32LE(offset, 42);
     central.push(centralHeader, nameBytes);
-    offset += localHeader.length + nameBytes.length + data.length;
+    offset += localHeader.length + nameBytes.length + packed.length;
   }
   const centralBytes = Buffer.concat(central);
   const localBytes = Buffer.concat(local);
@@ -116,4 +118,68 @@ test('opens a PDF locally without uploading it', async ({ page }) => {
   await expect(page.locator('#pdfFrame')).toHaveAttribute('src', /^blob:/);
   await expect(page.locator('#formatLabel')).toContainText('PDF · browser viewer · local device');
   await expect(page.getByRole('button', { name: 'Close book' })).toBeEnabled();
+});
+
+
+test('rejects an oversized EPUB before reading its bytes into memory', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  await page.evaluate(() => {
+    const file = new File(['placeholder'], 'oversized.epub', { type: 'application/epub+zip' });
+    Object.defineProperty(file, 'size', { configurable: true, value: 80 * 1024 * 1024 + 1 });
+    file.arrayBuffer = () => { throw new Error('File bytes were read before the size check'); };
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    const input = document.querySelector('#bookFile');
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(page.getByRole('alert')).toContainText('smaller than 80 MB');
+});
+
+
+test('rejects EPUB entries whose actual expansion exceeds the safety limit', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const oversizedChapter = '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Oversized</title></head><body><p>' + 'A'.repeat(25 * 1024 * 1024 + 1) + '</p></body></html>';
+  const archive = makeStoredZip({
+    'mimetype': 'application/epub+zip',
+    'META-INF/container.xml': '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+    'OEBPS/content.opf': '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Expansion test</dc:title></metadata><manifest><item id="c1" href="chapter.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>',
+    'OEBPS/chapter.xhtml': oversizedChapter
+  });
+  const name = Buffer.from('OEBPS/chapter.xhtml');
+  const centralNameOffset = archive.lastIndexOf(name);
+  expect(centralNameOffset).toBeGreaterThan(46);
+  archive.writeUInt32LE(1, centralNameOffset - 46 + 24);
+  await page.locator('#bookFile').setInputFiles({ name: 'expansion-limit.epub', mimeType: 'application/epub+zip', buffer: archive });
+  await expect(page.getByRole('alert')).toContainText('actual expanded content exceeds the prototype safety limit');
+});
+
+
+test('streams deflated EPUB entries and stops at the actual expansion limit', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const oversizedChapter = '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Oversized</title></head><body><p>' + 'B'.repeat(25 * 1024 * 1024 + 1) + '</p></body></html>';
+  const archive = makeStoredZip({
+    'mimetype': 'application/epub+zip',
+    'META-INF/container.xml': '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+    'OEBPS/content.opf': '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Deflate expansion test</dc:title></metadata><manifest><item id="c1" href="chapter.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>',
+    'OEBPS/chapter.xhtml': oversizedChapter
+  }, 8);
+  const name = Buffer.from('OEBPS/chapter.xhtml');
+  const centralNameOffset = archive.lastIndexOf(name);
+  expect(centralNameOffset).toBeGreaterThan(46);
+  archive.writeUInt32LE(1, centralNameOffset - 46 + 24);
+  await page.locator('#bookFile').setInputFiles({ name: 'deflated-expansion-limit.epub', mimeType: 'application/epub+zip', buffer: archive });
+  await expect(page.getByRole('alert')).toContainText('actual expanded content exceeds the prototype safety limit');
+});
+
+
+test('rejects EPUB entries whose stored size disagrees with the ZIP directory', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const archive = sampleEpub();
+  const name = Buffer.from('OEBPS/chapter-one.xhtml');
+  const centralNameOffset = archive.lastIndexOf(name);
+  expect(centralNameOffset).toBeGreaterThan(46);
+  archive.writeUInt32LE(1, centralNameOffset - 46 + 24);
+  await page.locator('#bookFile').setInputFiles({ name: 'mismatched-entry.epub', mimeType: 'application/epub+zip', buffer: archive });
+  await expect(page.getByRole('alert')).toContainText('entry size does not match its ZIP directory');
 });
