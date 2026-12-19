@@ -775,8 +775,16 @@ When finishing a task, append or update a concise row and include:
 - The prior run's failure was a test visibility issue: authenticated Owner could call the revoke RPC but cannot directly SELECT the private runtime-credential table. Test now executes revocation as authenticated Owner, resets to the test database role for persisted-state verification, and checks audit actor against the explicit Owner fixture ID. No change to runtime credential access policy was made.
 - PR #137 remains Draft/open/unmerged. Wait for exact-head PostgreSQL test and all other jobs before claiming pass.
 
+## 100. PR #137 Agent-first governance exact-head CI verified — 20 Dec 2026
+- Verified PR #137 exact head `84ea4dd3c9060b1fde58c20fa3c83afd4d3c9461` with workflow [#50538236909](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50538236909): all three jobs completed successfully.
+- PostgreSQL migration/security job applied the Agent/task state guard and Agent-first grant/credential governance migrations to ephemeral PostgreSQL, then passed Agent Runtime credential/event ingestion security checks and rate-limit RPC checks. Main test job passed scanner tests, skill/router validation, Deno type checks for Supabase/Agent Office/Runtime/Tool Authorization functions, security contract checks and Playwright website tests. Disposable ClamAV EICAR integration also passed.
+- PR #137 remains Draft/open/unmerged, stacked on PR #136. The migration removes authenticated direct grant INSERT/UPDATE/DELETE and routes scoped L5/Owner changes through an Agent-first SECURITY DEFINER RPC; Owner runtime credential revocation now resolves the Agent, locks Agent then credential, revalidates association, and records the audit event. Tests cover direct-DML denial, grant RPC update/revoke, and Owner credential revoke plus persisted audit.
+- CI success validates the tested head in disposable CI only; it is not independent security approval and does not authorize merge, deployment, hosted Supabase changes, credential issuance, live workers, connector dispatch, or permit/gateway implementation. No production changes and no project-wide progress percentage change.
+- Next: independently audit Owner approval-decision and task-cancellation/lifecycle mutation paths for Agent-first lock order and state-transition integrity; keep all PRs Draft/open/unmerged and gateway work blocked pending review.
+
+
 ## PR #93 historical workstream notes carried forward from its branch
-The following notes preserve the original Command Center, specialist-agent, MX Reader, 3D preview, virtual bookshelf, Living Library hero, AUTO-ROUTER and bilingual metadata implementation history. Earlier CI states below are historical snapshots and are superseded by exact-head evidence recorded in the current PR register and latest hand-off sections.
+These notes preserve the original Command Center, specialist-agent, MX Reader, 3D preview, virtual bookshelf, Living Library hero, AUTO-ROUTER and bilingual metadata implementation history. Historical CI snapshots are superseded by current exact-head results recorded below.
 
 ## 9. Command Center dashboard — new workstream (19 Dec 2026)
 - Feature branch: `feat/orvania-command-center-dashboard`, based on PR #87 head `0341ddeac98fc7e256b077eac78ba1bffedcc83e`.
@@ -882,9 +890,13 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 
 | 2026-12-19 | Hindi/English metadata + mobile-menu Escape regression | Current coordinating session | `feat/orvania-command-center-dashboard` / `0bf057c09d6a7fab64a6d78d5e8546c9f53bb790` | Implemented; exact-head CI #50445837889 queued. Next: wait for full Playwright/security/ClamAV result, fix any failure, then continue public-site accessibility and responsive checks. |
 
-## 100. PR #93 branch-divergence and documentation reconciliation — 20 Dec 2026
-- PR #93 remains open and Draft; head branch `feat/orvania-command-center-dashboard`, base branch `feat/orvania-author-project-contract-workflow`. No merge or deployment.
-- GitHub compare from merge base `0341ddeac98fc7e256b077eac78ba1bffedcc83e`: base branch is 76 commits ahead of merge base and PR #93 head is 86 commits ahead. The only file changed on both sides since that merge base is `ORVANIA-PROJECT-HUB.md`; the base branch contains the newer central coordination ledger (sections 30–99), while the PR #93 branch contains the original Command Center workstream notes (sections 9–16).
-- Safe documentation resolution: preserve the newer base-branch ledger in full, carry forward the PR #93-specific historical workstream notes, and append current PR #93 / PR #135 validation evidence. This is an additive documentation reconciliation, not a history rewrite or base-branch change.
-- PR #135 exact head `c803e76a346a35a48fb5a2527bd849a9142c6e07` passed all 3 CI jobs in run [#50535395133](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535395133); Playwright: 336 passed, 0 failed, 0 flaky, 2 skipped. New EPUB ZIP expansion and 3D back-cover regressions passed on desktop and mobile.
-- Next: verify PR #93 mergeability after this reconciliation; then validate exact-head CI on PR #93 before considering any integration. All PRs remain Draft; no merge or deployment.
+## 101. PR #93 documentation reconciliation — 20 Dec 2026
+- PR #93 remains open and Draft; branch `feat/orvania-command-center-dashboard` targets `feat/orvania-author-project-contract-workflow`. No merge or deployment.
+- Branch comparison from merge base `0341ddeac98fc7e256b077eac78ba1bffedcc83e` showed 76 base-only and 86 PR-only commits before the documentation fix. The only overlapping changed path was `ORVANIA-PROJECT-HUB.md`.
+- Reconciled by preserving the latest canonical base-branch hub in full and carrying forward the PR #93-specific historical workstream notes. No force-push, rebase, reset, or base-branch change.
+- Latest PR #93 head after documentation reconciliation: `d41f0ba3279c27c690214c545f956702738e7230` (follow-up reconciliation commit is being added after the base hub advanced; verify live head before relying on this SHA).
+
+## 102. PR #135 reader / 3D preview security regression validation — 20 Dec 2026
+- PR #135 head `c803e76a346a35a48fb5a2527bd849a9142c6e07` passed all 3 GitHub Actions jobs in run [#50535395133](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535395133).
+- Playwright: 336 passed, 0 failed, 0 flaky, 2 intentionally skipped. New EPUB actual-expansion and ZIP metadata tests, plus 3D back-cover tests, passed on desktop and mobile.
+- MX Reader remains local-only. The 3D preview remains a CSS mockup, not a WebGL/GLB or print-ready proof. No live upload, payment, production data, merge or deployment.
