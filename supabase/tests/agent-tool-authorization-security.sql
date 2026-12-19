@@ -35,7 +35,7 @@ from public.agent_office_issue_runtime_credential(
 );
 update public.agent_office_agents
 set verification_status='verified',runtime_identity='synthetic-tool-runtime',
-    runtime_status='healthy',last_verified_at=pg_catalog.now(),
+    runtime_status='healthy',permission_level=3,last_verified_at=pg_catalog.now(),
     verification_evidence_ref='evidence://synthetic-tool-preflight'
 where id=(select agent_id from tool_preflight_credential);
 insert into public.agent_office_tasks(department_id,agent_id,title,created_by,assigned_by,approval_required)
@@ -117,6 +117,37 @@ begin
 end;
 $$;
 commit;
+
+
+
+-- Agent-level authority is a ceiling: an L3 tool grant cannot elevate an L0 Agent.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update public.agent_office_agents set permission_level=0
+where id=(select agent_id from tool_preflight_credential);
+commit;
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $
+declare v_hash text; v_result jsonb; v_task uuid; v_approval uuid;
+begin
+ select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') into v_hash from tool_preflight_credential;
+ select task_id into v_task from tool_preflight_task;
+ select approval_id into v_approval from tool_preflight_approval;
+ v_result:=public.agent_office_authorize_tool_call(
+   v_hash,'github.write','repository','mkguptaapl-pixel/ink-and-horizon',
+   'repository.create_issue',
+   pg_catalog.encode(public.digest(pg_catalog.convert_to('{"title":"Synthetic issue"}','UTF8'),'sha256'),'hex'),
+   v_task,v_approval
+ );
+ if v_result->>'allowed'<>'false' or v_result->>'reason'<>'agent_permission_level_too_low' then
+   raise exception 'An L0 Agent was authorized by an L3 tool grant: %',v_result;
+ end if;
+end;
+$;
+rollback;
 
 -- A lower-than-L3 grant is never sufficient for an external tool operation.
 begin;
