@@ -181,6 +181,19 @@ begin
  if not exists(select 1 from public.agent_office_memberships where user_id='99999999-9999-4999-8999-999999999999' and permission_level=1 and is_active) then
    raise exception 'Owner membership assignment was not persisted';
  end if;
+ begin
+   update public.agent_office_agents set verification_status='verified' where id=v_agent;
+   raise exception 'Owner unexpectedly verified an Agent without runtime evidence';
+ exception when check_violation then null;
+ end;
+ update public.agent_office_agents
+   set verification_status='verified',runtime_identity='synthetic-runtime-attestation',
+       runtime_status='healthy',last_verified_at=pg_catalog.now(),
+       verification_evidence_ref='evidence://synthetic-runtime-check'
+   where id=v_agent;
+ if not exists(select 1 from public.agent_office_agents where id=v_agent and verification_status='verified') then
+   raise exception 'Owner verification with complete evidence fields did not persist';
+ end if;
  insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
  values(v_agent,'github.read','repository:synthetic',1,auth.uid()) returning id into v_grant;
  if not public.agent_office_decide_approval(v_approval,'approved','Synthetic owner approval') then
