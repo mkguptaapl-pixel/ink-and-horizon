@@ -153,3 +153,21 @@ This addendum supersedes earlier in-progress labels above where the same PR/SHA 
 PR #122 is deliberately limited to four files: `404.html`, `robots.txt`, `sitemap.xml`, and `tests/public-site.spec.js`. It does not import PR #55's Supabase function/migration/admin inbox or PR #59's homepage/account preview. The first test-only commit `2220cfd436c7403ef5713dc89011afb6bdb43b75` was superseded by the implementation commit and its workflow was cancelled by GitHub concurrency; it is not a test result for the final implementation.
 
 **Updated release decision: NOT READY.** PR #59 has failed exact-head CI, PR #122's exact-head CI is pending, and no isolated hosted staging evidence or owner release approval is recorded.
+
+
+## 10. Public-static test correction and final-head evidence — 19 December 2026, 13:33 UTC
+
+PR #122's initial exact-head run `50493352800` failed because Playwright was pointed at the existing hosted GitHub Pages URL, where the new branch's un-deployed `404.html` could not exist. The browser received HTTP 404 before it could inspect the page. This was a test-environment mismatch, not evidence that the 404 HTML itself was malformed.
+
+The branch was corrected by:
+- adding `scripts/serve-static.mjs`, a read-only local HTTP server restricted to GET/HEAD, with path traversal protection and explicit MIME types;
+- configuring Playwright to use that loopback server by default, while preserving an explicitly supplied `BASE_URL` for intentional remote testing;
+- adding XML MIME handling for `sitemap.xml`.
+
+Final PR #122 head `83ae281f7628d9e5543080be2b3ea0bb8ff09f13` passed workflow run `50493506914`: Playwright website tests completed successfully and the report upload completed. PR #122 remains Draft and unmerged.
+
+PR #121's updated hub head `13ae7effaa56940dedf4cef79829b8b3aa5e0d5a` passed workflow run `50493425196`.
+
+PR #59 remains HOLD: exact-head run `50492661742` failed with 30 passed and 6 timed-out tests (30-second timeout), primarily in mobile-project interactions. No fix is claimed; inspect the report/traces and diagnose before modifying it.
+
+**Current release decision remains NOT READY.** PR #122 is a narrowly scoped static/test-infrastructure candidate with green exact-head CI, but it has not been independently reviewed or tested on an isolated hosted staging target. Do not merge or deploy automatically.
