@@ -164,6 +164,65 @@ $fn$;
 revoke all on function public.agent_office_revoke_runtime_credential(uuid) from public,anon;
 grant execute on function public.agent_office_revoke_runtime_credential(uuid) to authenticated;
 
+-- Permit the server-authenticated runtime ingestion function to update liveness
+-- and operational busy/idle state only. It cannot change identity, verification or permissions.
+create or replace function public.agent_office_guard_agent_update()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $fn$
+declare v_runtime_service boolean:=
+  coalesce(pg_catalog.current_setting('request.jwt.claim.role',true),'')='service_role';
+begin
+  if not public.agent_office_is_owner()
+     and old.status in ('suspended','disabled','failed')
+     and new.status not in ('suspended','disabled','failed') then
+    raise exception 'Only the Agent Office Owner may reactivate a suspended, disabled or failed agent'
+      using errcode='42501';
+  end if;
+
+  if not public.agent_office_is_owner() and (
+       new.agent_key is distinct from old.agent_key
+       or new.profile_path is distinct from old.profile_path
+       or new.department_id is distinct from old.department_id
+       or new.created_by is distinct from old.created_by
+       or new.created_at is distinct from old.created_at
+       or new.verification_status is distinct from old.verification_status
+       or new.permission_level is distinct from old.permission_level
+       or new.runtime_identity is distinct from old.runtime_identity
+       or new.last_verified_at is distinct from old.last_verified_at
+       or new.verification_evidence_ref is distinct from old.verification_evidence_ref
+       or (not v_runtime_service and (
+         new.last_activity_at is distinct from old.last_activity_at
+         or new.runtime_status is distinct from old.runtime_status
+       ))
+     ) then
+    raise exception 'Only the Agent Office Owner may change identity, verification, permission or runtime attestation fields'
+      using errcode='42501';
+  end if;
+
+  new.updated_at:=pg_catalog.now();
+  if new.status is distinct from old.status then
+    if new.status in ('suspended','disabled','failed') then
+      update public.agent_office_tool_grants
+        set revoked_at=pg_catalog.now()
+        where agent_id=new.id and revoked_at is null;
+    end if;
+    insert into public.agent_office_audit_events(
+      department_id,actor_user_id,action,target_type,target_id,outcome,summary
+    ) values (
+      new.department_id,(select auth.uid()),'agent.'||new.status,'agent',new.id::text,'success',
+      case when new.status in ('suspended','disabled','failed')
+        then 'Agent status changed; active tool grants were revoked.'
+        else 'Agent operational status changed within its department.'
+      end
+    );
+  end if;
+  return new;
+end;
+$fn$;
+revoke all on function public.agent_office_guard_agent_update() from public,anon,authenticated;
+
 create or replace function public.agent_office_ingest_runtime_event(
   p_token_hash text,
   p_event_id uuid,
