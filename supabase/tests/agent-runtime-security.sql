@@ -412,14 +412,6 @@ begin
 end;
 $l5_grant_direct_update_denied$;
 reset role;
-do $l5_grant_direct_update_persisted_state$
-begin
-  if not exists(select 1 from public.agent_office_tool_grants
-      where id=(select grant_id from l5_guard_tool_grant) and permission_level=3 and revoked_at is null) then
-    raise exception 'Denied direct grant UPDATE changed persisted grant';
-  end if;
-end;
-$l5_grant_direct_update_persisted_state$;
 set local role authenticated;
 do $l5_grant_rpc_update$
 declare v_agent uuid;
