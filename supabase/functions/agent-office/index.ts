@@ -397,7 +397,7 @@ Deno.serve(async (request: Request) => {
         const draftId = uuid(payload.draftId);
         const decision = textValue(payload.decision, 16);
         const reviewNote = payload.reviewNote == null || payload.reviewNote === "" ? "" : textValue(payload.reviewNote, 500);
-        if (!draftId || !["approved","rejected"].includes(decision) || reviewNote === null) {
+        if (!draftId || !decision || !["approved","rejected"].includes(decision) || reviewNote === null) {
           return response(origin, origins, 400, { error: "Draft review fields are invalid." });
         }
         const { data, error } = await client.rpc("agent_office_review_draft", {
