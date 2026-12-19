@@ -159,3 +159,13 @@ The authorization preflight is a server-side policy decision endpoint, not an ex
 - The Owner workspace displays draft content as escaped text and provides approve/reject controls plus the Agent permission-level selector.
 - Tests use a synthetic L2 Agent and ephemeral PostgreSQL to verify Owner-only permission assignment, L2 create/update, digest integrity, Owner review, L1 denial, no direct browser writes and no publication state.
 - Rollback: disable the `agent-drafts` Edge Function, then drop the draft RPCs and draft table/indexes/policies in the isolated environment. Do not remove the shared Agent permission-level column or runtime credential schema. No production migration has been applied.
+
+## Runtime HMAC challenge/response and anti-replay — Draft PR #114
+
+- Agent Runtime event ingestion, Tool Authorization preflight and Agent Draft creation/update now require three signed-request headers: `X-ORVANIA-Timestamp`, `X-ORVANIA-Nonce` and `X-ORVANIA-Signature`.
+- The shared `supabase/functions/_shared/runtime-auth.ts` signs/verifies HMAC-SHA256 over the timestamp, UUID nonce, HTTP method, exact URL path and SHA-256 of the raw request body. The runtime credential token is the HMAC key. Signature comparison is constant-time.
+- Timestamp skew is limited to ±60 seconds. A service-role-only `agent_office_consume_runtime_nonce` RPC locks the Agent before the credential, rechecks credential validity/revocation, stores each nonce once and removes expired nonce rows. Nonces expire after two minutes; replay returns HTTP 409. Invalid/stale proofs return HTTP 401.
+- The nonce table has RLS enabled and no browser/service-role direct table grants; the security-definer RPC is service-role-only. All three machine endpoints verify the signature and consume the nonce before calling their protected RPC.
+- HMAC protects against replay of a captured signed request; it does **not** make a compromised bearer token safe. The runtime token remains a secret and must be revoked immediately if compromised. Worker clocks must remain synchronized within the allowed skew.
+- Deno tests cover exact-body acceptance, modified-body rejection, stale timestamps and path binding. SQL tests cover one-use nonce, replay denial, timestamp window, revoked credential and browser isolation.
+- Rollback: disable the three custom-token Edge Functions or revert them to the prior bearer-only version, then drop the nonce RPC/table in the isolated environment. Do not remove runtime credentials. No production worker or credential is configured.

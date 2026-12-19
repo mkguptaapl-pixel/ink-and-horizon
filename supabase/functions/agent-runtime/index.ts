@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { verifyRuntimeRequest } from "../_shared/runtime-auth.ts";
 
 const MAX_BODY_BYTES = 4_096;
 const TOKEN_PATTERN = /^orv_rt_[a-f0-9]{64}$/;
@@ -24,7 +25,7 @@ function json(status: number, body: Record<string, unknown>): Response {
   });
 }
 
-async function readPayload(request: Request): Promise<RuntimePayload> {
+async function readPayload(request: Request): Promise<{ payload: RuntimePayload; bytes: Uint8Array }> {
   const reader = request.body?.getReader();
   if (!reader) throw new Error("empty-body");
   const chunks: Uint8Array[] = [];
@@ -49,12 +50,7 @@ async function readPayload(request: Request): Promise<RuntimePayload> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("invalid-body");
   }
-  return value as RuntimePayload;
-}
-
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return { payload: value as RuntimePayload, bytes };
 }
 
 Deno.serve(async (request: Request) => {
@@ -82,8 +78,11 @@ Deno.serve(async (request: Request) => {
   }
 
   let payload: RuntimePayload;
+  let bodyBytes: Uint8Array;
   try {
-    payload = await readPayload(request);
+    const parsed = await readPayload(request);
+    payload = parsed.payload;
+    bodyBytes = parsed.bytes;
   } catch (error) {
     const tooLarge = error instanceof Error && error.message === "body-too-large";
     return json(tooLarge ? 413 : 400, {
@@ -107,6 +106,13 @@ Deno.serve(async (request: Request) => {
     return json(400, { error: "The runtime event fields are invalid." });
   }
 
+  let proof: Awaited<ReturnType<typeof verifyRuntimeRequest>>;
+  try {
+    proof = await verifyRuntimeRequest(request, token, bodyBytes);
+  } catch {
+    return json(401, { error: "A valid, fresh signed runtime request is required." });
+  }
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   if (!supabaseUrl || !serviceRoleKey) {
@@ -118,9 +124,21 @@ Deno.serve(async (request: Request) => {
     const client = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
-    const tokenHash = await sha256Hex(token);
+    const { data: nonceAccepted, error: nonceError } = await client.rpc("agent_office_consume_runtime_nonce", {
+      p_token_hash: proof.tokenHash,
+      p_nonce: proof.nonce,
+      p_timestamp: proof.timestamp,
+    });
+    if (nonceError) {
+      const code = nonceError.code ?? "";
+      if (code === "42501" || code === "22023") return json(401, { error: "The signed runtime credential or nonce is invalid." });
+      console.warn("Agent Runtime nonce validation failed.", code || "unknown");
+      return json(500, { error: "The runtime request could not be authenticated." });
+    }
+    if (nonceAccepted !== true) return json(409, { error: "This signed runtime request has already been used." });
+
     const { data, error } = await client.rpc("agent_office_ingest_runtime_event", {
-      p_token_hash: tokenHash,
+      p_token_hash: proof.tokenHash,
       p_event_id: eventId,
       p_event_type: eventType,
       p_task_id: taskId,

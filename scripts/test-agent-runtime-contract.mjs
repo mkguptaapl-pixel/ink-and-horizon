@@ -15,7 +15,7 @@ for (const marker of [
 ]) assert.ok(migration.includes(marker), `Runtime migration is missing: ${marker}`);
 
 for (const marker of [
-  "SUPABASE_SERVICE_ROLE_KEY", "crypto.subtle.digest", "agent_office_ingest_runtime_event",
+  "SUPABASE_SERVICE_ROLE_KEY", "verifyRuntimeRequest", "agent_office_consume_runtime_nonce", "agent_office_ingest_runtime_event",
   "orv_rt_", "heartbeat", "task_started", "task_succeeded", "task_failed",
   "MAX_BODY_BYTES", "Cache-Control", "no-store",
 ]) assert.ok(runtime.includes(marker), `Runtime endpoint is missing: ${marker}`);
