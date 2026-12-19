@@ -15,7 +15,7 @@ select
   a.runtime_status,
   a.last_activity_at,
   case when a.last_activity_at is null then null
-       else greatest(0,pg_catalog.floor(pg_catalog.extract(epoch from (pg_catalog.now()-a.last_activity_at))))::bigint
+       else greatest(0,pg_catalog.floor(extract(epoch from (pg_catalog.now()-a.last_activity_at))))::bigint
   end as heartbeat_age_seconds,
   case
     when a.status in ('suspended','disabled','failed') then 'disabled'
