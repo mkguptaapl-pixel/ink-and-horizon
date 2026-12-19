@@ -117,8 +117,8 @@
     return response.text();
   }
   function renderTasks(markdown) {
-    const section = markdown.match(/^## Command Center Task Feed\\s*([\\s\\S]*?)(?=^## |$)/m);
-    const rows = section ? [...section[1].matchAll(/^- \\[([a-z-]+)\\] (.+)$/gm)] : [];
+    const section = markdown.match(/^## Command Center Task Feed\s*([\s\S]*?)(?=^## |$)/m);
+    const rows = section ? [...section[1].matchAll(/^- \[([a-z-]+)\] (.+)$/gm)] : [];
     const labels = { 'in-progress': ['In progress', 'amber'], blocked: ['Blocked', 'red'], pending: ['Next', ''], complete: ['Complete', 'green'] };
     $('taskList').innerHTML = rows.length ? rows.map(([, status, task]) => {
       const [label, tone] = labels[status] || ['Planned', ''];
