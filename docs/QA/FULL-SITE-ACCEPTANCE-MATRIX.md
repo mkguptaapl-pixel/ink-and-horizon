@@ -90,6 +90,21 @@ A source-level audit of `main` at the baseline SHA above found these concrete co
 
 **Interpretation:** baseline automated tests are useful smoke/UI checks, not comprehensive end-to-end or authorization acceptance. The separate PR preview suites add useful static-preview checks but do not remove the above main-branch limitations until the exact candidate commit and hosted environment are tested.
 
+
+## Feature implementation-state observations from main
+
+The following are code/documentation observations, not live runtime test results:
+
+- `ADMIN-SETUP.md` describes the current admin portal as a basic Supabase Auth admin CRUD tool for books/authors. It explicitly lists password-reset UI, MFA, audit history and staff invitation as not included.
+- The same setup guide says the homepage catalogue is not connected to the admin-managed database records, and the enquiry form opens an email draft rather than storing an enquiry or uploading manuscripts.
+- `print-inventory-fulfilment-studio.html` labels itself a local planning prototype. Its notice says sample stock/print-job data remains in the browser tab and no warehouse, printer, courier, supplier or accounting integration is connected.
+- `sales-royalty-analytics-studio.html` labels itself an analytics prototype. Its notice says there are no retailer/distributor feeds, bank/payment provider, signed royalty contract or accounting integration; sample data is synthetic and estimates are not approved royalty statements or payouts.
+- The baseline repository tree on `main` does not contain an author dashboard page, EPUB/PDF reader implementation, payment integration, audiobook/video-book workflow or cover studio page. These modules must be treated as NOT PRESENT IN MAIN BASELINE unless a specific open PR/feature branch supplies them and is separately reviewed.
+- The master roadmap describes multiple author portal, manuscript and quarantine workstreams as future/open PR scope; roadmap text is not proof of implementation or release.
+
+**Acceptance consequence:** inventory and royalty pages can be tested as isolated local prototypes (input validation, calculations, export, responsive UI), but cannot be accepted as live inventory/royalty integrations. Missing product modules must not be reported as failing tests; record them as NOT IMPLEMENTED IN MAIN BASELINE and separately track delivery.
+
+
 ## QA matrix document CI
 
 - QA matrix commit: `9e54b398b826b979a20db2c5b13a431b297c235d`.
