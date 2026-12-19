@@ -64,7 +64,4 @@ comment on policy "ORVANIA block manuscript quarantine and clean client access"
 on storage.objects is
   'Denies anon/authenticated access to both quarantine and clean manuscript buckets. Trusted server-side control plane and workers are not implemented by this draft migration.';
 
-comment on table storage.buckets is
-  'ORVANIA manuscript quarantine/clean bucket configuration is draft-only; bucket existence does not authorize upload, promotion, or download.';
-
 commit;
