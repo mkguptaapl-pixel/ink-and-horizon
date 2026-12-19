@@ -42,7 +42,7 @@ All listed pull requests were observed as Draft/open during this review. A succe
 | Agent Office / runtime / task monitoring | PARTIAL — PASS (CI) | Verify only connected agents show live status; test runtime authentication, stale heartbeat, task/event visibility, RBAC and owner revocation in isolated staging. Directory entries are not proof that agents are running. |
 | Agent marketplace and skill assignments | NOT VERIFIED end-to-end | Verify discovery, assignment permissions, tenant isolation, versioning and that unavailable skills are not represented as active. |
 | Payments / checkout / refunds | NOT VERIFIED | Test sandbox only: success, decline, cancellation, duplicate callback, refund and webhook signature/idempotency. Do not use live payment credentials. |
-| Distribution / inventory / royalty calculations | NOT VERIFIED | Validate formulas against independently calculated synthetic cases, rounding, adjustments, permissions and audit history. |
+| Distribution / inventory / royalty calculations | PARTIAL — PASS (CI) for local prototypes only | PR #131 verifies browser-local inventory/royalty arithmetic, validation, currency separation and export with synthetic data. Live distributor feeds, stock systems, contracts, accounting, reconciliation, approvals and payouts remain NOT IMPLEMENTED / NOT VERIFIED. |
 | Audiobook / video-book services | NOT VERIFIED | Confirm implementation state, playback/export workflow, media permissions, upload limits and accessibility. |
 | Admin portal and owner controls | NOT VERIFIED end-to-end | Test least privilege, MFA/session policy if supported, audit events, unauthorized access and destructive-action confirmation. |
 | Security / RLS / API boundaries | PARTIAL — migration and contract CI exists | Independent staging tests with multiple synthetic roles/tenants; verify actual API responses, storage access, secret exposure and rate limits. |
@@ -137,3 +137,12 @@ The following are code/documentation observations, not live runtime test results
 - Both PRs remain Draft/open. No merge or deployment has occurred.
 - The full-site acceptance matrix remains **IN PROGRESS**. Hosted-preview smoke tests, real disposable-backend authorization tests, accessibility, browser/device coverage and unimplemented product modules remain outstanding.
 
+
+## QA coverage snapshot (20 December 2026)
+
+The 20 acceptance areas above currently break down as follows:
+- **6 PARTIAL:** public homepage/navigation; static preview safety; manuscript quarantine/security pipeline; 3D Book Studio; Agent Office/runtime governance; security/RLS/API contract CI.
+- **1 PARTIAL for local prototype only:** inventory and royalty calculations, now covered by PR #131 CI. This does not mean live business integrations are implemented.
+- **13 NOT VERIFIED / NOT IMPLEMENTED in the main baseline:** end-to-end services/enquiry; complete authentication lifecycle; author dashboard/project workspace; AI manuscript review; Cover Studio; reader end-to-end acceptance; marketplace; payments; live distribution/business integrations; audiobook/video-book production; full admin/owner acceptance; accessibility; hosted browser/device and performance acceptance.
+
+This is an evidence-status count, not a percentage of all product development. Some rows group multiple capabilities; open Draft PRs may add features but are not merged/released. No row is fully accepted for production based on this matrix.
