@@ -1,0 +1,40 @@
+name: ORVANIA Hosted Browser Worker Tests
+
+on:
+  pull_request:
+    paths:
+      - "scripts/hosted-browser-*.mjs"
+      - "tests/hosted-browser-*.test.mjs"
+      - "package.json"
+      - ".github/workflows/hosted-browser-worker-tests.yml"
+  push:
+    branches:
+      - "feat/orvania-hosted-browser-runtime"
+    paths:
+      - "scripts/hosted-browser-*.mjs"
+      - "tests/hosted-browser-*.test.mjs"
+      - "package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  hosted-browser-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --ignore-scripts
+      - name: Run hosted browser policy and session tests
+        run: npm run test:unit
+      - name: Validate JavaScript module syntax
+        run: |
+          node --check scripts/hosted-browser-policy.mjs
+          node --check scripts/hosted-browser-session-manager.mjs
+          node --check scripts/hosted-browser-worker.mjs
