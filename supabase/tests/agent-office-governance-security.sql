@@ -34,6 +34,19 @@ begin
      or not has_function_privilege('authenticated','public.agent_office_suspend_agent(uuid,text)','EXECUTE') then
     raise exception 'Owner-controlled Agent Office RPCs are missing';
   end if;
+  if has_table_privilege('authenticated','public.agent_office_owners','INSERT')
+     or has_table_privilege('authenticated','public.agent_office_owners','UPDATE')
+     or has_table_privilege('authenticated','public.agent_office_owners','DELETE')
+     or has_table_privilege('authenticated','public.agent_office_approval_requests','UPDATE')
+     or has_table_privilege('authenticated','public.agent_office_executions','INSERT')
+     or has_table_privilege('authenticated','public.agent_office_audit_events','INSERT')
+     or has_table_privilege('authenticated','public.agent_office_audit_events','UPDATE')
+     or has_table_privilege('authenticated','public.agent_office_audit_events','DELETE') then
+    raise exception 'Owner identity, approval decisions, execution history and audit events must not be directly mutable by browser roles';
+  end if;
+  if (select count(*) from public.agent_office_departments) <> 8 then
+    raise exception 'Exactly eight ORVANIA departments must be provisioned';
+  end if;
 end;
 $$;
 
@@ -128,6 +141,9 @@ begin
  update public.agent_office_agents set status='busy' where id=v_agent;
  if not exists(select 1 from public.agent_office_agents where id=v_agent and status='busy') then
    raise exception 'L5 must be able to manage operational status inside its department';
+ end if;
+ if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='agent.busy') then
+   raise exception 'Agent operational status changes must be audited';
  end if;
  begin
    update public.agent_office_agents set verification_status='verified' where id=v_agent;
