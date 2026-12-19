@@ -1,4 +1,5 @@
 import {
+  actionApprovalRequestsEnabled,
   buildActionApprovalEnvelope,
   parseActionApprovalRequest,
   resolveAdminKey,
@@ -35,6 +36,13 @@ const validSchema = {
   additionalProperties: false,
   maxProperties: 4,
 };
+
+Deno.test("action approval request feature gate is strictly default-off", () => {
+  assert(actionApprovalRequestsEnabled("true"), "only explicit true enables the feature");
+  assert(!actionApprovalRequestsEnabled(undefined), "missing feature flag must remain disabled");
+  assert(!actionApprovalRequestsEnabled("false"), "false must remain disabled");
+  assert(!actionApprovalRequestsEnabled("TRUE"), "case variants must not enable the feature");
+});
 
 Deno.test("request parser accepts only the exact bounded action request contract", () => {
   const parsed = parseActionApprovalRequest(encoder.encode(JSON.stringify(validRequest)));
