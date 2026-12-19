@@ -26,7 +26,8 @@ begin
      or has_function_privilege('anon','public.agent_office_has_access(uuid,smallint)','EXECUTE') then
     raise exception 'anon must not execute Agent Office authorization helpers';
   end if;
-  if not has_function_privilege('authenticated','public.agent_office_has_access(uuid,smallint)','EXECUTE') then
+  if not has_function_privilege('authenticated','public.agent_office_has_access(uuid,smallint)','EXECUTE')
+     or not has_function_privilege('authenticated','public.agent_office_set_membership(uuid,uuid,smallint,boolean)','EXECUTE') then
     raise exception 'authenticated is missing Agent Office access helper';
   end if;
   if not has_function_privilege('authenticated','public.agent_office_decide_approval(uuid,text,text)','EXECUTE')
@@ -163,6 +164,13 @@ declare v_approval uuid; v_agent uuid; v_grant uuid;
 begin
  select id into v_approval from public.agent_office_approval_requests where request_summary='Synthetic approval request';
  select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+ if not public.agent_office_set_membership('99999999-9999-4999-8999-999999999999',
+   (select id from public.agent_office_departments where code='technology'),1,true) then
+   raise exception 'Owner membership assignment RPC failed';
+ end if;
+ if not exists(select 1 from public.agent_office_memberships where user_id='99999999-9999-4999-8999-999999999999' and permission_level=1 and is_active) then
+   raise exception 'Owner membership assignment was not persisted';
+ end if;
  insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
  values(v_agent,'github.read','repository:synthetic',1,auth.uid()) returning id into v_grant;
  if not public.agent_office_decide_approval(v_approval,'approved','Synthetic owner approval') then
