@@ -295,6 +295,76 @@
       ],
       "summary": "Safely reconcile stale/diverged branches #1, #32, #43, #45, #56 and #88.",
       "evidence": "Branch comparisons show divergence: #1 126/45, #32 15/17, #43 23/43, #45 5/11, #56 12/45, #88 13/17 (ahead/behind). No history rewriting or force-push."
+    },
+    {
+      "id": "REVIEW-PR10-PORTAL-001",
+      "owner": "command-center-integrator",
+      "branch": "phase-2/author-portal-plan",
+      "pr": 10,
+      "status": "review",
+      "parallel": true,
+      "files": [
+        "docs/ORVANIA-PHASE-2-AUTHOR-PORTAL.md"
+      ],
+      "summary": "Review Phase 2 author portal architecture and identify implementation gates.",
+      "evidence": "Read-only review comment #7861472916: DB-enforced mapping/composite ownership constraints required before implementation; upload remains gated."
+    },
+    {
+      "id": "REVIEW-PR12-MANUSCRIPT-001",
+      "owner": "command-center-integrator",
+      "branch": "phase-2/manuscript-workflow-spec",
+      "pr": 12,
+      "status": "review",
+      "parallel": true,
+      "files": [
+        "docs/ORVANIA-MANUSCRIPT-WORKFLOW.md"
+      ],
+      "summary": "Review manuscript workflow security and parser acceptance criteria.",
+      "evidence": "Read-only review comment #7861473234: legacy DOC parser safety, upload capability expiry/replay and quarantine route denial require explicit tests."
+    },
+    {
+      "id": "REVIEW-PR37-RELEASE-QA-001",
+      "owner": "command-center-integrator",
+      "branch": "qa/orvania-independent-release-gate",
+      "pr": 37,
+      "status": "review",
+      "parallel": true,
+      "files": [
+        ".github/agents/orvania-release-qa.agent.md"
+      ],
+      "summary": "Review independent release QA agent policy.",
+      "evidence": "Read-only review comment #7861473512: PASS as draft policy only; require dated verdict artifacts; no autonomous worker execution assumed."
+    },
+    {
+      "id": "REVIEW-PR39-SPECIALIST-SPECS-001",
+      "owner": "command-center-integrator",
+      "branch": "docs/agent-workstream-deliverables",
+      "pr": 39,
+      "status": "review",
+      "parallel": true,
+      "files": [
+        "docs/ORVANIA-AI-PLATFORM.md",
+        "docs/ORVANIA-BACKEND-SECURITY.md",
+        "docs/ORVANIA-INTEGRATION-PLAN.md",
+        "docs/ORVANIA-QA-STRATEGY.md"
+      ],
+      "summary": "Review specialist workstream documentation and shared contracts.",
+      "evidence": "Read-only review comment #7861473892: PASS as planning bundle only; canonical contracts and contract tests required."
+    },
+    {
+      "id": "QA-PR71-EDITORIAL-STUDIO-001",
+      "owner": "editorial-studio-pr-owner",
+      "branch": "feat/orvania-editorial-readiness-studio",
+      "pr": 71,
+      "status": "blocked",
+      "parallel": false,
+      "files": [
+        "editorial-readiness-studio.html",
+        "tests/editorial-readiness-studio.spec.js",
+        "author-dashboard.html"
+      ],
+      "summary": "Obtain successful exact-head Playwright run for editorial readiness studio.",
+      "evidence": "Read-only review comment #7861474237: PR head 490e817 has no reported CI run; retain browser-only privacy boundary."
     }
   ],
   "parallelBatches": [
