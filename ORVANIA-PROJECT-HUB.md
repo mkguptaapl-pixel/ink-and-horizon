@@ -293,3 +293,25 @@ Rationale:
 **Current state:** no Cloudflare account has been accessed or connected; no Pages project or deployment exists; no repository permission, API token, GitHub secret, DNS, custom domain, paid plan, production configuration, merge or deployment has been changed. The staging URL remains **NOT VERIFIED** until the owner completes the steps above and provides the generated URL.
 
 **Release decision remains NOT READY for production.**
+
+## 18. Parallel author-security and QA refresh — 20 December 2026
+
+This addendum records exact-head checks performed during the latest parallel work session. It supersedes earlier pending labels only for the exact commits listed here.
+
+| PR | Workstream | Exact head SHA | Exact-head CI | Current boundary |
+|---|---|---|---|---|
+| #87 | Author account/dashboard and project workflow | `d2273521851f95c7f67b6793b69ea0a735f7437c` | Run [50529438950](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529438950): success | Login/signup/recovery and manuscript upload remain disabled; no Supabase SDK/API requests while disabled. |
+| #104 | Private manuscript quarantine/clean bucket foundation | `74a0b5cb3d36476a5ab9b1703c755f5bb244640f` | Run [50471316291](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50471316291): success | Draft private buckets and restrictive browser-role deny policy; no trusted upload issuer or worker. |
+| #106 | Upload transport security decision | `7165af7ef49c0c7b1bd442c3b5412a23d0d95c49` | Run [50474558273](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50474558273): success | Contract tests and transport decision only; no signed URL/S3 credentials/worker enabled. |
+| #130 | Full-site QA matrix | `361df55c3bfa61c16b1e20581581d28ec058da0c` | Run [50529607074](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529607074): success | QA documentation CI only; no full-site or hosted acceptance implied. |
+| #131 | Inventory and royalty prototype tests | `66559cef12af15a5fae4b8e7c2b167100cdd76cc` | Run [50529209125](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529209125): success | Ten synthetic browser-local prototype tests only. |
+
+A QA-matrix documentation refresh was committed to branch `qa/orvania-full-site-acceptance-matrix` as `be9b2014f013093e0e1646d7cbd4f109d09fdd41`, adding the current author, quarantine and transport evidence. At the time of this hub update, no workflow run was returned for that new documentation commit; its exact-head CI is therefore **PENDING / NOT VERIFIED** until checked again.
+
+### Next parallel work
+1. Recheck exact-head CI for QA matrix commit `be9b2014f013093e0e1646d7cbd4f109d09fdd41`.
+2. Review the manuscript-processing state machine and scanner/promotion boundaries against the new private-bucket and transport gates; do not activate an upload path.
+3. Reconcile PR dependencies and branch ancestry before any integration. Keep every PR Draft/open.
+4. Hosted preview smoke tests, accessibility, browser/device and performance checks remain blocked until the owner provides an isolated preview URL or explicitly authorizes the safe preview upload workflow.
+
+**Release decision remains NOT READY.** No merge, deployment, DNS, production database, secrets, billing or live author/manuscript activity was performed.
