@@ -173,7 +173,7 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - [complete] Exact-head CI run #50443253738 passed all 3 jobs on `6e0283a`: Playwright 310 passed / 2 skipped, PostgreSQL security passed, ClamAV EICAR passed.
 - [blocked] Resolve stacked PR branch-divergence blockers (#88, #89 and #90) without force-push or history rewriting.
 - [pending] Extend MX Reader with accessibility audit, EPUB navigation edge cases and PDF page-level progress after format/library review.
-- [pending] Design the next 3D homepage layer: responsive virtual bookshelf and 360-degree cover previews with performance budgets.
+- [in progress] Homepage virtual bookshelf: CSS 3D shelf, catalogue search/filter integration, keyboard selection, responsive fallback and reduced-motion support; 360-degree cover preview remains a later phase.
 - [pending] Complete private manuscript quarantine, storage authorization and cross-author security review using synthetic data and disposable environments only.
 
 ## 11. Latest hand-off — expanded agent team / Command Center
@@ -190,4 +190,15 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - No live payment, external email, third-party integration, legal publication, production data or deployment was enabled.
 - Next: verify exact-head CI, then improve EPUB accessibility and 3D bookshelf/cover-preview experience.
 
-| 2026-12-19 | Homepage virtual bookshelf / immersive discovery / #93 | Current coordinating session | `feat/orvania-command-center-dashboard` / planning | Scoped to progressive-enhancement CSS 3D shelf with 2D fallback, keyboard/touch controls, search/filter and reduced-motion support. `index.html` overlaps with divergent PRs #88/#90; changes will be isolated to a single insertion point and documented for conflict review. No production or database changes. |
+| 2026-12-19 | Homepage virtual bookshelf / immersive discovery / #93 | Current coordinating session | `feat/orvania-command-center-dashboard` / `c8c396f` implementation, `858008d` tests | Added CSS 3D shelf, catalogue search/filter integration, keyboard selection, responsive fallback and reduced-motion support. Runs #50444011284 / #50444048234 / #50444064726 pending exact-head result. `index.html` overlaps with divergent PRs #88/#90 and requires conflict review. No production or database changes. |
+
+## 12. Latest hand-off — homepage virtual bookshelf / immersive discovery
+- PR #93 / branch `feat/orvania-command-center-dashboard`; base remains #87.
+- Added a CSS-only perspective bookshelf around the existing homepage catalogue in `index.html`; book cards receive subtle 3D transforms, shelf depth and hover/focus/selection states. No WebGL or new dependency.
+- Existing catalogue search and Fiction filter remain the source of truth; dynamic public catalogue cards are decorated as shelf volumes after safe DOM text construction.
+- Keyboard-accessible Preview book buttons expose `aria-pressed`; mobile layout collapses to one column and reduced-motion disables transitions. The semantic book cards remain readable if CSS effects are unavailable.
+- Added `tests/virtual-bookshelf.spec.js` with isolated empty Supabase configuration and a stubbed CDN SDK so CI does not query production catalogue data.
+- Implementation commit: `c8c396f9456ea878f5b40d3582a171e45d45082b`; test hardening commit: `858008d0efd86a161a0a3c5385dc84c6bba482a1`.
+- CI runs #50444011284 (implementation snapshot), #50444048234 (test isolation update) and #50444064726 (latest test commit) were queued/in progress at last check; no exact-head pass is claimed yet.
+- `index.html` is also touched by divergent PRs #88 and #90; review the overlap and reconcile branch history before any integration. No merge or deployment.
+- Next: obtain exact-head Playwright/PostgreSQL/ClamAV results, resolve any failures, then consider a separate 360-degree cover preview without adding a paid or heavy runtime.
