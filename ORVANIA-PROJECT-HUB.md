@@ -592,3 +592,10 @@ When finishing a task, append or update a concise row and include:
 - Regression test commit `1fc4bb8d0b25962c8ba1cd69dd9cfc30d7ede518` verifies a changed summary on the same event ID is rejected, while the exact duplicate path remains covered. Integrated PR comment: [#7873625205](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/133#issuecomment-7873625205).
 - Latest exact head `1fc4bb8d0b25962c8ba1cd69dd9cfc30d7ede518`; workflow [#50531966637](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531966637) is running. Another intermediate run #50531955903 was triggered on migration-only commit #0ba64dc; do not confuse it with latest full-stack head. Wait for #50531966637 all three jobs.
 - PR #133 remains Draft/open/unmerged; authorization preflight only, no external execution. Remaining hard boundary: future executor needs atomic one-time approval consumption/idempotency permit and cannot bypass the gateway. No hosted Supabase, live workers, credentials, deployment or production changes. Overall project progress unchanged.
+
+
+## 77. PR #133 replay test fixture correction — 20 Dec 2026
+- First CI after runtime event replay hardening (#50531966637) correctly rejected the old test's supposed duplicate replay because that fixture reused the same event ID but changed its summary. The new runtime behavior is intentional: only identical immutable event contents qualify as an idempotent replay.
+- Corrected the exact-replay fixture to resend the original `Synthetic task started` summary unchanged. The separate negative regression still reuses the event ID with a changed summary and expects SQLSTATE `22023`. Correction commit: `58b9c824c01d2e5d87d686332379c2652088192f`.
+- Commented the fixture explanation on PR #133: [#7873635629](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/133#issuecomment-7873635629). PR remains Draft/open/unmerged. Await exact-head CI on the corrected latest commit; do not count earlier green runs as proof for this head.
+- No hosted environment, production, credentials, workers, external actions, merge or deployment touched. Overall project progress unchanged.
