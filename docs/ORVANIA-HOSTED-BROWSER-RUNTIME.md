@@ -542,3 +542,21 @@ Trust is not inherited across components. The browser process is untrusted; the 
 ### Required G0 review record before G1 implementation
 
 Record the selected infrastructure and isolation primitive, gateway ownership, network-policy enforcement point, DNS resolver and pinning mechanism, secret issuance/revocation design, per-session resource ceilings, evidence retention/access policy, alerting/incident owner, threat-model reviewer and dated acceptance decision. Any unanswered item is a blocker—not an assumed default.
+
+
+## G1 — egress gateway policy core (library layer only)
+
+The first G1 increment adds a deterministic policy library in `scripts/hosted-browser-policy.mjs`; it is not a running gateway and does not enforce network traffic by itself.
+
+- Canonicalize DNS names with IDNA ASCII conversion, lowercase normalization and one optional root-dot removal. Reject malformed labels, IP literals, local/internal suffixes and wildcard allowlist entries.
+- Match canonical hostnames exactly; an apex entry never authorizes a subdomain.
+- Authorize TCP destination ports only from an explicit numeric allowlist. The library default is HTTPS port 443; deployments must supply their own reviewed port policy.
+- Resolve the canonical hostname once, require a non-empty A/AAAA answer set, validate every record's address/family pairing, and reject the entire set if any answer is non-public or malformed.
+- Produce a frozen connection-plan value containing the canonical original hostname, authorized port, TLS server name and the complete validated numeric address set. A future gateway adapter must dial one of those numeric addresses directly without a second DNS lookup, while retaining the hostname for TLS SNI and certificate verification.
+- Test resolvers are injected; unit tests do not make live DNS or network connections.
+
+### G1 boundaries and remaining work
+
+This increment does **not** open sockets, pin a real connection, implement HTTP CONNECT, inspect redirects or subresources, enforce gateway-only egress, or provide a container/VM sandbox. It must not be wired into the local Playwright worker as if those guarantees already existed. The future gateway transport must consume the validated numeric address plan, independently enforce destination host/port policy for every connection, preserve TLS verification, and fail closed.
+
+The G0 threat-model review record remains a prerequisite for selecting and implementing the actual gateway/infrastructure. G1 library work can be unit-tested in parallel, but no staging or hosted deployment is authorized until the named reviewer accepts G0 and the isolated network harness proves the controls.
