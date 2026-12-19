@@ -117,7 +117,7 @@ Deno.serve(async (request: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   const authorization = request.headers.get("authorization") ?? "";
-  const accessToken = authorization.match(/^Bearer\\s+(.+)$/i)?.[1]?.trim() ?? "";
+  const accessToken = authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim() ?? "";
   if (!supabaseUrl || !anonKey || !accessToken) {
     return response(origin, origins, 401, { error: "A valid signed-in session is required." });
   }
