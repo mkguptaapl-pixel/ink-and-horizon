@@ -8,14 +8,12 @@ const actionRequestSource = await readFile(new URL('../supabase/functions/agent-
 
 assert.match(config, /\[functions\.agent-office\]\s*verify_jwt\s*=\s*true/,
   'Agent Office Edge Function must require Supabase JWT verification');
-assert.match(source, /createSupabaseContext\(request,\s*\{\s*auth:\s*"user"\s*\}\)/,
-  'Agent Office must validate the caller session with the Supabase server SDK in user mode');
-assert.match(source, /contextResult\.data\.supabase/,
-  'Ordinary Agent Office database operations must use the caller-scoped Supabase client');
-assert.match(source, /contextResult\.data\.userClaims\?\.id/,
-  'Requester identity must be derived only from verified Supabase user claims');
-assert.doesNotMatch(source, /client\.auth\.getUser\(accessToken\)|Authorization:\s*"Bearer "\s*\+\s*accessToken/,
-  'The Edge Function must not hand-roll caller JWT parsing or authorization headers');
+assert.match(source, /client\.auth\.getUser\(accessToken\)/,
+  'Existing Agent Office routes must retain verified caller authentication');
+assert.match(source, /Authorization:\s*"Bearer "\s*\+\s*accessToken/,
+  'Existing Agent Office routes must forward the verified caller token to the RLS client');
+assert.doesNotMatch(source, /contextResult\.data\.supabase/,
+  'The privileged server context must not replace the existing caller client for all routes');
 assert.match(source, /ORVANIA_ALLOWED_ORIGINS/,
   'Agent Office must enforce an explicit website-origin allowlist');
 assert.match(source, /MAX_BODY_BYTES/,
@@ -86,10 +84,24 @@ const approvalRequestEnd = source.indexOf('case "decide_approval":', approvalReq
 assert.ok(approvalRequestStart >= 0 && approvalRequestEnd > approvalRequestStart,
   "Agent Office must retain an explicit request_approval API action");
 const approvalRequestAction = source.slice(approvalRequestStart, approvalRequestEnd);
-assert.match(source, /createSupabaseContext\(request,\s*\{\s*auth:\s*"user"\s*\}\)/,
-  "Edge Function must use the Supabase server SDK to validate the caller and create scoped/admin clients");
-assert.match(source, /contextResult\.data\.supabaseAdmin/,
-  "Privileged action request RPCs must use the server-only admin client");
+assert.match(approvalRequestAction, /createSupabaseContext\(request,\s*\{\s*auth:\s*"user"\s*\}\)/,
+  "Only the action-request path may create the Supabase server context");
+assert.match(approvalRequestAction, /approvalContext\.data\.userClaims\?\.id/,
+  "Action requester identity must come from the verified server-context claims");
+assert.match(approvalRequestAction, /approvalContext\.data\.supabaseAdmin/,
+  "The service-role-only request RPC must use the server-only admin client");
+assert.equal((source.match(/createSupabaseContext\(/g) ?? []).length, 1,
+  "The privileged context must be created only once and only inside the action-request branch");
+assert.ok(
+  approvalRequestAction.indexOf("ORVANIA_ACTION_APPROVALS_ENABLED") < approvalRequestAction.indexOf("createSupabaseContext("),
+  "The default-off feature gate must run before creating the privileged server context",
+);
+assert.ok(
+  approvalRequestAction.indexOf("validateActionApprovalRequest(payload)") < approvalRequestAction.indexOf("createSupabaseContext("),
+  "The exact request-field allowlist must be checked before creating the privileged server context",
+);
+assert.match(approvalRequestAction, /verifiedRequesterId\s*!==\s*userId/,
+  "The server-context identity must match the independently verified existing-session identity");
 assert.doesNotMatch(source, /Deno\.env\.get\(["']SUPABASE_(?:SECRET_KEYS|SERVICE_ROLE_KEY)["']\)/,
   "Edge Function must not manually read or expose Supabase secret keys");
 const readBodyStart = source.indexOf("async function readBody");
