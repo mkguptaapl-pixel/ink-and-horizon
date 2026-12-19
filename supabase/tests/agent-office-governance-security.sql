@@ -215,6 +215,19 @@ begin
  if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='agent.busy') then
    raise exception 'Agent operational status changes must be audited';
  end if;
+ -- L5 may change ordinary operational status, but Owner-only lifecycle states are reserved.
+ insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
+ values(v_agent,'ops.status','department:technology',1,auth.uid());
+ begin
+   update public.agent_office_agents set status='suspended' where id=v_agent;
+   raise exception 'L5 unexpectedly suspended an Agent; suspension must remain Owner-only';
+ exception when insufficient_privilege then null;
+ end;
+ if not exists(select 1 from public.agent_office_agents where id=v_agent and status='busy')
+    or not exists(select 1 from public.agent_office_tool_grants
+      where agent_id=v_agent and tool_key='ops.status' and revoked_at is null) then
+   raise exception 'A department L5 status change unexpectedly suspended the Agent or revoked its tool grants';
+ end if;
  begin
    update public.agent_office_agents set verification_status='verified' where id=v_agent;
    raise exception 'L5 unexpectedly verified an Agent profile without Owner authority';
