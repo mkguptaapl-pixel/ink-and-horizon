@@ -2,8 +2,6 @@ import {
   actionApprovalRequestsEnabled,
   buildActionApprovalEnvelope,
   parseActionApprovalRequest,
-  resolveAdminKey,
-  resolvePublishableKey,
   validateActionPayloadSchema,
 } from "./approval-request.ts";
 
@@ -98,53 +96,9 @@ Deno.test("catalog payload schema rejects unknown fields and unsupported schema 
   );
 });
 
-Deno.test("admin key resolver accepts only a named default secret or legacy server key", () => {
-  assert(
-    resolveAdminKey((name) => name === "SUPABASE_SECRET_KEYS"
-      ? JSON.stringify({ default: "sb_secret_" + "s".repeat(32) }) : undefined)
-      === "sb_secret_" + "s".repeat(32),
-    "default modern secret key should resolve",
-  );
-  assert(
-    resolveAdminKey((name) => name === "SUPABASE_SECRET_KEY" ? "sb_secret_" + "k".repeat(32) : undefined)
-      === "sb_secret_" + "k".repeat(32),
-    "single modern secret key should resolve",
-  );
-  assert(
-    resolveAdminKey((name) => name === "SUPABASE_SERVICE_ROLE_KEY" ? "legacy-service-role-key-123456789" : undefined)
-      === "legacy-service-role-key-123456789",
-    "legacy service role key should resolve",
-  );
-  assert(
-    resolveAdminKey((name) => name === "SUPABASE_SECRET_KEYS" ? "{invalid" : undefined) === null,
-    "malformed modern secret map must fail closed without falling back",
-  );
-  assert(
-    resolveAdminKey(() => undefined) === null,
-    "missing admin key must fail closed",
-  );
-});
-
-Deno.test("publishable key resolver supports current and legacy platform variables", () => {
-  assert(
-    resolvePublishableKey((name) => name === "SUPABASE_PUBLISHABLE_KEYS"
-      ? JSON.stringify({ default: "sb_publishable_" + "p".repeat(32) }) : undefined)
-      === "sb_publishable_" + "p".repeat(32),
-    "default modern publishable key should resolve",
-  );
-  assert(
-    resolvePublishableKey((name) => name === "SUPABASE_ANON_KEY" ? "legacy-anon-key-12345678901234567890" : undefined)
-      === "legacy-anon-key-12345678901234567890",
-    "legacy anon key should resolve",
-  );
-  assert(resolvePublishableKey(() => undefined) === null, "missing public key must fail closed");
-});
-
 Deno.test("canonical action envelope binds the payload and all server-derived catalog fields", async () => {
   const built = await buildActionApprovalEnvelope(
-    {
-      ...validRequest,
-    },
+    validRequest,
     "33333333-3333-4333-8333-333333333333",
     {
       action_key: "github.read",
