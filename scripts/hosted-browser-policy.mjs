@@ -53,7 +53,10 @@ export function isPublicAddress(address) {
   const globalUnicast = (value >> 125n) === 1n;
   const documentation = (value >> 32n) === 0x20010db8n;
   const benchmarking = (value >> 96n) === 0x20010000n;
-  return globalUnicast && !documentation && !benchmarking;
+  // 6to4 embeds an IPv4 destination in the IPv6 address; reject the
+  // transition prefix so it cannot be used to route around IPv4 policy.
+  const sixToFour = (value >> 112n) === 0x2002n;
+  return globalUnicast && !documentation && !benchmarking && !sixToFour;
 }
 
 export function isAllowedTarget(hostname, allowedHosts = []) {
