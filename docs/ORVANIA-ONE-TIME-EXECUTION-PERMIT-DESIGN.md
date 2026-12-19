@@ -50,7 +50,7 @@ Use RFC 8785 JSON Canonicalization Scheme (JCS) after strict parsing and validat
 - `canonical_envelope_bytes` or an equivalently unambiguous canonical representation
 - `envelope_sha256`
 
-The gateway computes the canonical bytes and digest from the exact validated envelope that it will dispatch. It MUST NOT trust a digest supplied by an Agent, browser, runtime worker, or caller as proof of payload identity.
+The gateway computes the canonical bytes and digest from the exact validated envelope that it will dispatch. It MUST NOT trust a digest supplied by an Agent, browser, runtime worker, or caller as proof of payload identity. The approval record must gain a non-null approved-envelope digest (and schema/canonicalization version) populated only by the Owner decision transaction after the Owner-visible review; the current `payload_sha256` remains a compatibility field, not full consent binding.
 
 Compute a domain-separated digest over the entire canonical envelope:
 
@@ -90,7 +90,8 @@ The envelope MUST NOT contain secrets, bearer tokens, passwords, private signing
 
 - `id uuid primary key`
 - `approval_request_id uuid not null unique` — the final database guard for one permit per approval.
-- `issuance_request_key text not null unique` — caller retry key for permit creation; not the provider idempotency key.
+- `issuing_principal_id uuid not null` — authenticated gateway caller identity bound to the issuance request.
+- `issuance_request_key_sha256 char(64) not null` — one-way digest of the gateway-generated opaque request key; enforce uniqueness on `(issuing_principal_id, approval_request_id, issuance_request_key_sha256)`. Never persist the raw issuance key.
 - `agent_id uuid not null`, `department_id uuid not null`, `task_id uuid not null`
 - `runtime_credential_id uuid not null`
 - `tool_key text not null`, `provider_key text not null`, `provider_connection_id text not null`
