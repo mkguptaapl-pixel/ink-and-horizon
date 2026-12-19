@@ -8,6 +8,40 @@ grant select, update on public.agent_office_agents,
   to service_role;
 -- CI-only fixture privilege for constructing an in-flight execution row.
 grant select, insert on public.agent_office_executions to service_role;
+grant select, insert on public.agent_office_tasks, public.agent_office_approval_requests to service_role;
+-- The ephemeral Supabase auth fixture grants service_role access to auth.uid().
+grant usage on schema auth to service_role;
+grant execute on function auth.uid() to service_role;
+
+-- The caller-JWT/browser role must not be able to create approval rows directly.
+do $approval_guard$
+begin
+  if has_table_privilege('authenticated','public.agent_office_approval_requests','INSERT') then
+    raise exception 'Authenticated users must not have direct INSERT privilege on approval requests';
+  end if;
+  if exists(select 1 from pg_catalog.pg_policies where schemaname='public'
+      and tablename='agent_office_approval_requests'
+      and policyname='Agent Office L3 requests approval') then
+    raise exception 'The legacy L3 direct approval INSERT policy must be removed';
+  end if;
+end;
+$approval_guard$;
+begin;
+  set local role authenticated;
+  set local request.jwt.claim.sub='77777777-7777-4777-8777-777777777777';
+  do $approval_denied$
+  declare v_agent uuid; v_department uuid;
+  begin
+    select id,department_id into v_agent,v_department from public.agent_office_agents where agent_key='ORV-TECH-002';
+    begin
+      insert into public.agent_office_approval_requests(agent_id,department_id,requested_action,resource_type,request_summary)
+      values(v_agent,v_department,'test.direct_insert','department','Must be denied');
+      raise exception 'Authenticated direct approval INSERT unexpectedly succeeded';
+    exception when insufficient_privilege then null;
+    end;
+  end;
+  $approval_denied$;
+rollback;
 
 do $$
 begin
@@ -614,13 +648,14 @@ rollback;
 
 -- Owner approval decision, task assignment and cancellation use guarded Agent-first RPCs.
 create temporary table owner_task_governance_refs(task_id uuid,approval_id uuid,agent_id uuid);
-grant select,insert on owner_task_governance_refs to authenticated;
+grant select,insert on owner_task_governance_refs to authenticated,service_role;
 begin;
-set local role authenticated;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 with new_task as (
   insert into public.agent_office_tasks(department_id,agent_id,title,approval_required,created_by,assigned_by)
-  select a.department_id,a.id,'Owner governance assignment test',true,auth.uid(),auth.uid()
+  select a.department_id,a.id,'Owner governance assignment test',true,'66666666-6666-4666-8666-666666666666'::uuid,'66666666-6666-4666-8666-666666666666'::uuid
   from public.agent_office_agents a where a.agent_key='ORV-TECH-002'
   returning id,department_id,agent_id
 ), new_approval as (
@@ -630,12 +665,14 @@ with new_task as (
   )
   select agent_id,department_id,id,'runtime.guard.test','department','technology',
     'Synthetic immutable approval payload',
-    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',auth.uid()
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','66666666-6666-4666-8666-666666666666'::uuid
   from new_task
   returning id,task_id,agent_id
 )
 insert into owner_task_governance_refs(task_id,approval_id,agent_id)
 select n.id,a.id,n.agent_id from new_task n join new_approval a on a.task_id=n.id;
+set local role authenticated;
+set local request.jwt.claim.role='authenticated';
 do $owner_assignment$
 declare v_task uuid; v_agent uuid;
 begin

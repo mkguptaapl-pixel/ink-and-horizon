@@ -40,7 +40,19 @@ jobs:
       - name: Type-check Supabase Edge Function
         run: deno check --config supabase/functions/submit-author-enquiry/deno.json supabase/functions/submit-author-enquiry/index.ts
       - name: Type-check Agent Office Edge Function
-        run: deno check --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/index.ts
+        run: deno check --frozen --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/index.ts
+      - name: Upload Agent Office Deno dependency lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: agent-office-deno-lock
+          path: supabase/functions/agent-office/deno.lock
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Test strict Agent Office approval JSON and JCS boundary
+        run: deno test --frozen --config supabase/functions/agent-office/approval-envelope.deno.json supabase/functions/agent-office/approval-envelope.test.ts
+      - name: Test Agent Office action payload schema and envelope builder
+        run: deno test --frozen --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/action-request.test.ts
       - name: Type-check Agent Runtime Edge Function
         run: deno check --config supabase/functions/agent-runtime/deno.json supabase/functions/agent-runtime/index.ts
       - name: Type-check Agent Tool Authorization Edge Function
@@ -160,7 +172,19 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000300_agent_first_approval_task_governance.sql
       - name: Apply Agent-first grant ID revocation migration to ephemeral PostgreSQL only
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000400_agent_first_grant_id_revocation.sql
+      - name: Apply fail-closed Agent Office approval request migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000500_disable_untrusted_approval_request_insert.sql
+      - name: Apply immutable Agent Office action-envelope schema migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000600_agent_action_envelope_schema.sql
+      - name: Apply trusted Agent Office action request RPC migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000700_agent_action_request_rpc.sql
+      - name: Apply envelope-aware Agent Office Owner decision RPC migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000800_agent_action_approval_decision_rpc.sql
       - name: Verify Agent Runtime credential and event ingestion security
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-runtime-security.sql
+      - name: Verify immutable Agent Office action-envelope schema and RLS
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-approval-envelope-schema-security.sql
+      - name: Verify trusted Agent Office action request RPC and authorization
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-approval-request-rpc-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql

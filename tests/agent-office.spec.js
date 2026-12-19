@@ -13,39 +13,53 @@ const agent = {
   description:'A synthetic test profile.',status:'idle',verification_status:'unverified',
   runtime_status:'not_connected',permission_level:0,last_activity_at:null
 };
+const actionEnvelope={"approval_request_id":"approval-action-1","schema_version":1,"catalog_version":1,"action_key":"test.action","agent_id":"agent-synthetic-1","department_id":"dept-1","task_id":"task-action-1","tool_grant_id":"grant-1","tool_key":"github.read","resource_type":"repository","resource_id":"synthetic/repo","grant_scope":"repository:synthetic/repo","required_permission_level":1,"payload_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","envelope_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","canonical_payload":"{\"operation\":\"read\"}","canonical_envelope":"{\"agent_id\":\"agent-synthetic-1\",\"catalog_version\":1,\"department_id\":\"dept-1\",\"grant_scope\":\"repository:synthetic/repo\",\"payload_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"required_permission_level\":1,\"requested_action\":\"test.action\",\"resource_id\":\"synthetic/repo\",\"resource_type\":\"repository\",\"schema_version\":1,\"task_id\":\"task-action-1\",\"tool_key\":\"github.read\"}"};
 
 async function openAgentOffice(page,{owner=true}={}) {
-  await page.addInitScript(value=>{window.__ORVANIA_OWNER__=value;},owner);
-  await page.route('**/supabase-config.js',route=>route.fulfill({
-    status:200,contentType:'application/javascript',
-    body:'window.ORVANIA_SUPABASE_CONFIG={url:"https://agent-office.test",anonKey:"synthetic-public-anon-key"};'
-  }));
-  await page.route('**/agent-office-config.js',route=>route.fulfill({
-    status:200,contentType:'application/javascript',
-    body:'window.ORVANIA_AGENT_OFFICE_CONFIG={enabled:true};'
-  }));
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',route=>route.fulfill({
-    status:200,contentType:'application/javascript',
-    body:`window.supabase={createClient(){return {
+  await page.addInitScript(({owner,envelope})=>{
+    window.__ORVANIA_OWNER__=owner;
+    window.__ORVANIA_RPC_CALLS__=[];
+    window.ORVANIA_SUPABASE_CONFIG={url:'https://agent-office.test',anonKey:'synthetic-public-anon-key'};
+    window.ORVANIA_AGENT_OFFICE_CONFIG={enabled:true};
+    window.supabase={createClient(){return {
       auth:{
         getSession:async()=>({data:{session:null},error:null}),
         signInWithPassword:async({email})=>({data:{session:{access_token:'synthetic-user-jwt',user:{id:'synthetic-owner-id',email}}},error:null}),
         onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},
         signOut:async()=>({error:null})
       },
-      rpc:async(name)=>name==='agent_office_is_owner'?({data:window.__ORVANIA_OWNER__===true,error:null}):({data:false,error:null})
-    };}};`
-  }));
+      rpc:async(name,args)=>{
+        if(name==='agent_office_is_owner')return {data:window.__ORVANIA_OWNER__===true,error:null};
+        if(name==='agent_office_decide_action_approval'){
+          window.__ORVANIA_RPC_CALLS__.push({name,args});
+          return {data:true,error:null};
+        }
+        return {data:false,error:null};
+      },
+      from(table){
+        return {select(){return this;},order(){return this;},limit:async()=>({data:[envelope],error:null})};
+      }
+    };}};
+  },{owner,envelope:actionEnvelope});
+  await page.route(/supabase-config\.js/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
+  await page.route(/agent-office-config\.js/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
+  await page.route(/cdn\.jsdelivr\.net/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
-    tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
-      id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
-      resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
-    }],auditEvents:[]
+    tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],
+    approvals:[
+      {id:'approval-1',request_kind:'workflow',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
+       resource_type:'publishing_asset',request_summary:'Synthetic workflow approval request',status:'pending'},
+      {id:'approval-action-1',request_kind:'action',agent_id:agent.id,department_id:'dept-1',task_id:'task-action-1',
+       requested_action:'test.action',resource_type:'repository',resource_id:'synthetic/repo',
+       request_summary:'Synthetic immutable action approval',payload_sha256:'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',status:'pending'}
+    ],actionEnvelopes:[actionEnvelope],auditEvents:[]
   };
   const actions=[];
+  let apiGets=0;
   await page.route('https://agent-office.test/functions/v1/agent-office',async route=>{
     if(route.request().method()==='GET'){
+      apiGets++;
       await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(current)});
       return;
     }
@@ -63,7 +77,9 @@ async function openAgentOffice(page,{owner=true}={}) {
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
-  return {actions,current};
+  const configReady=await page.evaluate(()=>Boolean(window.supabase?.createClient&&window.ORVANIA_SUPABASE_CONFIG?.url&&window.ORVANIA_AGENT_OFFICE_CONFIG?.enabled));
+  if(!configReady)throw new Error('Synthetic Supabase browser config was not installed before Agent Office boot.');
+  return {actions,current,get apiGets(){return apiGets;}};
 }
 
 test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
@@ -76,13 +92,31 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     expect(apiCalls).toBe(0);
   });
 
-  test('non-owner Auth user is denied before directory data is loaded',async({page})=>{
-    await openAgentOffice(page,{owner:false});
+  test('non-owner Auth user is denied before directory or envelope data is loaded',async({page})=>{
+    const {apiGets}=await openAgentOffice(page,{owner:false});
     await page.locator('#email').fill('staff@example.test');
     await page.locator('#password').fill('synthetic-password');
     await page.getByRole('button',{name:'Sign in securely'}).click();
     await expect(page.locator('#accessDenied')).toBeVisible();
     await expect(page.locator('#dashboard')).toBeHidden();
+    expect(apiGets).toBe(0);
+  });
+
+  test('Owner reviews exact action envelope and uses the dedicated decision RPC',async({page})=>{
+    const {actions,current}=await openAgentOffice(page,{owner:true});
+    await page.locator('#email').fill('owner@example.test');
+    await page.locator('#password').fill('synthetic-password');
+    await page.getByRole('button',{name:'Sign in securely'}).click();
+    await expect(page.locator('#approvalList')).toContainText('Synthetic immutable action approval');
+    await expect(page.locator('#approvalList')).toContainText('Exact grant ID: grant-1');
+    await expect(page.locator('#approvalList')).toContainText('Payload SHA-256:');
+    await expect(page.locator('#approvalList')).toContainText('{"operation":"read"}');
+    await expect(page.locator('#approvalList')).toContainText('repository:synthetic/repo');
+    page.on('dialog',dialog=>dialog.accept('Reviewed exact action envelope'));
+    await page.locator('[data-action-approval="approval-action-1"][data-decision="approved"]').click();
+    const rpcCalls=await page.evaluate(()=>window.__ORVANIA_RPC_CALLS__);
+    expect(rpcCalls.some(c=>c.name==='agent_office_decide_action_approval'&&c.args.p_approval_id==='approval-action-1'&&c.args.p_decision==='approved')).toBe(true);
+    expect(actions.some(a=>a.action==='decide_approval'&&a.approvalId==='approval-action-1')).toBe(false);
   });
 
   test('Owner can view directory, create tasks and decide approvals through the API',async({page})=>{
@@ -128,7 +162,7 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await page.getByRole('button',{name:'Save membership'}).click();
     expect(actions.some(a=>a.action==='set_membership'&&a.permissionLevel===5)).toBe(true);
 
-    await page.getByRole('button',{name:'Approve'}).click();
+    await page.locator('[data-approval="approval-1"][data-decision="approved"]').click();
     expect(actions.some(a=>a.action==='decide_approval'&&a.decision==='approved')).toBe(true);
 
     await page.getByRole('button',{name:'Suspend'}).click();
