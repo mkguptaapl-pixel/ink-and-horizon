@@ -143,7 +143,7 @@ do $$
 begin
   begin
     perform public.agent_office_set_agent_permission_level(
-      (select agent_id from draft_test_credential),2
+      (select agent_id from draft_test_credential),2::smallint
     );
     raise exception 'Non-Owner unexpectedly elevated Agent permission';
   exception when insufficient_privilege then null;
