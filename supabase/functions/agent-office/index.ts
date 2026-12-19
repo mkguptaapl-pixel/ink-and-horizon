@@ -151,6 +151,7 @@ Deno.serve(async (request: Request) => {
       client.from("agent_office_executions").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("agent_office_approval_requests").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("agent_office_audit_events").select("*").order("created_at", { ascending: false }).limit(500),
+      client.rpc("agent_office_list_runtime_credentials"),
     ]);
     const failed = queries.find((item) => item.error);
     if (failed?.error) return databaseFailure(origin, origins, failed.error);
@@ -164,6 +165,7 @@ Deno.serve(async (request: Request) => {
       executions: queries[5].data ?? [],
       approvals: queries[6].data ?? [],
       auditEvents: queries[7].data ?? [],
+      runtimeCredentials: queries[8].data ?? [],
     });
   }
 
@@ -333,6 +335,31 @@ Deno.serve(async (request: Request) => {
           .delete().eq("agent_id", agentId).eq("skill_id", skillId).select("agent_id,skill_id");
         if (error) return databaseFailure(origin, origins, error);
         return response(origin, origins, 200, { ok: true, removed: data?.length ?? 0 });
+      }
+      case "issue_runtime_credential": {
+        const agentId = uuid(payload.agentId);
+        const expiresAt = textValue(payload.expiresAt, 64);
+        if (!agentId || !expiresAt || !Number.isFinite(Date.parse(expiresAt))) {
+          return response(origin, origins, 400, { error: "A valid Agent and expiry timestamp are required." });
+        }
+        const { data, error } = await client.rpc("agent_office_issue_runtime_credential", {
+          p_agent_id: agentId, p_expires_at: expiresAt,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        const issued = Array.isArray(data) ? data[0] : null;
+        if (!issued?.token || !issued?.credential_id) {
+          return response(origin, origins, 500, { error: "The runtime credential could not be issued." });
+        }
+        return response(origin, origins, 201, { ok: true, credential: issued });
+      }
+      case "revoke_runtime_credential": {
+        const credentialId = uuid(payload.credentialId);
+        if (!credentialId) return response(origin, origins, 400, { error: "A valid runtime credential ID is required." });
+        const { data, error } = await client.rpc("agent_office_revoke_runtime_credential", {
+          p_credential_id: credentialId,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
       }
       default:
         return response(origin, origins, 400, { error: "This Agent Office action is not supported." });
