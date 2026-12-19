@@ -161,6 +161,14 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 
 
 
+
+### PR #102 — Responsive multi-viewport homepage coverage
+- Current head: `28ea80b9b15e0594c37f77584d872e9b04b7d691`; branch `test/responsive-multi-viewport-matrix`, stacked on PR #91's tablet-navigation branch.
+- Added `tests/responsive-multi-viewport.spec.js` covering 14 viewport widths: 320, 360, 375, 390, 414, 540, 700, 760, 768, 980, 1024, 1280, 1440 and 1920px, across the existing desktop Chromium and Pixel 7 mobile projects.
+- Initial exact-head run #50462827420 exposed horizontal document overflow at 1024px in both projects (324 passed, 2 failed). Fixed the homepage nav breakpoint to collapse through 1100px and extended the test assertion for compact-laptop widths.
+- Latest exact-head run #50466542560: ephemeral PostgreSQL author enquiry/identity/private storage/quarantine/project milestone/admin/rate-limit checks passed; disposable ClamAV EICAR integration passed; Playwright website test step was still running at last check. Do not mark the run green until the Playwright job completes successfully.
+- Local mock only; no live Supabase, real author data, manuscript uploads, production database, secrets, DNS or deployment changes. Draft only; no merge/deployment.
+
 ### Author identity / manuscript security branch reconciliation — PRs #31 and #51
 - Current PR #31 head: `a5c890f6aea6c8ceafd19befd229d9ef762beac8`; exact-head CI #50273243819 passed. PR #31's branch is 41 commits ahead of its base `phase-2/author-project-rLS-test-permission-fix` with no behind commits.
 - Current PR #51 head: `7742488d7c6eb81b88ae4d3178c9f9eca176a862`; exact-head CI #49804352605 passed. PR #51's branch is 26 commits ahead of its base `phase-2/fix-supabase-migration-order` with no behind commits.
