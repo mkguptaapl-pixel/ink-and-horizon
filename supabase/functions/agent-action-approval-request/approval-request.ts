@@ -34,8 +34,6 @@ export function actionApprovalRequestsEnabled(value: string | undefined): boolea
   return value === "true";
 }
 
-type EnvReader = (name: string) => string | undefined;
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACTION_KEY = /^[a-z0-9][a-z0-9._:-]{1,119}$/;
 const REQUEST_KEYS = new Set([
@@ -246,41 +244,3 @@ export async function buildActionApprovalEnvelope(
   return { canonicalPayload, payloadSha256, canonicalEnvelope, envelopeSha256 };
 }
 
-function namedKey(
-  raw: string | undefined,
-  prefix: "sb_secret_" | "sb_publishable_",
-): string | null {
-  if (!raw) return null;
-  let parsed: unknown;
-  try { parsed = JSON.parse(raw); } catch { return null; }
-  if (!plainObject(parsed)) return null;
-  const value = parsed.default;
-  return typeof value === "string" && value.startsWith(prefix) && value.length > prefix.length + 20
-    ? value : null;
-}
-
-export function resolveAdminKey(env: EnvReader): string | null {
-  const named = env("SUPABASE_SECRET_KEYS");
-  if (named !== undefined && named.trim() !== "") {
-    return namedKey(named, "sb_secret_");
-  }
-  const single = env("SUPABASE_SECRET_KEY");
-  if (single !== undefined && single !== "") {
-    return single.startsWith("sb_secret_") && single.length > 31 ? single : null;
-  }
-  const legacy = env("SUPABASE_SERVICE_ROLE_KEY");
-  return legacy && legacy.length > 20 ? legacy : null;
-}
-
-export function resolvePublishableKey(env: EnvReader): string | null {
-  const named = env("SUPABASE_PUBLISHABLE_KEYS");
-  if (named !== undefined && named.trim() !== "") {
-    return namedKey(named, "sb_publishable_");
-  }
-  const single = env("SUPABASE_PUBLISHABLE_KEY");
-  if (single !== undefined && single !== "") {
-    return single.startsWith("sb_publishable_") && single.length > 36 ? single : null;
-  }
-  const legacy = env("SUPABASE_ANON_KEY");
-  return legacy && legacy.length > 20 ? legacy : null;
-}
