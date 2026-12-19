@@ -73,4 +73,18 @@ test.describe('ORVANIA Manuscript Analysis & Editorial Review — local prototyp
     await page.goto('author-dashboard.html');
     await expect(page.locator('a[href="ai-editorial-review-studio.html"]')).toHaveAttribute('href', 'ai-editorial-review-studio.html');
   });
+
+  test('invalidates the previous report when manuscript text or title changes', async ({ page }) => {
+    await page.goto('ai-editorial-review-studio.html');
+    await page.getByRole('button', { name: 'Run demo analysis' }).click();
+    await expect(page.getByRole('button', { name: 'Export report JSON' })).toBeEnabled();
+
+    await page.locator('#manuscriptText').fill('A different manuscript with a new opening.');
+    await expect(page.getByRole('button', { name: 'Export report JSON' })).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Run demo analysis' }).click();
+    await expect(page.getByRole('button', { name: 'Export report JSON' })).toBeEnabled();
+    await page.locator('#manuscriptTitle').fill('A changed title');
+    await expect(page.getByRole('button', { name: 'Export report JSON' })).toBeDisabled();
+  });
 });
