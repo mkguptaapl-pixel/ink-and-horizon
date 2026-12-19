@@ -180,7 +180,7 @@ with explicit failure, expiry and cancellation paths. Terminal states cannot be 
 - Added a pure-JavaScript event sanitizer with a strict event-type and actor-type allowlist, bounded action names and summaries, and HTTPS-only origin validation against the session's explicit host allowlist.
 - Persisted origin is reduced to scheme + hostname + port; URL paths, query strings and fragments are never retained.
 - Summaries redact bearer credentials, common secret assignments, email addresses, phone-like values and URLs, then cap the stored summary length. This is defense-in-depth, not a substitute for structured event fields or upstream secret prevention.
-- Added tests for redaction, unsupported event/actor values, disallowed origins, wildcard subdomains and oversized input. CI now syntax-checks the sanitizer and its test.
+- Added tests for redaction, unsupported event/actor values, exact-host origin matching (no wildcard expansion), disallowed origins and oversized input. CI now syntax-checks the sanitizer and its test.
 - This sanitizer is not yet connected to Supabase event ingestion; all persistence, RLS, audit transaction and evidence-storage controls remain pending. Review regex redaction against the actual event schema before staging.
 
 ### Reuse of the existing Agent Runtime authentication protocol
@@ -200,7 +200,7 @@ The existing Owner-facing agent-office endpoint authenticates the user's Supabas
 
 ### Sanitized event ingestion boundary
 
-The local sanitizer produces only eventType, actorType, actionName, allowlisted HTTPS origin, and a bounded redacted summary. The production ingestion function must additionally derive session_id, agent_id, task_id, actor_id, and event sequence from the authenticated database session/credential and server-side state—not trust those identifiers from worker-supplied JSON. Unknown input fields must be discarded. The sanitizer is defense-in-depth; the ingestion RPC must independently enforce allowed event types, actor-to-credential binding, size limits, append-only semantics, session state and lease ownership.
+The local sanitizer produces only eventType, actorType, actionName, exact-allowlisted HTTPS origin, and a bounded redacted summary. Host allowlists are exact hostnames only; wildcard entries and implicit subdomain expansion are rejected. The production ingestion function must additionally derive session_id, agent_id, task_id, actor_id, and event sequence from the authenticated database session/credential and server-side state—not trust those identifiers from worker-supplied JSON. Unknown input fields must be discarded. The sanitizer is defense-in-depth; the ingestion RPC must independently enforce allowed event types, actor-to-credential binding, size limits, append-only semantics, session state and lease ownership.
 
 ## Database integration contract — aligned to the existing Agent Office schema
 
