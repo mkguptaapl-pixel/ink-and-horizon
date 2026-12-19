@@ -267,13 +267,19 @@ begin
   end if;
 
   if not public.agent_office_is_owner()
-     and (new.verification_status is distinct from old.verification_status
+     and (new.agent_key is distinct from old.agent_key
+       or new.profile_path is distinct from old.profile_path
+       or new.department_id is distinct from old.department_id
+       or new.created_by is distinct from old.created_by
+       or new.created_at is distinct from old.created_at
+       or new.last_activity_at is distinct from old.last_activity_at
+       or new.verification_status is distinct from old.verification_status
        or new.permission_level is distinct from old.permission_level
        or new.runtime_identity is distinct from old.runtime_identity
        or new.runtime_status is distinct from old.runtime_status
        or new.last_verified_at is distinct from old.last_verified_at
        or new.verification_evidence_ref is distinct from old.verification_evidence_ref) then
-    raise exception 'Only the Agent Office Owner may change verification, permission or runtime identity fields'
+    raise exception 'Only the Agent Office Owner may change agent identity, department, activity evidence, verification, permission or runtime identity fields'
       using errcode='42501';
   end if;
 
