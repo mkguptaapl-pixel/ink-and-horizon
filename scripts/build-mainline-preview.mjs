@@ -79,7 +79,7 @@ function sanitize(html) {
 export function buildPreview({ rootDir, outputDir } = {}) {
   const root = path.resolve(rootDir || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
   const output = path.resolve(outputDir || path.join(root, 'dist-preview'));
-  assertNoSymlinks(root);
+  if (fs.lstatSync(root).isSymbolicLink()) throw new Error('Preview root must not be a symbolic link.');
   if (output !== path.join(root, 'dist-preview')) throw new Error('Preview output must be the repository-local dist-preview directory.');
   if (!fs.existsSync(path.join(root, 'index.html'))) throw new Error('Source directory must contain index.html.');
 
