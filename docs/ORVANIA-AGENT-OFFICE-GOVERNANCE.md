@@ -6,7 +6,9 @@
 
 Extend the existing Command Center (PR #93) and orchestration/resource coordination layer (PR #94). Reuse the canonical `config/orvania-agent-skill-registry.json`, the 32 existing agent profiles and 29 skill playbooks. Do not create a second profile or skill registry.
 
-The canonical registry maps all 32 existing agent profiles to one of eight departments and gives each a stable Agent key and designation. The migration seeds all 32 profile directory rows and 83 profile-to-skill assignments from that canonical mapping. Every seeded row starts at L0, Idle, Unverified and Not Connected. These are directory entries, not proof of a connected runtime worker; registry synchronization must preserve that distinction.\n\nThe eight database departments are seeded as:
+The canonical registry maps all 32 existing agent profiles to one of eight departments and gives each a stable Agent key and designation. The migration seeds all 32 profile directory rows and 83 profile-to-skill assignments from that canonical mapping. Every seeded row starts at L0, Idle, Unverified and Not Connected. These are directory entries, not proof of a connected runtime worker; registry synchronization must preserve that distinction.
+
+The eight database departments are seeded as:
 1. Executive Office
 2. Technology Department
 3. Quality Assurance Department
@@ -70,7 +72,7 @@ The runtime control plane is a separate machine-to-machine endpoint. It is delib
 - L5 can manage operational agent status and tool-grant/skill records only in its department.
 - Only the Owner can change verification status, permission level or runtime identity/health fields.
 - An agent cannot be marked `verified` unless runtime identity, healthy runtime status, verification timestamp and a non-empty evidence reference are present. New profiles default to `unverified` and `not_connected`.
-- Suspension/disable/failure revokes all active tool-grant records and writes an audit event. The runtime migration extends the same terminal-state trigger to revoke runtime credentials. The Owner suspension RPC records the supplied reason.
+- Suspension/disable/failure revokes all active tool-grant records and writes an audit event. The runtime migration extends this trigger to revoke active runtime credentials. The runtime migration extends the same terminal-state trigger to revoke runtime credentials. The Owner suspension RPC records the supplied reason.
 - Task creation/update, membership changes, approval decisions and agent suspension produce audit events.
 - Execution history and audit events are read-only to authenticated members; direct browser writes are not granted.
 
