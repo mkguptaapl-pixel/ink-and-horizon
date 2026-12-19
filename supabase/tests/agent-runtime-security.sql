@@ -6,6 +6,8 @@
 grant select, update on public.agent_office_agents,
   public.agent_office_tool_grants, public.agent_office_runtime_credentials
   to service_role;
+-- CI-only fixture privilege for constructing an in-flight execution row.
+grant select, insert on public.agent_office_executions to service_role;
 
 do $$
 begin
@@ -542,6 +544,160 @@ begin
 end;
 $suspended_runtime_denied$;
 rollback;
+
+
+-- Owner approval decision, task assignment and cancellation use guarded Agent-first RPCs.
+create temporary table owner_task_governance_refs(task_id uuid,approval_id uuid,agent_id uuid);
+grant select,insert on owner_task_governance_refs to authenticated;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+with new_task as (
+  insert into public.agent_office_tasks(department_id,agent_id,title,approval_required,created_by,assigned_by)
+  select a.department_id,a.id,'Owner governance assignment test',true,auth.uid(),auth.uid()
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-002'
+  returning id,department_id,agent_id
+), new_approval as (
+  insert into public.agent_office_approval_requests(
+    agent_id,department_id,task_id,requested_action,resource_type,resource_id,
+    request_summary,payload_sha256,requested_by
+  )
+  select agent_id,department_id,id,'runtime.guard.test','department','technology',
+    'Synthetic immutable approval payload',
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',auth.uid()
+  from new_task
+  returning id,task_id,agent_id
+)
+insert into owner_task_governance_refs(task_id,approval_id,agent_id)
+select n.id,a.id,n.agent_id from new_task n join new_approval a on a.task_id=n.id;
+do $owner_assignment$
+declare v_task uuid; v_agent uuid;
+begin
+  select task_id,agent_id into v_task,v_agent from owner_task_governance_refs;
+  if not public.agent_office_assign_task(v_task,v_agent) then
+    raise exception 'Owner task assignment RPC did not report success';
+  end if;
+end;
+$owner_assignment$;
+do $owner_approval$
+declare v_approval uuid;
+begin
+  select approval_id into v_approval from owner_task_governance_refs;
+  if not public.agent_office_decide_approval(v_approval,'approved','Reviewed synthetic request') then
+    raise exception 'Owner Agent-first approval decision did not report success';
+  end if;
+end;
+$owner_approval$;
+do $owner_cancellation$
+declare v_task uuid;
+begin
+  select task_id into v_task from owner_task_governance_refs;
+  if not public.agent_office_cancel_task(v_task,'Synthetic test cancellation') then
+    raise exception 'Owner task cancellation RPC did not report success';
+  end if;
+end;
+$owner_cancellation$;
+commit;
+do $owner_governance_persisted$
+declare v_task uuid; v_approval uuid;
+begin
+  select task_id,approval_id into v_task,v_approval from owner_task_governance_refs;
+  if not exists(select 1 from public.agent_office_tasks where id=v_task and status='cancelled') then
+    raise exception 'Owner cancellation did not persist cancelled task state';
+  end if;
+  if not exists(select 1 from public.agent_office_approval_requests
+      where id=v_approval and status='approved'
+        and payload_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') then
+    raise exception 'Owner approval decision did not preserve the immutable payload digest';
+  end if;
+  if exists(select 1 from public.agent_office_audit_events
+      where ((action='approval.approved' and target_id=v_approval::text)
+          or (action in ('task.assigned','task.cancelled') and target_id=v_task::text))
+        and (actor_user_id is distinct from '66666666-6666-4666-8666-666666666666'::uuid
+          or actor_agent_id is not null)) then
+    raise exception 'Human governance audit events must identify the Owner user, not the target Agent, as actor';
+  end if;
+  if (select count(*) from public.agent_office_audit_events
+      where ((action='approval.approved' and target_id=v_approval::text)
+          or (action in ('task.assigned','task.cancelled') and target_id=v_task::text))) <> 3 then
+    raise exception 'Expected exactly three Owner governance audit events';
+  end if;
+end;
+$owner_governance_persisted$;
+
+-- A non-Owner cannot call human approval/assignment/cancellation RPCs.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='88888888-8888-4888-8888-888888888888';
+do $non_owner_governance_denied$
+declare v_task uuid; v_approval uuid;
+begin
+  select task_id,approval_id into v_task,v_approval from owner_task_governance_refs;
+  begin
+    perform public.agent_office_assign_task(v_task,null);
+    raise exception 'Non-Owner unexpectedly assigned a task';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.agent_office_cancel_task(v_task,'Non-Owner attempt');
+    raise exception 'Non-Owner unexpectedly cancelled a task';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.agent_office_decide_approval(v_approval,'rejected','Non-Owner attempt');
+    raise exception 'Non-Owner unexpectedly decided an approval';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$non_owner_governance_denied$;
+rollback;
+
+-- A queued task with a running execution cannot be reassigned or cancelled.
+create temporary table active_execution_guard_ref(task_id uuid,agent_id uuid,department_id uuid);
+grant select,insert on active_execution_guard_ref to authenticated;
+grant select on active_execution_guard_ref to service_role;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+with new_task as (
+  insert into public.agent_office_tasks(department_id,agent_id,title,created_by,assigned_by)
+  select a.department_id,a.id,'Active execution guard test',auth.uid(),auth.uid()
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-002'
+  returning id,agent_id,department_id
+)
+insert into active_execution_guard_ref select id,agent_id,department_id from new_task;
+reset role;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+insert into public.agent_office_executions(task_id,agent_id,department_id,status,started_at)
+select task_id,agent_id,department_id,'running',pg_catalog.now() from active_execution_guard_ref;
+reset role;
+set local role authenticated;
+set local request.jwt.claim.role='authenticated';
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+do $active_execution_guard$
+declare v_task uuid; v_agent uuid;
+begin
+  select task_id,agent_id into v_task,v_agent from active_execution_guard_ref;
+  if public.agent_office_assign_task(v_task,null) is distinct from false then
+    raise exception 'Owner assignment must refuse a task with a running execution';
+  end if;
+  if public.agent_office_cancel_task(v_task,'Must not cancel active execution') is distinct from false then
+    raise exception 'Owner cancellation must refuse a task with a running execution';
+  end if;
+end;
+$active_execution_guard$;
+commit;
+do $active_execution_guard_persisted$
+declare v_task uuid;
+begin
+  select task_id into v_task from active_execution_guard_ref;
+  if not exists(select 1 from public.agent_office_tasks where id=v_task and status='queued')
+     or not exists(select 1 from public.agent_office_executions where task_id=v_task and status='running') then
+    raise exception 'Active execution guard changed task or execution state';
+  end if;
+end;
+$active_execution_guard_persisted$;
 
 select 'PASS' as result,
  'Runtime credential issuance, hash-only storage, Owner revocation, L5 terminal-state denial, trusted service-role failure revocation, suspension revocation, heartbeat attestation, event replay protection, assigned-task lifecycle and approval gate verified.' as verification;
