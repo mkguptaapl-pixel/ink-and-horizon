@@ -282,3 +282,10 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - PR #93 and PR #94 are both still Draft. GitHub currently reports both mergeable; this does not authorize merge. PR #94 remains stacked on the Command Center branch and must preserve dependency order.
 - Task board marks QA-PR93-001 and QA-PR93-FIX-001 done based on the exact-head successful run. Shared homepage, tests and workflow locks remain frozen for integrator-only reconciliation; no other PR branch was changed.
 - Security boundary unchanged: no production database, DNS, secrets, paid services, author intake, payment activation, merge or deployment.
+
+
+## 21. Dependency-aware PR integration queue — 19 Dec 2026
+- Added `docs/ORVANIA-PR-INTEGRATION-QUEUE.md` in commit `cbd1d501f7fadbdcb15d36daf64cef2038d41bb0`.
+- Re-queried live PR #87–#93 metadata and exact changed-file lists. Document records dependency graph (#87 parent; #88/#89/#90/#93 children; #91/#92 children of #90; #94 stacked on #93), current GitHub mergeability snapshot, and exact shared-file clash matrix.
+- Identified #88 as non-mergeable and requiring its owner to repair/reconcile; #89 currency test belongs to #87 owner; #90 manual WCAG/crawler approval remains open; #92 needs authenticated runtime authorization matrix/schema compatibility; #91 must follow #90; #92/#93 workflow edits require integrator reconciliation.
+- No PR branches were modified, no shared application file was edited, and no merge/rebase/force-push/deployment was performed. Added INT-QUEUE-001 to task board and released its single-file lock after commit.
