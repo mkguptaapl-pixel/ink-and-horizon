@@ -89,22 +89,22 @@ begin
   v_key:=case when new.error_code<>'' then new.error_code else 'TASK_FAILED' end;
   v_severity:=case when v_key in ('SECURITY_BREACH','CREDENTIAL_COMPROMISED','POLICY_BYPASS') then 'critical' else 'high' end;
 
-  insert into public.agent_office_incidents(
+  insert into public.agent_office_incidents as current_incident(
     agent_id,department_id,task_id,incident_key,severity,status,title,summary,error_code,
     occurrence_count,first_seen_at,last_seen_at
   ) values (
     new.agent_id,v_department_id,new.task_id,v_key,v_severity,'open',
     'Agent runtime failure: '||v_key,
-    pg_catalog.left(pg_catalog.coalesce(nullif(pg_catalog.btrim(new.summary),''),'Agent task failed without a runtime summary.'),500),
+    pg_catalog.left(coalesce(nullif(pg_catalog.btrim(new.summary),''),'Agent task failed without a runtime summary.'),500),
     pg_catalog.left(v_key,80),1,new.received_at,new.received_at
   )
   on conflict (agent_id,incident_key) where status in ('open','acknowledged')
   do update set
     status='open',
     task_id=excluded.task_id,
-    severity=case when excluded.severity='critical' then 'critical' else public.agent_office_incidents.severity end,
+    severity=case when excluded.severity='critical' then 'critical' else current_incident.severity end,
     summary=excluded.summary,
-    occurrence_count=public.agent_office_incidents.occurrence_count+1,
+    occurrence_count=current_incident.occurrence_count+1,
     last_seen_at=excluded.last_seen_at,
     updated_at=pg_catalog.now(),
     resolved_by=null,
@@ -143,7 +143,7 @@ begin
   if not public.agent_office_is_owner() then
     raise exception 'Agent Office Owner authority required' using errcode='42501';
   end if;
-  if p_incident_id is null or p_status not in ('acknowledged','resolved') then
+  if p_incident_id is null or p_status is null or p_status not in ('acknowledged','resolved') then
     raise exception 'Incident decision is invalid' using errcode='22023';
   end if;
 
