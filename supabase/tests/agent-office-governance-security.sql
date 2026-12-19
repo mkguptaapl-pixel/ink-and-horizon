@@ -224,8 +224,11 @@ do $$
 declare v_count integer;
 begin
  select count(*) into v_count from public.agent_office_agents;
- if v_count<>1 or exists(select 1 from public.agent_office_agents where agent_key='ORV-TEST-TECH-001') then
-   raise exception 'Cross-department agent access was not denied';
+ if v_count<3
+    or exists(select 1 from public.agent_office_agents where department_id <>
+      (select id from public.agent_office_departments where code='finance'))
+    or not exists(select 1 from public.agent_office_agents where agent_key='ORV-TEST-FIN-001') then
+   raise exception 'Cross-department agent access was not denied or Finance directory scope is incomplete';
  end if;
 end;
 $$;
