@@ -15,6 +15,7 @@ const usesLoopback = (() => {
 module.exports = defineConfig({
  testDir: './tests',
  fullyParallel: true,
+ workers: process.env.CI ? 1 : undefined,
  forbidOnly: !!process.env.CI,
  retries: process.env.CI ? 1 : 0,
  reporter: [['list'], ['html', { open: 'never' }]],
