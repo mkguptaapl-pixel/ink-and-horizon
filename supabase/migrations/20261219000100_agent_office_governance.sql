@@ -211,7 +211,7 @@ $$;
 revoke all on function public.agent_office_is_owner() from public, anon;
 revoke all on function public.agent_office_has_access(uuid,integer) from public, anon;
 grant execute on function public.agent_office_is_owner() to authenticated;
-grant execute on function public.agent_office_has_access(uuid,smallint) to authenticated;
+grant execute on function public.agent_office_has_access(uuid,integer) to authenticated;
 
 -- Membership assignment is an explicit Owner operation; users cannot grant
 -- themselves access or elevate their own department level.
