@@ -117,4 +117,15 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
     const source = fs.readFileSync(file, 'utf8');
     expect(source).not.toContain(String.fromCharCode(92) + 'n');
   });
+
+  test('keeps the spine face visible when the Spine view is selected', async ({ page }) => {
+    await page.getByRole('button', { name: 'Spine view' }).click();
+    const spineFaceIsHitTestable = await page.locator('.spine').evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return Boolean(hit && hit.closest('.spine'));
+    });
+    expect(spineFaceIsHitTestable).toBeTruthy();
+  });
+
 });
