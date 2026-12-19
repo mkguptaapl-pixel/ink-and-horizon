@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "updatedUtcDate": "2026-12-19",
+  "policy": "Coordination ledger only; not an atomic distributed mutex. One writer per exact resource.",
+  "locks": [
+    {
+      "resource": "index.html",
+      "owner": "command-center-integrator",
+      "task": "NAV-CLASH-001",
+      "state": "write-frozen",
+      "contenders": [
+        "PR#87",
+        "PR#88",
+        "PR#90",
+        "PR#91",
+        "PR#93"
+      ],
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "After integrator diff comparison and explicit owner hand-off",
+      "reason": "Same path appears in five open Draft PRs."
+    },
+    {
+      "resource": "tests/public-site.spec.js",
+      "owner": "command-center-integrator",
+      "task": "NAV-CLASH-001",
+      "state": "write-frozen",
+      "contenders": [
+        "PR#87",
+        "PR#88",
+        "PR#90",
+        "PR#91",
+        "PR#93"
+      ],
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "After integrator diff comparison and explicit owner hand-off",
+      "reason": "Same path appears in five open Draft PRs."
+    },
+    {
+      "resource": ".github/workflows/playwright.yml",
+      "owner": "command-center-integrator",
+      "task": "WF-CLASH-001",
+      "state": "write-frozen",
+      "contenders": [
+        "PR#92",
+        "PR#93"
+      ],
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "After workflow diff reconciliation",
+      "reason": "Both PRs add workflow steps."
+    },
+    {
+      "resource": "tests/author-project-contract-workflow.spec.js",
+      "owner": "command-center-integrator",
+      "task": "AUTHOR-TEST-CLASH",
+      "state": "write-frozen",
+      "contenders": [
+        "PR#87",
+        "PR#89"
+      ],
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "After payments test delta is reviewed",
+      "reason": "Shared author workflow test file."
+    },
+    {
+      "resource": "author-dashboard.html",
+      "owner": "command-center-integrator",
+      "task": "AUTHOR-DASHBOARD-CLASH",
+      "state": "write-frozen",
+      "contenders": [
+        "PR#87",
+        "PR#88"
+      ],
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "After mobile/dashboard hand-off",
+      "reason": "Shared author dashboard page."
+    },
+    {
+      "resource": "ORVANIA-PROJECT-HUB.md",
+      "owner": "command-center-integrator",
+      "task": "CENTRAL-HUB",
+      "state": "claimed",
+      "branch": "feat/orvania-command-center-dashboard",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Ongoing; release after each documented hand-off",
+      "reason": "Canonical central coordination ledger; integrator-only writes."
+    },
+    {
+      "resource": "package.json",
+      "owner": "command-center-integrator",
+      "task": "PR93-AUTO-ROUTER",
+      "state": "claimed",
+      "branch": "feat/orvania-command-center-dashboard",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "After PR93 integration hand-off",
+      "reason": "PR93 currently owns package scripts."
+    },
+    {
+      "resource": "config/orvania-agent-skill-registry.json",
+      "owner": "command-center-integrator",
+      "task": "PR93-AGENT-REGISTRY",
+      "state": "claimed",
+      "branch": "feat/orvania-command-center-dashboard",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "After PR93 integration hand-off",
+      "reason": "PR93 currently owns the registry."
+    },
+    {
+      "resource": "docs/ORVANIA-SEO-AI-DISCOVERY-AUDIT.md",
+      "owner": "seo-content-reviewer",
+      "task": "SEO-PR90-REV",
+      "state": "review-only",
+      "branch": "feat/orvania-seo-ai-discovery",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Within one working day",
+      "reason": "Existing PR90 owner; review only, no edits."
+    },
+    {
+      "resource": "publishing-services.html",
+      "owner": "seo-content-reviewer",
+      "task": "SEO-PR90-REV",
+      "state": "review-only",
+      "branch": "feat/orvania-seo-ai-discovery",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Within one working day",
+      "reason": "Existing PR90 owner; review only, no edits."
+    },
+    {
+      "resource": "supabase/migrations/20261219000100_restrict_admin_helper_execution.sql",
+      "owner": "application-security-reviewer",
+      "task": "SEC-PR92-REV",
+      "state": "review-only",
+      "branch": "security/restrict-admin-helper-execution",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Within one working day",
+      "reason": "Existing PR92 owner; migration review only."
+    },
+    {
+      "resource": "supabase/tests/admin-helper-execution-security.sql",
+      "owner": "application-security-reviewer",
+      "task": "SEC-PR92-REV",
+      "state": "review-only",
+      "branch": "security/restrict-admin-helper-execution",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Within one working day",
+      "reason": "Existing PR92 owner; SQL test review only."
+    },
+    {
+      "resource": "docs/ORVANIA-PAYMENTS-INVOICING-ARCHITECTURE.md",
+      "owner": "payments-architecture-reviewer",
+      "task": "PAY-PR89-REV",
+      "state": "review-only",
+      "branch": "feat/orvania-payment-invoicing-architecture",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Within one working day",
+      "reason": "Existing PR89 owner; review only."
+    }
+  ]
+}
