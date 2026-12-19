@@ -339,3 +339,14 @@ Latest checked evidence:
 7. Keep all PRs Draft/open. No merge, deployment, production migration, author activation, upload enablement, DNS, paid service or external manuscript processing.
 
 **Release remains NOT READY.**
+
+
+## 20 December 2026 — Latest in-progress heads at handoff
+
+After the evidence reconciliation, GitHub shows newer exact heads for two open Draft PRs:
+
+- PR #87 is now at `26ac1c9925f6468c0d0aeb7681756340c90faf24`; exact-head workflow [50530184998](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530184998) is **IN PROGRESS**. At last poll, the Author enquiry migration security and disposable ClamAV EICAR jobs had passed; the Playwright/test job was still running. The earlier PASS on `d227352...` does not apply to this newer head.
+- PR #130 is now at `7e9fdd9f5631b507a2e3774717d54859d05aa09b`; exact-head workflow [50530263506](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530263506) is **IN PROGRESS**. Do not call the newest QA matrix commit green until this run completes.
+- PR #15 remains at `f7905f2d2b72d38bb8354197159650148c6e6ffe`; exact-head workflow [49622723962](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49622723962) is **PASS**.
+
+No source code was changed in this continuation. The QA matrix and hub received documentation updates only. Keep PRs Draft/open and recheck the two in-progress exact-head runs before further handoff.
