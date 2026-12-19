@@ -189,3 +189,5 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Final exact-head run #50443253738 passed all 3 jobs on `6e0283a` after the Editorial & Manuscript content-QA update: 310 Playwright passed / 2 skipped, PostgreSQL security passed, ClamAV EICAR passed.
 - No live payment, external email, third-party integration, legal publication, production data or deployment was enabled.
 - Next: verify exact-head CI, then improve EPUB accessibility and 3D bookshelf/cover-preview experience.
+
+| 2026-12-19 | Homepage virtual bookshelf / immersive discovery / #93 | Current coordinating session | `feat/orvania-command-center-dashboard` / planning | Scoped to progressive-enhancement CSS 3D shelf with 2D fallback, keyboard/touch controls, search/filter and reduced-motion support. `index.html` overlaps with divergent PRs #88/#90; changes will be isolated to a single insertion point and documented for conflict review. No production or database changes. |
