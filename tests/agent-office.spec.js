@@ -95,8 +95,8 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#taskList')).toContainText('Synthetic QA task');
     expect(actions.some(a=>a.action==='create_task'&&a.title==='Synthetic QA task')).toBe(true);
 
+    page.on('dialog',dialog=>dialog.accept('Synthetic approval decision'));
     await page.getByRole('button',{name:'Approve'}).click();
-    await page.getByRole('button',{name:'OK'}).count().catch(()=>0);
     expect(actions.some(a=>a.action==='decide_approval'&&a.decision==='approved')).toBe(true);
   });
 });
