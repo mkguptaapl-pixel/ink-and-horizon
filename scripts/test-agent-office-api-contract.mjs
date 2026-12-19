@@ -95,36 +95,37 @@ assert.doesNotMatch(approvalRequestAction, /agent_office_request_approval|from\(
 assert.doesNotMatch(approvalRequestAction, /payloadSha256|payload_sha256/,
   "The disabled caller-JWT path must not accept or forward a caller-supplied digest");
 
-const trustedFunctionConfig = config.match(/\\[functions\\.agent-action-approval-request\\]([\\s\\S]*?)(?=\\n\\[|$)/)?.[1] ?? "";
-assert.match(trustedFunctionConfig, /verify_jwt\\s*=\\s*true/,
+
+const trustedFunctionConfig = config.match(/\[functions\.agent-action-approval-request\]([\s\S]*?)(?=\n\[|$)/)?.[1] ?? "";
+assert.match(trustedFunctionConfig, /verify_jwt\s*=\s*true/,
   "Trusted request Edge Function must require platform JWT verification");
-assert.match(trustedRequestSource, /createSupabaseContext\\(request,\\s*\\{\\s*auth:\\s*["']user["']/,
+assert.match(trustedRequestSource, /createSupabaseContext\(request,\s*\{\s*auth:\s*["']user["']/,
   "Trusted request endpoint must verify the caller JWT using Supabase server context");
-assert.match(trustedRequestSource, /context\\.userClaims\\?\\.id/,
+assert.match(trustedRequestSource, /context\.userClaims\?\.id/,
   "Requester identity must come only from verified Supabase claims");
-assert.match(trustedRequestSource, /context\\.supabaseAdmin\\.rpc\\(\\s*["']agent_office_request_action_approval["']/,
+assert.match(trustedRequestSource, /context\.supabaseAdmin\.rpc\(\s*["']agent_office_request_action_approval["']/,
   "Only the server-side admin client may invoke the service-role-only request RPC");
-assert.match(trustedRequestSource, /context\\.supabase[\\s\\S]*?from\\(["']agent_office_agents["']\\)/,
+assert.match(trustedRequestSource, /context\.supabase[\s\S]*?from\(["']agent_office_agents["']\)/,
   "Agent metadata lookup must use the caller-RLS client");
-assert.match(trustedRequestSource, /context\\.supabaseAdmin[\\s\\S]*?from\\(["']agent_office_action_catalog["']\\)/,
+assert.match(trustedRequestSource, /context\.supabaseAdmin[\s\S]*?from\(["']agent_office_action_catalog["']\)/,
   "Action catalog must be read only through the server-side admin client");
-assert.match(trustedRequestSource, /parseActionApprovalRequest\\(requestBytes\\)/,
+assert.match(trustedRequestSource, /parseActionApprovalRequest\(requestBytes\)/,
   "Original bounded request bytes must be passed to the strict approval JSON parser");
-assert.match(trustedRequestSource, /actionApprovalRequestsEnabled\\(Deno\\.env\\.get\\(["']ORVANIA_ACTION_APPROVAL_REQUESTS_ENABLED["']\\)\\)/,
+assert.match(trustedRequestSource, /actionApprovalRequestsEnabled\(Deno\.env\.get\(["']ORVANIA_ACTION_APPROVAL_REQUESTS_ENABLED["']\)\)/,
   "Trusted request endpoint must remain default-off unless explicitly enabled server-side");
 assert.ok(
   trustedRequestSource.indexOf("actionApprovalRequestsEnabled") < trustedRequestSource.indexOf("createSupabaseContext"),
   "Feature gate must run before creating a privileged server context",
 );
-assert.match(trustedRequestSource, /validateActionPayloadSchema\\(input\\.payload,\\s*catalog\\.payload_schema\\)/,
+assert.match(trustedRequestSource, /validateActionPayloadSchema\(input\.payload,\s*catalog\.payload_schema\)/,
   "Payload must be validated against the server-owned action catalog schema");
-assert.match(trustedRequestSource, /p_requested_by:\\s*requesterId/,
+assert.match(trustedRequestSource, /p_requested_by:\s*requesterId/,
   "The request RPC must receive the verified requester identity");
-assert.doesNotMatch(trustedRequestSource, /payload\\.(?:requestedBy|userId|permissionLevel|requiredPermissionLevel)/,
+assert.doesNotMatch(trustedRequestSource, /payload\.(?:requestedBy|userId|permissionLevel|requiredPermissionLevel)/,
   "Caller must not supply requester identity or permission thresholds");
 assert.doesNotMatch(trustedRequestSource, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY|sb_secret_/,
   "Server admin credentials must be encapsulated by the Supabase server context and never read into application response code");
-assert.doesNotMatch(trustedRequestSource, /fetch\\(["']https?:|runAction|execute_tool|execute_action/,
+assert.doesNotMatch(trustedRequestSource, /fetch\(["']https?:|runAction|execute_tool|execute_action/,
   "Trusted request endpoint must not dispatch external actions or tools");
 assert.match(trustedRequestHelpers, /parseStrictApprovalJson/,
   "Action request parser must reuse the strict raw-byte UTF-8 / duplicate-key scanner");
