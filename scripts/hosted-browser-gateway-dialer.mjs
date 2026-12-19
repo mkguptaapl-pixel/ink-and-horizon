@@ -22,8 +22,10 @@ export function createPinnedTlsConnection(plan, addressIndex = 0, connect = tls.
     throw new Error("Connection plan has an invalid destination port.");
   }
 
-  if (!Array.isArray(plan?.addresses) || !Number.isInteger(addressIndex) ||
-      addressIndex < 0 || addressIndex >= plan.addresses.length) {
+  if (!Array.isArray(plan?.addresses) || plan.addresses.length === 0) {
+    throw new Error("Connection plan must contain a validated numeric address.");
+  }
+  if (!Number.isInteger(addressIndex) || addressIndex < 0 || addressIndex >= plan.addresses.length) {
     throw new Error("Connection plan address index is invalid.");
   }
 
