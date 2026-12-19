@@ -221,15 +221,17 @@ Deno.serve(async (request: Request) => {
         const resourceType = textValue(payload.resourceType, 80);
         const summary = textValue(payload.summary, 1000);
         const resourceId = payload.resourceId == null ? null : textValue(payload.resourceId, 200);
+        const taskId = payload.taskId == null ? null : uuid(payload.taskId);
         const digest = payload.payloadSha256 == null ? null : textValue(payload.payloadSha256, 64);
         if (!agentId || !departmentId || !requestedAction || !/^[a-z][a-z0-9._:-]{1,119}$/.test(requestedAction)
-          || !resourceType || !summary || (payload.resourceId != null && !resourceId)
+          || !resourceType || !summary || (payload.taskId != null && !taskId)
+          || (payload.resourceId != null && !resourceId)
           || (payload.payloadSha256 != null && digest === null)
           || (digest !== null && !/^[a-f0-9]{64}$/.test(digest))) {
           return response(origin, origins, 400, { error: "The approval request fields are invalid." });
         }
         const { data, error } = await client.from("agent_office_approval_requests").insert({
-          agent_id: agentId, department_id: departmentId, requested_action: requestedAction,
+          agent_id: agentId, department_id: departmentId, task_id: taskId, requested_action: requestedAction,
           resource_type: resourceType, resource_id: resourceId, request_summary: summary,
           payload_sha256: digest,
         }).select("id,status").single();
