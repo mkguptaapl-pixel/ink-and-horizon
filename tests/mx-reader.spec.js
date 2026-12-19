@@ -183,3 +183,35 @@ test('rejects EPUB entries whose stored size disagrees with the ZIP directory', 
   await page.locator('#bookFile').setInputFiles({ name: 'mismatched-entry.epub', mimeType: 'application/epub+zip', buffer: archive });
   await expect(page.getByRole('alert')).toContainText('entry size does not match its ZIP directory');
 });
+
+
+test('caps cumulative actual expansion across multiple EPUB entries even when ZIP size metadata is understated', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const chapterSize = 20 * 1024 * 1024 + 100000;
+  const chapterIds = Array.from({ length: 5 }, (_, i) => 'c' + (i + 1));
+  const manifest = chapterIds.map((id, i) => '<item id="' + id + '" href="chapter-' + (i + 1) + '.xhtml" media-type="application/xhtml+xml"/>').join('');
+  const spine = chapterIds.map(id => '<itemref idref="' + id + '"/>').join('');
+  const entries = {
+    'mimetype': 'application/epub+zip',
+    'META-INF/container.xml': '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+    'OEBPS/content.opf': '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Cumulative expansion test</dc:title></metadata><manifest>' + manifest + '</manifest><spine>' + spine + '</spine></package>'
+  };
+  for (let i = 0; i < chapterIds.length; i++) {
+    entries['OEBPS/chapter-' + (i + 1) + '.xhtml'] =
+      '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter ' + (i + 1) + '</title></head><body><p>' +
+      String.fromCharCode(65 + i).repeat(chapterSize) + '</p></body></html>';
+  }
+  const archive = makeStoredZip(entries, 8);
+  for (let i = 0; i < chapterIds.length; i++) {
+    const name = Buffer.from('OEBPS/chapter-' + (i + 1) + '.xhtml');
+    const centralNameOffset = archive.lastIndexOf(name);
+    expect(centralNameOffset).toBeGreaterThan(46);
+    archive.writeUInt32LE(1, centralNameOffset - 46 + 24);
+  }
+  await page.locator('#bookFile').setInputFiles({
+    name: 'cumulative-expansion-limit.epub',
+    mimeType: 'application/epub+zip',
+    buffer: archive
+  });
+  await expect(page.getByRole('alert')).toContainText('actual expanded content exceeds the prototype safety limit');
+});
