@@ -76,7 +76,7 @@ begin
   insert into public.agent_office_audit_events(
     department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary,metadata
   ) values (
-    v_approval.department_id,(select auth.uid()),v_agent.id,'approval.'||p_decision,
+    v_approval.department_id,(select auth.uid()),null,'approval.'||p_decision,
     'approval_request',p_approval_id::text,'success',
     'Owner recorded an approval decision after Agent-first governance revalidation.',
     pg_catalog.jsonb_build_object('payload_sha256',v_approval.payload_sha256,
@@ -152,7 +152,7 @@ begin
   insert into public.agent_office_audit_events(
     department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary
   ) values (
-    v_task.department_id,(select auth.uid()),p_agent_id,'task.assigned','task',p_task_id::text,
+    v_task.department_id,(select auth.uid()),null,'task.assigned','task',p_task_id::text,
     'success','Owner changed task assignment through the Agent-first governance RPC.'
   );
   return true;
@@ -211,7 +211,7 @@ begin
   insert into public.agent_office_audit_events(
     department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary
   ) values (
-    v_task.department_id,(select auth.uid()),v_task.agent_id,'task.cancelled','task',p_task_id::text,
+    v_task.department_id,(select auth.uid()),null,'task.cancelled','task',p_task_id::text,
     'success',case when pg_catalog.btrim(coalesce(p_reason,''))=''
       then 'Owner cancelled a task before execution.'
       else 'Owner cancelled a task before execution: '||pg_catalog.left(pg_catalog.btrim(p_reason),300)
