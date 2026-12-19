@@ -6,6 +6,8 @@
 grant select, update on public.agent_office_agents,
   public.agent_office_tool_grants, public.agent_office_runtime_credentials
   to service_role;
+-- CI-only fixture privilege for constructing an in-flight execution row.
+grant select, insert on public.agent_office_executions to service_role;
 
 do $$
 begin
@@ -663,8 +665,15 @@ with new_task as (
   returning id,agent_id,department_id
 )
 insert into active_execution_guard_ref select id,agent_id,department_id from new_task;
+reset role;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
 insert into public.agent_office_executions(task_id,agent_id,department_id,status,started_at)
 select task_id,agent_id,department_id,'running',pg_catalog.now() from active_execution_guard_ref;
+reset role;
+set local role authenticated;
+set local request.jwt.claim.role='authenticated';
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 do $active_execution_guard$
 declare v_task uuid; v_agent uuid;
 begin
