@@ -38,7 +38,7 @@ export function normalizeBrowserSessionRequest(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new TypeError("A browser session request object is required.");
   }
-  const { taskId, agentId, allowedHosts, ttlSeconds = 300, approvalRequired = true } = input;
+  const { taskId, agentId, allowedHosts, ttlSeconds = 300, approvalRequired } = input;
   if (typeof taskId !== "string" || !UUID.test(taskId) ||
       typeof agentId !== "string" || !UUID.test(agentId)) {
     throw new Error("A valid task ID and Agent ID are required.");
