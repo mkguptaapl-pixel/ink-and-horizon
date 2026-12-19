@@ -74,6 +74,9 @@ declare v_hash text; i integer; v_limited boolean:=false;
 begin
   select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
     into v_hash from runtime_health_credential;
+  perform public.agent_office_ingest_runtime_event(
+    v_hash,'22222222-2222-4222-8222-222222222222','heartbeat',null,'Rate-limit window heartbeat',''
+  );
   for i in 1..119 loop
     perform public.agent_office_ingest_runtime_event(
       v_hash,pg_catalog.gen_random_uuid(),'heartbeat',null,'Synthetic rate test',''
