@@ -104,23 +104,59 @@ Deno.test("action payload validator enforces schema without coercion or mutation
     "additional properties must be rejected",
   );
   assertThrows(
-    () => validateActionPayload({ type: "object", properties: { count: { type: "integer" } }, required: ["count"] }, { count: "3" }),
+    () => validateActionPayload({ type: "object", properties: { count: { type: "integer" } }, required: ["count"], additionalProperties: false }, { count: "3" }),
     "string values must not be coerced to numbers",
   );
   assert(payload.path === "README.md", "validation must not mutate caller payload");
 });
 
+Deno.test("action payload schemas close every nested object without misreading property names", () => {
+  const closedNested = {
+    type: "object",
+    properties: {
+      operation: { type: "string", enum: ["read"] },
+      options: {
+        type: "object",
+        properties: { recursive: { type: "boolean" } },
+        additionalProperties: false,
+      },
+    },
+    required: ["operation", "options"],
+    additionalProperties: false,
+  };
+  validateActionPayload(closedNested, { operation: "read", options: { recursive: true } });
+  assertThrows(
+    () => validateActionPayload({
+      ...closedNested,
+      properties: {
+        ...closedNested.properties,
+        options: { type: "object", properties: { recursive: { type: "boolean" } } },
+      },
+    }, { operation: "read", options: { recursive: true } }),
+    "nested object schemas must explicitly reject additional properties",
+  );
+  validateActionPayload({
+    type: "object",
+    properties: { additionalProperties: { type: "string" } },
+    additionalProperties: false,
+  }, { additionalProperties: "ordinary payload field" });
+  assertThrows(
+    () => validateActionPayload({ type: "object", properties: { value: { type: "string" } } }, { value: "x" }),
+    "root object schemas must explicitly reject additional properties",
+  );
+});
+
 Deno.test("action payload schemas reject external references and unsupported formats", () => {
   assertThrows(
-    () => validateActionPayload({ type: "object", properties: { value: { $ref: "https://example.test/schema.json" } } }, { value: "x" }),
+    () => validateActionPayload({ type: "object", properties: { value: { $ref: "https://example.test/schema.json" } }, additionalProperties: false }, { value: "x" }),
     "external schema references must be rejected",
   );
   assertThrows(
-    () => validateActionPayload({ type: "object", properties: { value: { type: "string", format: "email" } } }, { value: "x" }),
+    () => validateActionPayload({ type: "object", properties: { value: { type: "string", format: "email" } }, additionalProperties: false }, { value: "x" }),
     "unconfigured format assertions must fail closed",
   );
   assertThrows(
-    () => validateActionPayload({ type: "object", unknownKeyword: true }, {}),
+    () => validateActionPayload({ type: "object", unknownKeyword: true, additionalProperties: false }, {}),
     "unknown schema keywords must fail under Ajv strict mode",
   );
 });
