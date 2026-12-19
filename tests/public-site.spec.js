@@ -215,6 +215,13 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#navLinks')).toHaveClass(/open/);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toHaveAttribute('aria-label', 'Open menu');
+    await expect(page.locator('#navLinks')).not.toHaveClass(/open/);
+
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await page.locator('#navLinks a[href="#books"]').click();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#navLinks')).not.toHaveClass(/open/);
