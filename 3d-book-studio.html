@@ -16,11 +16,11 @@ main{max-width:1180px;margin:auto;padding:38px 22px 70px}.intro{margin-bottom:24
 .stage-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7b7468}
 .scene{width:100%;height:390px;display:grid;place-items:center;perspective:1100px;touch-action:pan-y;cursor:grab}
 .scene:active{cursor:grabbing}
-.book{--angle:-24deg;--thickness:24px;position:relative;width:238px;height:340px;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(var(--angle));transition:transform .55s cubic-bezier(.2,.75,.25,1);filter:drop-shadow(22px 26px 16px #172b3530)}
+.book{--angle:-24deg;--thickness:24px;position:relative;width:var(--book-width,238px);height:var(--book-height,340px);transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(var(--angle));transition:transform .55s cubic-bezier(.2,.75,.25,1);filter:drop-shadow(22px 26px 16px #172b3530)}
 .book[data-view="front"]{--angle:-12deg}.book[data-view="spine"]{--angle:-90deg}.book[data-view="back"]{--angle:-168deg}
 .face{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden}
 .front{transform:translateZ(12px);background:linear-gradient(145deg,#d9c6a3,#a58b63 55%,#304b4b);padding:28px 22px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;color:#172b35}
-.front:before,.back:before{content:"";position:absolute;inset:12px;border:1px solid #172b3555;pointer-events:none}
+ .book[data-theme="midnight"] .front{background:linear-gradient(145deg,#263b50,#10232b 60%,#070e16);color:#f4ead7}.book[data-theme="midnight"] .front:before{border-color:#e7d4b477}.book[data-theme="forest"] .front{background:linear-gradient(145deg,#d7dfc8,#59715d 58%,#263f3a);color:#102b27}.book[data-theme="rose"] .front{background:linear-gradient(145deg,#f0d8d3,#b87979 58%,#6c424e);color:#34232a}.front:before,.back:before{content:"";position:absolute;inset:12px;border:1px solid #172b3555;pointer-events:none}
 .cover-kicker{font-size:9px;letter-spacing:2px;text-transform:uppercase}.cover-title{font:600 34px/1.08 Georgia,serif;text-transform:uppercase;overflow-wrap:anywhere}.cover-author{font:italic 13px Georgia,serif}
 .back{transform:rotateY(180deg) translateZ(12px);background:linear-gradient(145deg,#314b4c,#182f38);color:#eee7d9;padding:38px 29px;display:flex;flex-direction:column;justify-content:center;text-align:left}
 .back p{font:14px/1.7 Georgia,serif}.back small{margin-top:25px;letter-spacing:2px;font-size:9px}
@@ -61,7 +61,7 @@ footer{margin-top:25px;color:var(--muted);font-size:11px}
 <h2>Customize your book</h2>
 <div class="field"><label for="bookTitleInput">Book title</label><input id="bookTitleInput" aria-label="Book title" value="The Salt Pan Letters" maxlength="60"></div>
 <div class="field"><label for="authorInput">Author name</label><input id="authorInput" aria-label="Author name" value="Mayank K. Gupta" maxlength="50"></div>
-<div class="field"><label for="formatInput">Book format</label><select id="formatInput" aria-label="Book format"><option value="paperback">Paperback</option><option value="hardcover">Hardcover</option></select></div>
+<div class="field"><label for="trimInput">Trim size</label><select id="trimInput" aria-label="Trim size"><option value="5x8">5 × 8 in</option><option value="5.5x8.5">5.5 × 8.5 in</option><option value="6x9" selected>6 × 9 in</option></select><p class="meta" id="trimDimensions" aria-live="polite">6 × 9 in</p></div>\n<div class="field"><label for="themeInput">Cover theme</label><select id="themeInput" aria-label="Cover theme"><option value="classic">Classic</option><option value="midnight">Midnight</option><option value="forest">Forest</option><option value="rose">Rose</option></select></div>\n<div class="field"><label for="formatInput">Book format</label><select id="formatInput" aria-label="Book format"><option value="paperback">Paperback</option><option value="hardcover">Hardcover</option></select></div>
 <div class="field"><label for="pagesInput">Page count</label><input id="pagesInput" aria-label="Page count" type="number" min="24" max="1200" step="4" value="240"><p class="meta" id="pageCountValue" aria-live="polite">240 pages</p></div>
 <div class="notice" id="studioNotice">Preview only. This prototype does not upload files, save manuscripts or submit personal data.</div>
 <footer>Prototype mockup only. Final print dimensions, spine width, bleed and cover artwork must be calculated from approved printer specifications.</footer>
@@ -73,7 +73,7 @@ footer{margin-top:25px;color:var(--muted);font-size:11px}
  const book=document.getElementById('book3d');
  const title=document.getElementById('bookTitleInput');
  const author=document.getElementById('authorInput');
- const format=document.getElementById('formatInput');
+ const format=document.getElementById('formatInput');\n const trim=document.getElementById('trimInput');\n const theme=document.getElementById('themeInput');
  const pages=document.getElementById('pagesInput');
  const pageValue=document.getElementById('pageCountValue');
  const scene=document.getElementById('scene');
@@ -86,7 +86,7 @@ footer{margin-top:25px;color:var(--muted);font-size:11px}
  }
  title.addEventListener('input',()=>{const value=title.value.trim()||'Your Book Title';document.getElementById('coverTitle').textContent=value;document.getElementById('spineTitle').textContent=value;});
  author.addEventListener('input',()=>{document.getElementById('coverAuthor').textContent=author.value.trim()||'Author Name';});
- format.addEventListener('change',()=>{book.dataset.format=format.value;});
+ format.addEventListener('change',()=>{book.dataset.format=format.value;});\n const trimSizes={'5x8':{width:212,height:340,label:'5 × 8 in'},'5.5x8.5':{width:224,height:340,label:'5.5 × 8.5 in'},'6x9':{width:238,height:340,label:'6 × 9 in'}};\n trim.addEventListener('change',()=>{const size=trimSizes[trim.value]||trimSizes['6x9'];book.dataset.trim=trim.value;book.style.setProperty('--book-width',size.width+'px');book.style.setProperty('--book-height',size.height+'px');document.getElementById('trimDimensions').textContent=size.label;});\n theme.addEventListener('change',()=>{book.dataset.theme=theme.value;});
  pages.addEventListener('input',()=>{const value=Math.min(1200,Math.max(24,Number(pages.value)||24));pageValue.textContent=value+' pages';book.style.setProperty('--thickness',Math.max(14,Math.min(34,14+value/60))+'px');});
  document.querySelectorAll('[data-view-button]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.viewButton)));
  let startX=null,dragStart=null;
