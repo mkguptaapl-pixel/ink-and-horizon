@@ -109,8 +109,10 @@ async function main() {
   const allowedHosts = (process.env.ORVANIA_BROWSER_ALLOWED_HOSTS ?? "")
     .split(",").map(value => value.trim()).filter(Boolean);
   const port = Number(process.env.ORVANIA_BROWSER_WORKER_PORT ?? "8787");
-  if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Worker port must be between 1024 and 65535.");
+  validateWorkerConfig({ token, allowedHosts, port });
 
+  // Validate every startup setting before spawning Chromium so bad configuration
+  // cannot leave an orphan browser process behind.
   const browser = await chromium.launch({ headless: true });
   const manager = new BrowserSessionManager({ browser, maxSessions: 2 });
   const server = createLocalBrowserWorker({ manager, token, allowedHosts });
