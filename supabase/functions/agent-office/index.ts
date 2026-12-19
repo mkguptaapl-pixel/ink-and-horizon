@@ -154,6 +154,7 @@ Deno.serve(async (request: Request) => {
       client.rpc("agent_office_list_runtime_credentials"),
       client.from("agent_office_runtime_events").select("*").order("received_at", { ascending: false }).limit(100),
       client.from("agent_office_runtime_health").select("*").order("display_name", { ascending: true }),
+      client.from("agent_office_agent_drafts").select("*").order("created_at", { ascending: false }).limit(200),
     ]);
     const failed = queries.find((item) => item.error);
     if (failed?.error) return databaseFailure(origin, origins, failed.error);
@@ -170,6 +171,7 @@ Deno.serve(async (request: Request) => {
       runtimeCredentials: queries[8].data ?? [],
       runtimeEvents: queries[9].data ?? [],
       runtimeHealth: queries[10].data ?? [],
+      drafts: queries[11].data ?? [],
     });
   }
 
@@ -375,6 +377,31 @@ Deno.serve(async (request: Request) => {
         }
         const { data, error } = await client.rpc("agent_office_assign_department_manager", {
           p_department_id: departmentId, p_agent_id: agentId,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
+      }
+      case "set_agent_permission_level": {
+        const agentId = uuid(payload.agentId);
+        const permissionLevel = Number(payload.permissionLevel);
+        if (!agentId || !Number.isInteger(permissionLevel) || permissionLevel < 0 || permissionLevel > 5) {
+          return response(origin, origins, 400, { error: "Agent and permission level L0–L5 are required." });
+        }
+        const { data, error } = await client.rpc("agent_office_set_agent_permission_level", {
+          p_agent_id: agentId, p_permission_level: permissionLevel,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
+      }
+      case "review_draft": {
+        const draftId = uuid(payload.draftId);
+        const decision = textValue(payload.decision, 16);
+        const reviewNote = payload.reviewNote == null || payload.reviewNote === "" ? "" : textValue(payload.reviewNote, 500);
+        if (!draftId || !decision || !["approved","rejected"].includes(decision) || reviewNote === null) {
+          return response(origin, origins, 400, { error: "Draft review fields are invalid." });
+        }
+        const { data, error } = await client.rpc("agent_office_review_draft", {
+          p_draft_id: draftId, p_decision: decision, p_review_note: reviewNote,
         });
         if (error) return databaseFailure(origin, origins, error);
         return response(origin, origins, data === true ? 200 : 404, { ok: data === true });

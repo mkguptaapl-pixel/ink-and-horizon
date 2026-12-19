@@ -38,6 +38,14 @@
    <div class="metric"><span>Pending approvals</span><strong id="metricApprovals">—</strong><small>Owner decision queue</small></div>
   </div>
   <section class="panel"><h2>Departments</h2><div id="departmentGrid" class="departments"><div class="empty">Loading departments…</div></div></section>
+  <section class="panel"><h2>Agent Permission Levels</h2>
+   <p class="muted">Only the Owner can set an Agent's maximum capability. L5 remains department-scoped and never grants Owner authority. Changing this level does not connect or verify the Agent.</p>
+   <form id="permissionLevelForm"><div class="form-grid"><div class="field"><label for="permissionAgent">Agent</label><select id="permissionAgent" required></select></div><div class="field"><label for="permissionLevel">Maximum permission</label><select id="permissionLevel"><option value="0">L0 · View Only</option><option value="1">L1 · Analyze</option><option value="2">L2 · Draft</option><option value="3">L3 · Execute Approved Actions</option><option value="4">L4 · Manage Assigned Resources</option><option value="5">L5 · Scoped Department Administration</option></select></div></div><button class="btn" type="submit">Save Agent Permission</button><div id="permissionMessage" aria-live="polite"></div></form>
+  </section>
+  <section class="panel"><h2>Agent Draft Review</h2>
+   <p class="muted">Review private Agent-created drafts. Approval means internal draft approval only; it does not publish, distribute or execute an external action.</p>
+   <div id="draftReviewList" class="records"><div class="empty">No Agent drafts awaiting review.</div></div>
+  </section>
   <section class="panel"><h2>Department Manager Assignment</h2>
    <p class="muted">Assign one Agent profile to coordinate each department. This is an organizational assignment only; it does not grant permissions, L5 access or runtime verification.</p>
    <form id="managerForm"><div class="form-grid"><div class="field"><label for="managerDepartment">Department</label><select id="managerDepartment" required></select></div><div class="field"><label for="managerAgent">Manager Agent profile</label><select id="managerAgent"><option value="">Unassigned</option></select></div></div><button class="btn" type="submit">Save Department Manager</button><div id="managerMessage" aria-live="polite"></div></form>
@@ -77,7 +85,7 @@
 const $=id=>document.getElementById(id);
 const supa=window.ORVANIA_SUPABASE_CONFIG||{};
 const office=window.ORVANIA_AGENT_OFFICE_CONFIG||{enabled:false};
-let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[],runtimeHealth:[]};
+let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[],runtimeHealth:[],drafts:[]};
 const statuses=['active','idle','busy','pending_approval','suspended','disabled','failed'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function notice(id,text,type){$(id).textContent=text;$(id).className='notice '+(type||'');}
@@ -124,7 +132,7 @@ function renderManagerAgentOptions(){
 function renderAgentSelects(){
  const options=data.agents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.display_name)+' · '+esc(a.agent_key)+'</option>').join('');
  $('taskAgent').innerHTML='<option value="">Unassigned</option>'+options;
- $('grantAgent').innerHTML=options;$('skillAgent').innerHTML=options;$('runtimeAgent').innerHTML=options;
+ $('grantAgent').innerHTML=options;$('skillAgent').innerHTML=options;$('runtimeAgent').innerHTML=options;$('permissionAgent').innerHTML=options;
  renderManagerAgentOptions();
 }
 function renderAgents(){
@@ -200,6 +208,19 @@ function renderRuntimeHealth(){
 function renderRuntimeEvents(){
  $('runtimeEventList').innerHTML=(data.runtimeEvents||[]).slice(0,30).map(e=>'<div class="record"><div><strong>'+esc(e.event_type)+' · '+esc(e.agent_id)+'</strong><small>'+esc(e.summary||'No summary')+'<br>Received: '+esc(e.received_at)+' · Event ID: '+esc(e.event_id)+'</small></div></div>').join('')||'<div class="empty">No runtime events recorded.</div>';
 }
+function renderDraftReviews(){
+ $('draftReviewList').innerHTML=(data.drafts||[]).map(d=>{
+  const agent=data.agents.find(a=>a.id===d.agent_id);
+  const actions=d.status==='draft'?'<button class="btn" data-review-draft="'+esc(d.id)+'" data-decision="approved">Approve Draft</button><button class="btn danger" data-review-draft="'+esc(d.id)+'" data-decision="rejected">Reject</button>':'';
+  return '<div class="record"><div><strong>'+esc(d.title)+' · '+esc(d.draft_type)+'</strong><small>Agent: '+esc(agent?.display_name||d.agent_id)+' · Status: '+esc(d.status)+' · Task: '+esc(d.task_id)+'<br>Created: '+esc(d.created_at)+'</small><p>'+esc((d.body||'').slice(0,700))+'</p></div><div class="record-actions">'+actions+'</div></div>';
+ }).join('')||'<div class="empty">No Agent drafts awaiting review.</div>';
+ $('draftReviewList').querySelectorAll('[data-review-draft]').forEach(el=>el.addEventListener('click',async()=>{
+  const decision=el.dataset.decision;
+  if(!confirm(decision==='approved'?'Approve this draft for internal use only? This will not publish it.':'Reject this Agent draft?'))return;
+  try{await api('POST',{action:'review_draft',draftId:el.dataset.reviewDraft,decision,reviewNote:''});notice('permissionMessage',decision==='approved'?'Draft approved for internal use only.':'Draft rejected.','success');await loadDirectory();}
+  catch(e){notice('permissionMessage',e.message,'error');}
+ }));
+}
 function renderTasks(){
  $('taskList').innerHTML=data.tasks.map(t=>'<div class="record"><div><strong>'+esc(t.title)+'</strong><small>'+esc(departmentName(t.department_id))+' · '+esc(t.status)+' · '+esc(t.priority)+'<br>'+esc(t.description)+'</small></div><span class="pill">'+esc(t.agent_id?data.agents.find(a=>a.id===t.agent_id)?.display_name||'Assigned':'Unassigned')+'</span></div>').join('')||'<div class="empty">No tasks have been assigned.</div>';
 }
@@ -210,7 +231,7 @@ function renderAudit(){
  $('auditList').innerHTML=data.auditEvents.slice(0,40).map(e=>'<div class="record"><div><strong>'+esc(e.action)+' · '+esc(e.outcome)+'</strong><small>'+esc(e.summary)+'<br>'+esc(e.created_at)+'</small></div></div>').join('')||'<div class="empty">No audit events yet.</div>';
 }
 function renderAll(){
- renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderRuntimeEvents();renderTasks();renderExecutions();renderAudit();
+ renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderRuntimeEvents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
  $('metricAgents').textContent=data.agents.length;
  $('metricActive').textContent=data.agents.filter(a=>a.status==='active'||a.status==='busy').length;
  $('metricUnverified').textContent=data.agents.filter(a=>a.verification_status!=='verified').length;
@@ -270,6 +291,13 @@ function bindEvents(){
  $('copyRuntimeToken').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('runtimeToken').value);notice('runtimeCredentialMessage','One-time credential copied. Store it securely.','success');}
   catch(err){notice('runtimeCredentialMessage','Clipboard access was blocked. Select and copy the token manually.','error');}
+ });
+ $('permissionLevelForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const permissionLevel=Number($('permissionLevel').value);
+  if(!confirm('Set this Agent maximum permission to L'+permissionLevel+'? This does not create a runtime or Owner authority.'))return;
+  try{await api('POST',{action:'set_agent_permission_level',agentId:$('permissionAgent').value,permissionLevel});notice('permissionMessage','Agent permission level updated.','success');await loadDirectory();}
+  catch(err){notice('permissionMessage',err.message,'error');}
  });
  $('managerDepartment').addEventListener('change',renderManagerAgentOptions);
  $('managerForm').addEventListener('submit',async e=>{

@@ -149,3 +149,13 @@ The authorization preflight is a server-side policy decision endpoint, not an ex
 - Manager assignment does not grant L5, any membership, tool grant, runtime credential or verification status. An unverified/unconnected profile can be named manager without being represented as an active runtime.
 - SQL tests cover Owner-only assignment, same-department constraints, non-Owner denial, clearing and unchanged permission/verification values.
 - Rollback: drop the assignment RPC, department manager composite FK, manager uniqueness index, `manager_agent_id` column and supporting Agent composite unique index in an isolated environment. No Agent or department rows need to be deleted.
+
+## L2 Agent Draft Service — Draft PR #113
+
+- Owner can set each Agent profile's maximum permission level L0–L5 through `agent_office_set_agent_permission_level`. No Agent or department manager can self-grant. L5 remains scoped and never becomes Owner authority.
+- L2+ Agents with a valid runtime credential, Owner-verified identity, healthy runtime and an assigned running task can create/update private text drafts through `supabase/functions/agent-drafts/index.ts`. Draft types are allowlisted; title is limited to 120 characters and body to 50,000 characters. The database computes and stores the SHA-256 body digest.
+- Drafts are private, department-scoped records. Browser roles have read-only access under RLS and no direct insert/update/delete. The service-role-only RPC is the only Agent write path.
+- Owner can approve or reject a draft. Approval means internal draft review only; it does not publish, distribute, upload, send or execute anything. Reviewed drafts cannot be edited by the Agent.
+- The Owner workspace displays draft content as escaped text and provides approve/reject controls plus the Agent permission-level selector.
+- Tests use a synthetic L2 Agent and ephemeral PostgreSQL to verify Owner-only permission assignment, L2 create/update, digest integrity, Owner review, L1 denial, no direct browser writes and no publication state.
+- Rollback: disable the `agent-drafts` Edge Function, then drop the draft RPCs and draft table/indexes/policies in the isolated environment. Do not remove the shared Agent permission-level column or runtime credential schema. No production migration has been applied.
