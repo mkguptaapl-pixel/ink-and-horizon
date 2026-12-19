@@ -34,21 +34,24 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
--- Append-only author version insert is constrained to own project/path/user.
-insert into public.manuscript_versions
-(id,project_id,version_number,storage_path,original_filename,media_type,byte_size,uploaded_by)
-values
-('40000000-0000-4000-8000-000000000011',:'project_a_new_id'::uuid,1,
- '00000000-0000-4000-8000-000000000001/' || current_setting('orvania.test.project_a_new_id') || '/40000000-0000-4000-8000-000000000011/original.txt',
- 'draft.txt','text/plain',10,'00000000-0000-4000-8000-000000000001');
-do $$
+-- Browser Authors cannot manufacture version metadata. Only a trusted
+-- quarantine/scan service may insert immutable version rows after object validation.
+do $orvania_test$
 begin
   begin
-    update public.manuscript_versions set original_filename='tampered.txt'
-    where id='40000000-0000-4000-8000-000000000011';
-    raise exception 'Author version update unexpectedly succeeded';
+    insert into public.manuscript_versions
+    (id,project_id,version_number,storage_path,original_filename,media_type,byte_size,uploaded_by)
+    values
+    ('40000000-0000-4000-8000-000000000011', current_setting('orvania.test.project_a_new_id')::uuid,1,
+     '00000000-0000-4000-8000-000000000001/' || current_setting('orvania.test.project_a_new_id') || '/40000000-0000-4000-8000-000000000011/original.txt',
+     'draft.txt','text/plain',10,'00000000-0000-4000-8000-000000000001');
+    raise exception 'Author version metadata INSERT unexpectedly succeeded';
   exception when insufficient_privilege then null; end;
-end $$;
+  if (select count(*) from public.manuscript_versions
+      where id='40000000-0000-4000-8000-000000000011') <> 0 then
+    raise exception 'Denied version metadata INSERT left a row behind';
+  end if;
+end $orvania_test$;
 
 -- A pre-existing legacy object remains stored, but restrictive policy hides it.
 -- Even the broad permissive fixture policy cannot bypass the restrictive deny.
@@ -80,18 +83,33 @@ begin
 end $block$;
 reset role;
 
--- Author B cannot see A's records or upload under A's project path.
+-- Author B cannot see A's records, forge version metadata, or upload under A's project path.
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
-do $$
+do $orvania_author_b$
 begin
-  if (select count(*) from public.manuscript_projects where id=current_setting('orvania.test.project_a_new_id')::uuid) <> 0 then raise exception 'Author B can see Author A project'; end if;
+  if (select count(*) from public.manuscript_projects where id=current_setting('orvania.test.project_a_new_id')::uuid) <> 0 then
+    raise exception 'Author B can see Author A project';
+  end if;
+  begin
+    insert into public.manuscript_versions
+    (id,project_id,version_number,storage_path,original_filename,media_type,byte_size,uploaded_by)
+    values
+    ('40000000-0000-4000-8000-000000000012', current_setting('orvania.test.project_a_new_id')::uuid,1,
+     '00000000-0000-4000-8000-000000000002/' || current_setting('orvania.test.project_a_new_id') || '/40000000-0000-4000-8000-000000000012/original.txt',
+     'forged-test.txt','text/plain',10,'00000000-0000-4000-8000-000000000002');
+    raise exception 'Author B cross-author version metadata INSERT unexpectedly succeeded';
+  exception when insufficient_privilege then null; end;
+  if (select count(*) from public.manuscript_versions
+      where id='40000000-0000-4000-8000-000000000012') <> 0 then
+    raise exception 'Denied cross-author version metadata INSERT left a row behind';
+  end if;
   begin
     insert into storage.objects(bucket_id,name) values
     ('orvania-manuscripts','00000000-0000-4000-8000-000000000001/' || current_setting('orvania.test.project_a_new_id') || '/49999999-0000-4000-8000-000000000012/original.txt');
     raise exception 'Cross-author Storage insert unexpectedly succeeded';
   exception when insufficient_privilege then null; end;
-end $$;
+end $orvania_author_b$;
 reset role;
 
 -- Suspended accounts cannot enter the author workspace.

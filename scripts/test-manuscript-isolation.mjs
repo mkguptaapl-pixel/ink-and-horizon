@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { assertStorageAccessDenied } from './assert-storage-access-denied.mjs';
 
 const required = [
   'SUPABASE_URL',
@@ -110,78 +111,55 @@ const { data: forgedProject, error: forgedError } = await authorB
 assert.ok(forgedError || !forgedProject?.length, 'Author B must not create a project under author A mapping');
 report('author B cannot create a project under author A mapping');
 
+// Browser Authors must not manufacture manuscript-version metadata.
 const versionId = randomUUID();
-const objectPath = userA + '/' + project.id + '/' + versionId + '/original.txt';
-const payload = Buffer.from('ORVANIA disposable manuscript storage isolation test.\n');
-const { error: uploadError } = await authorA.storage
-  .from('orvania-manuscripts')
-  .upload(objectPath, payload, { contentType: 'text/plain', upsert: false });
-assert.ifError(uploadError, 'Author A upload to own project failed');
-report('author A can upload a permitted test object to own project');
+const versionPayload = {
+  id: versionId,
+  project_id: project.id,
+  version_number: 1,
+  storage_path: userA + '/' + project.id + '/' + versionId + '/original.txt',
+  original_filename: 'forged-test.txt',
+  media_type: 'text/plain',
+  byte_size: 32,
+  uploaded_by: userA
+};
+for (const [client, uploaderId, label] of [
+  [authorA, userA, 'Author A'],
+  [authorB, userB, 'Author B cross-author']
+]) {
+  const { data: attemptedRows, error: versionInsertError } = await client
+    .from('manuscript_versions')
+    .insert({ ...versionPayload, id: randomUUID(), uploaded_by: uploaderId })
+    .select('id');
+  assert.ok(versionInsertError, label + ' must not create manuscript version metadata');
+  assert.ok(
+    versionInsertError.code === '42501' ||
+      [401, 403].includes(Number(versionInsertError.status ?? versionInsertError.statusCode)),
+    label + ' metadata insert was rejected for an unexpected reason'
+  );
+  assert.equal(attemptedRows, null, label + ' metadata insert must not return rows');
+}
+report('browser authors cannot create manuscript version metadata');
 
-// Storage reads must remain blocked until the matching immutable version row exists.
-const { data: preMetadataDownload, error: preMetadataDownloadError } = await authorA.storage
-  .from('orvania-manuscripts')
-  .download(objectPath);
-assert.ok(preMetadataDownloadError || !preMetadataDownload, 'An object without version metadata must not be downloadable');
-report('object download is blocked until matching version metadata exists');
+const { data: ownVersions, error: ownVersionsError } = await authorA
+  .from('manuscript_versions').select('id').eq('project_id', project.id);
+assert.ifError(ownVersionsError);
+assert.deepEqual(ownVersions, [], 'No version rows should exist before trusted quarantine processing');
+report('author A can query own version metadata without creating rows');
 
-const { data: version, error: versionError } = await authorA
-  .from('manuscript_versions')
-  .insert({
-    id: versionId,
-    project_id: project.id,
-    version_number: 1,
-    storage_path: objectPath,
-    original_filename: 'isolation-test.txt',
-    media_type: 'text/plain',
-    byte_size: payload.byteLength,
-    uploaded_by: userA
-  })
-  .select('id')
-  .single();
-assert.ifError(versionError, 'Author A version metadata insert failed');
-assert.equal(version.id, versionId);
-report('author A can append version metadata for own project');
-
-const { data: ownDownload, error: ownDownloadError } = await authorA.storage
-  .from('orvania-manuscripts')
-  .download(objectPath);
-assert.ifError(ownDownloadError, 'Author A should download their own versioned object');
-assert.ok(ownDownload, 'Author A own versioned object should be available');
-report('author A can download own object after version metadata is recorded');
-
-const { error: versionUpdateError } = await authorA
-  .from('manuscript_versions')
-  .update({ original_filename: 'changed.txt' })
-  .eq('id', versionId);
-assert.ok(versionUpdateError, 'Author A must not update an existing version');
-const { error: versionDeleteError } = await authorA
-  .from('manuscript_versions')
-  .delete()
-  .eq('id', versionId);
-assert.ok(versionDeleteError, 'Author A must not delete an existing version');
-report('manuscript version metadata is append-only for authors');
-
-const { data: foreignDownload, error: foreignDownloadError } = await authorB.storage
-  .from('orvania-manuscripts')
-  .download(objectPath);
-assert.ok(foreignDownloadError || !foreignDownload, 'Author B must not download author A object');
-report('author B cannot download author A object');
-
-const { data: anonymousDownload, error: anonymousDownloadError } = await anonymous.storage
-  .from('orvania-manuscripts')
-  .download(objectPath);
-assert.ok(anonymousDownloadError || !anonymousDownload, 'Anonymous users must not download private manuscript objects');
-report('anonymous users cannot download private manuscript objects');
-
-const forgedVersionId = randomUUID();
-const forgedPath = userB + '/' + project.id + '/' + forgedVersionId + '/original.txt';
-const { error: foreignUploadError } = await authorB.storage
-  .from('orvania-manuscripts')
-  .upload(forgedPath, payload, { contentType: 'text/plain', upsert: false });
-assert.ok(foreignUploadError, 'Author B must not upload into author A project');
-report('author B cannot upload into author A project');
+async function expectStorageUploadDenied(client, label) {
+  const objectName = 'integration-test/' + randomUUID() + '/original.txt';
+  const { data, error } = await client.storage.from('orvania-manuscripts')
+    .upload(objectName, new Blob(['ORVANIA disposable integration test'], { type: 'text/plain' }), {
+      contentType: 'text/plain',
+      upsert: false
+    });
+  assertStorageAccessDenied(error, label + ' legacy-bucket upload', [400, 403]);
+  assert.equal(data, null, label + ' upload should not return an object');
+}
+await expectStorageUploadDenied(authorA, 'Authenticated author');
+await expectStorageUploadDenied(anonymous, 'Anonymous client');
+report('legacy browser Storage uploads are blocked');
 
 const { data: foreignVersions, error: foreignVersionsError } = await authorB
   .from('manuscript_versions').select('id').eq('project_id', project.id);
@@ -189,5 +167,5 @@ assert.ifError(foreignVersionsError);
 assert.equal(foreignVersions.length, 0, 'Author B must not read author A version metadata');
 report('author B cannot read author A version metadata');
 
-console.log('\nIsolation checks passed. Test project and object are intentionally retained for audit in this disposable environment.');
+console.log('\nIsolation checks passed. The synthetic test project is intentionally retained for audit in this disposable environment.');
 console.log('Remove this disposable Supabase project after reviewing its test results.');
