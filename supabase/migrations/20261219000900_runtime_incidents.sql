@@ -115,7 +115,7 @@ begin
     incident_id,agent_id,source_runtime_event_id,event_type,summary
   ) values (
     v_incident_id,new.agent_id,new.id,'runtime_failure',
-    pg_catalog.left(pg_catalog.coalesce(nullif(pg_catalog.btrim(new.summary),''),'Agent task failed.'),500)
+    pg_catalog.left(coalesce(nullif(pg_catalog.btrim(new.summary),''),'Agent task failed.'),500)
   );
   return new;
 end;
