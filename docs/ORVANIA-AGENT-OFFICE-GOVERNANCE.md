@@ -6,7 +6,7 @@
 
 Extend the existing Command Center (PR #93) and orchestration/resource coordination layer (PR #94). Reuse the canonical `config/orvania-agent-skill-registry.json`, the 32 existing agent profiles and 29 skill playbooks. Do not create a second profile or skill registry.
 
-The canonical registry now maps all 32 existing agent profiles to one of eight departments and gives each a stable Agent key and designation. The database migration seeds the eight departments; the operational Agent rows are not yet bulk-imported, because a trusted owner-approved registry synchronization step must preserve the distinction between a profile and an actual runtime instance. No profile is marked as running or verified merely by appearing in the registry.\n\nThe eight database departments are seeded as:
+The canonical registry maps all 32 existing agent profiles to one of eight departments and gives each a stable Agent key and designation. The migration seeds all 32 profile directory rows and 83 profile-to-skill assignments from that canonical mapping. Every seeded row starts at L0, Idle, Unverified and Not Connected. These are directory entries, not proof of a connected runtime worker; registry synchronization must preserve that distinction.\n\nThe eight database departments are seeded as:
 1. Executive Office
 2. Technology Department
 3. Quality Assurance Department
