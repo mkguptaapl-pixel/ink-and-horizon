@@ -1,5 +1,13 @@
-import { assertEquals, assertRejects } from "jsr:@std/assert@1";
 import { signRuntimeRequest, verifyRuntimeRequest } from "./runtime-auth.ts";
+
+function assert(condition: boolean, message: string): void {
+  if (!condition) throw new Error(message);
+}
+async function assertRejects(action: () => Promise<unknown>, message: string): Promise<void> {
+  let rejected = false;
+  try { await action(); } catch { rejected = true; }
+  assert(rejected, message);
+}
 
 Deno.test("runtime HMAC signature accepts exact request and body", async () => {
   const token = "orv_rt_" + "a".repeat(64);
@@ -15,7 +23,7 @@ Deno.test("runtime HMAC signature accepts exact request and body", async () => {
     body,
   });
   const verified = await verifyRuntimeRequest(request, token, body, 1_797_000_000);
-  assertEquals(verified.nonce, signed.nonce);
+  assert(verified.nonce === signed.nonce, "Signed request nonce did not match.");
 });
 
 Deno.test("runtime HMAC signature rejects modified body", async () => {
@@ -31,7 +39,7 @@ Deno.test("runtime HMAC signature rejects modified body", async () => {
     },
     body,
   });
-  await assertRejects(() => verifyRuntimeRequest(request, token, new TextEncoder().encode('{"eventType":"task_failed"}'), 1_797_000_000));
+  await assertRejects(() => verifyRuntimeRequest(request, token, new TextEncoder().encode('{"eventType":"task_failed"}'), 1_797_000_000), "Modified request body was accepted.");
 });
 
 Deno.test("runtime HMAC signature rejects stale timestamp", async () => {
@@ -47,7 +55,7 @@ Deno.test("runtime HMAC signature rejects stale timestamp", async () => {
     },
     body,
   });
-  await assertRejects(() => verifyRuntimeRequest(request, token, body, 1_797_000_100));
+  await assertRejects(() => verifyRuntimeRequest(request, token, body, 1_797_000_100), "Stale signed request timestamp was accepted.");
 });
 
 Deno.test("runtime HMAC signature binds the HTTP path", async () => {
@@ -63,5 +71,5 @@ Deno.test("runtime HMAC signature binds the HTTP path", async () => {
     },
     body,
   });
-  await assertRejects(() => verifyRuntimeRequest(request, token, body, 1_797_000_000));
+  await assertRejects(() => verifyRuntimeRequest(request, token, body, 1_797_000_000), "Signature was accepted on a different path.");
 });
