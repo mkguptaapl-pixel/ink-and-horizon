@@ -214,3 +214,15 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Architecture decision: do not migrate the currently working multi-page static site to Next.js/Vercel in one cutover. First complete feature/route parity and an isolated auth/RLS design; adopt server-rendered routes only where server-side sessions, protected content and AI endpoints require them. WebGPU/Three.js stays optional/lazy and is not a dependency of navigation, reading or checkout.
 - Security boundaries: production Supabase config remains unchanged; author auth config remains disabled; no AI keys, private book files, payments, uploads, or personal data were added. Anti-copy protections are deterrence, not guarantees; client-visible content can still be captured. Any watermark must use a pseudonymous transaction/session token, not raw account identifiers.
 - Next: confirm exact-head CI; then implement the design-token layer as a shared module and separately plan author Auth + RLS against the disposable project only. No merge/deploy.
+
+## 14. ORVANIA AUTO-ROUTER v1.0.0 — free-first resource management
+- Existing canonical skill reused: `.agents/skills/devops-maintenance/SKILL.md`; TDD guidance loaded for the config validator. No new skill or paid tool was created.
+- Added root `routing.json` with task classification, free-first priority, retry-once/fallback rules, 80% verified-quota switch, high-risk disagreement stop, explicit paid-service approval gate, and secret-safe logging rules.
+- Added `scripts/check-auto-router-config.mjs` and `npm run check:auto-router`; website CI now validates the routing policy.
+- Added `.github/dependabot.yml` for weekly npm and GitHub Actions dependency update PRs. These PRs still require review; no auto-merge enabled.
+- Added `docs/AUTO-ROUTER-DAILY-MAINTENANCE.md` and `docs/AUTO-ROUTER-QUOTA-LEDGER.md`; linked both from `docs/AGENT-MAINTENANCE-RUNBOOK.md`.
+- Free-first resources: existing repository skills/scripts; GitHub Actions; Node.js/npm; Playwright; ephemeral PostgreSQL; ClamAV EICAR CI; disposable Supabase test project; Dependabot. Lighthouse/accessibility CLI and local LLM are candidates only, not confirmed installed or connected.
+- Actual AI token quotas, ChatGPT usage, GitHub Actions remaining minutes, Supabase free-tier usage and actual service charges are not available through the current repository tools. Ledger marks these NOT AVAILABLE / NOT MEASURED; no fabricated quota or savings.
+- The daily checklist is a runbook, not an always-on service. Daily uptime, production error logs, provider backup verification, restore automation and production alerts are not configured/verified. No scheduled daily workflow was enabled because no approved health endpoint, backup-status integration or alert destination is defined.
+- Paid services remain blocked; no account/rate-limit evasion; no production config/data change; no merge or deployment.
+- Configuration validator was added to the PR CI workflow. Await exact-head run before claiming its result.
