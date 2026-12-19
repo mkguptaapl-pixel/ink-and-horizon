@@ -63,6 +63,8 @@ jobs:
         run: node scripts/test-agent-draft-service-contract.mjs
       - name: Verify runtime challenge-response contract
         run: node scripts/test-runtime-challenge-response-contract.mjs
+      - name: Verify runtime incident telemetry contract
+        run: node scripts/test-agent-runtime-incidents-contract.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
@@ -186,5 +188,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000800_runtime_nonce_protection.sql
       - name: Verify runtime nonce and replay security
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/runtime-nonce-security.sql
+      - name: Apply runtime incident telemetry migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000900_runtime_incidents.sql
+      - name: Verify runtime incident grouping and Owner-only resolution
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-runtime-incidents-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql
