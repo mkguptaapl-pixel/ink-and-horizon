@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#10232b">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light">
-<title>ORVANIA PUBLISHING | Thoughtful Publishing for Independent Authors</title>
-<meta name="description" content="Explore books and publishing services with ORVANIA PUBLISHING. Discover clear publishing routes, author-first support, and print and digital book formats.">
+<title data-en="ORVANIA PUBLISHING | Thoughtful Publishing for Independent Authors" data-hi="ORVANIA PUBLISHING | स्वतंत्र लेखकों के लिए सार्थक प्रकाशन">ORVANIA PUBLISHING | Thoughtful Publishing for Independent Authors</title>
+<meta name="description" content="Explore books and publishing services with ORVANIA PUBLISHING. Discover clear publishing routes, author-first support, and print and digital book formats." data-en="Explore books and publishing services with ORVANIA PUBLISHING. Discover clear publishing routes, author-first support, and print and digital book formats." data-hi="ORVANIA PUBLISHING के साथ पुस्तकें खोजें और अपनी पांडुलिपि के लिए स्पष्ट प्रकाशन विकल्प जानें। प्रिंट और डिजिटल प्रकाशन सेवाएँ देखें।">
 <link rel="canonical" href="https://orvaniaglobal.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ORVANIA PUBLISHING">
@@ -256,6 +256,10 @@
   language=next;
   document.documentElement.lang=next;
   document.querySelectorAll('[data-en][data-hi]').forEach(function(el){el.innerHTML=el.getAttribute('data-'+next);});
+  var pageTitle=document.querySelector('title[data-en][data-hi]');
+  if(pageTitle)pageTitle.textContent=pageTitle.getAttribute('data-'+next);
+  var pageDescription=document.querySelector('meta[name="description"][data-en][data-hi]');
+  if(pageDescription)pageDescription.setAttribute('content',pageDescription.getAttribute('data-'+next));
   langButton.textContent=next==='en'?'हिन्दी':'English';
   langButton.setAttribute('aria-label',next==='en'?'Switch to Hindi':'Switch to English');
   document.querySelectorAll('[data-dynamic-enquiry]').forEach(function(el){el.textContent=next==='hi'?'पूछताछ →':'Enquire →';});
