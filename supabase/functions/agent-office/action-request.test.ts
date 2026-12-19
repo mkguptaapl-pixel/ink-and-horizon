@@ -1,5 +1,6 @@
 import {
   buildActionApprovalEnvelope,
+  validateActionApprovalRequest,
   validateActionPayload,
 } from "./action-request.ts";
 
@@ -11,6 +12,60 @@ function assertThrows(action: () => unknown, message: string): void {
   try { action(); } catch { threw = true; }
   assert(threw, message);
 }
+
+const validRequest = {
+  action: "request_approval",
+  agentId: "11111111-1111-4111-8111-111111111111",
+  taskId: "22222222-2222-4222-8222-222222222222",
+  actionKey: "repo.read",
+  grantScope: "repository:org/repo",
+  requestSummary: "Read repository metadata",
+  resourceId: "org/repo",
+  payload: { operation: "read" },
+};
+
+Deno.test("action approval request accepts only exact client-controlled fields", () => {
+  const parsed = validateActionApprovalRequest(validRequest);
+  assert(parsed.agentId === validRequest.agentId, "verified Agent target should be retained");
+  assert(parsed.taskId === validRequest.taskId, "task target should be retained");
+  assert(parsed.grantScope === validRequest.grantScope, "exact grant scope should be retained");
+  for (const extra of [
+    { requestedBy: "11111111-1111-4111-8111-111111111111" },
+    { permissionLevel: 0 },
+    { requiredPermissionLevel: 0 },
+    { toolKey: "github.delete" },
+    { resourceType: "all" },
+    { catalogVersion: 999 },
+    { payloadSha256: "a".repeat(64) },
+    { envelopeSha256: "b".repeat(64) },
+  ]) {
+    assertThrows(
+      () => validateActionApprovalRequest({ ...validRequest, ...extra }),
+      "caller-supplied identity, permission, catalog, tool or digest fields must be rejected",
+    );
+  }
+  assertThrows(
+    () => validateActionApprovalRequest({ ...validRequest, grantScope: "repository:*" }),
+    "wildcard scope must be rejected",
+  );
+  assertThrows(
+    () => validateActionApprovalRequest({ ...validRequest, grantScope: "repository:org\\nrepo" }),
+    "control characters in scope must be rejected",
+  );
+  assertThrows(
+    () => validateActionApprovalRequest({ ...validRequest, resourceId: "org\\nrepo" }),
+    "control characters in resource ID must be rejected",
+  );
+  assertThrows(
+    () => validateActionApprovalRequest({ ...validRequest, actionKey: "Repo.Read" }),
+    "non-canonical action keys must be rejected",
+  );
+  assertThrows(
+    () => validateActionApprovalRequest({ ...validRequest, resourceId: null, payload: [] }),
+    "payload must be a plain JSON object",
+  );
+});
+
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
