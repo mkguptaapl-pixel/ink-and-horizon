@@ -44,7 +44,7 @@ Request fields:
 - `original_filename` (basename only; reject path separators/control characters; display value is untrusted)
 - `declared_media_type` (hint only)
 - `expected_byte_size` (integer, 1 through 52,428,800)
-- `extension` (allowlisted: pdf, docx, odt, rtf, txt)
+- `extension` (allowlisted for quarantine upload: docx, odt, txt only; PDF and RTF remain disabled)
 
 Server behavior:
 - Revalidate author mapping and project ownership.
