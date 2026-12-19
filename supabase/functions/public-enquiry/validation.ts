@@ -86,3 +86,21 @@ export function validateEnquiry(value: unknown):
 export function parseAllowedOrigins(raw: string): Set<string> {
   return new Set(raw.split(",").map((origin) => origin.trim()).filter(Boolean));
 }
+
+
+/**
+ * Apply the atomic per-client quota before deciding whether a validated
+ * enquiry is eligible for persistence. Honeypot submissions consume quota
+ * but are accepted silently and never persisted.
+ *
+ * A rejected quota returns a non-persistable result. Provider failures are
+ * intentionally allowed to throw so the HTTP handler can fail closed.
+ */
+export async function authorizeEnquiry(
+  input: EnquiryInput,
+  consumeRateLimit: () => Promise<boolean>,
+): Promise<{ allowed: boolean; shouldPersist: boolean }> {
+  const allowed = await consumeRateLimit();
+  if (!allowed) return { allowed: false, shouldPersist: false };
+  return { allowed: true, shouldPersist: !input.website };
+}
