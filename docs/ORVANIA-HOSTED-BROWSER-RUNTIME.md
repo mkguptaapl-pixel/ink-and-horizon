@@ -174,3 +174,11 @@ with explicit failure, expiry and cancellation paths. Terminal states cannot be 
 6. Run Supabase security advisors and independent review in an isolated staging project before any hosted worker activation.
 
 **Not implemented yet:** no browser-session tables, RPCs, Edge Function actions, Storage bucket, worker polling, screenshot persistence or Browser Monitor UI have been created. The local worker remains disconnected from Supabase.
+
+### Event sanitization contract — local implementation
+
+- Added a pure-JavaScript event sanitizer with a strict event-type and actor-type allowlist, bounded action names and summaries, and HTTPS-only origin validation against the session's explicit host allowlist.
+- Persisted origin is reduced to scheme + hostname + port; URL paths, query strings and fragments are never retained.
+- Summaries redact bearer credentials, common secret assignments, email addresses, phone-like values and URLs, then cap the stored summary length. This is defense-in-depth, not a substitute for structured event fields or upstream secret prevention.
+- Added tests for redaction, unsupported event/actor values, disallowed origins, wildcard subdomains and oversized input. CI now syntax-checks the sanitizer and its test.
+- This sanitizer is not yet connected to Supabase event ingestion; all persistence, RLS, audit transaction and evidence-storage controls remain pending. Review regex redaction against the actual event schema before staging.
