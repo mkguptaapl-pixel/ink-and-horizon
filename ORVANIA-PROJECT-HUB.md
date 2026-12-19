@@ -520,7 +520,7 @@ When finishing a task, append or update a concise row and include:
 
 
 ## 70. PR #108 service-role lifecycle regression and exact-head CI GREEN — 20 Dec 2026
-- Draft PR #108 head: `f3ff7450c5c97722d002a6fecb8eedf71a91a1c7`; base `feat/orvania-command-center-dashboard`; PR remains open, Draft and unmerged.
+- Draft PR #108 head: `f3ff7450c5c97722d002a6fecb8eedf71a91a1c7`; base `agent/command-center/orchestrator-v1`; PR remains open, Draft and unmerged.
 - Commit `093d804437458398785f3c2ed7ada92821fef67b` removed the test-fixture-dependent `auth.role()` call from the terminal-status guard and checks the Supabase JWT role claim via `request.jwt.claim.role`, with `request.jwt.claims` JSON fallback. Only the verified `service_role` claim can mark runtime failure; Owner-only suspension/disable/reactivation constraints remain.
 - Commit `54af72774a2aebdf4a8bc9e5209ca5d77c2bc38f` added a regression test for trusted runtime failure and active tool-grant revocation, plus Owner reactivation coverage. CI exposed that the isolated PostgreSQL `service_role` fixture had BYPASSRLS but lacked table-level SELECT/UPDATE grants. This was a test-fixture privilege gap, not evidence of a production authorization bypass.
 - Commit `f3ff7450c5c97722d002a6fecb8eedf71a91a1c7` grants the isolated test role the table privileges required to model Supabase service-role access and uses an explicit named PL/pgSQL DO-block delimiter.
@@ -530,3 +530,17 @@ When finishing a task, append or update a concise row and include:
 - Important limitation remains: no execution gateway exists to revalidate authorization atomically at the moment of external execution. No external tool execution is present. This PR's green CI does not constitute independent human review or production certification.
 - No hosted Supabase schema/data, secrets, runtime credentials, connected workers, external actions, production settings, merge or deployment changed. Production remains BLOCKED. This update does not change the project-wide progress percentage.
 - Next: continue cross-PR integration review of governance, runtime credentials/event ingestion and tool-authorization preflight; keep PR Draft until independent review, staging evidence, rollback/restore evidence and explicit Owner release approval are complete.
+
+
+## 71. Governance → runtime attestation → tool authorization dependency stack verified — 20 Dec 2026
+- Re-fetched GitHub PR metadata for #108/#109/#110 and verified the intended dependency order:
+  - #108 governance foundation: `agent/command-center/orchestrator-v1` → `feat/orvania-agent-office-governance-foundation`; head `f3ff7450c5c97722d002a6fecb8eedf71a91a1c7`.
+  - #109 runtime attestation/ingestion: `feat/orvania-agent-office-governance-foundation` → `feat/orvania-agent-runtime-attestation-ingestion`; head `27171e70bee815b8bf1e7483384c2ace04480850`.
+  - #110 tool authorization preflight: `feat/orvania-agent-runtime-attestation-ingestion` → `feat/orvania-tool-authorization-preflight`; head `bdf3f45810915c5bbd107340281d93496b86ba94`.
+- Each PR remains open, Draft and unmerged; GitHub currently reports all three mergeable/clean. This is a stacked dependency chain, not three independent changes. #109 modifies shared Agent Office UI/Edge Function/config/workflow files from #108; #110 modifies shared docs/config/workflow files on top of #109. Preserve base order and re-run integrated CI after any base/head changes.
+- Verified exact-head pull_request workflow runs:
+  - #108 [#50529068137](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529068137) — success, all three jobs green.
+  - #109 [#50495998206](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50495998206) — success.
+  - #110 [#50526360963](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50526360963) — success.
+- These are exact-head automated CI results only. No merge, rebase, branch rewrite, deployment, hosted Supabase migration, credential activation or external execution occurred. Automated CI does not replace independent human review. Production remains BLOCKED.
+- Next: perform one integrated review of the full #108 → #109 → #110 diff and migration order, with special attention to shared files, authorization revalidation at execution time, service-role boundaries and rollback. Keep all three Draft until independent review and controlled staging/release evidence are complete.
