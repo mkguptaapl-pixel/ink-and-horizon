@@ -50,6 +50,7 @@ async function openAgentOffice(page,{owner=true}={}) {
       return;
     }
     const payload=route.request().postDataJSON();
+    const responseBody={ok:true};
     actions.push(payload);
     if(payload.action==='create_task') current.tasks.push({id:'task-1',department_id:payload.departmentId,agent_id:payload.agentId,title:payload.title,description:payload.description,status:'queued',priority:payload.priority});
     if(payload.action==='decide_approval') current.approvals=current.approvals.map(a=>a.id===payload.approvalId?{...a,status:payload.decision}:a);
@@ -57,9 +58,9 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='assign_skill') current.skills.push({agent_id:payload.agentId,skill_id:payload.skillId});
     if(payload.action==='remove_skill') current.skills=current.skills.filter(s=>!(s.agent_id===payload.agentId&&s.skill_id===payload.skillId));
     if(payload.action==='revoke_tool') current.toolGrants=current.toolGrants.map(g=>g.id===payload.grantId?{...g,revoked_at:'2026-12-19T12:00:00Z'}:g);
-    if(payload.action==='issue_runtime_credential') current.runtimeCredentials.push({credential_id:'runtime-credential-1',agent_id:payload.agentId,agent_name:agent.display_name,token_prefix:'orv_rt_ab12cd34',created_at:'2026-12-19T12:00:00Z',expires_at:payload.expiresAt,revoked_at:null,last_used_at:null});
+    if(payload.action==='issue_runtime_credential') { current.runtimeCredentials.push({credential_id:'runtime-credential-1',agent_id:payload.agentId,agent_name:agent.display_name,token_prefix:'orv_rt_ab12cd34',created_at:'2026-12-19T12:00:00Z',expires_at:payload.expiresAt,revoked_at:null,last_used_at:null}); responseBody.credential={credential_id:'runtime-credential-1',token:'orv_rt_'+'a'.repeat(64),token_prefix:'orv_rt_ab12cd34',expires_at:payload.expiresAt}; }
     if(payload.action==='revoke_runtime_credential') current.runtimeCredentials=current.runtimeCredentials.map(g=>g.credential_id===payload.credentialId?{...g,revoked_at:'2026-12-19T12:05:00Z'}:g);
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});
+    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
   return {actions,current};
