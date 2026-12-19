@@ -34,7 +34,7 @@ test('preview removes production metadata and Supabase script references', () =>
     assert.doesNotMatch(html, /orvaniaglobal\.com|supabase-js|supabase-config\.js/i);
     assert.match(html, /noindex,nofollow/);
     assert.match(html, /Content-Security-Policy/);
-    assert.match(html, /connect-src \\'self\\'/);
+    assert.match(html, /connect-src ['\"]self['\"]/);
     assert.match(html, /TEST PREVIEW/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
