@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../supabase/functions/agent-office/index.ts', import.meta.url), 'utf8');
 const config = await readFile(new URL('../supabase/config.toml', import.meta.url), 'utf8');
+const ownerUi = await readFile(new URL('../agent-office.html', import.meta.url), 'utf8');
 
 assert.match(config, /\[functions\.agent-office\]\s*verify_jwt\s*=\s*true/,
   'Agent Office Edge Function must require Supabase JWT verification');
@@ -61,6 +62,19 @@ assert.match(revokeAction, /p_grant_id:\s*grantId/,
   "Grant revocation must target the exact selected grant ID, preventing tuple-reuse races");
 assert.doesNotMatch(source, /from\("agent_office_tool_grants"\)\s*\.(?:insert|update|delete)\(/,
   "The authenticated Agent Office Edge Function must not bypass Agent-first grant governance with direct table writes");
+
+assert.match(ownerUi, /client\.from\('agent_office_action_approval_envelopes'\)/,
+  'Owner UI must fetch action envelopes through authenticated RLS, never a service key');
+assert.match(ownerUi, /client\.rpc\('agent_office_decide_action_approval'/,
+  'Action-kind approvals must use the dedicated Owner decision RPC');
+assert.match(ownerUi, /data-action-approval/,
+  'Action approvals must have a distinct decision control from workflow approvals');
+assert.match(ownerUi, /Exact canonical payload|canonical_payload/,
+  'Owner UI must display the exact digest-bound canonical payload');
+assert.match(ownerUi, /Exact canonical envelope|canonical_envelope/,
+  'Owner UI must display the exact digest-bound canonical envelope');
+assert.match(ownerUi, /data-approval=/,
+  'Workflow approvals must retain their separate generic decision path');
 
 console.log('Agent Office Edge Function security contract passed.');
 
