@@ -5,6 +5,8 @@ import sys
 import tempfile
 import unittest
 import zipfile
+import stat
+import warnings
 from pathlib import Path
 
 PARSER = Path(__file__).resolve().parents[1] / "prototypes" / "manuscript-parser" / "parser.py"
@@ -122,6 +124,52 @@ class ParserSecurityTests(unittest.TestCase):
             archive.writestr("mimetype", "text/plain")
             archive.writestr("content.xml", "<document/>")
         self.assertNotEqual(self.run_parser(file).returncode, 0)
+
+    def test_rejects_duplicate_zip_member_names(self):
+        file = self.root / "duplicate.docx"
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("[Content_Types].xml", "<Types/>")
+                archive.writestr("word/document.xml", "<document>first</document>")
+                archive.writestr("word/document.xml", "<document>second</document>")
+        result = self.run_parser(file)
+        self.assertNotEqual(result.returncode, 0, "duplicate member names must be rejected")
+
+    def test_rejects_zip_symbolic_links(self):
+        file = self.root / "symlink.docx"
+        link = zipfile.ZipInfo("word/media/link")
+        link.external_attr = (stat.S_IFLNK | 0o777) << 16
+        with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("[Content_Types].xml", "<Types/>")
+            archive.writestr("word/document.xml", "<document>safe</document>")
+            archive.writestr(link, "target.txt")
+        result = self.run_parser(file)
+        self.assertNotEqual(result.returncode, 0, "ZIP symbolic links must be rejected")
+
+    def test_rejects_zip_entry_count_over_limit(self):
+        file = self.root / "many-entries.docx"
+        with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("[Content_Types].xml", "<Types/>")
+            archive.writestr("word/document.xml", "<document>safe</document>")
+            for index in range(999):
+                archive.writestr("custom/entry-%04d.xml" % index, "<x/>")
+        result = self.run_parser(file)
+        self.assertNotEqual(result.returncode, 0, "archives above the entry-count limit must be rejected")
+
+    def test_rejects_oversized_unreferenced_zip_member(self):
+        file = self.root / "oversized-member.docx"
+        payload = b"A" * (25 * 1024 * 1024 + 1)
+        self.make_docx(file, extra={"word/media/oversized.bin": payload})
+        result = self.run_parser(file)
+        self.assertNotEqual(result.returncode, 0, "every archive member must respect the expansion limit")
+
+    def test_rejects_high_ratio_unreferenced_zip_member(self):
+        file = self.root / "high-ratio-member.docx"
+        payload = b"A" * (2 * 1024 * 1024)
+        self.make_docx(file, extra={"word/media/high-ratio.bin": payload})
+        result = self.run_parser(file)
+        self.assertNotEqual(result.returncode, 0, "every archive member must respect the compression-ratio limit")
 
 
 if __name__ == "__main__":
