@@ -70,3 +70,14 @@ The PR adds a synthetic SQL regression suite to the existing ephemeral PostgreSQ
 ## Rollback
 
 This migration is additive. If rejected before deployment, close the Draft PR; no database rollback is needed. If a future approved environment applies it, rollback requires a separately reviewed migration that first exports/retains audit evidence and checks for dependent records. Do not drop the tables or delete audit history as an emergency shortcut.
+
+## Authenticated API boundary
+
+The Draft branch now includes `supabase/functions/agent-office/index.ts`, configured with `verify_jwt = true`. It accepts only an allowlisted website Origin, a public Supabase API key and a verified caller JWT. It creates the Supabase client with that caller JWT so database RLS and the Owner RPC checks remain authoritative. It does not read or use a service-role key.
+
+- `GET` returns departments, agents, skill mappings, tool grants, tasks, executions, approval requests and audit events; RLS filters every result to the caller's permitted departments.
+- `POST` supports scoped task creation, approval requests/decisions, Owner membership assignment, agent status updates/suspension, tool-grant creation/revocation and skill assignment/removal.
+- Request bodies are bounded; malformed inputs are rejected; CORS requires an explicit `ORVANIA_ALLOWED_ORIGINS` environment allowlist.
+- There is deliberately no endpoint to invoke external tools or execute an approved request. The API does not use service-role credentials or bypass RLS.
+
+The function is not deployed. Before any approved deployment, configure exact allowed origins and standard public Supabase key variables in the target environment, validate Auth JWT verification and run hosted integration tests in an isolated project. Do not point this function at production until Owner bootstrap, the authenticated UI, security review and release approval are complete.
