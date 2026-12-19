@@ -435,3 +435,17 @@ No PR was merged. No production database, upload, worker credentials, manuscript
 
 
 - Follow-up verification completed: PR #21 latest exact head e6906678a30098dd7bee52e0c9089fe39defcc43 passed full workflow [50531067321](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531067321), including worker gateway policy tests and the website Playwright suite. This is prototype-level evidence only; it does not authenticate real workers or validate PostgreSQL/Supabase role identity.
+
+
+## 20 December 2026 — Worker identity revocation enforcement
+
+- Reviewed the existing PR #22 disposable PostgreSQL worker-identity harness. It previously verified revocation only for future claims; it did not verify that an already leased worker was immediately blocked from heartbeat/renewal and completion.
+- Added a test that gives scanner A a second active lease, revokes its principal, and then expects claim, lease renewal and completion all to fail.
+- The test failed on exact head `b46cad73a2d362c24aef49dc55ee9ff14228d85f`, run [50531243776](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531243776), specifically because a revoked worker could still renew an existing lease.
+- Added active-principal checks to both SECURITY DEFINER fixture functions `renew_lease` and `complete_job`. This is a disposable test harness, not the production RPC migration.
+- Latest PR #22 head `2862a6af3f3ff3fbcf1e2fd9148b039e90d3ae69`: full CI **PASS**, including PostgreSQL 17 two-login integration tests and website Playwright suite, exact run [50531337749](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531337749).
+- Limitation remains: PR #22 uses a minimal test schema and test-only SECURITY DEFINER functions; it does not execute the actual ORVANIA draft lease RPCs, validate Supabase pooler session_user semantics, or prove production role configuration. Keep that gate open.
+
+PR #21 latest exact head `e6906678a30098dd7bee52e0c9089fe39defcc43`: full CI **PASS** in [50531067321](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50531067321), including the unauthenticated lease-lookup regression test and Playwright suite.
+
+No PR merged; no production credentials, Supabase migrations, uploads, worker deployment, or live manuscript data used.
