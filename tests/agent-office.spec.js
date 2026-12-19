@@ -38,7 +38,7 @@ async function openAgentOffice(page,{owner=true}={}) {
   }));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
-    tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
+    tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],drafts:[{id:'draft-synthetic-1',agent_id:agent.id,department_id:agent.department_id,task_id:'task-synthetic-1',draft_type:'qa_report',title:'Synthetic QA draft',body:'Synthetic draft content for Owner review.',status:'draft',created_at:'2026-12-19T12:00:00Z'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
     }],auditEvents:[]
@@ -61,6 +61,8 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='issue_runtime_credential') { current.runtimeCredentials.push({credential_id:'runtime-credential-1',agent_id:payload.agentId,agent_name:agent.display_name,token_prefix:'orv_rt_ab12cd34',created_at:'2026-12-19T12:00:00Z',expires_at:payload.expiresAt,revoked_at:null,last_used_at:null}); responseBody.credential={credential_id:'runtime-credential-1',token:'orv_rt_'+'a'.repeat(64),token_prefix:'orv_rt_ab12cd34',expires_at:payload.expiresAt}; }
     if(payload.action==='revoke_runtime_credential') current.runtimeCredentials=current.runtimeCredentials.map(g=>g.credential_id===payload.credentialId?{...g,revoked_at:'2026-12-19T12:05:00Z'}:g);
     if(payload.action==='assign_department_manager') current.departments=current.departments.map(d=>d.id===payload.departmentId?{...d,manager_agent_id:payload.agentId}:d);
+    if(payload.action==='set_agent_permission_level') current.agents=current.agents.map(a=>a.id===payload.agentId?{...a,permission_level:payload.permissionLevel}:a);
+    if(payload.action==='review_draft') current.drafts=current.drafts.map(d=>d.id===payload.draftId?{...d,status:payload.decision}:d);
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
@@ -99,7 +101,18 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#runtimeHealthList')).toContainText('15m ago');
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
-    page.on('dialog',dialog=>dialog.accept('Synthetic manager assignment approval'));
+    page.on('dialog',dialog=>dialog.accept('Synthetic Owner confirmation'));
+    await page.locator('#permissionAgent').selectOption('agent-synthetic-1');
+    await page.locator('#permissionLevel').selectOption('2');
+    await page.getByRole('button',{name:'Save Agent Permission'}).click();
+    await expect(page.locator('#agentGrid')).toContainText('L2');
+    expect(actions.some(a=>a.action==='set_agent_permission_level'&&a.permissionLevel===2)).toBe(true);
+
+    await expect(page.locator('#draftReviewList')).toContainText('Synthetic QA draft');
+    await page.getByRole('button',{name:'Approve Draft'}).click();
+    await expect(page.locator('#draftReviewList')).toContainText('approved');
+    expect(actions.some(a=>a.action==='review_draft'&&a.draftId==='draft-synthetic-1'&&a.decision==='approved')).toBe(true);
+
     await page.locator('#managerDepartment').selectOption('dept-1');
     await page.locator('#managerAgent').selectOption('agent-synthetic-1');
     await page.getByRole('button',{name:'Save Department Manager'}).click();
