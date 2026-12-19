@@ -1,0 +1,146 @@
+name: ORVANIA Cloudflare Pages Preview (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY_PREVIEW to upload the isolated non-production preview
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orvania-cloudflare-preview
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require main branch and explicit owner confirmation
+        env:
+          CONFIRM: \${{ inputs.confirm }}
+          REF: \${{ github.ref }}
+        run: |
+          set -euo pipefail
+          test "$REF" = "refs/heads/main" || { echo "::error::Run this workflow from main."; exit 1; }
+          test "$CONFIRM" = "DEPLOY_PREVIEW" || { echo "::error::Type DEPLOY_PREVIEW to continue."; exit 1; }
+
+  build:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      source_sha: \${{ steps.source.outputs.sha }}
+    steps:
+      - name: Checkout the reviewed preview source without persisting credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: preview/orvania-cloudflare-pages
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Run preview isolation, CSP and symlink safety tests
+        run: node --test tests/static-preview-build.test.mjs
+
+      - name: Build the isolated static preview
+        run: node scripts/build-preview.mjs
+
+      - name: Record exact preview source commit
+        id: source
+        run: |
+          SHA="$(git rev-parse HEAD)"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Preview source SHA: $SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the tested static artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: orvania-cloudflare-preview
+          path: dist-preview/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'DEPLOY_PREVIEW'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: orvania-preview
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download the tested artifact only
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: orvania-cloudflare-preview
+          path: dist-preview
+
+      - name: Verify or create the isolated Direct Upload project
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "\${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in the orvania-preview GitHub Environment.}"
+          : "\${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in the orvania-preview GitHub Environment.}"
+
+          PROJECT_NAME="orvania-preview"
+          PRODUCTION_BRANCH="main"
+          RESPONSE_FILE="$(mktemp)"
+          trap 'rm -f "$RESPONSE_FILE"' EXIT
+
+          get_project() {
+            curl --silent --show-error --output "$RESPONSE_FILE" --write-out "%{http_code}" \
+              --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT_NAME"
+          }
+
+          STATUS="$(get_project)"
+          if [[ "$STATUS" == "404" ]]; then
+            npx --yes wrangler@4.175.0 pages project create "$PROJECT_NAME" --production-branch "$PRODUCTION_BRANCH"
+            STATUS="$(get_project)"
+          fi
+
+          if [[ "$STATUS" != "200" ]]; then
+            cat "$RESPONSE_FILE"
+            echo "::error::Could not verify the Cloudflare Pages project (HTTP $STATUS)."
+            exit 1
+          fi
+
+          ACTUAL_BRANCH="$(jq -r '.result.production_branch // ""' "$RESPONSE_FILE")"
+          SOURCE_TYPE="$(jq -r '.result.source.type // ""' "$RESPONSE_FILE")"
+          if [[ "$ACTUAL_BRANCH" != "$PRODUCTION_BRANCH" ]]; then
+            echo "::error::Project production branch must be main; refusing deployment."
+            exit 1
+          fi
+          if [[ -n "$SOURCE_TYPE" && "$SOURCE_TYPE" != "direct_upload" ]]; then
+            echo "::error::Project is Git-integrated, not Direct Upload; refusing deployment."
+            exit 1
+          fi
+          if jq -e '.result.domains[]? | select(endswith(".pages.dev") | not)' "$RESPONSE_FILE" >/dev/null; then
+            echo "::error::A custom domain is attached to this project; remove it before preview deployment."
+            exit 1
+          fi
+          echo "Verified isolated Direct Upload project: $PROJECT_NAME (production branch: main)."
+
+      - name: Deploy only to the preview branch alias
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.175.0"
+          command: pages deploy dist-preview --project-name=orvania-preview --branch=preview --commit-hash=\${{ needs.build.outputs.source_sha }}
