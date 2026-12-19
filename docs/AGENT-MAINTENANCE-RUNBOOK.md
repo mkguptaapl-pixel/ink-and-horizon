@@ -52,3 +52,15 @@ The RLS script performs read-only checks and obtains short-lived JWTs at runtime
 - Run `npm run agents:check` locally and in CI to detect missing/unregistered skills or profiles.
 - The registry contains specialist skills for AI platform, publishing operations, finance/royalties, editorial/manuscript, media/rights/distribution and customer support, in addition to core engineering, security, QA, SEO, analytics and release roles.
 - Profiles remain reusable instructions. They do not launch autonomous workers. A real runtime needs approved tool permissions, bounded queues, spend limits, monitoring and human approval gates.
+
+
+## ORVANIA AUTO-ROUTER v1.0.0
+- Machine-readable routing policy: repository-root routing.json.
+- Daily checklist: docs/AUTO-ROUTER-DAILY-MAINTENANCE.md.
+- Quota/routing ledger: docs/AUTO-ROUTER-QUOTA-LEDGER.md.
+- Validation command: npm run check:auto-router (also run in the website CI workflow).
+- Weekly dependency update configuration: .github/dependabot.yml (npm and GitHub Actions).
+- Existing devops-maintenance skill is the canonical reusable skill for this work; no duplicate skill was created.
+- Token usage, ChatGPT quota and provider balances are not connected to this repository. Record NOT AVAILABLE until a supported provider usage source is authorized.
+- A daily checklist is not an always-on monitoring system. Daily external uptime checks, production error logs, provider backup verification, restore automation and incident alerts are not active/verified in this change.
+- No new scheduled daily workflow is enabled. Add one only after a real health endpoint, provider backup-status source, alert destination, access policy and owner-approved schedule are defined.
