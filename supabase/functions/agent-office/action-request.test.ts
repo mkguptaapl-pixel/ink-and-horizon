@@ -49,11 +49,11 @@ Deno.test("action approval request accepts only exact client-controlled fields",
     "wildcard scope must be rejected",
   );
   assertThrows(
-    () => validateActionApprovalRequest({ ...validRequest, grantScope: "repository:org\\nrepo" }),
+    () => validateActionApprovalRequest({ ...validRequest, grantScope: "repository:org\nrepo" }),
     "control characters in scope must be rejected",
   );
   assertThrows(
-    () => validateActionApprovalRequest({ ...validRequest, resourceId: "org\\nrepo" }),
+    () => validateActionApprovalRequest({ ...validRequest, resourceId: "org\nrepo" }),
     "control characters in resource ID must be rejected",
   );
   assertThrows(
