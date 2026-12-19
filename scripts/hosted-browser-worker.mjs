@@ -30,19 +30,29 @@ async function readJson(request) {
 }
 
 function authorized(request, expectedToken) {
-  const supplied = request.headers.authorization?.replace(/^Bearer\s+/i, "") ?? "";
+  const match = request.headers.authorization?.match(/^Bearer\\s+(.+)$/i);
+  const supplied = match?.[1] ?? "";
   const left = Buffer.from(supplied);
   const right = Buffer.from(expectedToken);
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-export function createLocalBrowserWorker({ manager, token, allowedHosts }) {
+export function validateWorkerConfig({ token, allowedHosts, port }) {
   if (typeof token !== "string" || token.length < 32) {
     throw new Error("ORVANIA_BROWSER_WORKER_TOKEN must contain at least 32 characters.");
   }
-  if (!Array.isArray(allowedHosts) || allowedHosts.length === 0) {
+  if (!Array.isArray(allowedHosts) || allowedHosts.length === 0 || allowedHosts.length > 20 ||
+    allowedHosts.some(host => typeof host !== "string" || !/^(?:\\*\\.)?[a-z0-9.-]+$/i.test(host))) {
     throw new Error("An explicit ORVANIA_BROWSER_ALLOWED_HOSTS allowlist is required.");
   }
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+    throw new Error("Worker port must be between 1024 and 65535.");
+  }
+  return { token, allowedHosts: [...allowedHosts], port };
+}
+
+export function createLocalBrowserWorker({ manager, token, allowedHosts }) {
+  validateWorkerConfig({ token, allowedHosts, port: 8787 });
 
   return createServer(async (request, response) => {
     if (!authorized(request, token)) return sendJson(response, 401, { error: "Unauthorized." });
