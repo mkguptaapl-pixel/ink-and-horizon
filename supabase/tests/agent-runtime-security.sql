@@ -296,6 +296,7 @@ select public.agent_office_set_tool_grant(
   (select agent_id from issued_before_l5_attempt),
   'runtime.guard.test','department:technology',3,null,false
 );
+reset role;
 insert into l5_guard_tool_grant(grant_id)
 select id from public.agent_office_tool_grants
 where agent_id=(select agent_id from issued_before_l5_attempt)
