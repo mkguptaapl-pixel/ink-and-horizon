@@ -127,6 +127,8 @@ assert.match(approvalRequestAction, /admin[\s\S]*?from\(["']agent_office_action_
   "Only the server admin client may read the server-owned action catalog");
 assert.match(actionRequestSource, /ACTION_REQUEST_KEYS/,
   "The request validator must use an exact allowlist of accepted request fields");
+assert.match(actionRequestSource, /payload_schema_open_object_not_supported/,
+  "Every nested object in the trusted payload schema must reject additional properties");
 assert.match(approvalRequestAction, /buildActionApprovalEnvelope\(/,
   "Action payload and envelope digests must be computed server-side");
 assert.match(approvalRequestAction, /admin\.rpc\(\s*"agent_office_request_action_approval"/,
