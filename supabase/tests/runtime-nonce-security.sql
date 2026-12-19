@@ -44,9 +44,9 @@ begin
   select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
     into v_hash from runtime_nonce_credential;
   v_first:=public.agent_office_consume_runtime_nonce(v_hash,v_nonce,
-    pg_catalog.extract(epoch from pg_catalog.now())::bigint);
+    extract(epoch from pg_catalog.now())::bigint);
   v_replay:=public.agent_office_consume_runtime_nonce(v_hash,v_nonce,
-    pg_catalog.extract(epoch from pg_catalog.now())::bigint);
+    extract(epoch from pg_catalog.now())::bigint);
   if v_first is distinct from true or v_replay is distinct from false then
     raise exception 'Runtime nonce consumption or replay rejection failed';
   end if;
@@ -66,7 +66,7 @@ begin
   begin
     perform public.agent_office_consume_runtime_nonce(v_hash,
       '42424242-4242-4424-8424-424242424242',
-      pg_catalog.extract(epoch from pg_catalog.now()-interval '5 minutes')::bigint);
+      extract(epoch from pg_catalog.now()-interval '5 minutes')::bigint);
   exception when invalid_parameter_value then
     v_denied:=true;
   end;
@@ -92,7 +92,7 @@ begin
   begin
     perform public.agent_office_consume_runtime_nonce(v_hash,
       '43434343-4343-4434-8434-434343434343',
-      pg_catalog.extract(epoch from pg_catalog.now())::bigint);
+      extract(epoch from pg_catalog.now())::bigint);
   exception when insufficient_privilege then
     v_denied:=true;
   end;
