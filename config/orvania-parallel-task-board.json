@@ -216,7 +216,7 @@
       ],
       "parallel": false,
       "summary": "Verify PR94 current exact-head CI and refresh coordination evidence.",
-      "evidence": "Current head bc78214c6d3fae4ac6e39da19b147ffe60e93eb1 exact-head workflow #50447492253: PostgreSQL and ClamAV passed; Playwright test still in progress."
+      "evidence": "Previous head bc78214 exact-head workflow #50447492253 completed all three jobs successfully. Latest documentation/backlog audit head 111d692 exact-head workflow #50447731129 is queued; verify before done."
     },
     {
       "id": "QA-LEGACY-PR80-93",
@@ -250,6 +250,51 @@
       ],
       "summary": "Resolve PR88 branch divergence against #87 without force-push or history rewrite.",
       "evidence": "GitHub compare: 13 commits ahead, 17 behind; merge-base a290a6d4646117bf313a2c1a85fb3ef2fc1800fe. Exact-head CI on ab825077 passed, but branch reconciliation needs owner hand-off."
+    },
+    {
+      "id": "LEGACY-BACKLOG-AUDIT-001",
+      "owner": "command-center-integrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "done",
+      "parallel": true,
+      "files": [
+        "docs/ORVANIA-FULL-BACKLOG-AUDIT.md",
+        "docs/ORVANIA-PR-INTEGRATION-QUEUE.md",
+        "config/orvania-parallel-task-board.json"
+      ],
+      "summary": "Audit all open Draft PRs #1–#94, exact-head CI and branch divergence.",
+      "evidence": "Audited PR #1–#94 workstreams. PR #1–#93 head runs mostly green with identified exceptions; PR59 failed 30/6; PR94 latest head CI queued. See full backlog audit."
+    },
+    {
+      "id": "LEGACY-PR59-PLAYWRIGHT-FIX",
+      "owner": "command-center-integrator + homepage-owner",
+      "branch": "feat/orvania-command-center-dashboard",
+      "pr": 59,
+      "status": "blocked",
+      "parallel": false,
+      "files": [
+        "index.html",
+        "tests/public-site.spec.js"
+      ],
+      "dependsOn": [
+        "PR88-RECONCILE-001",
+        "NAV-CLASH-001"
+      ],
+      "summary": "Repair six Playwright failures in PR59 homepage author journey.",
+      "evidence": "Run #50300893413 failed 6 tests (30 passed). Trace logs show #authors section/enquiry textarea intercept pointer events. PR88 has related verified fix but conflicts with current shared files; owner-controlled reconciliation required."
+    },
+    {
+      "id": "LEGACY-RECONCILE-001",
+      "owner": "command-center-integrator + respective PR owners",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "blocked",
+      "parallel": false,
+      "files": [],
+      "dependsOn": [
+        "LEGACY-BACKLOG-AUDIT-001"
+      ],
+      "summary": "Safely reconcile stale/diverged branches #1, #32, #43, #45, #56 and #88.",
+      "evidence": "Branch comparisons show divergence: #1 126/45, #32 15/17, #43 23/43, #45 5/11, #56 12/45, #88 13/17 (ahead/behind). No history rewriting or force-push."
     }
   ],
   "parallelBatches": [
