@@ -64,6 +64,14 @@ class ParserSecurityTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Hello ODT", json.loads(result.stdout)["text"])
 
+    def test_rejects_legacy_and_macro_enabled_office_formats(self):
+        for suffix in ('.doc', '.docm', '.dotm'):
+            file = self.root / ('legacy' + suffix)
+            file.write_bytes(b'legacy office payload')
+            result = self.run_parser(file)
+            self.assertNotEqual(result.returncode, 0, suffix + ' must remain unsupported')
+            self.assertIn('rejected', result.stderr, suffix)
+
     def test_rejects_pdf_and_rtf_until_separately_reviewed(self):
         for suffix in (".pdf", ".rtf"):
             file = self.root / ("sample" + suffix)
