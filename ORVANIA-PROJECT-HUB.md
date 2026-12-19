@@ -72,6 +72,7 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 | [#97](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/97) | Protected Disposable Supabase Workflow | `security/protect-disposable-supabase-workflow` | `4ec1282` | Mergeable |
 | [#98](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/98) | Legacy Office Format Security Regression Tests | `security/explicit-legacy-office-format-deny` | `11eb5f2` | Mergeable |
 | [#100](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/100) | Parser ZIP archive member limits | `security/parser-archive-member-limits` | `27004e0` | Mergeable |
+| [#101](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/101) | Isolated static website test preview | `preview/orvania-cloudflare-pages` | `2ee0091` | Mergeable |
 
 ### Dependency / branch structure
 - PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
@@ -142,10 +143,21 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 - Exact-head run #50460277813 passed all steps: worker security, pipeline integration, job-ledger syntax/tests, parser security tests, isolated Docker container smoke, Playwright browser installation and website tests. Playwright report artifact #17298394017 was retained through 2 January 2027.
 - Synthetic local fixtures only; no live manuscripts, uploads, Supabase, production services or production settings touched. Draft only; no merge/deployment.
 
+### PR #101 — Isolated static website test preview
+- Current head: `2ee009160db49baa49b725f5810c754e365ec637`; branch `preview/orvania-cloudflare-pages`, based on PR #87's author-workflow feature stack.
+- Added `scripts/build-preview.mjs`, `tests/static-preview-build.test.mjs`, a CI build/artifact step, `docs/ORVANIA-TEST-PREVIEW-CLOUDFLARE.md` and `.gitignore`.
+- The allowlisted static preview contains 22 HTML pages and the logo asset. It excludes admin portal, Supabase configuration, author-auth config, CNAME, docs, migrations, scanner services, tests and other repository internals.
+- Preview pages receive noindex metadata and a visible banner. Author auth is replaced with a disabled stub; all form submissions, file inputs and Supabase network calls are blocked. Browser-only studio prototypes and local sample data remain available.
+- TDD RED evidence: test-first commit `e047607e5e764d6960e20081e2e01e6f440f0d5a`; run #50461290477 failed as expected because the builder did not yet exist.
+- Exact-head run #50461491986 passed all 3 jobs: preview safety tests, actual repository build, artifact upload, Deno type-check, Playwright website tests, ephemeral PostgreSQL security/migration tests and disposable ClamAV EICAR integration.
+- Static preview artifact #17298074869 expires 26 December 2026. It is downloadable for local review; it is not a hosted URL.
+- Cloudflare Pages setup instructions are documented. No Cloudflare account is connected and no `pages.dev` deployment exists yet. Owner must create a separate Pages project using production branch `preview/orvania-cloudflare-pages`, build command `node scripts/build-preview.mjs`, output directory `dist-preview`, and no custom domain or secrets.
+- No GitHub Pages settings, DNS, CNAME, production hosting, Supabase, secrets, live forms, author auth, uploads, payments or provider configuration changed. Draft only.
+
 ### Website test-preview status
-- Repository metadata reports GitHub Pages enabled, and the default-branch `CNAME` points to `orvaniaglobal.com`. Therefore the existing Pages target is production-associated; do not use it to publish a test branch or change Pages/DNS settings.
-- No separate, verified staging/preview URL is currently available. PR Playwright success is automated CI evidence, not a live visual preview. Keep author authentication, uploads, payments and production integrations disabled.
-- Next safe preview route: establish an isolated, non-production preview host/URL with owner-approved provider access and a separate test hostname; only then publish the reviewed feature branch. Do not repoint the production domain.
+- Existing GitHub Pages is production-associated because the default-branch `CNAME` points to `orvaniaglobal.com`; never use it for a test branch.
+- A safe static test package is now available from CI artifact #17298074869 and the local review ZIP generated from that artifact. It is not a live hosted preview.
+- The separate Cloudflare Pages project remains owner-setup pending. Keep production integrations disabled and do not attach any production custom domain.
 
 
 
@@ -177,6 +189,7 @@ Each ChatGPT window should add an entry here before overlapping work and update 
 | 2026-12-19 | Author access regression tests / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `158605b` | Added disabled-state, hidden recovery panel and no-Supabase-network assertions. Parent commit `a1826f1` exact-head CI run #50439320107 passed all 3 jobs; newest commit CI pending verification. |
 | 2026-12-19 | Central project coordination | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `8beb19f` | Read latest hub, AGENTS, Copilot instructions, all 19 mapped project skills and relevant specialist profiles. Refreshed CI and branch evidence. |
 | 2026-12-19 | Parser ZIP archive member limits / #100 and website preview assessment | Current coordinating session | `security/parser-archive-member-limits` / `27004e0`; CI #50460277813 | Exact-head parser, isolated Docker and Playwright website tests passed. GitHub Pages is enabled but the default-branch CNAME is the production domain; no isolated preview URL verified. Keep test preview off Pages until a separate host/domain is approved. |
+| 2026-12-19 | Isolated static website preview / #101 | Current coordinating session | `preview/orvania-cloudflare-pages` / `2ee0091`; CI #50461491986 | Built and uploaded 22-page static preview artifact #17298074869. Safety tests, actual build, Playwright, ephemeral PostgreSQL and ClamAV jobs passed. Cloudflare Pages setup documented; owner account connection required. No production hosting/domain/settings changed. |
 | 2026-12-19 | Disabled author SDK loading / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `98c9c51` | Added failing Playwright regression first; run #50439866044 reproduced the SDK CDN request. Gated SDK loading on both account and dashboard pages. Latest exact-head run #50440082750 pending; no production/database changes. |
 
 ## 8. Required hand-off update format
