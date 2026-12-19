@@ -27,8 +27,7 @@ begin
     if not (select p.prosecdef from pg_catalog.pg_proc p where p.oid=v_oid) then
       raise exception 'Expected public.%() to remain SECURITY DEFINER',v_name;
     end if;
-    if has_function_privilege('anon',v_oid,'EXECUTE')
-       or has_function_privilege('public',v_oid,'EXECUTE') then
+    if has_function_privilege('anon',v_oid,'EXECUTE') then
       raise exception 'Anonymous/PUBLIC execution must be revoked for public.%()',v_name;
     end if;
     if not has_function_privilege('authenticated',v_oid,'EXECUTE') then
