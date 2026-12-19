@@ -109,23 +109,46 @@
  async function loadOrvaniaPublicCatalogue(){
   var cfg=window.ORVANIA_SUPABASE_CONFIG||{};
   if(!window.supabase||!cfg.url||!cfg.anonKey)return;
+  // Prevent duplicate cards if this page script is evaluated more than once.
+  if(window.__orvaniaPublicCatalogueLoadStarted)return;
+  window.__orvaniaPublicCatalogueLoadStarted=true;
   var client=window.supabase.createClient(cfg.url,cfg.anonKey);
   var bookGrid=document.getElementById('bookGrid');
   var authorGrid=document.querySelector('.author-grid');
   try{
    var bookResult=await client.from('books').select('id,title,genre,authors(name)').eq('status','published').order('created_at',{ascending:false});
    if(!bookResult.error&&bookGrid){
-    bookResult.data.forEach(function(book){
-     var card=document.createElement('article');card.className='book-card';
+    var publishedTitleKeys=new Set((bookResult.data||[]).map(function(book){return (book.title||'').trim().toLowerCase();}).filter(Boolean));
+    // Remove matching editorial placeholders before appending any live records.
+    Array.from(bookGrid.querySelectorAll('.book-card:not([data-public-catalogue-record])')).forEach(function(existingCard){
+     var existingTitle=existingCard.querySelector('h3');
+     var existingKey=existingTitle?(existingTitle.textContent||'').replace(/\s+/g,' ').trim().toLowerCase():'';
+     if(existingKey&&publishedTitleKeys.has(existingKey))existingCard.remove();
+    });
+    var renderedBooks=new Set();
+    (bookResult.data||[]).forEach(function(book){
+     var bookTitle=(book.title||'').trim();
+     var titleKey=bookTitle.toLowerCase();
+     var authorName=(book.authors&&book.authors.name?book.authors.name:'ORVANIA PUBLISHING').trim();
+     var bookKey=titleKey+'::'+authorName.toLowerCase();
+     if(!bookTitle||renderedBooks.has(bookKey))return;
+     renderedBooks.add(bookKey);
+     bookGrid.querySelectorAll('.book-card').forEach(function(existingCard){
+      var existingTitle=existingCard.querySelector('h3');
+      if(!existingCard.hasAttribute('data-public-catalogue-record')&&existingTitle&&(existingTitle.textContent||'').trim().toLowerCase()===titleKey){
+       existingCard.remove();
+      }
+     });
+     var card=document.createElement('article');card.className='book-card';card.setAttribute('data-public-catalogue-record','true');
      var genre=(book.genre||'').trim();
      var normalized=genre.toLowerCase().replace(/[^a-z0-9]+/g,' ');
      var categories=('fiction '+normalized).trim();
      card.setAttribute('data-category',categories);
      var cover=document.createElement('div');cover.className='mini-cover tone4';
-     var coverText=document.createElement('span');coverText.textContent=book.title;cover.appendChild(coverText);
+     var coverText=document.createElement('span');coverText.textContent=bookTitle;cover.appendChild(coverText);
      var tag=document.createElement('div');tag.className='tag';tag.textContent=genre||'Published book';
-     var title=document.createElement('h3');title.textContent=book.title;
-     var by=document.createElement('div');by.className='by';by.textContent=book.authors&&book.authors.name?book.authors.name:'ORVANIA PUBLISHING';
+     var title=document.createElement('h3');title.textContent=bookTitle;
+     var by=document.createElement('div');by.className='by';by.textContent=authorName;
      var description=document.createElement('p');description.textContent=genre?'Genre: '+genre:'Now available in our catalogue.';
      var foot=document.createElement('div');foot.className='card-foot';
      var label=document.createElement('strong');label.textContent='Published';
@@ -139,8 +162,12 @@
    }
    var authorResult=await client.from('authors').select('id,name,bio').eq('is_public',true).order('name');
    if(!authorResult.error&&authorGrid){
-    authorResult.data.forEach(function(author){
-     if((author.name||'').trim().toLowerCase()==='mayank k. gupta')return;
+    var renderedAuthors=new Set();
+    (authorResult.data||[]).forEach(function(author){
+     var authorName=(author.name||'').trim();
+     var authorKey=authorName.toLocaleLowerCase();
+     if(!authorName||authorKey==='mayank k. gupta'||renderedAuthors.has(authorKey))return;
+     renderedAuthors.add(authorKey);
      var card=document.createElement('article');card.className='author-card';
      var initial=document.createElement('div');initial.className='author-initial';initial.textContent=(author.name||'A').trim().charAt(0).toUpperCase();
      var name=document.createElement('h3');name.textContent=author.name;
