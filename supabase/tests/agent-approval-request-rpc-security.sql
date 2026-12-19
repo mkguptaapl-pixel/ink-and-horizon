@@ -343,9 +343,13 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
-select public.agent_office_revoke_tool_grant(e.tool_grant_id)
-from public.agent_office_action_approval_envelopes e
-where e.approval_request_id=(select approval_id from action_rpc_second_approval_ref);
+select public.agent_office_revoke_tool_grant(g.id)
+from public.agent_office_tool_grants g
+join public.agent_office_agents a on a.id=g.agent_id
+where a.agent_key='ORV-TECH-002'
+  and g.tool_key='approval.test'
+  and g.resource_scope='department:technology'
+  and g.revoked_at is null;
 commit;
 
 begin;
