@@ -400,41 +400,69 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
-do $l5_grant_mutation_guard$
-declare v_agent uuid; v_permission smallint; v_grant_id uuid;
+do $l5_grant_direct_update_denied$
 begin
-  select agent_id into v_agent from issued_before_l5_attempt;
   begin
     update public.agent_office_tool_grants set permission_level=5
     where id=(select grant_id from l5_guard_tool_grant);
     raise exception 'L5 unexpectedly changed a grant through direct table UPDATE';
   exception when insufficient_privilege then null;
   end;
+end;
+$l5_grant_direct_update_denied$;
+reset role;
+do $l5_grant_direct_update_persisted_state$
+begin
   if not exists(select 1 from public.agent_office_tool_grants
       where id=(select grant_id from l5_guard_tool_grant) and permission_level=3 and revoked_at is null) then
     raise exception 'Denied direct grant UPDATE changed persisted grant';
   end if;
+end;
+$l5_grant_direct_update_persisted_state$;
+set local role authenticated;
+do $l5_grant_rpc_update$
+declare v_agent uuid;
+begin
+  select agent_id into v_agent from issued_before_l5_attempt;
   if not public.agent_office_set_tool_grant(
       v_agent,'runtime.guard.test','department:technology',4,pg_catalog.now()+interval '1 day',false) then
     raise exception 'L5 scoped grant RPC did not report success';
   end if;
-  select permission_level into v_permission from public.agent_office_tool_grants
-    where agent_id=v_agent and tool_key='runtime.guard.test'
-      and resource_scope='department:technology' and revoked_at is null;
-  if v_permission is distinct from 4 then
-    raise exception 'L5 scoped grant RPC did not update permission level';
+end;
+$l5_grant_rpc_update$;
+reset role;
+do $l5_grant_rpc_update_persisted_state$
+begin
+  if not exists(select 1 from public.agent_office_tool_grants
+      where agent_id=(select agent_id from issued_before_l5_attempt)
+        and tool_key='runtime.guard.test' and resource_scope='department:technology'
+        and permission_level=4 and revoked_at is null) then
+    raise exception 'L5 scoped grant RPC did not persist permission level';
   end if;
+end;
+$l5_grant_rpc_update_persisted_state$;
+set local role authenticated;
+do $l5_grant_rpc_revoke$
+declare v_agent uuid;
+begin
+  select agent_id into v_agent from issued_before_l5_attempt;
   if not public.agent_office_set_tool_grant(
       v_agent,'runtime.guard.test','department:technology',4,null,true) then
     raise exception 'L5 scoped grant revoke RPC did not report success';
   end if;
+end;
+$l5_grant_rpc_revoke$;
+reset role;
+do $l5_grant_rpc_revoke_persisted_state$
+begin
   if exists(select 1 from public.agent_office_tool_grants
-      where agent_id=v_agent and tool_key='runtime.guard.test'
-        and resource_scope='department:technology' and revoked_at is null) then
+      where agent_id=(select agent_id from issued_before_l5_attempt)
+        and tool_key='runtime.guard.test' and resource_scope='department:technology'
+        and revoked_at is null) then
     raise exception 'L5 scoped grant revoke RPC left an active grant';
   end if;
 end;
-$l5_grant_mutation_guard$;
+$l5_grant_rpc_revoke_persisted_state$;
 commit;
 
 -- Owner credential revocation uses Agent-first locking and persists its audit event.
