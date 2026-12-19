@@ -6,11 +6,11 @@ This change adds a server-side public enquiry intake path. The Admin-only inbox 
 ## Request flow
 1. Browser sends JSON to the `public-enquiry` Supabase Edge Function.
 2. Function enforces an exact `ALLOWED_ORIGINS` allowlist, POST/OPTIONS only, JSON content type and an 8 KiB body limit.
-3. Input is allowlisted and validated; privacy consent is mandatory. A honeypot field silently accepts but does not persist bot submissions.
+3. Input is allowlisted and validated; privacy consent is mandatory.
 4. Rate-limit identity extracts a candidate from the single `cf-connecting-ip` header and rejects missing, comma-separated or malformed values. It never falls back to caller-controlled `x-forwarded-for`. This header is not treated as a universal Supabase trust guarantee.
-5. A keyed HMAC digest of that client IP is sent to an atomic database rate-limit RPC. Raw IP addresses are not stored.
-6. Limit is five accepted requests per client digest per 15-minute window.
-7. The Edge Function inserts a minimal enquiry record using the server-only service-role key.
+5. A keyed HMAC digest of that client IP is sent to the atomic database rate-limit RPC before the honeypot decision. Raw IP addresses are not stored. RPC failure or missing trusted client context fails closed.
+6. The limit is five requests per client digest per 15-minute window. Honeypot submissions consume the same quota; once limited they receive 429. Allowed honeypot submissions receive the generic 202 response and are never inserted.
+7. Only non-honeypot submissions that pass the quota are inserted as minimal enquiry records using the server-only service-role key.
 8. Anonymous and authenticated browser roles have no table or RPC privileges. The service-role key must never be shipped to the browser.
 
 **Hosted verification is mandatory and fail-closed by default:** `CLIENT_IP_HEADER_TRUST_CONFIRMED` must remain unset (or anything other than the exact string `true`) until an echo-only probe on the exact deployed function URL/route proves that a forged client-supplied `CF-Connecting-IP` is overwritten and the function receives the actual client address. Supabase's public documentation describes the Edge Function gateway but does not publish a universal spoof-proof header contract; a recent Supabase community discussion also notes that no official guarantee is documented. Test the default `<project-ref>.supabase.co` route separately from any custom domain or external Cloudflare proxy. Supabase's Dec 4, 2026 troubleshooting guidance warns that external Cloudflare orange-to-orange proxying masks the original client IP and describes enabling IP Address Forwarding with the `sb-forwarded-for` header using a secret key. Do not assume that header is available to this function until the exact integration is documented and tested. Do not log raw IPs during the probe. If trust cannot be demonstrated, leave the flag unset and intake returns 503.
