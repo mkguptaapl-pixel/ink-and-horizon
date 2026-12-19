@@ -72,3 +72,9 @@
 | #71 | BLOCK pending successful exact-head Playwright run for `490e817`; preserve browser-only/no-upload boundary | [#7861474237](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/71#issuecomment-7861474237) |
 
 PR #94 latest head `57981e0af2a424944116ebf347e4c9627c2a695b` still has the Playwright `test` job in progress at this check; ClamAV and PostgreSQL security jobs passed. Do not mark the PR fully green until the test job completes.
+
+
+## Latest coordinator-head validation refresh
+- PR #94 head is now `2e0fae43c5820828b30cfa366cefa62bcc5b2baa`, Draft and GitHub-reported mergeable against `feat/orvania-command-center-dashboard` (base SHA `e8d8991f0069b97afe2469821ebf9b63e420b14e`). Exact-head run [#50448198222](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50448198222) is active; ClamAV, PostgreSQL security and Playwright jobs were all in progress at refresh time.
+- The immediately preceding PR #94 head `57981e0` had ClamAV and PostgreSQL pass while Playwright remained in progress; that evidence is superseded for current-head sign-off.
+- PR #94 compare reports 30 commits ahead / 1 behind (diverged) but GitHub currently reports mergeable. Keep Draft; do not merge or deploy.
