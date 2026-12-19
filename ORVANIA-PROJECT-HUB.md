@@ -738,3 +738,15 @@ When finishing a task, append or update a concise row and include:
 - This is exact-head CI evidence for PR #136 head `a72c154...`; earlier workflow #50535154849 remains historical evidence for its older head only.
 - PR #136 remains Draft/open/unmerged and stacked on #133. CI success does not authorize merge, deployment, hosted Supabase changes, gateway/permit implementation, connector dispatch, secrets, or live workers. Grant-mutation and runtime-credential revoke lock-order remediation remain outstanding. No project-wide progress percentage change.
 - Next: independently inspect and separately remediate Agent-first tool-grant mutation and Owner runtime-credential revocation paths; keep all changes Draft and validate exact-head CI.
+
+## 94. PR #136 exact-head CI completion — 20 Dec 2026
+- Verified exact-head commit `a72c154391ea2b81bd45664178e920dcc8981495` via workflow [#50535303304](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535303304): overall `success`, all 3 jobs green. Agent/task migration and runtime security SQL checks, Deno/security contracts plus Playwright, and disposable ClamAV EICAR all completed successfully.
+- PR #136 remains Draft/open/unmerged and stacked on #133. No production or hosted changes. Grant mutation and credential revocation lock-order paths were still outstanding at this point.
+
+## 95. PR #137 Agent-first grant / credential governance opened — 20 Dec 2026
+- Created Draft PR [#137](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/137), branch `fix/orvania-agent-first-grant-credential-governance`, based on PR #136 branch `fix/orvania-agent-task-state-guards`. Initial head `e481c1cc698073f5333a08b0c222eada7d699a63`.
+- Added migration `supabase/migrations/20261220000200_agent_first_grant_credential_governance.sql`: authenticated direct tool-grant INSERT/UPDATE/DELETE revoked; L5/Owner grant mutations routed through scoped SECURITY DEFINER RPC with Agent-first locking and department permission validation; Owner credential revocation now locks Agent → credential, revalidates association, then revokes and audits.
+- Added regression tests to `supabase/tests/agent-runtime-security.sql` for direct L5 grant UPDATE denial, L5 RPC permission change/revocation, and Owner Agent-first credential revocation/audit. Updated `.github/workflows/playwright.yml` to apply the migration in disposable PostgreSQL before runtime security tests.
+- Exact-head workflow lookup for `e481c1c...` returned no pull_request run at first poll; CI is pending/unverified. PR #137 is Draft/open/unmerged; GitHub reports stacked mergeability false. Do not merge, rebase, or rewrite history.
+- No hosted Supabase, production settings, real credentials, external tools, live workers, permit gateway or connector dispatch changed. PR #134 remains design-only. No project-wide progress percentage change.
+- Next: verify exact-head CI and inspect any SQL/test failures; independently review SECURITY DEFINER scope, grant RPC least privilege and lock order. Keep all PRs Draft.
