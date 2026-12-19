@@ -75,6 +75,21 @@ const paras=t=>t.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
 const sentences=t=>t.split(/[.!?]+(?:\s|$)/).map(x=>x.trim()).filter(Boolean);
 function splitChapters(t){const lines=t.split(/\n/),starts=[];lines.forEach((line,i)=>{if(/^\s*(chapter\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten)\b.*|prologue\b.*|epilogue\b.*)$/i.test(line.trim()))starts.push({line:i,title:line.trim()});});if(!starts.length)return [{title:"Full manuscript",text:t}];return starts.map((s,i)=>({title:s.title,text:lines.slice(s.line,(starts[i+1]?.line??lines.length)).join("\n").trim()}));}
 function finding(level,title,detail,why){return {level,title,detail,why};}
+function resetReportView(){
+ report=null;
+ $("exportReport").disabled=true;
+ ["wordCount","chapterCount","paragraphCount","sentenceCount"].forEach(id=>$(id).textContent="—");
+ $("scoreList").innerHTML='<p class="empty">Run the demo analysis to calculate indicators.</p>';
+ $("chapterList").innerHTML='<p class="empty">Run local analysis to detect chapters.</p>';
+ $("chapterDetail").hidden=true;
+ $("findingList").innerHTML='<p class="empty">No analysis report yet.</p>';
+ $("reportStatus").textContent="";
+}
+function invalidateReport(){
+ if(!report)return;
+ resetReportView();
+ $("inputStatus").textContent="Your title or manuscript changed. Run local analysis again before exporting a report.";
+}
 function analyze(){
  const text=$("manuscriptText").value.trim(),title=$("manuscriptTitle").value.trim()||"Untitled manuscript";
  if(!text){$("inputStatus").textContent="Add text or load the sample before analysis.";return;}
@@ -112,12 +127,14 @@ function render(r,chapters){
  if(chapters.length){$("chapterList").querySelector("button")?.click();}
 }
 function renderFindings(){if(!report)return;const list=report.findings.filter(f=>filter==="all"||f.level===filter);$("findingList").innerHTML=list.length?list.map(f=>'<article class="finding" data-level="'+f.level+'"><div class="finding-head"><strong>'+esc(f.title)+'</strong><span class="tag '+f.level+'">'+f.level+'</span></div><p>'+esc(f.detail)+'</p><small>Suggested human check: '+esc(f.why)+'</small></article>').join(""):'<p class="empty">No findings at this priority.</p>';}
-function loadSample(){ $("manuscriptTitle").value="The Geography of Unanswered Letters — sample";$("manuscriptText").value=sample;$("inputStatus").textContent="Fictional sample loaded locally. Nothing has been transmitted.";report=null;$("exportReport").disabled=true;$("findingList").innerHTML='<p class="empty">Run the demo analysis to generate sample findings.</p>';$("scoreList").innerHTML='<p class="empty">Run the demo analysis to calculate indicators.</p>';}
+function loadSample(){ resetReportView();$("manuscriptTitle").value="The Geography of Unanswered Letters — sample";$("manuscriptText").value=sample;$("inputStatus").textContent="Fictional sample loaded locally. Nothing has been transmitted."; }
 $("loadSample").addEventListener("click",loadSample);$("analyze").addEventListener("click",analyze);$("analyzeLeft").addEventListener("click",analyze);
-$("clearText").addEventListener("click",()=>{$("manuscriptText").value="";report=null;$("exportReport").disabled=true;$("inputStatus").textContent="Text cleared from this page.";["wordCount","chapterCount","paragraphCount","sentenceCount"].forEach(id=>$(id).textContent="—");$("chapterList").innerHTML='<p class="empty">Run local analysis to detect chapters.</p>';$("chapterDetail").hidden=true;$("findingList").innerHTML='<p class="empty">No analysis report yet.</p>';$("scoreList").innerHTML='<p class="empty">Run the demo analysis to calculate indicators.</p>';});
+$("clearText").addEventListener("click",()=>{$("manuscriptText").value="";resetReportView();$("inputStatus").textContent="Text cleared from this page.";});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderFindings();}));
 $("addNote").addEventListener("click",()=>{const value=$("noteText").value.trim();if(!value)return;notes.push({chapter:$("noteChapter").value.trim()||"Unassigned",priority:$("notePriority").value,text:value,createdAt:new Date().toISOString()});$("noteText").value="";$("noteList").innerHTML=notes.map(n=>'<div class="note-item"><strong>'+esc(n.chapter)+' · '+esc(n.priority)+' priority</strong>'+esc(n.text)+'</div>').join("");});
 $("exportReport").addEventListener("click",()=>{if(!report)return;const payload={...report,manuscriptTextIncluded:false,humanNotes:notes};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orvania-editorial-demo-report.json";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);$("reportStatus").textContent="Demo report exported locally. Manuscript text is not included.";});
+$("manuscriptText").addEventListener("input",invalidateReport);
+$("manuscriptTitle").addEventListener("input",invalidateReport);
 loadSample();
 })();
 </script>
