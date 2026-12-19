@@ -47,14 +47,8 @@ async function openVirtualOffice(page, { enabled = true, owner = true, officeSna
     };}};`
   }));
   let apiCalls = 0, releaseApi;
-  const apiGate = new Promise(resolve => { releaseApi = resolve; });
-  await page.route('https://office.test/functions/v1/agent-office', async route => {
-    apiCalls += 1;
-    if (deferApi) await apiGate;
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(officeSnapshot) });
-  });
   const authorizationHeaders = [];
-  await page.unroute('https://office.test/functions/v1/agent-office');
+  const apiGate = new Promise(resolve => { releaseApi = resolve; });
   await page.route('https://office.test/functions/v1/agent-office', async route => {
     apiCalls += 1;
     authorizationHeaders.push(route.request().headers()['authorization'] || '');
@@ -165,6 +159,8 @@ test.describe('ORVANIA Virtual Agent Office', () => {
     await page.evaluate(() => window.__AUTH_CHANGE__('TOKEN_REFRESHED', {
       access_token: 'refreshed-jwt', user: { id: 'owner-id', email: 'owner@example.test' }
     }));
+
+    await page.clock.fastForward(30000);
     await expect.poll(() => office.getApiCalls()).toBe(2);
     expect(office.getAuthorizationHeaders()).toEqual(['Bearer synthetic-jwt', 'Bearer refreshed-jwt']);
 
