@@ -84,6 +84,14 @@ function inspectSchema(value: unknown, depth = 0): void {
     return;
   }
   if (!value || typeof value !== "object") return;
+  const schemaObject = value as Record<string, unknown>;
+  const isObjectSchema = schemaObject.type === "object" ||
+    Object.prototype.hasOwnProperty.call(schemaObject, "properties") ||
+    Object.prototype.hasOwnProperty.call(schemaObject, "patternProperties") ||
+    Object.prototype.hasOwnProperty.call(schemaObject, "additionalProperties");
+  if (isObjectSchema && schemaObject.additionalProperties !== false) {
+    throw new Error("payload_schema_open_object_not_supported");
+  }
   for (const [key, child] of Object.entries(value)) {
     if (key === "format") throw new Error("payload_schema_format_not_supported");
     if (key === "$ref" && (typeof child !== "string" || !(child === "#" || child.startsWith("#/")))) {
