@@ -44,7 +44,7 @@
       ],
       "parallel": false,
       "summary": "Complete bilingual metadata and mobile Escape regression CI; shared files remain integrator-owned.",
-      "evidence": "Exact code head 0bf057c; workflow #50445837889 was in progress at last verified check; hub-only commit e8d8991 follows."
+      "evidence": "Run #50445837889 failed 2 metadata assertions (324 passed, 2 skipped). Root cause: expected Hindi meta-description text in the test did not match the configured Hindi copy. Corrected the assertion in PR93 commit 890249c; exact-head rerun pending."
     },
     {
       "id": "SEO-PR90-REV",
@@ -64,7 +64,12 @@
       ],
       "parallel": true,
       "summary": "Read-only review of disjoint SEO deliverables; do not edit index.html, tests/public-site.spec.js or README without owner lock.",
-      "evidence": "Patch inspected; homepage and test paths are contested."
+      "evidence": "Patch inspected; homepage and test paths are contested.",
+      "reviewFindings": [
+        "PR90's homepage and tests/public-site.spec.js changes overlap PR93; those paths remain frozen for integrator reconciliation.",
+        "SEO branch records its Nu HTML Checker attempt as unavailable and its accessibility checks as sampled contrast only; full manual WCAG review remains open.",
+        "Robots crawler policy is proposed and needs owner approval; robots.txt is not access control."
+      ]
     },
     {
       "id": "SEC-PR92-REV",
@@ -81,7 +86,12 @@
       ],
       "parallel": true,
       "summary": "Read-only review and disposable SQL validation; do not edit .github/workflows/playwright.yml.",
-      "evidence": "Patch inspected; workflow file overlaps PR93."
+      "evidence": "Patch inspected; workflow file overlaps PR93.",
+      "reviewFindings": [
+        "Migration pins SECURITY DEFINER helpers to an empty search_path, revokes PUBLIC/anon execution, preserves authenticated execution, and separates anon catalogue policies.",
+        "Review remains provisional until PR92 exact-head CI and baseline schema compatibility are verified; no hosted or production database was touched.",
+        "The PR workflow file overlaps PR93 and is excluded from this review lock."
+      ]
     },
     {
       "id": "PAY-PR89-REV",
@@ -97,7 +107,12 @@
       ],
       "parallel": true,
       "summary": "Read-only review of architecture specification only; test file is contested.",
-      "evidence": "Patch inspected; no gateway/invoice/payout production integration."
+      "evidence": "Patch inspected; no gateway/invoice/payout production integration.",
+      "reviewFindings": [
+        "Architecture document explicitly states no live payment provider, invoice issuer, tax engine, bank or payout rail is active.",
+        "PR89 also changes tests/author-project-contract-workflow.spec.js, which overlaps PR87; keep that file frozen until hand-off.",
+        "The currency formatting expectation change needs owner review against intended INR decimal/rounding rules."
+      ]
     },
     {
       "id": "NAV-CLASH-001",
@@ -148,6 +163,22 @@
       "parallel": true,
       "summary": "Keep author-workflow files on PR87 owner; do not overlap author-dashboard.html or shared test file without hand-off.",
       "evidence": "PR87 changed-file list inspected."
+    },
+    {
+      "id": "QA-PR93-FIX-001",
+      "owner": "command-center-integrator",
+      "branch": "feat/orvania-command-center-dashboard",
+      "pr": 93,
+      "status": "doing",
+      "files": [
+        "tests/public-site.spec.js"
+      ],
+      "dependsOn": [
+        "QA-PR93-001"
+      ],
+      "parallel": false,
+      "summary": "Correct the failing Hindi metadata assertion to match the actual configured Hindi copy.",
+      "evidence": "Fix committed as 890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91; exact-head CI run not yet returned."
     }
   ],
   "parallelBatches": [
@@ -160,7 +191,7 @@
       ],
       "mode": "read-only review",
       "writeConflicts": false,
-      "notes": "Reviews may run concurrently; no shared writes. Actual separate agent execution is not claimed."
+      "notes": "Coordinator performed read-only patch/file inspection for all three scopes in one parallel tool batch. This is not evidence of three autonomous agent workers. No files in those PR branches were edited."
     },
     {
       "id": "BATCH-INTEGRATION-02",
