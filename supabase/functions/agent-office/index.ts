@@ -313,24 +313,38 @@ Deno.serve(async (request: Request) => {
           || (expiresAt !== null && (!Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) <= Date.now()))) {
           return response(origin, origins, 400, { error: "The tool grant fields are invalid." });
         }
-        const { data, error } = await client.from("agent_office_tool_grants").insert({
-          agent_id: agentId, tool_key: toolKey, resource_scope: resourceScope,
-          permission_level: permissionLevel, expires_at: expiresAt,
-        }).select("id,agent_id,tool_key,resource_scope,permission_level,expires_at").single();
+        const { data, error } = await client.rpc("agent_office_set_tool_grant", {
+          p_agent_id: agentId,
+          p_tool_key: toolKey,
+          p_resource_scope: resourceScope,
+          p_permission_level: permissionLevel,
+          p_expires_at: expiresAt,
+          p_revoke: false,
+        });
         if (error) return databaseFailure(origin, origins, error);
-        return response(origin, origins, 201, { ok: true, grant: data });
+        return response(origin, origins, data === true ? 200 : 409, { ok: data === true });
       }
       case "revoke_tool": {
         const grantId = uuid(payload.grantId);
         if (!grantId) return response(origin, origins, 400, { error: "A valid tool grant ID is required." });
-        const { data, error } = await client.from("agent_office_tool_grants")
-          .update({ revoked_at: new Date().toISOString() })
-          .eq("id", grantId).is("revoked_at", null)
-          .select("id,revoked_at").maybeSingle();
+        // Resolve the selected row to its immutable Agent/tool/scope tuple.
+        // The governance RPC then locks the Agent first and rechecks that exact
+        // active grant before revoking it.
+        const { data: grant, error: lookupError } = await client.from("agent_office_tool_grants")
+          .select("agent_id,tool_key,resource_scope")
+          .eq("id", grantId).is("revoked_at", null).maybeSingle();
+        if (lookupError) return databaseFailure(origin, origins, lookupError);
+        if (!grant) return response(origin, origins, 404, { error: "Active tool grant not found." });
+        const { data, error } = await client.rpc("agent_office_set_tool_grant", {
+          p_agent_id: grant.agent_id,
+          p_tool_key: grant.tool_key,
+          p_resource_scope: grant.resource_scope,
+          p_permission_level: 0,
+          p_expires_at: null,
+          p_revoke: true,
+        });
         if (error) return databaseFailure(origin, origins, error);
-        return data
-          ? response(origin, origins, 200, { ok: true, grant: data })
-          : response(origin, origins, 404, { error: "Active tool grant not found." });
+        return response(origin, origins, data === true ? 200 : 409, { ok: data === true });
       }
       case "assign_skill": {
         const agentId = uuid(payload.agentId);
