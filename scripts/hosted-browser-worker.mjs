@@ -15,6 +15,11 @@ function sendJson(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
+function requireJson(request) {
+  const contentType = (request.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") throw Object.assign(new Error("JSON requests are required."), { statusCode: 415 });
+}
+
 async function readJson(request) {
   const chunks = [];
   let size = 0;
@@ -61,6 +66,7 @@ export function createLocalBrowserWorker({ manager, token, allowedHosts }) {
 
     try {
       if (request.method === "POST" && url.pathname === "/sessions") {
+        requireJson(request);
         const body = await readJson(request);
         const session = await manager.createSession({
           allowedHosts,
@@ -91,6 +97,7 @@ export function createLocalBrowserWorker({ manager, token, allowedHosts }) {
 
       if (request.method === "POST" && parts.length === 3) {
         if (parts[2] === "navigate") {
+          requireJson(request);
           const body = await readJson(request);
           const session = await manager.navigate(id, body.url);
           return sendJson(response, 200, { session });
@@ -105,7 +112,7 @@ export function createLocalBrowserWorker({ manager, token, allowedHosts }) {
       return sendJson(response, 404, { error: "Route not found." });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed.";
-      const status = /not found/i.test(message) ? 404 : /allowlist|public address|DNS|paused|protocol|absolute/i.test(message) ? 403 : 400;
+      const status = Number.isInteger(error?.statusCode) ? error.statusCode : /too large/i.test(message) ? 413 : /not found/i.test(message) ? 404 : /allowlist|public address|DNS|paused|protocol|absolute/i.test(message) ? 403 : 400;
       return sendJson(response, status, { error: message });
     }
   });
