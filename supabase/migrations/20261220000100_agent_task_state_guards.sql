@@ -42,6 +42,11 @@ as $fn$
 declare
   v_agent_department uuid;
   v_agent_status text;
+  v_runtime_service boolean := coalesce(
+    nullif(pg_catalog.current_setting('request.jwt.claim.role',true),''),
+    nullif((nullif(pg_catalog.current_setting('request.jwt.claims',true),'')::jsonb ->> 'role'),''),
+    ''
+  )='service_role';
 begin
   if tg_op='INSERT' then
     new.created_by := (select auth.uid());
@@ -73,7 +78,8 @@ begin
         using errcode='42501';
     end if;
     if new.status is distinct from old.status
-       and current_user not in ('postgres','service_role') then
+       and not public.agent_office_is_owner()
+       and not v_runtime_service then
       raise exception 'Task operational status is controlled by trusted runtime transitions'
         using errcode='42501';
     end if;
