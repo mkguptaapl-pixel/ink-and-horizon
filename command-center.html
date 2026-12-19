@@ -66,7 +66,7 @@
         <div class="notice" style="margin-bottom:0;margin-top:14px"><strong>Futuristic 3D website roadmap:</strong> interactive 360° book previews, responsive 3D covers, immersive editorial scenes and a virtual reader bookshelf. Every 3D view will have a fast 2D fallback, keyboard/touch controls and reduced-motion support; core navigation will never depend on WebGL.</div>
       </section>
       <section class="panel" aria-labelledby="prsTitle">
-        <div class="panel-head"><div><h2 id="prsTitle">GitHub Pull Requests</h2><p id="prSummary">Loading open pull requests…</p></div><div class="toolbar"><label class="sr-only" for="prFilter">Filter pull requests</label><select id="prFilter"><option value="all">All PRs</option><option value="draft">Draft only</option><option value="not-mergeable">Not mergeable</option><option value="ready">Mergeable</option></select></div></div>
+        <div class="panel-head"><div><h2 id="prsTitle">GitHub Pull Requests</h2><p id="prSummary">Loading open pull requests…</p></div><div class="toolbar"><label class="sr-only" for="prFilter">Filter pull requests</label><select id="prFilter"><option value="all">All PRs</option><option value="draft">Draft only</option><option value="not-mergeable">Not mergeable</option><option value="conflict-free">Conflict-free (not merge-ready)</option></select></div></div>
         <div id="prList" class="list" aria-live="polite"><div class="empty">Loading GitHub pull requests…</div></div>
       </section>
     </div>
@@ -132,13 +132,14 @@
     const filtered = pullRequests.filter(pr => {
       if (filter === 'draft') return pr.draft;
       if (filter === 'not-mergeable') return pr.mergeable === false;
-      if (filter === 'ready') return pr.mergeable === true;
+      if (filter === 'conflict-free') return pr.mergeable === true;
       return true;
     });
     $('prSummary').textContent = pullRequests.length + ' open pull requests · ' + filtered.length + ' shown';
     $('prList').innerHTML = filtered.length ? filtered.map(pr => {
-      const merge = pr.mergeable === true ? pill('Mergeable', 'green') : pr.mergeable === false ? pill('Not mergeable', 'red') : pill('Mergeability pending', 'amber');
-      return '<article class="pr-card"><div class="pr-top"><strong><a href="' + escapeHtml(pr.html_url) + '" target="_blank" rel="noopener noreferrer">#' + pr.number + ' · ' + escapeHtml(pr.title) + '</a></strong>' + (pr.draft ? pill('Draft', 'amber') : pill('Open', 'green')) + '</div><p>' + merge + ' &nbsp; ' + escapeHtml(pr.head?.ref || 'branch unavailable') + ' → ' + escapeHtml(pr.base?.ref || 'base unavailable') + '<br>Updated ' + date(pr.updated_at) + '</p></article>';
+      const merge = pr.mergeable === true ? pill('No merge conflicts', 'green') : pr.mergeable === false ? pill('Merge conflicts detected', 'red') : pill('Conflict status pending', 'amber');
+      const readiness = pr.draft ? pill('Draft · not merge-ready', 'amber') : pill('Readiness unverified', 'amber');
+      return '<article class="pr-card"><div class="pr-top"><strong><a href="' + escapeHtml(pr.html_url) + '" target="_blank" rel="noopener noreferrer">#' + pr.number + ' · ' + escapeHtml(pr.title) + '</a></strong>' + (pr.draft ? pill('Draft', 'amber') : pill('Open', 'green')) + '</div><p>' + merge + ' &nbsp; ' + readiness + '<br>' + escapeHtml(pr.head?.ref || 'branch unavailable') + ' → ' + escapeHtml(pr.base?.ref || 'base unavailable') + '<br>Updated ' + date(pr.updated_at) + '</p></article>';
     }).join('') : '<div class="empty">No pull requests match this filter.</div>';
   }
   function renderAgents(registry) {
