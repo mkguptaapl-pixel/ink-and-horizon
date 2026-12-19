@@ -44,9 +44,8 @@ describe("browser session event sanitization", () => {
     assert.throws(() => sanitizeBrowserSessionEvent({ ...base, actionName: "Page Navigate" }, { allowedHosts: ["example.test"] }), /action name/);
   });
 
-  it("supports wildcard subdomains but not apex", () => {
-    const event = sanitizeBrowserSessionEvent({ ...base, originUrl: "https://docs.example.test/a" }, { allowedHosts: ["*.example.test"] });
-    assert.equal(event.origin, "https://docs.example.test");
+  it("requires exact host matches and rejects wildcard allowlist entries", () => {
+    assert.throws(() => sanitizeBrowserSessionEvent({ ...base, originUrl: "https://docs.example.test/a" }, { allowedHosts: ["example.test"] }), /allowlist/);
     assert.throws(() => sanitizeBrowserSessionEvent(base, { allowedHosts: ["*.example.test"] }), /allowlist/);
   });
 });
