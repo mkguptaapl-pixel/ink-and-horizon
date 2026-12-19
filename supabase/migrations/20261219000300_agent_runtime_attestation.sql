@@ -69,6 +69,7 @@ declare
   v_token text;
   v_prefix text;
   v_id uuid;
+  v_agent_id uuid;
 begin
   if not public.agent_office_is_owner() then
     raise exception 'Agent Office Owner authority required' using errcode='42501';
@@ -78,21 +79,23 @@ begin
      or p_expires_at > pg_catalog.now()+interval '30 days' then
     raise exception 'Runtime credential expiry must be between one hour and 30 days' using errcode='22023';
   end if;
-  if not exists(select 1 from public.agent_office_agents a
-    where a.id=p_agent_id and a.status not in ('suspended','disabled','failed')) then
+  select a.id into v_agent_id from public.agent_office_agents a
+    where a.id=p_agent_id and a.status not in ('suspended','disabled','failed')
+    for update;
+  if not found then
     raise exception 'Agent is unavailable for runtime credential issuance' using errcode='42501';
   end if;
 
   update public.agent_office_runtime_credentials c
     set revoked_at=pg_catalog.now()
-    where c.agent_id=p_agent_id and c.revoked_at is null and c.expires_at<=pg_catalog.now();
+    where c.agent_id=v_agent_id and c.revoked_at is null and c.expires_at<=pg_catalog.now();
 
   v_token:='orv_rt_'||pg_catalog.encode(public.gen_random_bytes(32),'hex');
   v_prefix:='orv_rt_'||pg_catalog.substr(v_token,8,8);
   insert into public.agent_office_runtime_credentials(
     agent_id,token_hash,token_prefix,created_by,expires_at
   ) values (
-    p_agent_id,
+    v_agent_id,
     pg_catalog.encode(public.digest(pg_catalog.convert_to(v_token,'UTF8'),'sha256'),'hex'),
     v_prefix,(select auth.uid()),p_expires_at
   ) returning id into v_id;
@@ -102,7 +105,7 @@ begin
   )
   select a.department_id,(select auth.uid()),a.id,'runtime_credential.issued',
     'runtime_credential',v_id::text,'success','Owner issued a one-time runtime credential.'
-  from public.agent_office_agents a where a.id=p_agent_id;
+  from public.agent_office_agents a where a.id=v_agent_id;
 
   return query select v_id,v_token,v_prefix,p_expires_at;
 end;
@@ -241,6 +244,7 @@ as $fn$
 declare
   v_credential public.agent_office_runtime_credentials%rowtype;
   v_agent public.agent_office_agents%rowtype;
+  v_agent_id uuid;
   v_task public.agent_office_tasks%rowtype;
   v_execution_id uuid;
   v_existing boolean;
@@ -261,17 +265,27 @@ begin
     raise exception 'Runtime event is invalid' using errcode='22023';
   end if;
 
-  select c.* into v_credential
+  -- Lock the Agent before its credential. Suspension uses the same lock order
+  -- before revoking credentials, avoiding a credential/Agent deadlock.
+  select c.agent_id into v_agent_id
   from public.agent_office_runtime_credentials c
-  where c.token_hash=p_token_hash and c.revoked_at is null and c.expires_at>pg_catalog.now()
-  for update;
+  where c.token_hash=p_token_hash and c.revoked_at is null and c.expires_at>pg_catalog.now();
   if not found then
     raise exception 'Runtime credential is invalid, expired or revoked' using errcode='42501';
   end if;
 
-  select a.* into v_agent from public.agent_office_agents a where a.id=v_credential.agent_id for update;
+  select a.* into v_agent from public.agent_office_agents a where a.id=v_agent_id for update;
   if not found or v_agent.status in ('suspended','disabled','failed') then
     raise exception 'Agent is not permitted to report runtime events' using errcode='42501';
+  end if;
+
+  select c.* into v_credential
+  from public.agent_office_runtime_credentials c
+  where c.token_hash=p_token_hash and c.agent_id=v_agent_id
+    and c.revoked_at is null and c.expires_at>pg_catalog.now()
+  for update;
+  if not found then
+    raise exception 'Runtime credential is invalid, expired or revoked' using errcode='42501';
   end if;
 
   select exists(select 1 from public.agent_office_runtime_events e
