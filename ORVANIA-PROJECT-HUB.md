@@ -171,3 +171,18 @@ PR #121's updated hub head `13ae7effaa56940dedf4cef79829b8b3aa5e0d5a` passed wor
 PR #59 remains HOLD: exact-head run `50492661742` failed with 30 passed and 6 timed-out tests (30-second timeout), primarily in mobile-project interactions. No fix is claimed; inspect the report/traces and diagnose before modifying it.
 
 **Current release decision remains NOT READY.** PR #122 is a narrowly scoped static/test-infrastructure candidate with green exact-head CI, but it has not been independently reviewed or tested on an isolated hosted staging target. Do not merge or deploy automatically.
+
+
+## 11. PR #59 failure-artifact inspection — 19 December 2026, 13:34 UTC
+
+The failed Playwright artifact for run `50492661742` was downloaded and inspected. The exact-head result remains **30 passed / 6 failed**. The migration-security job passed; the website test job failed.
+
+Additional evidence from the report:
+- The mobile-project screenshot for the homepage clarity test shows the desktop navigation and large enquiry action still laid out across the top, with content clipped horizontally; the expected compact mobile menu is not visible in that captured state.
+- The mobile navigation test log reports `#menuBtn` as not visible when attempting interaction.
+- Search/filter and enquiry-consent tests report repeated Playwright element-stability waits; the consent checkbox is found in the DOM but remains unstable during click attempts.
+- These findings narrow the investigation to responsive viewport/media-query behaviour and layout/interaction stability. They do not yet establish whether the primary defect is in the site CSS, browser viewport configuration, or test setup. Do not raise timeouts or weaken assertions as a substitute for diagnosis.
+
+A review comment was added to PR #59 documenting the exact-head failure, the artifact observations and the required targeted diagnosis. PR #59 remains **HOLD** pending a reproducible root cause, targeted fix and full desktop/mobile re-run.
+
+No application code, production environment, DNS, database, storage, secrets, hosting configuration or live deployment was changed during this inspection.
