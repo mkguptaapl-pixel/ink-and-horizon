@@ -58,13 +58,13 @@ function zipEntries(buffer){
  const entries=new Map(),decoder=new TextDecoder();
  for(let n=0;n<count;n++){
   if(pos+46>dirEnd||view.getUint32(pos,true)!==0x02014b50)throw new Error('The EPUB archive directory is damaged.');
-  const method=view.getUint16(pos+10,true),compressedSize=view.getUint32(pos+20,true),uncompressedSize=view.getUint32(pos+24,true),nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),entryCommentLen=view.getUint16(pos+32,true),localOffset=view.getUint32(pos+42,true);
+  const flags=view.getUint16(pos+8,true),method=view.getUint16(pos+10,true),compressedSize=view.getUint32(pos+20,true),uncompressedSize=view.getUint32(pos+24,true),nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),entryCommentLen=view.getUint16(pos+32,true),localOffset=view.getUint32(pos+42,true);
   const recordEnd=pos+46+nameLen+extraLen+entryCommentLen;
   if(!nameLen||!Number.isSafeInteger(recordEnd)||recordEnd>dirEnd)throw new Error('The EPUB archive directory is damaged.');
   const name=decoder.decode(bytes.slice(pos+46,pos+46+nameLen));
   totalExpanded+=uncompressedSize;
   if(uncompressedSize>25000000||totalExpanded>100000000)throw new Error('This EPUB expands beyond the prototype safety limit (25 MB per entry / 100 MB total).');
-  entries.set(name,{method,compressedSize,uncompressedSize,localOffset});
+  entries.set(name,{flags,method,compressedSize,uncompressedSize,localOffset});
   pos=recordEnd;
  }
  if(pos!==dirEnd)throw new Error('The EPUB archive directory is damaged.');
