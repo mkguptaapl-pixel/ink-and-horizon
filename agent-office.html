@@ -113,6 +113,7 @@ function renderAgents(){
  });
  $('agentGrid').innerHTML=rows.map(a=>{
   const skills=skillsFor(a).map(s=>'<span class="tag">'+esc(s)+' <button class="skill-remove" type="button" aria-label="Remove skill '+esc(s)+' from '+esc(a.display_name)+'" data-remove-skill="'+esc(s)+'" data-skill-agent="'+esc(a.id)+'">×</button></span>').join('');
+  const responsibilities=Array.isArray(a.responsibilities)?a.responsibilities.join(' · '):'';
   const state=a.status==='suspended'||a.status==='disabled'||a.status==='failed'?'red':a.status==='active'||a.status==='busy'?'green':'amber';
   const options=statuses.map(s=>'<option value="'+s+'"'+(s===a.status?' selected':'')+'>'+s.replace(/_/g,' ')+'</option>').join('');
   return '<article class="agent"><div class="agent-head"><div><strong>'+esc(a.display_name)+'</strong><div class="key">'+esc(a.agent_key)+' · '+esc(a.designation)+'</div></div><span class="pill '+state+'">'+esc(a.status)+'</span></div><p>'+esc(departmentName(a.department_id))+' · '+esc(a.verification_status)+' · '+esc(a.runtime_status)+' · L'+esc(a.permission_level)+'</p><div class="tags">'+skills+'</div><div class="agent-actions"><select aria-label="Change status for '+esc(a.display_name)+'" data-agent-status="'+esc(a.id)+'">'+options+'</select><button class="btn danger" type="button" data-suspend-agent="'+esc(a.id)+'">Suspend</button></div></article>';
@@ -199,6 +200,7 @@ function bindEvents(){
  });
  $('grantForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(Number($('grantLevel').value)===5&&!confirm('L5 grants department administration authority. Continue?'))return;
   try{await api('POST',{action:'grant_tool',agentId:$('grantAgent').value,toolKey:$('grantTool').value,resourceScope:$('grantScope').value,permissionLevel:Number($('grantLevel').value)});$('grantForm').reset();notice('grantMessage','Tool grant record created. It does not enable external execution.','success');await loadDirectory();}
   catch(err){notice('grantMessage',err.message,'error');}
  });
@@ -209,6 +211,7 @@ function bindEvents(){
  });
  $('membershipForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(Number($('memberLevel').value)===5&&!confirm('L5 grants department administration authority. Continue?'))return;
   try{await api('POST',{action:'set_membership',userId:$('memberUser').value.trim(),departmentId:$('memberDepartment').value,permissionLevel:Number($('memberLevel').value),isActive:$('memberActive').value==='true'});notice('membershipMessage','Department membership updated.','success');$('membershipForm').reset();await loadDirectory();}
   catch(err){notice('membershipMessage',err.message,'error');}
  });
