@@ -44,9 +44,9 @@ assert.match(decision, /accessKeyId[\s\S]*?project_ref[\s\S]*?secretAccessKey[\s
   'Decision must record the documented S3 session-token credential tuple');
 assert.match(decision, /publishableKey[\s\S]*?not yet supported/i,
   'Decision must record the current publishable-key limitation');
-assert.match(decision, /project-wide Storage access[\s\S]*?bypass RLS/i,
+assert.match(decision, /project-wide Storage access[\\s\\S]*?bypass(?:es)? RLS/i,
   'Decision must explicitly reject project-wide generated S3 keys for author-facing uploads');
-assert.match(apiContract, /user JWT[\s\S]*?session token[\s\S]*?RLS/i,
+assert.match(apiContract, /user-JWT[\\s\\S]*?Session Token[\\s\\S]*?RLS/i,
   'API contract must require user-JWT session-token authentication for the S3 feasibility candidate');
 assert.match(apiContract, /must not use generated S3 access keys/i,
   'API contract must prohibit generated project-wide S3 keys for author upload capabilities');
