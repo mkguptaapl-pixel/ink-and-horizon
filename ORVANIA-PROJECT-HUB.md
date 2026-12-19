@@ -5,7 +5,7 @@
 **Repository:** `mkguptaapl-pixel/ink-and-horizon`  
 **Brand:** ORVANIA PUBLISHING — “Where Every Story Begins”  
 **Website copy:** English. Owner collaboration: Hindi/Hinglish.  
-**Current hub branch:** `feat/orvania-author-project-contract-workflow`  
+**Current hub branch:** `feat/orvania-command-center-dashboard`  
 **Hub snapshot date:** 19 December 2026 (UTC date shown by GitHub).
 
 ## 1. Coordination rules for every ChatGPT window
@@ -59,12 +59,13 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 | [#84](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/84) | Book Trailer / Video Studio | `feat/orvania-book-trailer-video-studio` | `02448d9` | Mergeable |
 | [#85](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/85) | Sales & Royalty Analytics | `feat/orvania-sales-royalty-analytics-studio` | `ecaa706` | Mergeable |
 | [#86](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/86) | Print Inventory & Fulfilment | `feat/orvania-print-inventory-fulfilment-studio` | `e71e448` | Mergeable |
-| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `98c9c51` | Mergeable |
+| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `0341dde` | Mergeable |
 | [#88](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/88) | Mobile Homepage Interactions | `fix/orvania-mobile-homepage-interactions` | `ab82507` | **Not mergeable** |
 | [#89](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/89) | Payments & Invoicing Architecture (docs only) | `feat/orvania-payment-invoicing-architecture` | `0ccf4d9` | **Not mergeable** |
 | [#90](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/90) | SEO, AI Discovery & WCAG | `feat/orvania-seo-ai-discovery` | `e23f070` | **Not mergeable** |
 | [#91](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/91) | Tablet Navigation Overflow | `fix/orvania-tablet-navigation-overflow` | `63a2573` | Mergeable |
 | [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92) | Supabase Admin Helper Execution Hardening | `security/restrict-admin-helper-execution` | `cdd317e` | Mergeable |
+| [#93](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/93) | Command Center Dashboard + specialist agent registry | `feat/orvania-command-center-dashboard` | `pending` | Mergeable (verify live) |
 
 ### Dependency / branch structure
 - PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
@@ -162,3 +163,4 @@ The Command Center reads this small, owner-visible queue to show current work. U
 - [blocked] Resolve stacked PR branch-divergence blockers (#88, #89 and #90) without force-push or history rewriting.
 - [pending] Extend Command Center with richer project milestone tracking after the first dashboard's data-source and accessibility review.
 - [pending] Complete private manuscript quarantine, storage authorization and cross-author security review using synthetic data and disposable environments only.
+\n\n## 11. Latest hand-off — expanded agent team / Command Center\n- PR #93 / branch `feat/orvania-command-center-dashboard`.\n- Added 10 dedicated specialist skill playbooks and agent profiles; registry now maps 29 skills to 32 profiles.\n- Updated `command-center.html` with an MX Reader Experience entry and a futuristic 3D roadmap note; expanded Playwright assertions.\n- Latest pre-update exact-head run #50441643058 passed 3/3 jobs on `9f669dd`; all commits after that run require fresh exact-head CI.\n- No live payment, external email, third-party integration, legal publication, 3D runtime deployment, production data or deployment was enabled.\n- Next: verify registry and Playwright tests on the latest head, then refine the reader and 3D architecture.\n
