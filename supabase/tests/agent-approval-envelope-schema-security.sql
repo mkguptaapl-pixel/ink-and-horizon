@@ -244,6 +244,27 @@ begin
 end;
 $immutable$;
 
+-- Generic workflow approval must never decide an action-bound request.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+do $generic_decision$
+declare v_approval uuid;
+begin
+  select approval_id into v_approval from action_envelope_ref;
+  begin
+    perform public.agent_office_decide_approval(v_approval,'approved','Generic path must be blocked');
+    raise exception 'Generic workflow approval unexpectedly decided an action request';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  if not exists(select 1 from public.agent_office_approval_requests
+      where id=v_approval and status='pending') then
+    raise exception 'Blocked generic approval changed action request status';
+  end if;
+end;
+$generic_decision$;
+rollback;
+
 -- Browser roles cannot create or mutate action envelopes even when signed in as Owner.
 begin;
 set local role authenticated;
