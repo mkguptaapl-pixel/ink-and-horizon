@@ -144,7 +144,7 @@ create table if not exists public.agent_office_approval_requests (
   request_summary text not null check (char_length(request_summary) between 2 and 1000),
   payload_sha256 text check (payload_sha256 is null or payload_sha256 ~ '^[a-f0-9]{64}$'),
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
-  requested_by uuid not null references auth.users(id) on delete restrict,
+  requested_by uuid not null default auth.uid() references auth.users(id) on delete restrict,
   decided_by uuid references auth.users(id) on delete set null,
   decision_note text not null default '',
   decided_at timestamptz,
