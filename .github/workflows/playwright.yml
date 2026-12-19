@@ -132,3 +132,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/admin-author-account-controls-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql
+      - name: Apply administrator helper least-privilege migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000100_restrict_admin_helper_execution.sql
+      - name: Verify administrator helper execution privileges and search_path
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/admin-helper-execution-security.sql
