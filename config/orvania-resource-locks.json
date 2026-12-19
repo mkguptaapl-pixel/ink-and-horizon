@@ -33,7 +33,7 @@
       ],
       "startedUtcDate": "2026-12-19",
       "expectedFinish": "After integrator diff comparison and explicit owner hand-off",
-      "reason": "Same path appears in five open Draft PRs."
+      "reason": "Write-frozen for all contributors; integrator-only fix committed in PR93 890249c. Wait for exact-head CI and then retain freeze until #87/#88/#90/#91/#93 are reconciled."
     },
     {
       "resource": ".github/workflows/playwright.yml",
@@ -153,6 +153,36 @@
       "startedUtcDate": "2026-12-19",
       "expectedFinish": "Within one working day",
       "reason": "Existing PR89 owner; review only."
+    },
+    {
+      "resource": "docs/ORVANIA-PARALLEL-ORCHESTRATION.md",
+      "owner": "command-center-orchestrator",
+      "task": "ORC-001",
+      "state": "released",
+      "branch": "agent/command-center/orchestrator-v1",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Completed in commit ceebe72",
+      "reason": "New isolated documentation file; committed to Draft PR94."
+    },
+    {
+      "resource": "config/orvania-parallel-task-board.json",
+      "owner": "command-center-orchestrator",
+      "task": "ORC-001",
+      "state": "released",
+      "branch": "agent/command-center/orchestrator-v1",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Completed in commit 97ec62d",
+      "reason": "New isolated task board; JSON parsed and validated."
+    },
+    {
+      "resource": "config/orvania-resource-locks.json",
+      "owner": "command-center-orchestrator",
+      "task": "ORC-001",
+      "state": "released",
+      "branch": "agent/command-center/orchestrator-v1",
+      "startedUtcDate": "2026-12-19",
+      "expectedFinish": "Completed in commit abdbb94",
+      "reason": "New isolated lock registry; JSON parsed and required fields validated."
     }
   ]
 }
