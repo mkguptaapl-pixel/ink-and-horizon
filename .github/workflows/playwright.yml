@@ -132,5 +132,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000500_admin_author_account_controls.sql
       - name: Verify administrator author-account controls and audit trail
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/admin-author-account-controls-security.sql
+      - name: Verify Agent Office governance and RBAC
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-office-governance-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql
