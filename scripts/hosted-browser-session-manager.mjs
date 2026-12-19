@@ -35,7 +35,7 @@ export class BrowserSessionManager {
     if (this.#sessions.size >= this.#maxSessions) throw new Error("Browser session capacity reached.");
     if (!Array.isArray(allowedHosts) || allowedHosts.length === 0 ||
       allowedHosts.length > 20 ||
-      allowedHosts.some(host => typeof host !== "string" || !/^(?:\*\.)?[a-z0-9.-]+$/i.test(host))) {
+      allowedHosts.some(host => typeof host !== "string" || !/^[a-z0-9.-]+$/i.test(host) && !host.includes(".."))) {
       throw new Error("One or more explicit allowed hosts are required.");
     }
     const ttl = Number.isInteger(ttlMs) ? Math.max(30_000, Math.min(ttlMs, MAX_TTL_MS)) : DEFAULT_TTL_MS;
