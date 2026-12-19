@@ -209,3 +209,18 @@ test('rejects EPUB archives whose combined declared expansion exceeds 100 MB whi
   await expect(page.getByRole('alert')).toContainText('expands beyond the prototype safety limit (25 MB per entry / 100 MB total)');
 });
 
+
+
+test('rejects EPUB archives whose central directory offset points outside the file', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const archive = sampleEpub();
+  const eocdOffset = archive.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  expect(eocdOffset).toBeGreaterThan(0);
+  archive.writeUInt32LE(archive.length + 128, eocdOffset + 16);
+  await page.locator('#bookFile').setInputFiles({
+    name: 'invalid-directory-offset.epub',
+    mimeType: 'application/epub+zip',
+    buffer: archive
+  });
+  await expect(page.getByRole('alert')).toContainText('The EPUB archive directory is damaged.');
+});
