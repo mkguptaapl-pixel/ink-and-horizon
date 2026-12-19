@@ -17,7 +17,7 @@ const ACTION_REQUEST_KEYS = new Set([
 ]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACTION_KEY_PATTERN = /^[a-z][a-z0-9._:-]{1,119}$/;
-const CONTROL_CHARACTERS = /[\x00-\x1f\x7f];
+const CONTROL_CHARACTERS = /[\x00-\x1f\x7f]/;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
