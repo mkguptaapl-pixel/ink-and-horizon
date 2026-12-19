@@ -83,11 +83,27 @@ const approvalRequestEnd = source.indexOf('case "decide_approval":', approvalReq
 assert.ok(approvalRequestStart >= 0 && approvalRequestEnd > approvalRequestStart,
   "Agent Office must retain an explicit request_approval API action");
 const approvalRequestAction = source.slice(approvalRequestStart, approvalRequestEnd);
+assert.match(source, /createSupabaseContext\(request,\s*\{\s*auth:\s*"user"\s*\}\)/,
+  "Edge Function must use the Supabase server SDK to validate the caller and create scoped/admin clients");
+assert.match(source, /contextResult\.data\.supabaseAdmin/,
+  "Privileged action request RPCs must use the server-only admin client");
+assert.doesNotMatch(source, /Deno\.env\.get\(["']SUPABASE_(?:SECRET_KEYS|SERVICE_ROLE_KEY)["']\)/,
+  "Edge Function must not manually read or expose Supabase secret keys");
+assert.match(source, /rawBytes:\s*Uint8Array/,
+  "Request body parser must preserve original raw bytes");
+assert.match(approvalRequestAction, /ORVANIA_ACTION_APPROVALS_ENABLED["']\)\s*!==\s*"true"/,
+  "Action request path must remain disabled by default behind an explicit server-side rollout flag");
+assert.match(approvalRequestAction, /parseStrictApprovalJson\(rawBytes\)/,
+  "Action requests must strictly parse original raw bytes before canonicalization");
+assert.match(approvalRequestAction, /buildActionApprovalEnvelope\(/,
+  "Action payload and envelope digests must be computed server-side");
+assert.match(approvalRequestAction, /admin\.rpc\(\s*"agent_office_request_action_approval"/,
+  "The server-only request RPC must be used after validation");
 assert.match(approvalRequestAction, /approval_requests_disabled/,
-  "Approval request creation must fail closed until a trusted canonicalization boundary exists");
+  "Disabled action request creation must return a stable fail-closed code");
 assert.match(approvalRequestAction, /response\(origin,\s*origins,\s*503/,
-  "Disabled approval creation must return HTTP 503 rather than accept an unverified request");
-assert.doesNotMatch(approvalRequestAction, /agent_office_request_approval|from\(["']agent_office_approval_requests["']\)\s*\.insert\(/,
-  "The caller-JWT endpoint must not invoke a digest-accepting RPC or directly INSERT approval rows");
-assert.doesNotMatch(approvalRequestAction, /payloadSha256|payload_sha256/,
-  "The disabled caller-JWT path must not accept or forward a caller-supplied digest");
+  "Disabled action request creation must return HTTP 503");
+assert.doesNotMatch(approvalRequestAction, /from\(["']agent_office_approval_requests["']\)\s*\.insert\(/,
+  "The Edge Function must never directly INSERT approval rows");
+assert.match(approvalRequestAction, /builtEnvelope\.payloadSha256[\s\S]*builtEnvelope\.envelopeSha256/,
+  "Only server-computed digests may be passed to the guarded request RPC");
