@@ -30,6 +30,10 @@ export type CanonicalActionApproval = {
   envelopeSha256: string;
 };
 
+export function actionApprovalRequestsEnabled(value: string | undefined): boolean {
+  return value === "true";
+}
+
 type EnvReader = (name: string) => string | undefined;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -182,7 +186,7 @@ export function validateActionPayloadSchema(
     || required.some((name) => !Object.hasOwn(properties, name))) {
     fail("Catalog required property list is invalid.");
   }
-  if (Object.keys(payload).length > (schema.maxProperties as number | undefined ?? propertyNames.length)) {
+  if (Object.keys(payload).length > ((schema.maxProperties as number | undefined) ?? propertyNames.length)) {
     fail("Action payload contains too many properties.");
   }
   for (const name of required as string[]) {
