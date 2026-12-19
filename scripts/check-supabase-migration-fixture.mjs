@@ -17,7 +17,8 @@ function assertBalancedDollarQuotes(source, label) {
 assertBalancedDollarQuotes(setup, 'setup.sql');
 assertBalancedDollarQuotes(run, 'run.sql');
 assert.match(run, /do \$block\$[\s\S]*?end \$block\$;/i);
-assert.match(setup, /create policy "Fixture broad storage access"[\s\S]*?using \(true\) with check \(true\)/i);
+assert.match(setup, /create policy "Fixture broad authenticated storage access"[\s\S]*?to authenticated[\s\S]*?using \(true\) with check \(true\)/i);
+assert.match(setup, /create policy "Fixture broad anonymous storage access"[\s\S]*?to anon[\s\S]*?using \(true\) with check \(true\)/i);
 assert.match(setup, /values \('orvania-manuscripts','orvania-manuscripts',true/i);
 assert.match(setup, /grant select, insert on storage\.objects to anon, authenticated/i);
 assert.match(migration, /update storage\.buckets[\s\S]*?set public = false[\s\S]*?where id = 'orvania-manuscripts'/i);
