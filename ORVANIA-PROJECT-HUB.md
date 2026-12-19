@@ -707,3 +707,10 @@ When finishing a task, append or update a concise row and include:
 - Latest design revision binds immutable `execution_id` to the permit and extends lock order with Execution after Task and before Approval. This follows inspected runtime ingestion behavior: task-start inserts execution after task lock; completion/failure locks execution after task. Preflight itself does not validate an active execution row and remains a non-locking snapshot only.
 - PR #134 remains Draft/open/unmerged and design-only. No permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
 - Next: obtain exact-head CI for the latest design revision and independent review. A separately scoped governance-remediation PR may address the L5 Agent-status and L4 task-status fabrication paths, task insert defaults, grant mutation and credential-revocation lock order; do not combine this with gateway implementation.
+
+
+## 90. PR #134 execution foreign-key and cross-binding requirement — 20 Dec 2026
+- Tightened the proposed execution binding in design commit `6ebade774129bb593349cb1d56db7c19e71324f5`: `execution_id` must have a restrictive FK to `agent_office_executions(id)`, and issuance/dispatch must revalidate under lock that execution `task_id`, `agent_id`, `department_id` and `runtime_identity` exactly match the permit envelope, with `status='running'` and `finished_at IS NULL`. The FK alone is not treated as proof of those cross-row bindings.
+- Exact-head workflow lookup: no pull_request run returned; no green result is claimed for this head.
+- PR #134 remains Draft/open/unmerged and design-only. No permit schema, gateway, connector dispatch, hosted Supabase, credentials, workers, production settings, merge or deployment changed. Production remains BLOCKED; no project-wide progress percentage change.
+- Next: exact-head CI and independent security review of the complete Agent/task/execution/approval lock and state-transition model. Any governance remediation stays a separate Draft PR from gateway implementation.
