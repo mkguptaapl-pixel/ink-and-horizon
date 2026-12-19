@@ -121,10 +121,14 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
-do $
+do $$
 declare v_agent uuid; v_approval uuid;
 begin
  select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+ update public.agent_office_agents set status='busy' where id=v_agent;
+ if not exists(select 1 from public.agent_office_agents where id=v_agent and status='busy') then
+   raise exception 'L5 must be able to manage operational status inside its department';
+ end if;
  begin
    update public.agent_office_agents set verification_status='verified' where id=v_agent;
    raise exception 'L5 unexpectedly verified an Agent profile without Owner authority';
@@ -132,12 +136,18 @@ begin
  end;
  select id into v_approval from public.agent_office_approval_requests where request_summary='Synthetic approval request';
  begin
+   perform public.agent_office_set_membership('99999999-9999-4999-8999-999999999999',
+     (select id from public.agent_office_departments where code='technology'),1,true);
+   raise exception 'L5 unexpectedly granted department membership';
+ exception when insufficient_privilege then null;
+ end;
+ begin
    perform public.agent_office_decide_approval(v_approval,'approved','Must be denied');
    raise exception 'L5 unexpectedly made an Owner approval decision';
  exception when insufficient_privilege then null;
  end;
 end;
-$;
+$$;
 commit;
 
 -- Finance member cannot read Technology records.
