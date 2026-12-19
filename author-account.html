@@ -47,7 +47,6 @@
 <section class="benefits"><h3>What your author space is planned to include</h3><div class="benefit-grid"><div><b>Project workspace</b>Enquiries, project status and agreed milestones.</div><div><b>Documents & approvals</b>Contracts, approved proofs and delivery records.</div><div><b>Financial visibility</b>Invoices and royalty statements where applicable.</div></div></section>
 <div class="bottom">Need help now? <a href="index.html#publishing">Send an author enquiry</a>.</div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="author-auth-config.js"></script>
 <script>
 (() => {
@@ -55,9 +54,9 @@
   const cfg = window.ORVANIA_AUTHOR_AUTH_CONFIG || {};
   const TEST_PROJECT_REF = "amxedgyomoyylifblzxv";
   const expectedUrl = "https://" + TEST_PROJECT_REF + ".supabase.co";
-  const ready = cfg.enabled === true && cfg.projectRef === TEST_PROJECT_REF &&
+  const configReady = cfg.enabled === true && cfg.projectRef === TEST_PROJECT_REF &&
     cfg.url === expectedUrl && typeof cfg.publishableKey === "string" &&
-    cfg.publishableKey.trim().length > 20 && window.supabase?.createClient;
+    cfg.publishableKey.trim().length > 20;
   let client = null;
   let recoveryMode = false;
 
@@ -76,16 +75,36 @@
   function genericAuthError() {
     return "We could not complete that request. Check the details, email verification and try again.";
   }
-  if (!ready) {
+  if (!configReady) {
     setControls(false);
-    if (cfg.projectRef !== TEST_PROJECT_REF) $("configNotice").textContent = "Author account setup is blocked: the configured project is not the approved disposable test project.";
-    else if (!window.supabase?.createClient) $("configNotice").textContent = "Author account setup is waiting for the authentication library to load. No credentials were collected.";
+    if (cfg.projectRef !== TEST_PROJECT_REF) {
+      $("configNotice").textContent = "Author account setup is blocked: the configured project is not the approved disposable test project.";
+    } else {
+      $("configNotice").textContent = "Author account setup is waiting for approved isolated test configuration. No credentials were collected.";
+    }
     return;
   }
 
-  client = window.supabase.createClient(cfg.url, cfg.publishableKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
+  const sdk = document.createElement("script");
+  sdk.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  sdk.async = true;
+  sdk.referrerPolicy = "no-referrer";
+  sdk.addEventListener("load", () => {
+    if (!window.supabase?.createClient) {
+      $("configNotice").textContent = "The authentication library could not be initialized. Author access remains unavailable.";
+      return;
+    }
+    initializeAuth();
+  }, { once: true });
+  sdk.addEventListener("error", () => {
+    $("configNotice").textContent = "The authentication library could not be loaded. Author access remains unavailable.";
+  }, { once: true });
+  document.head.append(sdk);
+
+  function initializeAuth() {
+    client = window.supabase.createClient(cfg.url, cfg.publishableKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
   setControls(true);
 
   $("signupForm").addEventListener("submit", async event => {
@@ -183,6 +202,7 @@
       window.location.assign("author-dashboard.html");
     }
   });
+  }
 })();
 </script>
 </body></html>
