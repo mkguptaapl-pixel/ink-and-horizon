@@ -114,6 +114,6 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
   test('contains no literal escaped newline sequences in the built HTML', async ({ page }) => {
     const file = path.resolve('dist-preview/3d-book-studio.html');
     const source = fs.readFileSync(file, 'utf8');
-    expect(source).not.toContain('\\\\n');
+    expect(source).not.toContain(String.fromCharCode(92) + 'n');
   });
 });
