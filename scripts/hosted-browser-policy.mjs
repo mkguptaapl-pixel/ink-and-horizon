@@ -97,6 +97,10 @@ export async function resolveAllowedTarget(hostname, allowedHosts = [], resolver
     throw new Error("Target DNS lookup failed.");
   }
   if (!Array.isArray(records) || records.length === 0) throw new Error("Target DNS returned no addresses.");
+  if (records.some(record => !record || typeof record.address !== "string" ||
+    isIP(record.address) === 0 || record.family !== isIP(record.address))) {
+    throw new Error("Target DNS returned an invalid DNS record.");
+  }
   if (records.some(record => !isPublicAddress(record.address))) {
     throw new Error("Target DNS resolved to a non-public address.");
   }
@@ -118,13 +122,10 @@ export async function createPinnedConnectionPlan(
   }
 
   const records = await resolveAllowedTarget(host, allowedHosts, resolver);
-  const addresses = records.map(record => {
-    const family = isIP(record.address);
-    if (!record || typeof record.address !== "string" || family === 0 || record.family !== family) {
-      throw new Error("Target DNS returned an invalid DNS record.");
-    }
-    return Object.freeze({ address: record.address, family });
-  });
+  const addresses = records.map(record => Object.freeze({
+    address: record.address,
+    family: record.family
+  }));
 
   return Object.freeze({
     hostname: host,
