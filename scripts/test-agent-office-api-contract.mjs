@@ -114,7 +114,7 @@ assert.match(trustedRequestSource, /parseActionApprovalRequest\(requestBytes\)/,
 assert.match(trustedRequestSource, /actionApprovalRequestsEnabled\(Deno\.env\.get\(["']ORVANIA_ACTION_APPROVAL_REQUESTS_ENABLED["']\)\)/,
   "Trusted request endpoint must remain default-off unless explicitly enabled server-side");
 assert.ok(
-  trustedRequestSource.indexOf("actionApprovalRequestsEnabled") < trustedRequestSource.indexOf("createSupabaseContext"),
+  trustedRequestSource.indexOf("if (!actionApprovalRequestsEnabled") < trustedRequestSource.indexOf("await createSupabaseContext"),
   "Feature gate must run before creating a privileged server context",
 );
 assert.match(trustedRequestSource, /validateActionPayloadSchema\(input\.payload,\s*catalog\.payload_schema\)/,
