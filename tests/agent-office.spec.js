@@ -98,13 +98,14 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     expect(apiCalls).toBe(0);
   });
 
-  test('non-owner Auth user is denied before directory data is loaded',async({page})=>{
-    await openAgentOffice(page,{owner:false});
+  test('non-owner Auth user is denied before directory or envelope data is loaded',async({page})=>{
+    const {apiGets}=await openAgentOffice(page,{owner:false});
     await page.locator('#email').fill('staff@example.test');
     await page.locator('#password').fill('synthetic-password');
     await page.getByRole('button',{name:'Sign in securely'}).click();
     await expect(page.locator('#accessDenied')).toBeVisible();
     await expect(page.locator('#dashboard')).toBeHidden();
+    expect(apiGets).toBe(0);
   });
 
   test('Owner reviews exact action envelope and uses the dedicated decision RPC',async({page})=>{
