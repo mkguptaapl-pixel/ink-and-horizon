@@ -187,7 +187,7 @@ begin
 
   if pg_catalog.jsonb_typeof(v_payload_json)<>'object'
      or pg_catalog.jsonb_typeof(v_envelope_json)<>'object'
-     or pg_catalog.jsonb_object_length(v_envelope_json)<>12
+     or (select pg_catalog.count(*) from pg_catalog.jsonb_object_keys(v_envelope_json))<>12
      or v_envelope_json->'agent_id' is distinct from pg_catalog.to_jsonb(p_agent_id::text)
      or v_envelope_json->'catalog_version' is distinct from pg_catalog.to_jsonb(v_catalog.catalog_version)
      or v_envelope_json->'department_id' is distinct from pg_catalog.to_jsonb(v_department_id::text)
