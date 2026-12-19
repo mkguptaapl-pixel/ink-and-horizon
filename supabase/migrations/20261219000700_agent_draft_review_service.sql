@@ -58,17 +58,16 @@ begin
   if p_permission_level is null or p_permission_level<0 or p_permission_level>5 then
     raise exception 'Agent permission level must be between L0 and L5' using errcode='22023';
   end if;
-  update public.agent_office_agents a
-    set permission_level=p_permission_level
-    where a.id=p_agent_id
-    returning a.department_id,a.permission_level into v_department_id,v_old_level;
+  select a.department_id,a.permission_level into v_department_id,v_old_level
+    from public.agent_office_agents a where a.id=p_agent_id for update;
   if not found then raise exception 'Agent profile was not found' using errcode='22023'; end if;
+  update public.agent_office_agents a set permission_level=p_permission_level where a.id=p_agent_id;
   insert into public.agent_office_audit_events(
     department_id,actor_user_id,action,target_type,target_id,outcome,summary,metadata
   ) values (
     v_department_id,(select auth.uid()),'agent.permission_level_changed','agent',p_agent_id::text,
     'success','Owner changed the Agent maximum permission level; this does not create a runtime or user membership.',
-    pg_catalog.jsonb_build_object('permission_level',v_old_level)
+    pg_catalog.jsonb_build_object('previous_permission_level',v_old_level,'permission_level',p_permission_level)
   );
   return true;
 end;
@@ -101,7 +100,7 @@ begin
   if p_token_hash is null or p_token_hash !~ '^[a-f0-9]{64}$'
      or p_task_id is null
      or p_title is null or pg_catalog.char_length(pg_catalog.btrim(p_title)) not between 1 and 120
-     or p_draft_type not in ('article','marketing_copy','cover_brief','qa_report','other')
+     or p_draft_type is null or p_draft_type not in ('article','marketing_copy','cover_brief','qa_report','other')
      or p_body is null or pg_catalog.char_length(p_body)>50000 then
     raise exception 'Draft fields are invalid or exceed limits' using errcode='22023';
   end if;
@@ -236,7 +235,7 @@ begin
   if not public.agent_office_is_owner() then
     raise exception 'Agent Office Owner authority required to review drafts' using errcode='42501';
   end if;
-  if p_draft_id is null or p_decision not in ('approved','rejected')
+  if p_draft_id is null or p_decision is null or p_decision not in ('approved','rejected')
      or pg_catalog.char_length(coalesce(p_review_note,''))>500 then
     raise exception 'Draft review decision is invalid' using errcode='22023';
   end if;
@@ -250,15 +249,15 @@ begin
     where id=v_draft.id;
 
   insert into public.agent_office_audit_events(
-    department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary,metadata
+    department_id,actor_user_id,action,target_type,target_id,outcome,summary,metadata
   ) values (
-    v_draft.department_id,(select auth.uid()),v_draft.agent_id,
+    v_draft.department_id,(select auth.uid()),
     'agent.draft_'||p_decision,'agent_draft',v_draft.id::text,'success',
     case when p_decision='approved'
       then 'Owner approved a draft for internal use; no publication was performed.'
       else 'Owner rejected a draft.'
     end,
-    pg_catalog.jsonb_build_object('review_note',coalesce(p_review_note,''))
+    pg_catalog.jsonb_build_object('review_note',coalesce(p_review_note,''),'agent_id',v_draft.agent_id)
   );
   return true;
 end;
