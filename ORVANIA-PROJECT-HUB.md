@@ -203,3 +203,29 @@ When finishing a task, append or update a concise row and include:
 - Recommended next task.
 
 **Never write “complete” when only a plan, UI prototype, queued CI run or unverified hosted workflow exists.**
+
+## 9. Repository-wide exact-head CI sweep — 19 December 2026
+
+A repository-wide read-only audit queried all 76 currently open Draft PRs and checked GitHub Actions runs against each PR's exact current head SHA. This is CI evidence for the checked commits, not proof of deployment or production readiness.
+
+### Results
+- **70/76 open PR heads:** an exact-head `pull_request` workflow run completed successfully.
+- **PR #59:** its exact-head run #50300893413 failed the Playwright job: 30 passed and 6 failed. The failures were in the older mobile homepage interaction path (mobile navigation, search/filter, enquiry consent interaction and a mobile homepage expectation). The separate author-enquiry migration job passed.
+- **PR #59 cumulative descendant coverage:** PR #60 is 124 commits ahead and 0 behind PR #59's exact head. PR #60 exact-head run #50337023698 passed both jobs, including website tests; PR #61, further down that stack, passed all 3 jobs in run #50342036762. The later tested stack includes PR #59's ancestry, but PR #59's standalone head remains historically red and is not relabelled green.
+- **PR #88:** exact-head run #50434380753 passed all 3 jobs, including the later mobile homepage regression suite.
+- **PR #43:** no workflow run was found for its exact head. PR #95 is a six-commit descendant (0 commits behind) and its exact-head run #50449761435 passed all 3 jobs, including the public-enquiry code path. This is descendant coverage, not an exact-head PR #43 pass.
+- **No exact-head workflow run found for PRs #10, #12, #37 and #39.** Their changed files are planning/specification or agent/documentation files; no application test run is expected from the current workflow configuration.
+
+### Exact-head successful run register
+All IDs below were queried by current PR head SHA and returned completed/success:
+- PR #1 #49746819099; #11 #49746828915; #13 #49612560550; #14 #49746832750; #15 #49622723962; #16 #49615914532; #17 #49623191505; #18 #49623659937; #19 #49623967681; #20 #49624386496.
+- PR #21 #49624997201; #22 #49625458344; #23 #49627397935; #24 #49628429231; #25 #49628859361; #26 #49629374923; #27 #49689735685; #28 #49692238496; #29 #49692331454; #30 #49692374595; #31 #50273243819; #32 #49693802428; #33 #49756235220.
+- PR #38 #49746847021; #40 #49759664462; #41 #49757982030; #42 #49758077251; #44 #49758133174; #45 #49746893350; #46 #49746898247; #47 #49746904180; #48 #49747344762; #49 #49746812373; #51 #49804352605; #55 #50299306728; #56 #50285008469; #58 #50299573891; #60 #50337023698; #61 #50342036762.
+- PR #70 #50342916901; #71 #50454236853; #72 #50346088634; #73 #50347262254; #75 #50347397702; #76 #50348601638; #77 #50349163214; #78 #50454474395; #79 #50455063406; #80 #50352883626; #81 #50353946633; #82 #50373633028; #83 #50373661203; #84 #50373667983; #85 #50373678924; #86 #50373690574; #87 #50441368142.
+- PR #88 #50434380753; #89 #50374896728; #90 #50378607055; #91 #50426927415; #92 #50451565214; #93 #50446135365; #94 #50448540213; #95 #50449761435; #96 #50459421533; #97 #50459226702; #98 #50459696771; #99 #50461736777; #100 #50460277813; #101 #50461491986.
+
+### Scope and safety
+- The sweep only read PR metadata and workflow evidence. No branch contents, production data, secrets, Supabase settings, DNS, deployment settings or author records were changed.
+- All PRs remain Draft. No merge, live workflow dispatch, hosted Supabase validation or production deployment was performed.
+- A green exact-head CI result does not resolve branch divergence, missing owner approvals, manual accessibility/visual review, provider setup or production-readiness gates.
+- **Next:** keep PR #59's standalone red result visible; treat PR #60/#61 as tested cumulative descendants. Reconcile branch stacks and complete the remaining independent/manual security and responsive/accessibility checks before any integration or release.
