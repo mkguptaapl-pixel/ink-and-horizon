@@ -78,4 +78,26 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(xml).toContain('https://orvaniaglobal.com/publishing-services.html');
  });
 
+ test('local test server never exposes repository internals or configuration', async ({ request, baseURL }) => {
+  const deniedPaths = [
+   'AGENTS.md',
+   'ADMIN-SETUP.md',
+   'BUSINESS-PLAN.md',
+   'package.json',
+   'supabase-config.js',
+   'supabase-schema.sql',
+   'scripts/serve-static.mjs',
+   'docs/ORVANIA-MAINLINE-STATIC-PREVIEW.md',
+   '.github/workflows/playwright.yml',
+   '.git/config'
+  ];
+  for (const path of deniedPaths) {
+   const response = await request.get(new URL(path, baseURL).toString());
+   expect(response.status(), 'Repository-internal path must not be served: ' + path).toBe(404);
+  }
+
+  const traversal = await request.get(baseURL + '%2e%2e%2fAGENTS.md');
+  expect([403, 404]).toContain(traversal.status());
+ });
+
 });
