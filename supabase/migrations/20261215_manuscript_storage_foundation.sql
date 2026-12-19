@@ -118,6 +118,9 @@ using (exists (
     and aa.account_status = 'active'
 ));
 
+-- Remove the legacy browser INSERT policy if this draft migration was applied earlier.
+drop policy if exists "Authors can add own manuscript versions" on public.manuscript_versions;
+
 -- No browser INSERT policy exists for manuscript_versions.
 -- Only a trusted quarantine/scan service may create immutable version records after
 -- validating the actual stored object and its processing state.
