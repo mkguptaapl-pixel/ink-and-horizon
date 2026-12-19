@@ -64,7 +64,7 @@ for (const profile of Object.keys(metadata)) {
 const agentKeys = Object.values(metadata).map(entry => entry.agent_key);
 if (new Set(agentKeys).size !== agentKeys.length) errors.push('Agent Office agent keys must be unique');
 
-const officeMigrationPath = path.join(root, 'supabase/migrations/20261219000100_agent_office_governance.sql');
+const officeMigrationPath = path.join(root, 'supabase/migrations/20261219000200_agent_office_registry_seed.sql');
 if (!fs.existsSync(officeMigrationPath)) {
   errors.push('Missing Agent Office governance migration');
 } else {
