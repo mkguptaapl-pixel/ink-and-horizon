@@ -38,6 +38,10 @@
    <div class="metric"><span>Pending approvals</span><strong id="metricApprovals">—</strong><small>Owner decision queue</small></div>
   </div>
   <section class="panel"><h2>Departments</h2><div id="departmentGrid" class="departments"><div class="empty">Loading departments…</div></div></section>
+  <section class="panel"><h2>Department Manager Assignment</h2>
+   <p class="muted">Assign one Agent profile to coordinate each department. This is an organizational assignment only; it does not grant permissions, L5 access or runtime verification.</p>
+   <form id="managerForm"><div class="form-grid"><div class="field"><label for="managerDepartment">Department</label><select id="managerDepartment" required></select></div><div class="field"><label for="managerAgent">Manager Agent profile</label><select id="managerAgent"><option value="">Unassigned</option></select></div></div><button class="btn" type="submit">Save Department Manager</button><div id="managerMessage" aria-live="polite"></div></form>
+  </section>
   <section class="panel"><div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Agent Directory</h2><div class="toolbar" style="margin:0"><div class="field"><label for="agentSearch">Search</label><input id="agentSearch" placeholder="Name, ID, skill or designation"></div><div class="field"><label for="departmentFilter">Department</label><select id="departmentFilter"><option value="">All departments</option></select></div><div class="field"><label for="statusFilter">Status</label><select id="statusFilter"><option value="">All statuses</option><option>active</option><option>idle</option><option>busy</option><option>pending_approval</option><option>suspended</option><option>disabled</option><option>failed</option></select></div></div></div><div id="agentGrid" class="agent-grid"><div class="empty">Loading Agents…</div></div></section>
   <div class="two">
    <section class="panel"><h2>Create task</h2><form id="taskForm"><div class="form-grid"><div class="field"><label for="taskDepartment">Department</label><select id="taskDepartment" required></select></div><div class="field"><label for="taskAgent">Assign Agent (optional)</label><select id="taskAgent"><option value="">Unassigned</option></select></div><div class="field"><label for="taskPriority">Priority</label><select id="taskPriority"><option>normal</option><option>low</option><option>high</option><option>critical</option></select></div><div class="field wide"><label for="taskTitle">Task title</label><input id="taskTitle" maxlength="180" required></div><div class="field wide"><label for="taskDescription">Description</label><textarea id="taskDescription" maxlength="5000"></textarea></div></div><p><label class="muted"><input id="taskApproval" type="checkbox" style="width:auto"> Requires Owner approval before external action</label></p><button class="btn" type="submit">Create task</button><div id="taskMessage" aria-live="polite"></div></form></section>
@@ -99,19 +103,29 @@ function skillsFor(agent){return data.skills.filter(s=>s.agent_id===agent.id).ma
 function renderDepartments(){
  $('departmentGrid').innerHTML=data.departments.map(d=>{
   const count=data.agents.filter(a=>a.department_id===d.id).length;
-  return '<div class="dept"><strong>'+esc(d.name)+'</strong><small>'+count+' registered Agents</small></div>';
+  const manager=data.agents.find(a=>a.id===d.manager_agent_id);
+  return '<div class="dept"><strong>'+esc(d.name)+'</strong><small>'+count+' registered Agents</small><small>Department Manager: '+esc(manager?.display_name||'Unassigned')+'</small></div>';
  }).join('')||'<div class="empty">No department data.</div>';
  const opts=data.departments.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');
- ['departmentFilter','taskDepartment','memberDepartment'].forEach(id=>{
+ ['departmentFilter','taskDepartment','memberDepartment','managerDepartment'].forEach(id=>{
   const el=$(id),old=el.value;
   if(id==='departmentFilter')el.innerHTML='<option value="">All departments</option>'+opts;else el.innerHTML=opts;
   if(old)el.value=old;
  });
 }
+function renderManagerAgentOptions(){
+ const departmentId=$('managerDepartment').value;
+ const current=data.departments.find(d=>d.id===departmentId)?.manager_agent_id||'';
+ const options=data.agents.filter(a=>a.department_id===departmentId)
+  .map(a=>'<option value="'+esc(a.id)+'">'+esc(a.display_name)+' · '+esc(a.agent_key)+'</option>').join('');
+ $('managerAgent').innerHTML='<option value="">Unassigned</option>'+options;
+ $('managerAgent').value=current;
+}
 function renderAgentSelects(){
  const options=data.agents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.display_name)+' · '+esc(a.agent_key)+'</option>').join('');
  $('taskAgent').innerHTML='<option value="">Unassigned</option>'+options;
  $('grantAgent').innerHTML=options;$('skillAgent').innerHTML=options;$('runtimeAgent').innerHTML=options;
+ renderManagerAgentOptions();
 }
 function renderAgents(){
  const q=$('agentSearch').value.trim().toLowerCase(),dept=$('departmentFilter').value,status=$('statusFilter').value;
@@ -256,6 +270,17 @@ function bindEvents(){
  $('copyRuntimeToken').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('runtimeToken').value);notice('runtimeCredentialMessage','One-time credential copied. Store it securely.','success');}
   catch(err){notice('runtimeCredentialMessage','Clipboard access was blocked. Select and copy the token manually.','error');}
+ });
+ $('managerDepartment').addEventListener('change',renderManagerAgentOptions);
+ $('managerForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const agentId=$('managerAgent').value||null;
+  if(!confirm(agentId?'Assign this Agent profile as Department Manager? This does not grant permissions.':'Clear the Department Manager assignment?'))return;
+  try{
+   await api('POST',{action:'assign_department_manager',departmentId:$('managerDepartment').value,agentId});
+   notice('managerMessage',agentId?'Department Manager assigned. No permissions were granted.':'Department Manager assignment cleared.','success');
+   await loadDirectory();
+  }catch(err){notice('managerMessage',err.message,'error');}
  });
  $('skillForm').addEventListener('submit',async e=>{
   e.preventDefault();
