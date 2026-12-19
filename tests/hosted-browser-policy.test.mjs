@@ -197,3 +197,15 @@ describe("gateway DNS record integrity", () => {
     );
   });
 });
+
+
+describe("canonical DNS lookup boundary", () => {
+  it("resolves only the canonical hostname after exact allowlist validation", async () => {
+    let queried;
+    await resolveAllowedTarget("Example.TEST.", ["example.test"], async host => {
+      queried = host;
+      return [{ address: "8.8.8.8", family: 4 }];
+    });
+    assert.equal(queried, "example.test");
+  });
+});
