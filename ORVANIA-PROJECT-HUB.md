@@ -59,12 +59,18 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 | [#84](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/84) | Book Trailer / Video Studio | `feat/orvania-book-trailer-video-studio` | `02448d9` | Mergeable |
 | [#85](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/85) | Sales & Royalty Analytics | `feat/orvania-sales-royalty-analytics-studio` | `ecaa706` | Mergeable |
 | [#86](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/86) | Print Inventory & Fulfilment | `feat/orvania-print-inventory-fulfilment-studio` | `e71e448` | Mergeable |
-| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `98c9c51` | Mergeable |
+| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `0341dde` | Mergeable |
 | [#88](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/88) | Mobile Homepage Interactions | `fix/orvania-mobile-homepage-interactions` | `ab82507` | **Not mergeable** |
 | [#89](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/89) | Payments & Invoicing Architecture (docs only) | `feat/orvania-payment-invoicing-architecture` | `0ccf4d9` | **Not mergeable** |
 | [#90](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/90) | SEO, AI Discovery & WCAG | `feat/orvania-seo-ai-discovery` | `e23f070` | **Not mergeable** |
 | [#91](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/91) | Tablet Navigation Overflow | `fix/orvania-tablet-navigation-overflow` | `63a2573` | Mergeable |
-| [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92) | Supabase Admin Helper Execution Hardening | `security/restrict-admin-helper-execution` | `cdd317e` | Mergeable |
+| [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92) | Supabase Admin Helper Execution Hardening | `security/restrict-admin-helper-execution` | `1f972d5` | Mergeable |
+| [#93](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/93) | Command Center / Living Library | `feat/orvania-command-center-dashboard` | `890249c` | Mergeable |
+| [#94](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/94) | Parallel Orchestration / Task Board | `agent/command-center/orchestrator-v1` | `d55bf62` | Mergeable |
+| [#95](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/95) | Public Enquiry Anti-abuse Follow-up | `security/enquiry-rate-limit-notifications` | `419a226` | Mergeable |
+| [#96](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/96) | Audio Production Studio Regression Fixes | `fix/orvania-audio-studio-regressions-on-author-stack` | `54df11a` | Mergeable |
+| [#97](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/97) | Protected Disposable Supabase Workflow | `security/protect-disposable-supabase-workflow` | `4ec1282` | Mergeable |
+| [#98](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/98) | Legacy Office Format Security Regression Tests | `security/explicit-legacy-office-format-deny` | `11eb5f2` | Mergeable |
 
 ### Dependency / branch structure
 - PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
@@ -77,13 +83,10 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 ## 5. Verified evidence and current work
 
 ### PR #87 — Author Project / Contract Workflow
-- Latest observed head: `98c9c511c862d4668699f3a9c036d9dc7e63117b`.
-- Exact-head run #50439320107 passed all 3 jobs on `a1826f1f6a0cf8515835a3b7172a19e6a8490ad7`; #50439574480 passed all 3 jobs on `1ef4da5`; #50439618057 passed all 3 jobs on `8beb19f`.
-- RED regression run #50439866044 failed as expected on `fc98f72`: Playwright proved the disabled author-account page still requested `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2`; PostgreSQL and ClamAV jobs passed.
-- Added gated SDK loading to `author-account.html` (commit `1a4f49b`) and `author-dashboard.html` (commit `3dd843f`); extended regression coverage to both pages in `tests/author-account-security-gate.spec.js` (commit `8322e7d`). Updated the disabled-state notice copy in `author-account.html` (commit `98c9c51`) to preserve the existing acceptance assertion.
-- Runs #50439961970 (test commit `8322e7d`), #50439976221 (implementation commit `3dd843f`) and #50440082750 (current head `98c9c51`) had Playwright still running at last poll; PostgreSQL and ClamAV jobs were successful for #50439961970, #50439976221 and #50440082750. Exact-head CI for the latest code remains pending.
-- Auth config remains disabled; both author pages now load the SDK only after valid isolated-test config; live registration and manuscript upload remain off.
-- Auth config remains disabled, test project's publishable key remains empty; manuscript upload is not live.
+- Current observed head: `0341ddeac98fc7e256b077eac78ba1bffedcc83e`.
+- Exact-head workflow #50441368142 passed all 3 jobs on this head.
+- Earlier RED regression run #50439866044 failed as expected: Playwright proved the disabled author-account page still requested the Supabase SDK CDN. The subsequent gated SDK loading and regression tests cover both `author-account.html` and `author-dashboard.html`.
+- Auth config remains disabled; the isolated test project's publishable key remains empty; live registration and manuscript upload remain off.
 - Project/contract workflow is a browser-only planning prototype, not a binding quote, contract, legal opinion, invoice, payment or supplier commitment.
 
 ### PR #92 — Admin helper execution hardening
@@ -110,14 +113,33 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 - Earlier exact-head CI runs #50373633028 (#82) and #50373661203 (#83) passed all 3 jobs at the time tested.
 - Re-run if their heads change or when integration is prepared.
 
+
+### PR #96 — Audio Production Studio regression fixes
+- Current head: `54df11a7ef912bdd10dc4a834ed56e2ba25de8da`; based on PR #87's author project workflow branch.
+- Exact-head workflow #50459421533 passed all 3 jobs: website Playwright, ephemeral PostgreSQL migration/security checks, and disposable ClamAV EICAR integration.
+- Fixed chapter deletion to remove its linked production cues and loading a sample project to reset rights/quality checklist selections. Added Playwright regression coverage in `audio-production-studio.html` and `tests/audio-production-studio.spec.js`; updated this hub on its feature branch.
+- This is a browser-only production-planning prototype; it does not record/generate audio, accept manuscripts, authenticate authors or connect to production services. Preserve PR #87's gated SDK loading; no dashboard page was copied wholesale.
+
+### PR #97 — Protected disposable Supabase workflow
+- Current head: `4ec128214cfefdd30caa7768112b6f6b7231b00c`; stacked on PR #31's disposable integration harness.
+- Exact-head workflow #50459226702 passed the workflow safety contract, migration fixture, cross-row SQL, full migration-chain/RLS tests and website Playwright.
+- Binds the hosted test job to GitHub Environment `orvania-disposable-supabase`, replaces generic repository secrets with seven `ORVANIA_TEST_*` Environment secrets, and adds static regression coverage plus runbook guidance.
+- No hosted workflow was dispatched and no Environment, reviewer restriction, secrets, Supabase project, database or production configuration was changed. Before any future live test, an owner must manually verify main-only branch restriction, required reviewer/prevent-self-review settings where available, and all seven Environment secrets.
+
+### PR #98 — Legacy Office format security regression tests
+- Current head: `11eb5f2d3df3cd8aa7252d79e7d39b616ff3f30e`; based on PR #15's manuscript-processing security prototype.
+- Exact-head workflow #50459696771 passed: worker security tests, pipeline integration, job-ledger tests, Python parser tests, isolated Docker container smoke test, and website Playwright.
+- Added negative tests in `tests/test_manuscript-parser.py` and `tests/manuscript-worker.test.mjs` to assert rejection of legacy `.doc`, macro-enabled `.docm`, and `.dotm`; clarified `docs/ORVANIA-MANUSCRIPT-FORMAT-SUPPORT-DECISION.md`. No accepted formats or runtime behavior were broadened.
+- TXT, DOCX and ODT remain the only prototype formats; PDF, RTF and legacy/macro-enabled Office formats remain unsupported. No real uploads or manuscript data were used. Draft only.
+
 ## 6. Immediate priorities
 
-1. Verify exact-head Playwright run #50440082750 for `98c9c51`; if green, update the hub with the completed evidence.
-2. Map branch ancestry and exact conflict/mergeability state for #88, #89 and #90. Resolve safely without rewriting shared history; if the available GitHub integration cannot perform a safe sync, document the precise blocker and stop.
-3. Continue author journey review: account gate, dashboard authorization, author/book RLS isolation, private storage, manuscript quarantine and malware scan. Keep live registration/upload disabled.
-4. Integrate bookshop/help centre/author dashboard routes and check cross-feature navigation.
-5. Review mobile/desktop, keyboard access, WCAG, page speed, SEO and broken links across public pages.
-6. Complete security/release audit and produce a release checklist. Keep all PRs Draft until owner explicitly approves merge; no deployment.
+1. Reconcile the author identity and manuscript security migration sequence across PRs #11, #31, #51 and #92. Preserve one canonical migration path; do not wholesale merge the diverged #31/#51 branches.
+2. Extend the disposable live-test harness only after the GitHub Environment `orvania-disposable-supabase` is manually verified by the owner; add editor/admin and suspended/unlinked account coverage before any hosted dispatch. No live dispatch is authorized by this hub update.
+3. Review private Storage policies and signed upload/download authorization, quarantine-to-clean transitions, scanner/parser hash binding, retention/deletion and audit events. Keep real manuscript uploads disabled.
+4. Continue public-site branch integration for #88–#91 with exact shared-file conflict analysis; do not force-push or change PR bases to hide divergence.
+5. Complete a combined responsive/accessibility/SEO/performance audit after the shared homepage stack is reconciled.
+6. Keep all PRs Draft until owner explicitly approves merge; no production deployment.
 
 ## 7. Active work / hand-off log
 
@@ -125,6 +147,9 @@ Each ChatGPT window should add an entry here before overlapping work and update 
 
 | Date | Workstream / PR | Window or agent | Branch / commit | Status / next action |
 |---|---|---|---|---|
+| 2026-12-19 | Manuscript legacy-format deny regression / #98 | Current coordinating session | `security/explicit-legacy-office-format-deny` / `11eb5f2` | Added parser and scanner-worker rejection tests for `.doc`, `.docm`, `.dotm`; clarified format policy. Exact-head run #50459696771 passed all tests including Docker smoke and Playwright. Draft only; no uploads enabled. |
+| 2026-12-19 | Audio Studio regression fixes / #96 | Current coordinating session | `fix/orvania-audio-studio-regressions-on-author-stack` / `54df11a` | Chapter cue cleanup and sample-project checklist reset; exact-head run #50459421533 passed all 3 jobs. Browser-only prototype; production auth/upload unchanged. |
+| 2026-12-19 | Protected disposable Supabase workflow / #97 | Current coordinating session | `security/protect-disposable-supabase-workflow` / `4ec1282` | Environment-scoped secrets + protected Environment contract; exact-head run #50459226702 passed. No hosted dispatch or Environment settings/secrets changed; owner verification remains prerequisite. |
 | 2026-12-19 | Author access regression tests / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `158605b` | Added disabled-state, hidden recovery panel and no-Supabase-network assertions. Parent commit `a1826f1` exact-head CI run #50439320107 passed all 3 jobs; newest commit CI pending verification. |
 | 2026-12-19 | Central project coordination | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `8beb19f` | Read latest hub, AGENTS, Copilot instructions, all 19 mapped project skills and relevant specialist profiles. Refreshed CI and branch evidence. |
 | 2026-12-19 | Disabled author SDK loading / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `98c9c51` | Added failing Playwright regression first; run #50439866044 reproduced the SDK CDN request. Gated SDK loading on both account and dashboard pages. Latest exact-head run #50440082750 pending; no production/database changes. |
