@@ -755,3 +755,10 @@ When finishing a task, append or update a concise row and include:
 ## 96. PR #137 exact-head CI started — 20 Dec 2026
 - Exact-head workflow [#50537098951](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50537098951) is now running for head `e481c1cc698073f5333a08b0c222eada7d699a63` (PR #137). First poll: main test, disposable ClamAV, and PostgreSQL migration/security jobs were in progress; no pass/fail conclusion yet.
 - The new PostgreSQL job will apply the Agent-first governance migration and run the extended Agent Runtime security SQL tests. Await all three job conclusions before claiming validation.
+
+
+## 97. PR #137 CI failure diagnosis and fixture correction — 20 Dec 2026
+- Workflow #50537098951 first failed because the pre-existing L5 fixture attempted direct INSERT into `agent_office_tool_grants` after PR #137 intentionally revoked authenticated direct grant DML. Corrected the fixture to seed via the new guarded RPC.
+- Workflow #50537807113 then reached the new L5 regression block but failed its persisted-state assertion. Diagnosis: the test captured/read the grant ID while still under the authenticated Owner role; table RLS returned no visible grant row, so the temporary fixture ID was empty. This was a test-fixture visibility issue, not evidence that direct UPDATE succeeded.
+- Updated test to reset to the database test role before capturing/asserting persisted grant state, while keeping the actual direct-write attempt and grant RPC calls under the authenticated L5 role. Latest commit `40323be173f16398d9c83178feba1dcbc78287ec`; exact-head CI lookup was pending at time of this note.
+- No production or hosted database changes. PR #137 remains Draft/open/unmerged; CI not yet green. Continue only after exact-head PostgreSQL and full-suite results are checked.
