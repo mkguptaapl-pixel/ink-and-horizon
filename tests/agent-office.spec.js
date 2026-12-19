@@ -13,23 +13,15 @@ const agent = {
   description:'A synthetic test profile.',status:'idle',verification_status:'unverified',
   runtime_status:'not_connected',permission_level:0,last_activity_at:null
 };
+const actionEnvelope={"approval_request_id":"approval-action-1","schema_version":1,"catalog_version":1,"action_key":"test.action","agent_id":"agent-synthetic-1","department_id":"dept-1","task_id":"task-action-1","tool_grant_id":"grant-1","tool_key":"github.read","resource_type":"repository","resource_id":"synthetic/repo","grant_scope":"repository:synthetic/repo","required_permission_level":1,"payload_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","envelope_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","canonical_payload":"{\"operation\":\"read\"}","canonical_envelope":"{\"agent_id\":\"agent-synthetic-1\",\"catalog_version\":1,\"department_id\":\"dept-1\",\"grant_scope\":\"repository:synthetic/repo\",\"payload_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"required_permission_level\":1,\"requested_action\":\"test.action\",\"resource_id\":\"synthetic/repo\",\"resource_type\":\"repository\",\"schema_version\":1,\"task_id\":\"task-action-1\",\"tool_key\":\"github.read\"}"};
 
 async function openAgentOffice(page,{owner=true}={}) {
-  await page.addInitScript(value=>{
-    window.__ORVANIA_OWNER__=value;
+  await page.addInitScript(({owner,envelope})=>{
+    window.__ORVANIA_OWNER__=owner;
     window.__ORVANIA_RPC_CALLS__=[];
     window.ORVANIA_SUPABASE_CONFIG={url:'https://agent-office.test',anonKey:'synthetic-public-anon-key'};
     window.ORVANIA_AGENT_OFFICE_CONFIG={enabled:true};
-  },owner);
-  await page.route(/supabase-config\.js(?:\?.*)?$/,route=>route.fulfill({
-    status:200,contentType:'application/javascript',body:'/* synthetic config injected before page scripts */'
-  }));
-  await page.route(/agent-office-config\.js(?:\?.*)?$/,route=>route.fulfill({
-    status:200,contentType:'application/javascript',body:'/* synthetic feature flag injected before page scripts */'
-  }));
-  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2/,route=>route.fulfill({
-    status:200,contentType:'application/javascript',
-    body:`window.supabase={createClient(){return {
+    window.supabase={createClient(){return {
       auth:{
         getSession:async()=>({data:{session:null},error:null}),
         signInWithPassword:async({email})=>({data:{session:{access_token:'synthetic-user-jwt',user:{id:'synthetic-owner-id',email}}},error:null}),
@@ -45,10 +37,13 @@ async function openAgentOffice(page,{owner=true}={}) {
         return {data:false,error:null};
       },
       from(table){
-        return {select(){return this;},order(){return this;},limit:async()=>({data:[{"approval_request_id":"approval-action-1","schema_version":1,"catalog_version":1,"action_key":"test.action","agent_id":"agent-synthetic-1","department_id":"dept-1","task_id":"task-action-1","tool_grant_id":"grant-1","tool_key":"github.read","resource_type":"repository","resource_id":"synthetic/repo","grant_scope":"repository:synthetic/repo","required_permission_level":1,"payload_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","envelope_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","canonical_payload":"{\"operation\":\"read\"}","canonical_envelope":"{\"agent_id\":\"agent-synthetic-1\",\"catalog_version\":1,\"department_id\":\"dept-1\",\"grant_scope\":\"repository:synthetic/repo\",\"payload_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"required_permission_level\":1,\"requested_action\":\"test.action\",\"resource_id\":\"synthetic/repo\",\"resource_type\":\"repository\",\"schema_version\":1,\"task_id\":\"task-action-1\",\"tool_key\":\"github.read\"}"}],error:null})};
+        return {select(){return this;},order(){return this;},limit:async()=>({data:[envelope],error:null})};
       }
-    };}};`
-  }));
+    };}};
+  },{owner,envelope:actionEnvelope});
+  await page.route(/supabase-config\\.js/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
+  await page.route(/agent-office-config\\.js/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
+  await page.route(/cdn\\.jsdelivr\\.net/,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
     tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],
@@ -58,7 +53,7 @@ async function openAgentOffice(page,{owner=true}={}) {
       {id:'approval-action-1',request_kind:'action',agent_id:agent.id,department_id:'dept-1',task_id:'task-action-1',
        requested_action:'test.action',resource_type:'repository',resource_id:'synthetic/repo',
        request_summary:'Synthetic immutable action approval',payload_sha256:'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',status:'pending'}
-    ],actionEnvelopes:[{"approval_request_id":"approval-action-1","schema_version":1,"catalog_version":1,"action_key":"test.action","agent_id":"agent-synthetic-1","department_id":"dept-1","task_id":"task-action-1","tool_grant_id":"grant-1","tool_key":"github.read","resource_type":"repository","resource_id":"synthetic/repo","grant_scope":"repository:synthetic/repo","required_permission_level":1,"payload_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","envelope_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","canonical_payload":"{\"operation\":\"read\"}","canonical_envelope":"{\"agent_id\":\"agent-synthetic-1\",\"catalog_version\":1,\"department_id\":\"dept-1\",\"grant_scope\":\"repository:synthetic/repo\",\"payload_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"required_permission_level\":1,\"requested_action\":\"test.action\",\"resource_id\":\"synthetic/repo\",\"resource_type\":\"repository\",\"schema_version\":1,\"task_id\":\"task-action-1\",\"tool_key\":\"github.read\"}"}],auditEvents:[]
+    ],actionEnvelopes:[actionEnvelope],auditEvents:[]
   };
   const actions=[];
   let apiGets=0;
