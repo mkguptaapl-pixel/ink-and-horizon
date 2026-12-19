@@ -67,6 +67,9 @@
    <h3>Issued credentials</h3><div id="runtimeCredentialList" class="records"><div class="empty">No runtime credentials.</div></div>
    <h3>Runtime health</h3><div id="runtimeHealthList" class="records"><div class="empty">No runtime health data.</div></div>
    <h3>Recent runtime events</h3><div id="runtimeEventList" class="records"><div class="empty">No runtime events recorded.</div></div>
+   <h3>Runtime incidents &amp; alerts</h3>
+   <p class="muted">In-app incident queue. Repeated failures are grouped; no email, messaging or external notification is sent.</p>
+   <div id="incidentList" class="records"><div class="empty">No runtime incidents recorded.</div></div>
   </section>
   <div class="two">
    <section class="panel"><h2>Execution history</h2><div id="executionList" class="records"><div class="empty">No execution history loaded.</div></div></section>
@@ -208,6 +211,21 @@ function renderRuntimeHealth(){
 function renderRuntimeEvents(){
  $('runtimeEventList').innerHTML=(data.runtimeEvents||[]).slice(0,30).map(e=>'<div class="record"><div><strong>'+esc(e.event_type)+' · '+esc(e.agent_id)+'</strong><small>'+esc(e.summary||'No summary')+'<br>Received: '+esc(e.received_at)+' · Event ID: '+esc(e.event_id)+'</small></div></div>').join('')||'<div class="empty">No runtime events recorded.</div>';
 }
+function renderIncidents(){
+ $('incidentList').innerHTML=(data.incidents||[]).map(i=>{
+  const agent=data.agents.find(a=>a.id===i.agent_id);
+  const actions=i.status==='open'
+   ?'<button class="btn" data-incident="'+esc(i.id)+'" data-status="acknowledged">Acknowledge</button><button class="btn danger" data-incident="'+esc(i.id)+'" data-status="resolved">Resolve</button>'
+   :i.status==='acknowledged'?'<button class="btn danger" data-incident="'+esc(i.id)+'" data-status="resolved">Resolve</button>':'';
+  return '<div class="record"><div><strong>'+esc(i.title)+' · '+esc(i.severity)+' · '+esc(i.status)+'</strong><small>Agent: '+esc(agent?.display_name||i.agent_id)+' · '+esc(i.occurrence_count)+' occurrences<br>Error: '+esc(i.error_code||i.incident_key)+' · First: '+esc(i.first_seen_at)+'<br>Last: '+esc(i.last_seen_at)+'</small><p>'+esc(i.summary)+'</p></div><div class="record-actions">'+actions+'</div></div>';
+ }).join('')||'<div class="empty">No runtime incidents recorded.</div>';
+ $('incidentList').querySelectorAll('[data-incident]').forEach(el=>el.addEventListener('click',async()=>{
+  const status=el.dataset.status;
+  if(!confirm(status==='resolved'?'Resolve this runtime incident?':'Acknowledge this runtime incident?'))return;
+  try{await api('POST',{action:'update_incident',incidentId:el.dataset.incident,status,note:''});await loadDirectory();}
+  catch(e){alert(e.message);}
+ }));
+}
 function renderDraftReviews(){
  $('draftReviewList').innerHTML=(data.drafts||[]).map(d=>{
   const agent=data.agents.find(a=>a.id===d.agent_id);
@@ -231,7 +249,7 @@ function renderAudit(){
  $('auditList').innerHTML=data.auditEvents.slice(0,40).map(e=>'<div class="record"><div><strong>'+esc(e.action)+' · '+esc(e.outcome)+'</strong><small>'+esc(e.summary)+'<br>'+esc(e.created_at)+'</small></div></div>').join('')||'<div class="empty">No audit events yet.</div>';
 }
 function renderAll(){
- renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderRuntimeEvents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
+ renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
  $('metricAgents').textContent=data.agents.length;
  $('metricActive').textContent=data.agents.filter(a=>a.status==='active'||a.status==='busy').length;
  $('metricUnverified').textContent=data.agents.filter(a=>a.verification_status!=='verified').length;

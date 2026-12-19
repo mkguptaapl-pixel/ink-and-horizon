@@ -38,7 +38,7 @@ async function openAgentOffice(page,{owner=true}={}) {
   }));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
-    tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],drafts:[{id:'draft-synthetic-1',agent_id:agent.id,department_id:agent.department_id,task_id:'task-synthetic-1',draft_type:'qa_report',title:'Synthetic QA draft',body:'Synthetic draft content for Owner review.',status:'draft',created_at:'2026-12-19T12:00:00Z'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
+    tasks:[],executions:[],incidents:[{id:'incident-synthetic-1',agent_id:agent.id,incident_key:'TASK_FAILED',severity:'high',status:'open',title:'Synthetic task failure',summary:'A synthetic runtime task failed.',error_code:'TEST_FAILURE',occurrence_count:2,first_seen_at:'2026-12-19T11:00:00Z',last_seen_at:'2026-12-19T12:00:00Z'}],incidentEvents:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],drafts:[{id:'draft-synthetic-1',agent_id:agent.id,department_id:agent.department_id,task_id:'task-synthetic-1',draft_type:'qa_report',title:'Synthetic QA draft',body:'Synthetic draft content for Owner review.',status:'draft',created_at:'2026-12-19T12:00:00Z'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
     }],auditEvents:[]
@@ -63,6 +63,7 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='assign_department_manager') current.departments=current.departments.map(d=>d.id===payload.departmentId?{...d,manager_agent_id:payload.agentId}:d);
     if(payload.action==='set_agent_permission_level') current.agents=current.agents.map(a=>a.id===payload.agentId?{...a,permission_level:payload.permissionLevel}:a);
     if(payload.action==='review_draft') current.drafts=current.drafts.map(d=>d.id===payload.draftId?{...d,status:payload.decision}:d);
+    if(payload.action==='update_incident') current.incidents=current.incidents.map(i=>i.id===payload.incidentId?{...i,status:payload.status}:i);
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
@@ -99,9 +100,14 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#agentGrid')).toContainText('Runtime: stale');
     await expect(page.locator('#runtimeHealthList')).toContainText('STALE');
     await expect(page.locator('#runtimeHealthList')).toContainText('15m ago');
+    page.on('dialog',dialog=>dialog.accept('Synthetic Owner confirmation'));
+    await expect(page.locator('#incidentList')).toContainText('Synthetic task failure');
+    await expect(page.locator('#incidentList')).toContainText('2 occurrences');
+    await page.locator('[data-incident="incident-synthetic-1"][data-status="acknowledged"]').click();
+    await expect(page.locator('#incidentList')).toContainText('acknowledged');
+    expect(actions.some(a=>a.action==='update_incident'&&a.incidentId==='incident-synthetic-1'&&a.status==='acknowledged')).toBe(true);
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
-    page.on('dialog',dialog=>dialog.accept('Synthetic Owner confirmation'));
     await page.locator('#permissionAgent').selectOption('agent-synthetic-1');
     await page.locator('#permissionLevel').selectOption('2');
     await page.getByRole('button',{name:'Save Agent Permission'}).click();

@@ -155,6 +155,8 @@ Deno.serve(async (request: Request) => {
       client.from("agent_office_runtime_events").select("*").order("received_at", { ascending: false }).limit(100),
       client.from("agent_office_runtime_health").select("*").order("display_name", { ascending: true }),
       client.from("agent_office_agent_drafts").select("*").order("created_at", { ascending: false }).limit(200),
+      client.from("agent_office_incidents").select("*").order("last_seen_at", { ascending: false }).limit(200),
+      client.from("agent_office_incident_events").select("*").order("created_at", { ascending: false }).limit(500),
     ]);
     const failed = queries.find((item) => item.error);
     if (failed?.error) return databaseFailure(origin, origins, failed.error);
@@ -172,6 +174,8 @@ Deno.serve(async (request: Request) => {
       runtimeEvents: queries[9].data ?? [],
       runtimeHealth: queries[10].data ?? [],
       drafts: queries[11].data ?? [],
+      incidents: queries[12].data ?? [],
+      incidentEvents: queries[13].data ?? [],
     });
   }
 
@@ -392,6 +396,19 @@ Deno.serve(async (request: Request) => {
         });
         if (error) return databaseFailure(origin, origins, error);
         return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
+      }
+      case "update_incident": {
+        const incidentId = uuid(payload.incidentId);
+        const status = textValue(payload.status, 16);
+        const note = payload.note == null ? "" : textValue(payload.note, 500);
+        if (!incidentId || !status || !["acknowledged","resolved"].includes(status) || note === null) {
+          return response(origin, origins, 400, { error: "Incident triage fields are invalid." });
+        }
+        const { data, error } = await client.rpc("agent_office_update_incident", {
+          p_incident_id: incidentId, p_status: status, p_note: note,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data === true ? 200 : 409, { ok: data === true });
       }
       case "review_draft": {
         const draftId = uuid(payload.draftId);
