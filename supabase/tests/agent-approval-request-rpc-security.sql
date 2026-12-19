@@ -19,6 +19,12 @@ begin
       'public.agent_office_request_action_approval(uuid,uuid,uuid,text,text,text,text,text,text,text,text)','EXECUTE') then
     raise exception 'Action approval request RPC must be executable only by service_role';
   end if;
+  if not has_function_privilege('authenticated',
+      'public.agent_office_decide_action_approval(uuid,text,text)','EXECUTE')
+     or has_function_privilege('anon',
+      'public.agent_office_decide_action_approval(uuid,text,text)','EXECUTE') then
+    raise exception 'Envelope-aware action decision RPC must be authenticated-Owner only';
+  end if;
 end;
 $rpc_acl$;
 
@@ -208,8 +214,169 @@ end;
 $negative$;
 commit;
 
-do $$
+-- The generic workflow decision path cannot approve an action-kind request.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+do $generic_path$
+declare v_approval uuid; v_result boolean;
+begin
+  select approval_id into v_approval from action_rpc_approval_ref;
+  v_result:=public.agent_office_decide_approval(v_approval,'approved','Generic path must not decide action requests');
+  if v_result then raise exception 'Generic workflow decision RPC approved an action request'; end if;
+  if not exists(select 1 from public.agent_office_approval_requests where id=v_approval and status='pending') then
+    raise exception 'Generic workflow path changed action approval status';
+  end if;
+end;
+$generic_path$;
+rollback;
+
+-- A non-Owner cannot decide an action envelope, even when the requester is L3.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='77777777-7777-4777-8777-777777777777';
+do $non_owner$
+declare v_approval uuid;
+begin
+  select approval_id into v_approval from action_rpc_approval_ref;
+  begin
+    perform public.agent_office_decide_action_approval(v_approval,'approved','Non-Owner must be denied');
+    raise exception 'Non-Owner unexpectedly decided an action request';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$non_owner$;
+rollback;
+
+-- Owner approval revalidates Agent health at decision time, then records human attribution.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+do $owner_approve$
+declare v_approval uuid; v_agent uuid; v_result boolean;
+begin
+  select approval_id into v_approval from action_rpc_approval_ref;
+  select agent_id into v_agent from public.agent_office_approval_requests where id=v_approval;
+  update public.agent_office_agents
+    set verification_status='pending',runtime_status='unhealthy'
+    where id=v_agent;
+  v_result:=public.agent_office_decide_action_approval(v_approval,'approved','Must reject stale verification');
+  if v_result then raise exception 'Action approval succeeded with an unhealthy/unverified Agent'; end if;
+
+  update public.agent_office_agents
+    set verification_status='verified',runtime_status='healthy',
+        last_activity_at=pg_catalog.now(),last_verified_at=pg_catalog.now()
+    where id=v_agent;
+  v_result:=public.agent_office_decide_action_approval(v_approval,'approved','Owner reviewed exact immutable envelope');
+  if not v_result then raise exception 'Owner could not approve a valid exact action envelope'; end if;
+end;
+$owner_approve$;
+commit;
+
+do $approved$
+declare v_approval uuid;
+begin
+  select approval_id into v_approval from action_rpc_approval_ref;
+  if not exists(select 1 from public.agent_office_approval_requests
+      where id=v_approval and status='approved'
+        and decided_by='66666666-6666-4666-8666-666666666666'
+        and decided_at is not null) then
+    raise exception 'Owner action approval decision was not persisted';
+  end if;
+  if not exists(select 1 from public.agent_office_audit_events
+      where action='approval.action_approved' and target_id=v_approval::text
+        and actor_user_id='66666666-6666-4666-8666-666666666666'
+        and actor_agent_id is null) then
+    raise exception 'Action approval audit did not preserve human Owner attribution';
+  end if;
+end;
+$approved$;
+
+-- A second pending action can be rejected even after its exact grant is revoked.
+create temporary table action_rpc_second_task_ref(task_id uuid);
+grant select,insert on action_rpc_second_task_ref to authenticated,service_role;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+with created_task as (
+  insert into public.agent_office_tasks(
+    department_id,agent_id,title,approval_required,created_by,assigned_by
+  )
+  select a.department_id,a.id,'Synthetic revoked-grant rejection task',true,auth.uid(),auth.uid()
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-002'
+  returning id
+)
+insert into action_rpc_second_task_ref(task_id) select id from created_task;
+commit;
+
+create temporary table action_rpc_second_approval_ref(approval_id uuid);
+grant select,insert on action_rpc_second_approval_ref to authenticated,service_role;
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $second_request$
+declare
+  v_agent uuid; v_department uuid; v_task uuid;
+  v_payload text:='{"operation":"read"}';
+  v_payload_sha text; v_envelope text; v_envelope_sha text; v_approval uuid;
+begin
+  select id,department_id into v_agent,v_department from public.agent_office_agents where agent_key='ORV-TECH-002';
+  select task_id into v_task from action_rpc_second_task_ref;
+  v_payload_sha:=pg_catalog.encode(public.digest(pg_catalog.convert_to(v_payload,'UTF8'),'sha256'),'hex');
+  v_envelope:='{"agent_id":"' || v_agent::text ||
+    '","catalog_version":1,"department_id":"' || v_department::text ||
+    '","grant_scope":"department:technology","payload_sha256":"' || v_payload_sha ||
+    '","required_permission_level":3,"requested_action":"test.action","resource_id":"technology",' ||
+    '"resource_type":"department","schema_version":1,"task_id":"' || v_task::text ||
+    '","tool_key":"approval.test"}';
+  v_envelope_sha:=pg_catalog.encode(public.digest(pg_catalog.convert_to(v_envelope,'UTF8'),'sha256'),'hex');
+  v_approval:=public.agent_office_request_action_approval(
+    '77777777-7777-4777-8777-777777777777',v_agent,v_task,'test.action','technology',
+    'department:technology','Synthetic request to test rejection after grant revocation',
+    v_payload_sha,v_envelope_sha,v_payload,v_envelope
+  );
+  insert into action_rpc_second_approval_ref values(v_approval);
+end;
+commit;
+
+-- Revoke the exact grant, then ensure approval is refused but Owner rejection remains possible.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+select public.agent_office_revoke_tool_grant(e.tool_grant_id)
+from public.agent_office_action_approval_envelopes e
+where e.approval_request_id=(select approval_id from action_rpc_second_approval_ref);
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+do $owner_reject$
+declare v_approval uuid; v_result boolean;
+begin
+  select approval_id into v_approval from action_rpc_second_approval_ref;
+  v_result:=public.agent_office_decide_action_approval(v_approval,'approved','Revoked grant must block approval');
+  if v_result then raise exception 'Owner approved an action after its exact grant was revoked'; end if;
+  v_result:=public.agent_office_decide_action_approval(v_approval,'rejected','Reject stale action after grant revocation');
+  if not v_result then raise exception 'Owner could not reject an action after grant revocation'; end if;
+end;
+$owner_reject$;
+commit;
+
+do $rejected$
+declare v_approval uuid;
+begin
+  select approval_id into v_approval from action_rpc_second_approval_ref;
+  if not exists(select 1 from public.agent_office_approval_requests
+      where id=v_approval and status='rejected'
+        and decided_by='66666666-6666-4666-8666-666666666666') then
+    raise exception 'Owner rejection after grant revocation was not persisted';
+  end if;
+end;
+$rejected$;
+
+do $
 begin
   raise notice 'PASS | service_role-only action request RPC, verified L3 identity, healthy Agent, fresh runtime credential, exact grant, task and canonical digest checks verified.';
 end;
-$$;
+$;
