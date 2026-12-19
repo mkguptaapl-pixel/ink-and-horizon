@@ -39,6 +39,12 @@ describe("hosted browser network policy", () => {
     }
   });
 
+  it("rejects the IPv6 documentation prefix 3fff::/20", () => {
+    for (const address of ["3fff::1", "3fff:0:ffff::1", "3fff:000f:ffff::1"]) {
+      assert.equal(isPublicAddress(address), false, address);
+    }
+  });
+
   it("rejects loopback, unique-local and link-local IPv6 addresses", () => {
     for (const address of ["::1", "fc00::1", "fd12::1", "fe80::1", "::"]) {
       assert.equal(isPublicAddress(address), false, address);
