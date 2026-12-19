@@ -1,4 +1,4 @@
-import Ajv from "npm:ajv@8.17.1";
+import { Ajv } from "npm:ajv@8.17.1";
 import { canonicalizeApprovalValue } from "./approval-envelope.ts";
 
 const ajv = new Ajv({
