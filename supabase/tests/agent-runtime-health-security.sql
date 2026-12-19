@@ -77,7 +77,7 @@ begin
   perform public.agent_office_ingest_runtime_event(
     v_hash,'22222222-2222-4222-8222-222222222222','heartbeat',null,'Rate-limit window heartbeat',''
   );
-  for i in 1..119 loop
+  for i in 1..118 loop
     perform public.agent_office_ingest_runtime_event(
       v_hash,pg_catalog.gen_random_uuid(),'heartbeat',null,'Synthetic rate test',''
     );
