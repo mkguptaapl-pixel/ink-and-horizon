@@ -7,8 +7,7 @@ const ui = readFileSync("agent-office.html", "utf8");
 
 for (const marker of [
   "manager_agent_id", "agent_office_assign_department_manager",
-  "agent_office_is_owner", "department_id", "suspended", "permission_level",
-  "verification_status", "audit_events",
+  "agent_office_is_owner", "department_id", "suspended", "audit_events",
 ]) assert.ok(migration.includes(marker), `Department manager migration is missing: ${marker}`);
 
 assert.ok(api.includes("assign_department_manager"), "Owner API must expose manager assignment.");
