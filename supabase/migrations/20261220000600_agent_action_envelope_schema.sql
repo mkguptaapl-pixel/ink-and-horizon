@@ -198,12 +198,36 @@ declare
   v_request public.agent_office_approval_requests%rowtype;
   v_catalog public.agent_office_action_catalog%rowtype;
   v_grant public.agent_office_tool_grants%rowtype;
+  v_agent public.agent_office_agents%rowtype;
+  v_task public.agent_office_tasks%rowtype;
 begin
   select r.* into v_request
   from public.agent_office_approval_requests r
   where r.id=new.approval_request_id;
-  if not found or v_request.request_kind<>'action' then
-    raise exception 'Action envelope must reference an action-kind approval request'
+  if not found or v_request.request_kind<>'action'
+     or v_request.status<>'pending'
+     or v_request.decided_by is not null or v_request.decided_at is not null then
+    raise exception 'Action envelope must reference a pending action-kind approval request'
+      using errcode='23514';
+  end if;
+
+  select a.* into v_agent
+  from public.agent_office_agents a
+  where a.id=new.agent_id;
+  if not found or v_agent.department_id is distinct from new.department_id
+     or v_agent.status in ('suspended','disabled','failed') then
+    raise exception 'Action envelope Agent is missing, cross-department or terminal'
+      using errcode='23514';
+  end if;
+
+  select t.* into v_task
+  from public.agent_office_tasks t
+  where t.id=new.task_id;
+  if not found or v_task.agent_id is distinct from new.agent_id
+     or v_task.department_id is distinct from new.department_id
+     or not v_task.approval_required
+     or v_task.status not in ('queued','assigned','blocked') then
+    raise exception 'Action envelope task is not assigned to the Agent or is not approval-eligible'
       using errcode='23514';
   end if;
 
