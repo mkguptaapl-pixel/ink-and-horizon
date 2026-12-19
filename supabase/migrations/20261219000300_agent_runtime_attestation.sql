@@ -186,6 +186,7 @@ begin
   end if;
   if p_token_hash is null or p_token_hash !~ '^[a-f0-9]{64}$'
      or p_event_id is null
+     or p_event_type is null
      or p_event_type not in ('heartbeat','task_started','task_succeeded','task_failed')
      or (p_event_type='heartbeat' and p_task_id is not null)
      or (p_event_type<>'heartbeat' and p_task_id is null)
@@ -243,6 +244,8 @@ begin
       ) returning id into v_execution_id;
       update public.agent_office_tasks set status='running',updated_at=pg_catalog.now()
         where id=v_task.id;
+      update public.agent_office_agents set status='busy',updated_at=pg_catalog.now()
+        where id=v_agent.id;
     else
       select e.id into v_execution_id from public.agent_office_executions e
         where e.task_id=v_task.id and e.agent_id=v_agent.id and e.status='running'
@@ -259,6 +262,8 @@ begin
         set status=case when p_event_type='task_succeeded' then 'completed' else 'failed' end,
             updated_at=pg_catalog.now()
         where id=v_task.id;
+      update public.agent_office_agents set status='idle',updated_at=pg_catalog.now()
+        where id=v_agent.id and status='busy';
     end if;
   end if;
 
