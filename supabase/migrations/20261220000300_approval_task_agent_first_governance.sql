@@ -17,8 +17,10 @@ declare
   v_department_id uuid;
   v_task_id uuid;
   v_locked_department uuid;
+  v_agent_status text;
   v_task_agent uuid;
   v_task_status text;
+  v_task_requires_approval boolean;
   v_approval_status text;
   v_payload_sha256 text;
   v_execution_id uuid;
@@ -39,11 +41,12 @@ begin
     raise exception 'A task-bound approval request is required' using errcode='22023';
   end if;
 
-  select a.department_id into v_locked_department
+  select a.department_id,a.status into v_locked_department,v_agent_status
   from public.agent_office_agents a
   where a.id=v_agent_id
   for update;
-  if not found or v_locked_department is distinct from v_department_id then
+  if not found or v_locked_department is distinct from v_department_id
+     or v_agent_status in ('suspended','disabled','failed') then
     raise exception 'Approval Agent is unavailable or has changed department' using errcode='42501';
   end if;
 
@@ -59,13 +62,14 @@ begin
   order by c.id
   for update;
 
-  select t.agent_id,t.department_id,t.status
-    into v_task_agent,v_locked_department,v_task_status
+  select t.agent_id,t.department_id,t.status,t.approval_required
+    into v_task_agent,v_locked_department,v_task_status,v_task_requires_approval
   from public.agent_office_tasks t
   where t.id=v_task_id
   for update;
   if not found or v_task_agent is distinct from v_agent_id
      or v_locked_department is distinct from v_department_id
+     or not v_task_requires_approval
      or v_task_status not in ('queued','assigned','blocked') then
     raise exception 'Approval task is no longer eligible for an Owner decision' using errcode='42501';
   end if;
@@ -95,10 +99,7 @@ begin
   if p_decision='approved' and (
     v_payload_sha256 is null
     or v_payload_sha256 !~ '^[a-f0-9]{64}$'
-    or not exists (
-      select 1 from public.agent_office_tasks t
-      where t.id=v_task_id and t.approval_required
-    )
+    or not v_task_requires_approval
   ) then
     raise exception 'Approval requires an approval-gated task and a valid immutable payload SHA-256' using errcode='22023';
   end if;
