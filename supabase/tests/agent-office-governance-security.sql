@@ -256,13 +256,16 @@ end;
 $$;
 commit;
 
+-- Model Supabase's privileged service-role table access in this isolated PostgreSQL fixture.
+grant select, update on public.agent_office_agents, public.agent_office_tool_grants to service_role;
+
 -- The trusted service role may record runtime failure; the trigger must revoke active grants.
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
 update public.agent_office_agents set status='failed'
 where agent_key='ORV-TEST-TECH-001';
-do $
+do $service_role_test$
 begin
   if not exists(select 1 from public.agent_office_agents
     where agent_key='ORV-TEST-TECH-001' and status='failed') then
@@ -274,7 +277,7 @@ begin
     raise exception 'Runtime failure must revoke every active tool grant';
   end if;
 end;
-$;
+$service_role_test$;
 commit;
 
 -- Finance member cannot read Technology records.
