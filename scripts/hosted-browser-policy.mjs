@@ -52,6 +52,8 @@ export function isPublicAddress(address) {
   // Only global-unicast 2000::/3 is considered public by this prototype.
   const globalUnicast = (value >> 125n) === 1n;
   const documentation = (value >> 32n) === 0x20010db8n;
+  // RFC 9637 documentation prefix; never a routable browser destination.
+  const documentationV6 = (value >> 108n) === 0x3fff0n;
   // Conservatively reject the IANA 2001::/23 protocol-assignment block.
   // It contains transition, benchmarking and other special-purpose ranges;
   // the prototype does not need these addresses as browser destinations.
@@ -59,7 +61,7 @@ export function isPublicAddress(address) {
   // 6to4 embeds an IPv4 destination in the IPv6 address; reject the
   // transition prefix so it cannot be used to route around IPv4 policy.
   const sixToFour = (value >> 112n) === 0x2002n;
-  return globalUnicast && !documentation && !protocolAssignments && !sixToFour;
+  return globalUnicast && !documentation && !documentationV6 && !protocolAssignments && !sixToFour;
 }
 
 export function isAllowedTarget(hostname, allowedHosts = []) {
