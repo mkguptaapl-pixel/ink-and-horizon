@@ -9,6 +9,9 @@ grant select, update on public.agent_office_agents,
 -- CI-only fixture privilege for constructing an in-flight execution row.
 grant select, insert on public.agent_office_executions to service_role;
 grant select, insert on public.agent_office_tasks, public.agent_office_approval_requests to service_role;
+-- The ephemeral Supabase auth fixture grants service_role access to auth.uid().
+grant usage on schema auth to service_role;
+grant execute on function auth.uid() to service_role;
 
 -- The caller-JWT/browser role must not be able to create approval rows directly.
 do $approval_guard$
