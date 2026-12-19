@@ -8,7 +8,7 @@ const config = readFileSync("supabase/config.toml", "utf8");
 for (const marker of [
   "agent_office_authorize_tool_call", "service_role", "token_hash",
   "revoked_at", "expires_at", "verification_status", "runtime_status",
-  "resource_scope", "permission_level>=3", "payload_sha256",
+  "resource_scope", "permission_level>=3", "v_agent_permission_level < 3", "agent_permission_level_below_l3", "payload_sha256",
   "requested_action", "approval_requests", "task_id", "audit_events",
 ]) assert.ok(migration.includes(marker), `Tool authorization migration is missing: ${marker}`);
 
