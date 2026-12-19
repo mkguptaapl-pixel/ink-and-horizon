@@ -196,3 +196,17 @@ No application code, production environment, DNS, database, storage, secrets, ho
 - No PR was merged, no production deployment was initiated, and no production data, database, DNS, secrets, storage, hosting or account settings were changed.
 
 **Release decision remains NOT READY.** The static 404/robots/sitemap candidate is test-green but still requires review and an isolated hosted staging check. The homepage refresh remains HOLD pending diagnosis and a full passing regression suite.
+
+
+
+## 13. PR #122 root-relative 404 fix and exact-head CI — 19 December 2026, 14:00 UTC
+
+This section supersedes earlier PR #122 head and CI status entries in Sections 4 and 10–12.
+
+- PR #122 latest head: `f99dc68ea53d576b09a91c56465163baafa821fe`.
+- A test-first regression check demonstrated that nested-path 404 navigation used relative paths (test-only head `a027403caf43a195d10fe3d91a71f452b3a44a66`: 18 passed, 2 failed).
+- The home and services links were corrected to root-relative paths. A subsequent source review found the logo image source was still relative; that was corrected in the latest commit as well.
+- Exact-head workflow run `50495875853` completed successfully. The Playwright website-test step and test-report upload both completed successfully. Artifact `orvania-playwright-report`, ID `17313160785`.
+- PR metadata was checked after the run: PR #122 remains open, Draft, mergeable, and unmerged.
+
+**Release decision remains NOT READY.** Exact-head CI is green for the PR's test scope, but no independent hosted staging review or owner release approval is recorded. Keep the PR Draft; do not merge or deploy. The earlier test run `50495801411` was still in progress on a previous head and is not the verification record for the latest SHA.
