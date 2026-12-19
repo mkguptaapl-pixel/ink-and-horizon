@@ -3,6 +3,16 @@
 -- legacy helper found on the hosted test project but is not part of the
 -- repository's baseline schema; harden it when present, without inventing it.
 -- Preserve authenticated execution required by RLS policies and staff RPCs.
+--
+-- Anonymous catalogue reads must not depend on an administrator helper once
+-- anon EXECUTE is revoked. Split the former combined public/authenticated
+-- policies so anon sees only explicitly public authors and published books.
+--
+-- Rollback note (only if this migration is intentionally reverted):
+-- Restore the original combined author/book policies and grant anon EXECUTE
+-- on public.is_orvania_admin(); restore its previous search_path if required.
+-- This rollback reopens anonymous helper execution and should not be used as a
+-- routine operational rollback without a security review.
 
 begin;
 
@@ -39,5 +49,20 @@ begin
   end loop;
 end;
 $$;
+
+-- Keep the existing administrator-aware policy for signed-in users only.
+-- Anonymous users receive separate policies that never invoke SECURITY DEFINER
+-- administrator helpers, preserving public catalogue reads without anon EXECUTE.
+alter policy "Public can read visible authors"
+  on public.authors to authenticated;
+create policy "Anonymous can read visible authors"
+  on public.authors for select to anon
+  using (is_public = true);
+
+alter policy "Public can read published books"
+  on public.books to authenticated;
+create policy "Anonymous can read published books"
+  on public.books for select to anon
+  using (status = 'published');
 
 commit;
