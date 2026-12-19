@@ -171,3 +171,15 @@ test('streams deflated EPUB entries and stops at the actual expansion limit', as
   await page.locator('#bookFile').setInputFiles({ name: 'deflated-expansion-limit.epub', mimeType: 'application/epub+zip', buffer: archive });
   await expect(page.getByRole('alert')).toContainText('actual expanded content exceeds the prototype safety limit');
 });
+
+
+test('rejects EPUB entries whose stored size disagrees with the ZIP directory', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const archive = sampleEpub();
+  const name = Buffer.from('OEBPS/chapter-one.xhtml');
+  const centralNameOffset = archive.lastIndexOf(name);
+  expect(centralNameOffset).toBeGreaterThan(46);
+  archive.writeUInt32LE(1, centralNameOffset - 46 + 24);
+  await page.locator('#bookFile').setInputFiles({ name: 'mismatched-entry.epub', mimeType: 'application/epub+zip', buffer: archive });
+  await expect(page.getByRole('alert')).toContainText('entry size does not match its ZIP directory');
+});
