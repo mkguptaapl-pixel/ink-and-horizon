@@ -266,3 +266,11 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Parallel read-only reviews of PRs #90, #92 and #89 were performed. PR90 has documented contrast/static checks but full manual WCAG and Nu HTML validation remain open; crawler policy requires owner approval; homepage/tests overlap PR93. PR92 migration design pins SECURITY DEFINER search_path, revokes anon/PUBLIC execution and preserves authenticated access; final sign-off waits for exact-head CI/schema compatibility; workflow YAML overlaps PR93. PR89 is architecture-only with no live provider; its currency formatting test edit overlaps PR87 and needs owner review.
 - These were coordinator-led read-only inspections, not separate autonomous agents. No PR90/#92/#89 branch files were modified.
 - PR #94 adds the protocol, 9-task board and 16-resource lock registry. JSON parsing/status/required-lock checks passed. PR #94 remains Draft; no merge/deploy.
+
+
+## 19. Owner-facing parallel review hand-offs — 19 Dec 2026
+- Posted read-only review findings to PR #90 (comment 7861215921): AI crawler policy needs owner approval; full manual WCAG and HTML validation remain open; shared homepage/test files stay frozen.
+- Posted read-only security findings to PR #92 (comment 7861216278): migration has useful least-privilege controls, but add authenticated non-admin/admin runtime policy tests before security sign-off; verify parent schema/helper signatures. Workflow remains integrator-owned.
+- Posted architecture findings to PR #89 (comment 7861216613): keep jurisdiction-specific legal/accounting gates; confirm currency formatting/rounding expectation with PR #87 owner because the author workflow test is shared.
+- Updated task board with findings and comment IDs. No PR #89/#90/#92 files were modified.
+- Latest observed PR #93 run #50446135365: PostgreSQL security and ClamAV jobs passed; Playwright remained in progress. PR #94 run #50446169327: same two jobs passed; Playwright remained in progress. Recheck exact-head jobs before any green status claim.
