@@ -1,0 +1,55 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+test.describe('isolated mainline preview browser safeguards', () => {
+  test('renders preview marker and applies noindex/CSP metadata', async ({ page }) => {
+    const preview = path.resolve('dist-preview/index.html');
+    expect(fs.existsSync(preview), 'CI must build dist-preview before browser tests').toBeTruthy();
+    await page.goto(pathToFileURL(preview).href);
+    await expect(page.locator('#orvania-preview-banner')).toContainText('NON-PRODUCTION');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /connect-src 'self'/);
+  });
+
+  test('blocks dynamically added file uploads and form submissions', async ({ page }) => {
+    const preview = path.resolve('dist-preview/index.html');
+    await page.goto(pathToFileURL(preview).href);
+    const result = await page.evaluate(() => {
+      const form = document.createElement('form');
+      const upload = document.createElement('input');
+      upload.type = 'file';
+      form.append(upload);
+      document.body.append(form);
+      const event = new Event('submit', { bubbles: true, cancelable: true });
+      const accepted = form.dispatchEvent(event);
+      return { uploadDisabled: upload.disabled, submissionPrevented: !accepted || event.defaultPrevented };
+    });
+    expect(result.uploadDisabled).toBeTruthy();
+    expect(result.submissionPrevented).toBeTruthy();
+  });
+
+  test('blocks Supabase fetch and XHR requests in the browser', async ({ page }) => {
+    const preview = path.resolve('dist-preview/index.html');
+    await page.goto(pathToFileURL(preview).href);
+    const result = await page.evaluate(async () => {
+      let fetchBlocked = false;
+      try {
+        await fetch('https://orvania-test.supabase.co/rest/v1/');
+      } catch {
+        fetchBlocked = true;
+      }
+      let xhrBlocked = false;
+      try {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', 'https://orvania-test.supabase.co/rest/v1/');
+      } catch {
+        xhrBlocked = true;
+      }
+      return { fetchBlocked, xhrBlocked };
+    });
+    expect(result.fetchBlocked).toBeTruthy();
+    expect(result.xhrBlocked).toBeTruthy();
+  });
+});
