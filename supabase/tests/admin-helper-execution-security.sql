@@ -16,7 +16,8 @@ begin
     join pg_catalog.pg_namespace n on n.oid=p.pronamespace
     where n.nspname='public'
       and p.proname=v_name
-      and pg_catalog.pg_get_function_identity_arguments(p.oid)='';
+      and pg_catalog.pg_get_function_identity_arguments(p.oid)=''
+      and p.prosecdef;
 
     if v_oid is null then
       if v_name = any(v_required) then
@@ -92,7 +93,8 @@ values ('ORVANIA CI Public Author',true),('ORVANIA CI Private Author',false);
 insert into public.books (title,status)
 values ('ORVANIA CI Published Book','published'),('ORVANIA CI Draft Book','draft');
 
-set role anon;
+begin;
+set local role anon;
 do $$
 begin
   if (select count(*) from public.authors where name like 'ORVANIA CI % Author') <> 1 then
@@ -103,7 +105,62 @@ begin
   end if;
 end;
 $$;
-reset role;
+commit;
+
+-- A normal authenticated author sees their own private profile and draft only,
+-- plus the public catalogue. They must not inherit staff-wide visibility.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$
+begin
+  if (select count(*) from public.authors
+      where name in ('Author A','Author B','Suspended Author','ORVANIA CI Private Author')) <> 1 then
+    raise exception 'Non-admin author must not read other private author profiles';
+  end if;
+  if (select count(*) from public.books
+      where title in ('Author A private draft','Author B private draft','Suspended author private draft','ORVANIA CI Draft Book')) <> 1 then
+    raise exception 'Non-admin author must not read other authors or unowned private drafts';
+  end if;
+  if (select count(*) from public.books where status='published') <> 2 then
+    raise exception 'Non-admin author should retain published catalogue visibility';
+  end if;
+end;
+$$;
+commit;
+
+-- The documented editor role is included in is_orvania_admin(); preserve its
+-- existing staff-wide catalogue visibility after helper EXECUTE is restricted.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='44444444-4444-4444-8444-444444444444';
+do $$
+begin
+  if (select count(*) from public.authors) <> 5 then
+    raise exception 'Editor should retain visibility of all five author fixtures';
+  end if;
+  if (select count(*) from public.books where status='draft') <> 4 then
+    raise exception 'Editor should retain visibility of all four private draft fixtures';
+  end if;
+end;
+$$;
+commit;
+
+-- Administrator role must retain the same staff-wide read visibility.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='55555555-5555-4555-8555-555555555555';
+do $$
+begin
+  if (select count(*) from public.authors) <> 5 then
+    raise exception 'Administrator should retain visibility of all five author fixtures';
+  end if;
+  if (select count(*) from public.books where status='draft') <> 4 then
+    raise exception 'Administrator should retain visibility of all four private draft fixtures';
+  end if;
+end;
+$$;
+commit;
 
 select 'PASS' as result,
- 'Admin helpers deny anon execution; authenticated policies retain admin checks; anonymous catalogue reads expose only public authors and published books.' as verification;
+ 'Admin helpers deny anon execution; authenticated policies retain admin checks; anon sees only public catalogue; non-admin authors see only their own private records; editor and admin retain staff-wide catalogue visibility.' as verification;
