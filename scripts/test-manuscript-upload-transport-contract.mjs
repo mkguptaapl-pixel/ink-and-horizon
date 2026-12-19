@@ -40,7 +40,7 @@ assert.doesNotMatch(apiContract, /`extension` \(allowlisted:[^)]*(?:pdf|rtf)/i,
 
 assert.match(decision, /Session Token[\s\S]*?user JWT[\s\S]*?RLS/i,
   'Decision must document the user-JWT S3 session-token mode and RLS scope');
-assert.match(decision, /accessKeyId[\s\S]*?project_ref[\s\S]*?secretAccessKey[\s\S]*?anonKey[\s\S]*?sessionToken[\s\S]*?valid JWT/i,
+assert.match(decision, /accessKeyId[\s\S]*?project_ref[\s\S]*?secretAccessKey[\s\S]*?anonKey[\s\S]*?sessionToken[\s\S]*?valid(?: user)? JWT/i,
   'Decision must record the documented S3 session-token credential tuple');
 assert.match(decision, /publishableKey[\s\S]*?not yet supported/i,
   'Decision must record the current publishable-key limitation');
