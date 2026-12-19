@@ -3,12 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "test:unit": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
     "agents:check": "node scripts/check-agent-skills.mjs",
-    "check:auto-router": "node scripts/check-auto-router-config.mjs"
+    "check:auto-router": "node scripts/check-auto-router-config.mjs",
+    "test:all": "npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0"
+    "@playwright/test": "^1.57.0",
+    "playwright": "^1.57.0"
   }
 }
