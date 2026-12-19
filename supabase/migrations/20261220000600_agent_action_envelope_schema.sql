@@ -139,6 +139,26 @@ create trigger before_agent_office_action_envelope_immutable
 before update or delete on public.agent_office_action_approval_envelopes
 for each row execute function public.agent_office_guard_action_envelope_immutable();
 
+create or replace function public.agent_office_guard_action_approval_decision()
+returns trigger
+language plpgsql
+set search_path = ''
+as $fn$
+begin
+  if old.request_kind='action' and new.status is distinct from old.status then
+    raise exception 'Action approvals require the dedicated envelope-aware decision workflow'
+      using errcode='55000';
+  end if;
+  return new;
+end;
+$fn$;
+
+drop trigger if exists before_agent_office_action_approval_decision_guard
+  on public.agent_office_approval_requests;
+create trigger before_agent_office_action_approval_decision_guard
+before update of status on public.agent_office_approval_requests
+for each row execute function public.agent_office_guard_action_approval_decision();
+
 create or replace function public.agent_office_require_action_approval_envelope()
 returns trigger
 language plpgsql
