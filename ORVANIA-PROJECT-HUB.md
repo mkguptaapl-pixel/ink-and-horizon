@@ -817,3 +817,10 @@ When finishing a task, append or update a concise row and include:
 - Audit attribution fix commit: `5545284c970ab6222dcdaa85512fbcd152734e94`; regression test commit/current branch head: `315c96acc76afcd1d665f5e182560903c6492f9b`.
 - New exact-head workflow [#50540120210](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50540120210) is queued for the current head. No pass is claimed until all jobs complete.
 - PR #139 remains Draft/open/unmerged. No hosted Supabase, external dispatch, credentials, workers, production settings, merge or deployment changed. No project-wide progress percentage change.
+
+
+## 105. PR #139 audit attribution CI passed; negative governance tests added — 20 Dec 2026
+- Exact-head workflow [#50540120210](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50540120210) for commit `315c96acc76afcd1d665f5e182560903c6492f9b` completed with all three jobs PASS: PostgreSQL migration/security, main Deno/API + Playwright, and disposable ClamAV EICAR. This verifies the audit actor-attribution correction and its persisted assertions on that exact head.
+- Further test review showed the new Owner governance RPCs had positive Owner-path coverage but lacked explicit non-Owner and active-execution negative coverage. Added tests that assert an L4/non-Owner cannot assign, cancel, or decide approval, and that Owner assignment/cancellation refuse a task with a running execution without mutating task or execution state.
+- New test commit/current branch head: `599f9fb3581d850bf765e0f6124d422a02f41945`. Exact-head workflow has not yet appeared in the GitHub workflow lookup; no CI result is claimed for this commit until the run is discovered and all jobs complete.
+- Independent review submissions and inline review threads currently return empty. PR #139 remains Draft/open/unmerged. Lock-order review continues; no external dispatch, permit gateway, hosted Supabase, credentials, workers, production settings, merge or deployment changed. No project-wide progress percentage change.
