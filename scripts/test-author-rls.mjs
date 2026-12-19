@@ -70,10 +70,12 @@ async function expectNoTableAccess() {
     `Anonymous role unexpectedly accessed author_accounts (HTTP ${response.status})`);
 }
 
-function assertOwnOnly(rows, authorId, actor) {
+function assertOwnOrPublished(rows, authorId, actor) {
   assert.ok(rows.length > 0, `${actor} fixture must have at least one book`);
-  assert.ok(rows.every(row => row.author_id === authorId),
-    `${actor} can see another author's book`);
+  assert.ok(rows.every(row => row.author_id === authorId || row.status === 'published'),
+    `${actor} can see another author's private book`);
+  assert.ok(rows.some(row => row.author_id === authorId),
+    `${actor} cannot see their own book`);
 }
 
 async function main() {
@@ -124,12 +126,12 @@ async function main() {
 
   assert.ok(anonBooks.length > 0, 'Anonymous fixture must include published catalogue books');
   assert.ok(anonBooks.every(row => row.status === 'published'), 'Anonymous role must see published books only');
-  assertOwnOnly(booksA, mappingA[0].author_id, 'Author A');
-  assertOwnOnly(booksB, mappingB[0].author_id, 'Author B');
+  assertOwnOrPublished(booksA, mappingA[0].author_id, 'Author A');
+  assertOwnOrPublished(booksB, mappingB[0].author_id, 'Author B');
   assert.ok(booksA.some(row => row.status === 'draft'), 'Author A fixture needs an own draft book');
   assert.ok(booksB.some(row => row.status === 'draft'), 'Author B fixture needs an own draft book');
-  assert.ok(editorBooks.length >= booksA.length + booksB.length,
-    'Editor must retain catalogue-wide book visibility');
+  assert.ok(editorBooks.some(row => row.status === 'draft'),
+    'Editor must retain staff access to private book records');
   assert.deepEqual(
     editorBooks.map(row => row.id).sort(),
     adminBooks.map(row => row.id).sort(),

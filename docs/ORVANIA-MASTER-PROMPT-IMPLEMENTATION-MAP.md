@@ -55,6 +55,39 @@ Before merging any stack, compare its full diff against the current base, resolv
 - Existing AI, security, publishing and analytics documents are specifications or proposals unless an exact implementation and test are cited.
 - The live custom domain could not be independently rendered in the browser inspection used for this review. Hosted appearance, DNS/HTTPS, live forms and deployed version remain unverified.
 
+### PR #60 author workspace, private manuscripts and project milestone tracking
+
+- PR #60 includes the draft author workspace with owner-scoped private manuscript upload, listing, download and deletion.
+- The draft migration creates a private 25 MiB bucket with an exact document MIME allowlist and author-owned Storage RLS policies.
+- The author dashboard now displays seven standard publishing milestones for each linked book, with a progress summary. Admin/Editor users update statuses from the Admin Portal; database RLS controls staff-only updates and stamps the authenticated actor and timestamp.
+- Migration CI now applies the milestone schema after author identity and private Storage migrations and tests owner-only read, suspended-account denial, staff update permissions, audit stamping and automatic seeding for new author-linked books.
+- The current PR head must pass its own CI before the new milestone feature is considered verified. Earlier green test runs do not cover subsequent commits.
+- This remains a Draft PR. Author auth configuration remains disabled; no hosted migration, live manuscript intake, malware scanning/quarantine, document processing or staff file access is enabled.
+
+### PR #60 author workspace and private manuscript storage update
+
+- PR #60 now includes a draft author workspace with owner-scoped private manuscript upload, listing, download and deletion.
+- The draft migration creates a private 25 MiB bucket with an exact document MIME allowlist and author-owned Storage RLS policies.
+- Ephemeral PostgreSQL CI covers private bucket settings, active-author path ownership, cross-author read/write denial, suspended-account denial, and preservation of unrelated public-bucket access.
+- Playwright mocks cover upload, file listing, download/delete controls, unsupported MIME rejection and the 25 MiB client-side size guard.
+- Latest fully green evidence before the current stricter MIME/public-bucket regression additions: 60/60 Playwright tests and all ephemeral PostgreSQL security checks passed on commit `fdf0dba572d394fc1ec60a671a8adb8f27b2f16f`. The exact current PR head must pass its own CI before claiming the latest state is verified.
+- This is still a Draft PR. The author config remains disabled; no hosted Storage migration, live manuscript intake, malware scanning/quarantine, document processing, or staff file access is enabled. Existing hosted Storage policies must be reviewed before any disposable hosted validation.
+
+### PR #60 author account administration update
+
+- Admin Portal includes an Author Accounts tab for viewing account-to-author mappings and changing account status among invited, active and suspended.
+- The fifth migration adds account-status audit actor/timestamp fields and a database trigger. Existing account-manager RLS policies restrict changes to Admin accounts; Editors and Authors cannot activate or suspend accounts.
+- Ephemeral PostgreSQL CI verifies role boundaries and database audit stamping. The feature remains in Draft PR #60 pending exact-head CI and hosted disposable validation.
+
+### PR #60 manuscript quarantine and review workflow update
+
+- New migration `20261218000600_author_manuscript_quarantine_workflow.sql` registers uploaded private objects as scan-pending and review-blocked.
+- Authenticated authors can insert their own metadata only when a matching private Storage object exists under their own user-ID path. Authors can read only their own metadata; Admin/Editor staff can read workflow metadata only.
+- Only the trusted `service_role` can write scan outcomes. Authors can request review only after `scan_status=clean`; Admin/Editor review-state changes are audit-stamped and also require a clean scan.
+- No Storage read/download permission is granted to staff. This phase does not integrate an actual malware scanner, inspect file contents, or provide staff manuscript downloads. CI's synthetic scanner result is a test fixture only.
+- Author dashboard shows scan/review states and audits deletion of an unscanned, unqueued file.
+- Exact-head CI for this new phase is pending; hosted disposable Supabase validation remains required.
+
 ### PR #55 capability boundary
 
 - Public author enquiry UI and a server-side Supabase Edge Function are present on the Draft branch.
@@ -217,7 +250,7 @@ Do not create hundreds of permanently running agents. Keep a small shared execut
 | P0 | Verify author enquiry security in a hosted disposable project | PR #55; issues #41–#48 | Deploy only after owner verifies disposable target and private function secrets; run live origin, rate-limit, anon-denial and admin/editor tests |
 | P1 | Complete website design/UX stack | PRs #55 and #56; issue #56 | Resolve stacked diffs and ensure the exact final head passes |
 | P1 | Consolidate product requirements and issue tracking | PRs #39 and #40; issue #2 | Review specialist specs, master issue register, functionality inventory, access matrix and delivery roadmap together |
-| P1 | Complete author identity/manuscript security sequence | Issues/PRs #10–#33 | Dependency review and hosted disposable validation; do not enable upload early |
+| P1 | Complete author identity/manuscript security sequence | PR #60 plus Issues/PRs #10–#33 | Private upload code and ephemeral tests exist in Draft PR #60; require exact-head CI, hosted disposable Storage/RLS validation and policy audit before enabling |
 | P2 | Define first sellable services and package rules | Issue #7; Publishing Operations spec | Approve service scope, fulfilment capacity, costs, price and refund/legal terms |
 | P2 | Define minimum AI service and cost envelope | Issue #6; AI Platform spec | Implement a diagnostic-only task with quota/cost and approval controls |
 | P3 | Royalty/payment security foundation | Publishing Operations and Backend Security specs | Data/contract model and tests before gateway or payouts |
@@ -243,6 +276,6 @@ The coordinator must maintain one canonical tracker. Existing PR #40's roadmap, 
 
 ## 9. Current decision
 
-Adopt the uploaded Complete Master Prompt as ORVANIA's long-term product and governance blueprint. Deliver it incrementally through the existing issue/PR structure. The immediate release focus remains website quality and safe author enquiry intake, followed by hosted disposable validation and the author/manuscript security foundation.
+Adopt the uploaded Complete Master Prompt as ORVANIA's long-term product and governance blueprint. Deliver it incrementally through the existing issue/PR structure. The immediate release focus remains website quality, safe author enquiry intake and the Draft author workspace/private manuscript storage foundation, followed by hosted disposable validation and independent security review.
 
-No automatic agent deployment, payment, royalty payout, manuscript upload, paid subscription, destructive database change, production migration or production release is authorized by this document.
+No automatic agent deployment, payment, royalty payout, production manuscript intake, paid subscription, destructive database change, production migration or production release is authorized by this document. PR #60's draft upload UI remains disabled pending hosted disposable validation and release approval.
