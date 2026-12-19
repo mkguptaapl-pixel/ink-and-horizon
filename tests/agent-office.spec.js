@@ -60,6 +60,7 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='revoke_tool') current.toolGrants=current.toolGrants.map(g=>g.id===payload.grantId?{...g,revoked_at:'2026-12-19T12:00:00Z'}:g);
     if(payload.action==='issue_runtime_credential') { current.runtimeCredentials.push({credential_id:'runtime-credential-1',agent_id:payload.agentId,agent_name:agent.display_name,token_prefix:'orv_rt_ab12cd34',created_at:'2026-12-19T12:00:00Z',expires_at:payload.expiresAt,revoked_at:null,last_used_at:null}); responseBody.credential={credential_id:'runtime-credential-1',token:'orv_rt_'+'a'.repeat(64),token_prefix:'orv_rt_ab12cd34',expires_at:payload.expiresAt}; }
     if(payload.action==='revoke_runtime_credential') current.runtimeCredentials=current.runtimeCredentials.map(g=>g.credential_id===payload.credentialId?{...g,revoked_at:'2026-12-19T12:05:00Z'}:g);
+    if(payload.action==='assign_department_manager') current.departments=current.departments.map(d=>d.id===payload.departmentId?{...d,manager_agent_id:payload.agentId}:d);
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
@@ -98,7 +99,13 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#runtimeHealthList')).toContainText('15m ago');
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
-    page.on('dialog',dialog=>dialog.accept('Synthetic runtime credential approval'));
+    page.on('dialog',dialog=>dialog.accept('Synthetic manager assignment approval'));
+    await page.locator('#managerDepartment').selectOption('dept-1');
+    await page.locator('#managerAgent').selectOption('agent-synthetic-1');
+    await page.getByRole('button',{name:'Save Department Manager'}).click();
+    await expect(page.locator('#departmentGrid')).toContainText('Department Manager: Synthetic Test Agent');
+    expect(actions.some(a=>a.action==='assign_department_manager'&&a.departmentId==='dept-1'&&a.agentId==='agent-synthetic-1')).toBe(true);
+
     await page.locator('#runtimeAgent').selectOption('agent-synthetic-1');
     await page.getByRole('button',{name:'Issue one-time runtime credential'}).click();
     await expect(page.locator('#runtimeTokenPanel')).toBeVisible();

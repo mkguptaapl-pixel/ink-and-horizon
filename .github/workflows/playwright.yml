@@ -53,6 +53,8 @@ jobs:
         run: node scripts/test-agent-tool-authorization-contract.mjs
       - name: Verify runtime health and rate-limit contract
         run: node scripts/test-runtime-health-contract.mjs
+      - name: Verify Department Manager assignment contract
+        run: node scripts/test-department-manager-contract.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
@@ -164,5 +166,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000500_runtime_health_and_rate_limits.sql
       - name: Verify runtime freshness and event rate limits
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-runtime-health-security.sql
+      - name: Apply Department Manager assignment migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000600_department_manager_assignment.sql
+      - name: Verify Department Manager assignment security
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/department-manager-assignment-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql
