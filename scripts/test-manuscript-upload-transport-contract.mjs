@@ -32,9 +32,9 @@ assert.match(apiContract, /No upload capability may be issued until the selected
   'API contract must prohibit issuing capabilities before transport verification');
 assert.match(apiContract, /A database session expiry does not revoke a previously issued Storage token/i,
   'API contract must distinguish database expiry from Storage token revocation');
-assert.match(apiContract, /`extension` \(allowlisted for quarantine upload: docx, odt, txt only/i,
+assert.match(apiContract, /`extension` \(allowlisted: docx, odt, txt\)/i,
   'The upload contract must match the quarantine bucket TXT/DOCX/ODT allowlist');
-assert.doesNotMatch(apiContract, /`extension` \(allowlisted for quarantine upload:[^)]*(?:pdf|rtf)/i,
+assert.doesNotMatch(apiContract, /`extension` \(allowlisted:[^)]*(?:pdf|rtf)/i,
   'Legacy PDF/RTF metadata support must not enable those formats for quarantine upload');
 
 console.log('Manuscript upload transport security contract passed.');
