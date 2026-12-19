@@ -368,3 +368,13 @@ This is a verified integration map and acceptance contract only. No UI file has 
 - Updated `isPublicAddress()` to reject the entire 6to4 transition prefix. Existing conservative IPv6 global-unicast, documentation and Teredo/benchmarking checks remain in place.
 - Latest fix commit: `ca8dff970e5439ef1353059d52bb7a7b782e6845`; PR Hosted Browser Worker Tests run #50538839898 passed 39 tests, 0 failures, 0 skipped, with all 8 JavaScript syntax checks passing.
 - The PR-triggered ORVANIA Website Tests run #50538839907 is still running at the time of this update. No live Supabase project or production environment was changed.
+
+### IPv6 special-purpose protocol-assignment range hardening — 20 Dec 2026
+
+- A follow-up review added test-first coverage for representative addresses in the IANA IPv6 `2001::/23` protocol-assignment block. The test-only CI run demonstrated that `2001:0002::1` was incorrectly accepted by the prior global-unicast check (39 passed, 1 failed).
+- Updated `isPublicAddress()` to conservatively reject the full `2001::/23` block, including transition, benchmarking and other special-purpose allocations that this prototype does not need as browser destinations.
+- Fix commit: `1a50ed0c355f75494df206f024a20efa7768e9b8`.
+- PR Hosted Browser Worker Tests run #50539380567 passed: 40 tests, 0 failures, 0 skipped; all JavaScript syntax checks passed.
+- PR ORVANIA Website Tests run #50539380569 passed: website tests, Agent Office/runtime/tool authorization type and security checks, ephemeral PostgreSQL migration/RLS checks, and disposable ClamAV EICAR integration all passed.
+- These CI checks validate the prototype and existing website contracts only. They do not validate or deploy the proposed browser-session database/API/UI integration.
+- No production configuration, hosted infrastructure or live Supabase project was changed.
