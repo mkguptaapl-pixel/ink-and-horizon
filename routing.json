@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "ORVANIA AUTO-ROUTER",
+  "version": "1.0.0",
+  "mode": "free-first",
+  "defaults": {
+    "paidServicesAllowed": false,
+    "newSkillsRequireOwnerApproval": true,
+    "productionChangesRequireExplicitApproval": true,
+    "mergeAndDeployAllowed": false,
+    "secretsInChatOrGitAllowed": false,
+    "logEveryDecision": true,
+    "retryBeforeSwitch": 1
+  },
+  "classification": {
+    "types": [
+      "design",
+      "frontend",
+      "backend",
+      "security",
+      "SEO",
+      "content",
+      "testing",
+      "deployment",
+      "analytics",
+      "maintenance"
+    ],
+    "complexity": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "risk": [
+      "low",
+      "high"
+    ],
+    "expectedTokens": [
+      "small",
+      "large"
+    ]
+  },
+  "priority": [
+    {
+      "order": 1,
+      "route": "existing-repository-skill-or-script",
+      "cost": "zero_incremental",
+      "requires": "Load mapped skill from config/orvania-agent-skill-registry.json and inspect existing scripts first."
+    },
+    {
+      "order": 2,
+      "route": "free-open-source-cli-or-deterministic-check",
+      "cost": "zero_incremental_or_local_compute",
+      "examples": [
+        "Node.js",
+        "npm scripts already present",
+        "Playwright already installed by project workflow",
+        "GitHub Actions existing workflows",
+        "ephemeral PostgreSQL CI",
+        "ClamAV EICAR CI"
+      ]
+    },
+    {
+      "order": 3,
+      "route": "approved-free-tier-ai",
+      "cost": "quota_limited",
+      "requires": "Use only a genuinely available free tier; verify provider terms and visible quota. Never infer token balance."
+    },
+    {
+      "order": 4,
+      "route": "local-open-source-model",
+      "cost": "local_compute",
+      "requires": "Use only if already installed or owner-approved to install; keep private data local."
+    },
+    {
+      "order": 5,
+      "route": "paid-service",
+      "cost": "paid",
+      "requires": "Blocked until explicit owner approval."
+    }
+  ],
+  "taskRouting": {
+    "design": [
+      "existing design skills",
+      "existing CSS/assets",
+      "free accessibility and contrast checks"
+    ],
+    "frontend": [
+      "frontend skill",
+      "existing HTML/CSS/JS",
+      "Playwright"
+    ],
+    "backend": [
+      "backend skill",
+      "local/ephemeral PostgreSQL",
+      "isolated Supabase test project"
+    ],
+    "security": [
+      "security skill",
+      "static review",
+      "dependency alerts",
+      "ephemeral security tests",
+      "independent review"
+    ],
+    "SEO": [
+      "SEO skill",
+      "free metadata/link checks",
+      "Lighthouse when available"
+    ],
+    "content": [
+      "editorial skill",
+      "local review",
+      "approved free-tier AI only for non-confidential text"
+    ],
+    "testing": [
+      "QA skill",
+      "Playwright",
+      "Node/Python tests",
+      "PostgreSQL CI",
+      "ClamAV EICAR CI"
+    ],
+    "deployment": [
+      "release skill",
+      "dry-run and smoke checks",
+      "owner approval required for production"
+    ],
+    "analytics": [
+      "analytics skill",
+      "privacy-safe aggregate data only",
+      "no fabricated forecasts"
+    ],
+    "maintenance": [
+      "devops-maintenance skill",
+      "GitHub Actions",
+      "Dependabot",
+      "manual quota/backup verification"
+    ]
+  },
+  "switching": {
+    "onFailure": [
+      "retry_same_route_once",
+      "record_failure_reason",
+      "switch_to_next_eligible_route"
+    ],
+    "onRateLimit": [
+      "do_not_bypass",
+      "record_limit",
+      "switch_to_next_eligible_route"
+    ],
+    "onQualityFailure": [
+      "record_quality_issue",
+      "switch_after_one_retry"
+    ],
+    "highRiskDisagreement": "stop_and_request_owner_decision",
+    "paidRoute": "deny_without_explicit_owner_approval"
+  },
+  "quotaTracking": {
+    "dailyCounters": [
+      "requests",
+      "inputTokens",
+      "outputTokens",
+      "computeMinutes",
+      "storageBytes",
+      "bandwidthBytes",
+      "estimatedCost"
+    ],
+    "thresholdPercent": 80,
+    "thresholdAction": "switch_to_next_eligible_route",
+    "unknownValues": "record_as_unavailable_not_zero",
+    "tokenTelemetry": "provider_usage_not_connected"
+  },
+  "logging": {
+    "destination": "docs/AUTO-ROUTER-QUOTA-LEDGER.md",
+    "fields": [
+      "dateUtc",
+      "task",
+      "type",
+      "complexity",
+      "risk",
+      "expectedTokens",
+      "route",
+      "toolOrService",
+      "usageOrQuota",
+      "cost",
+      "result",
+      "fallbackReason",
+      "evidenceUrl"
+    ],
+    "neverLog": [
+      "secrets",
+      "tokens",
+      "passwords",
+      "private manuscripts",
+      "personal data"
+    ]
+  },
+  "automation": {
+    "dailyChecklist": "docs/AUTO-ROUTER-DAILY-MAINTENANCE.md",
+    "scheduledJobsEnabled": false,
+    "scheduledJobsReason": "No confirmed uptime endpoint, backup-status integration, alert destination or owner-approved monitoring credentials.",
+    "productionAlerts": "not_configured"
+  }
+}

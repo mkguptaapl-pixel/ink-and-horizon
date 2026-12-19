@@ -2,7 +2,7 @@
 
 Reusable project-owned skill playbooks for the ORVANIA AI-assisted development team. Each skill is stored at `.agents/skills/<skill-id>/SKILL.md`.
 
-## Skill library (19)
+## Skill library (29)
 ### Engineering foundation
 - command-orchestrator
 - product-manager
@@ -22,6 +22,16 @@ Reusable project-owned skill playbooks for the ORVANIA AI-assisted development t
 - editorial-manuscript
 - media-rights-distribution
 - customer-support-operations
+- payments-commerce
+- legal-compliance
+- localization
+- brand-cover-design
+- mx-reader-experience
+- immersive-3d-experience
+- integrations
+- community-reviews
+- email-marketing
+- documentation-knowledge
 - ai-platform
 
 ### Growth and measurement
