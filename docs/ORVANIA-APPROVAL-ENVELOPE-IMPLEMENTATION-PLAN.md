@@ -1,0 +1,82 @@
+# ORVANIA Approval Envelope Implementation Plan
+
+**Status:** Implementation gate and staged plan; no action-envelope implementation is enabled by this document.  
+**Parent:** PR #142 — Guard Agent Office approval requests with immutable action envelopes.  
+**Design source:** `docs/ORVANIA-APPROVAL-ENVELOPE-CONTRACT.md`.  
+**Safety:** no provider dispatch, execution permit, external connector execution, hosted Supabase, credentials, workers, production enablement, merge or deployment.
+
+## 1. Decisions that keep the first implementation fail-closed
+
+### 1.1 Trusted action catalog
+
+- Introduce a server-owned `agent_office_action_catalog` keyed by an exact lowercase action key.
+- Each entry binds the exact grant `tool_key`, explicit `resource_type` policy, whether a null `resource_id` is allowed, a server-selected `required_permission_level` (0–5), schema version, and an enabled flag.
+- The requester cannot submit or override the required permission level, grant scope, tool key mapping, or null-resource policy.
+- First rollout ships with **zero enabled catalog entries**. This is deliberate: the existing repository does not establish a complete, trusted action-to-tool mapping or a safe permission threshold for each action. No action request can be created until a separately reviewed migration seeds a specific entry.
+- Catalog mutation is migration/release controlled in this phase. No browser-facing catalog editor or generic Owner RPC is introduced.
+- At request and decision time, exact matching is mandatory: catalog action key = requested action; catalog tool key = active grant tool key; catalog resource policy matches resource type; grant scope is an explicit non-empty caller-selected value which is then stored and checked byte-for-byte; grant permission level >= catalog threshold. No wildcard or inferred scope.
+- This catalog is an approval-request policy only. It does not create a provider binding or authorize dispatch.
+
+### 1.2 Resource policy
+
+- Resource type is selected from the trusted catalog, not arbitrary caller text.
+- Resource ID is required unless the exact catalog entry explicitly enables collection-level null resources.
+- Null never means all resources by default.
+- The Owner review must show the exact resource type, resource ID (or explicit “Collection-level” marker), grant scope, action key and required permission level.
+
+### 1.3 Canonical JSON and duplicate keys
+
+- Parse the raw request bytes before ordinary `JSON.parse`; reject malformed UTF-8, BOM, duplicate object keys at every nesting level, escaped-equivalent duplicate keys, lone surrogates, non-NFC strings, unsupported numeric values, excessive depth, and oversized input.
+- Pin an RFC 8785 implementation by exact package version and integrity in the Edge Function's Deno import map/lockfile. Do not use PostgreSQL `jsonb::text` as a substitute for JCS.
+- Compute the payload digest and complete envelope digest in the trusted Edge Function from the validated parsed representation. The database RPC must not trust a caller-provided digest merely because it is syntactically valid.
+- Before enabling the RPC, independently prove that direct authenticated callers cannot bypass the trusted canonicalization boundary. The implementation must either use a DB-verifiable canonical representation/digest or move request creation behind a separately authenticated server boundary whose credential is not available to browsers. If neither is demonstrably enforceable with the current Edge Function's caller JWT model, stop and leave action-envelope creation disabled.
+- Pin JCS test vectors (including numeric edge cases) and duplicate-key parser tests. Record package versions and hashes in the implementation PR.
+
+## 2. Staged implementation sequence
+
+### Stage A — contract tests and schema
+1. Add failing API contract assertions for required fields, exact RPC use, no direct table INSERT, no caller-controlled permission threshold, and no external dispatch.
+2. Add disposable PostgreSQL tests for schema constraints, catalog fail-closed defaults, exact grant matching, direct INSERT denial, immutability, and legacy-row non-dispatchability.
+3. Add envelope columns with strict non-null constraints for new action-bound requests. Preserve legacy workflow rows as non-dispatchable; do not backfill or reinterpret their nullable digest.
+4. Keep the action catalog empty and disabled by default.
+
+### Stage B — trusted canonicalization
+1. Add raw-byte strict parser and pinned JCS dependency.
+2. Add unit tests for duplicate/escaped-equivalent keys, UTF-8, BOM, NFC, surrogates, depth/size limits, numeric canonicalization and published RFC 8785 vectors.
+3. Verify payload and envelope digests from canonical bytes.
+4. Prove the authenticated browser cannot directly invoke an untrusted digest-accepting RPC. If this boundary cannot be proven, do not proceed to enable request creation.
+
+### Stage C — guarded request creation
+1. Resolve Agent/task without locks; lock Agent first.
+2. Validate Agent department, Owner verification, runtime health/freshness and non-terminal state according to catalog policy.
+3. Lock the exact matching grant in deterministic ID order; verify active, unexpired, exact action/tool/scope and sufficient permission.
+4. Lock and validate task assignment, department and eligible lifecycle state.
+5. Insert immutable request envelope and audit event in one transaction.
+6. Revoke direct authenticated INSERT. Legacy workflow rows remain separate and non-dispatchable.
+
+### Stage D — Owner decision and UI
+1. Revalidate Agent, grant, task, catalog version, all envelope fields and both digests under the agreed Agent-first lock order.
+2. Reject changed, revoked, expired, unverified, unhealthy, terminal or mismatched records.
+3. Write the human Owner to `actor_user_id`, never as the Agent actor.
+4. Render a distinct action-approval view with every digest-covered field. Existing generic task workflow approvals remain visually separate.
+
+### Stage E — runtime matching only
+- Runtime task-start may record a task lifecycle transition, but it cannot authorize an external action.
+- Any action-bound runtime event must reference the exact request and compare action, resource, grant scope, permission policy and envelope digest.
+- Do not add provider dispatch, permit issuance, external execution, secrets, or connector credentials in this PR.
+
+## 3. Required negative and concurrency tests
+
+- Unknown/disabled catalog action, action/tool mismatch, wrong resource type, null resource without explicit policy, scope mismatch, insufficient permission, expired/revoked grant.
+- Agent wrong department, terminal, unverified, unhealthy or stale runtime; task wrong Agent/department/status.
+- Caller-supplied threshold downgrade, digest tampering, envelope-field mutation, legacy approval row presented as action approval.
+- Direct authenticated INSERT or direct RPC bypass of the canonicalization boundary.
+- Non-Owner decision; changed grant between request and decision; concurrent grant revoke, Agent suspension, task cancellation and Owner decision in both lock-winner orders.
+- Verify every failed operation leaves request, task, grant and audit state unchanged except an explicit denied-attempt audit event where policy requires one.
+- Runtime task approval alone never authorizes a connector/tool call.
+
+## 4. Lock-order and rollout gates
+
+The known principal order remains Agent → grants → credentials → task → executions → approval. The final implementation must inspect and test foreign-key key-share locks, triggers, RLS helper reads, audit triggers, cascades, and every mutation path. Directionally consistent explicit `FOR UPDATE` clauses are not proof of deadlock freedom.
+
+PR #142 stays Draft until all stages intended for this PR have exact-head CI green and an independent security review clears the canonicalization trust boundary, direct-RPC bypass prevention, UI digest display and full lock graph. No hosted Supabase changes, production settings, credentials, workers, provider dispatch, one-time permits, merge or deployment are included.
