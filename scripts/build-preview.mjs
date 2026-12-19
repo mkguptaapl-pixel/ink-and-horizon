@@ -15,7 +15,7 @@ const PUBLIC_PAGES = [
   'rights-translation-localization-studio.html', 'sales-royalty-analytics-studio.html'
 ];
 
-const PREVIEW_CSP = \`<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'">\`;
+const PREVIEW_CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'">`;
 
 const PREVIEW_STYLE = `<style id="orvania-preview-style">
 #orvania-preview-banner{position:relative;z-index:2147483000;background:#8b2f24;color:#fff;padding:9px 14px;text-align:center;font:700 11px/1.45 Arial,sans-serif;letter-spacing:1.1px;text-transform:uppercase}
