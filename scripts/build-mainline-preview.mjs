@@ -52,6 +52,18 @@ const RUNTIME = `<script id="orvania-preview-runtime">
 })();
 </script>`;
 
+function assertNoSymlinks(target) {
+  const entry = fs.lstatSync(target);
+  if (entry.isSymbolicLink()) {
+    throw new Error('Preview source must not contain a symbolic link: ' + target);
+  }
+  if (entry.isDirectory()) {
+    for (const child of fs.readdirSync(target)) {
+      assertNoSymlinks(path.join(target, child));
+    }
+  }
+}
+
 function sanitize(html) {
   let result = html
     .replace(/<script\b[^>]*src=["'][^"']*(?:supabase-js|supabase-config\.js|author-auth-config\.js)[^"']*["'][^>]*>\s*<\/script>/gi, '')
@@ -67,6 +79,7 @@ function sanitize(html) {
 export function buildPreview({ rootDir, outputDir } = {}) {
   const root = path.resolve(rootDir || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
   const output = path.resolve(outputDir || path.join(root, 'dist-preview'));
+  assertNoSymlinks(root);
   if (output !== path.join(root, 'dist-preview')) throw new Error('Preview output must be the repository-local dist-preview directory.');
   if (!fs.existsSync(path.join(root, 'index.html'))) throw new Error('Source directory must contain index.html.');
 
@@ -75,14 +88,19 @@ export function buildPreview({ rootDir, outputDir } = {}) {
   let copied = 0;
   for (const file of PUBLIC_FILES) {
     const source = path.join(root, file);
-    if (!fs.existsSync(source) || !fs.statSync(source).isFile()) continue;
+    if (!fs.existsSync(source)) continue;
+    assertNoSymlinks(source);
+    if (!fs.statSync(source).isFile()) continue;
     fs.writeFileSync(path.join(output, file), sanitize(fs.readFileSync(source, 'utf8')));
     copied += 1;
   }
   if (!fs.existsSync(path.join(output, 'index.html'))) throw new Error('Preview build did not produce index.html.');
   const assets = path.join(root, 'assets');
-  if (fs.existsSync(assets) && fs.statSync(assets).isDirectory()) {
-    fs.cpSync(assets, path.join(output, 'assets'), { recursive: true });
+  if (fs.existsSync(assets)) {
+    assertNoSymlinks(assets);
+    if (fs.statSync(assets).isDirectory()) {
+      fs.cpSync(assets, path.join(output, 'assets'), { recursive: true });
+    }
   }
   process.stdout.write('ORVANIA isolated mainline preview built: ' + copied + ' public pages.\n');
   return output;
