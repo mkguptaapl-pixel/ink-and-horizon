@@ -144,7 +144,7 @@ Deno.serve(async (request: Request) => {
       const draftId = typeof payload.draftId === "string" ? payload.draftId : "";
       if (!UUID_PATTERN.test(draftId)) return json(400, { error: "Draft ID is invalid." });
       const { data, error } = await client.rpc("agent_office_update_draft", {
-        p_token_hash: tokenHash, p_draft_id: draftId, p_title: title, p_body: body,
+        p_token_hash: proof.tokenHash, p_draft_id: draftId, p_title: title, p_body: body,
       });
       if (error) {
         if (error.code === "42501") return json(403, { error: "The Agent is not authorized to update this draft." });
