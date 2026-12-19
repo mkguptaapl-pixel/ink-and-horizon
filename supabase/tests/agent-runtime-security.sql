@@ -159,7 +159,7 @@ select public.agent_office_ingest_runtime_event(
   (select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') from issued_runtime_credential),
   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','task_started',
   (select task_id from runtime_task_ref),
-  'Duplicate replay must not create a second execution',''
+  'Synthetic task started',''
 );
 do $conflicting_event_replay$
 declare v_hash text;
