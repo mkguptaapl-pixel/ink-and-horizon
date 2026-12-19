@@ -36,10 +36,19 @@ const RUNTIME = `<script id="orvania-preview-runtime">
     const nativeBeacon = navigator.sendBeacon.bind(navigator);
     navigator.sendBeacon = (url, data) => blocked(url) ? false : nativeBeacon(url, data);
   }
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('input[type="file"]').forEach(input => { input.disabled = true; });
-    document.querySelectorAll('form button[type="submit"], form input[type="submit"]').forEach(input => { input.disabled = true; });
-  }, { once: true });
+  const disableUnsafeControls = (root) => {
+    if (root.nodeType !== Node.ELEMENT_NODE) return;
+    if (root.matches('input[type="file"], form button[type="submit"], form input[type="submit"]')) root.disabled = true;
+    root.querySelectorAll('input[type="file"], form button[type="submit"], form input[type="submit"]')
+      .forEach(input => { input.disabled = true; });
+  };
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) disableUnsafeControls(node);
+    }
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => disableUnsafeControls(document.documentElement), { once: true });
 })();
 </script>`;
 
