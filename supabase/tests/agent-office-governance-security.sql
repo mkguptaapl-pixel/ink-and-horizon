@@ -23,10 +23,10 @@ begin
     end if;
   end loop;
   if has_function_privilege('anon','public.agent_office_is_owner()','EXECUTE')
-     or has_function_privilege('anon','public.agent_office_has_access(uuid,smallint)','EXECUTE') then
+     or has_function_privilege('anon','public.agent_office_has_access(uuid,integer)','EXECUTE') then
     raise exception 'anon must not execute Agent Office authorization helpers';
   end if;
-  if not has_function_privilege('authenticated','public.agent_office_has_access(uuid,smallint)','EXECUTE')
+  if not has_function_privilege('authenticated','public.agent_office_has_access(uuid,integer)','EXECUTE')
      or not has_function_privilege('authenticated','public.agent_office_set_membership(uuid,uuid,smallint,boolean)','EXECUTE') then
     raise exception 'authenticated is missing Agent Office access helper';
   end if;
