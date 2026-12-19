@@ -140,3 +140,11 @@ When finishing a task, append or update a concise row and include:
 - Recommended next task.
 
 **Never write “complete” when only a plan, UI prototype, queued CI run or unverified hosted workflow exists.**
+
+
+## 30. Virtual Agent Office registry-to-floor verification — 19 Dec 2026
+- Workstream owner: current coordinating session; implementation branch `feat/orvania-virtual-agent-office`, Draft PR #120, stacked on PR #117. No other PR branch or shared application page is being modified.
+- Scope: prove the 32 canonical Agent profiles and their eight department assignments are represented consistently across the skill registry, Agent Office seed migration and Virtual Office API-driven rendering. Add a 32-profile Playwright regression and strengthen canonical seed/registry drift detection if needed.
+- Acceptance: 32 distinct seeded Agent profiles; each registry profile has exactly one matching Agent Office identity; each profile's mapped skills are seeded; floor renders all 32 records from the authenticated API snapshot; unverified profiles remain Not connected; no fake runtime, task or heartbeat data.
+- Non-goals: no live Supabase credentials, hosted database writes, feature-flag activation, runtime worker start, credential issuance, production deployment, merge or paid dependency.
+- Status: in progress. Existing PR #120 CI run #50493197796 passed on earlier code head `4452a6c`; any new commit requires fresh exact-head CI.
