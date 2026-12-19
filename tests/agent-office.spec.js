@@ -21,10 +21,10 @@ async function openAgentOffice(page,{owner=true}={}) {
     window.ORVANIA_SUPABASE_CONFIG={url:'https://agent-office.test',anonKey:'synthetic-public-anon-key'};
     window.ORVANIA_AGENT_OFFICE_CONFIG={enabled:true};
   },owner);
-  await page.route(/supabase-config\\.js(?:\\?.*)?$/,route=>route.fulfill({
+  await page.route(/supabase-config\.js(?:\?.*)?$/,route=>route.fulfill({
     status:200,contentType:'application/javascript',body:'/* synthetic config injected before page scripts */'
   }));
-  await page.route(/agent-office-config\\.js(?:\\?.*)?$/,route=>route.fulfill({
+  await page.route(/agent-office-config\.js(?:\?.*)?$/,route=>route.fulfill({
     status:200,contentType:'application/javascript',body:'/* synthetic feature flag injected before page scripts */'
   }));
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',route=>route.fulfill({
