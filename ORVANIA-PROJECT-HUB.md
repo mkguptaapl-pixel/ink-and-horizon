@@ -224,3 +224,19 @@ The existing preview preparation candidate was inspected before attempting any s
 - The preview builder PR #101 is a broad, stacked preview of a different feature branch and includes many author/studio prototype pages. It must not be assumed to be the same release candidate as PR #122.
 
 **Decision: staging host NOT VERIFIED; no deployment performed.** Do not connect a provider account, create hosting resources, attach domains, change DNS or production settings without the owner's explicit action/approval. To keep the staging lane safe, first create a separate preview project from a reviewed, static-only branch based on current `main` (or a reviewed integration SHA), using the established allowlist/sanitization safeguards. Only after the owner connects an approved free preview provider should the generated preview URL be tested. Production remains NOT READY.
+
+
+
+## 15. Mainline-based static preview candidate — 19 December 2026
+
+A separate preview candidate was created from the verified current `main` baseline, avoiding PR #101's older stacked author-workflow branch.
+
+- New branch: `feat/orvania-mainline-static-preview`, created from main SHA `73a8917bf6c89a25ebbe89f4882cfb2abfd23d41`.
+- Draft PR #123: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/123
+- Latest head at this entry: `60745f92c01e3bdbd3fa2c991a9ed356dfd4c4a6`.
+- Scope is deliberately narrow: only `index.html`, `publishing-services.html`, `404.html`, and `assets/`.
+- Preview builder excludes admin, author account/dashboard, Supabase config, migrations, functions, manuscript/private data and repository internals; adds noindex and a visible preview banner; strips Supabase SDK/config script tags; blocks form submissions and Supabase network calls; disables file uploads; restricts output to repository-local `dist-preview/`.
+- Added tests in `tests/mainline-static-preview.test.mjs`, CI steps to run them/build/upload a short-lived artifact, and owner setup/safety documentation in `docs/ORVANIA-MAINLINE-STATIC-PREVIEW.md`.
+- During source review, an escaping issue in the sanitization regex was caught and corrected before declaring CI verification.
+
+**Verification state: PENDING.** At the time of this update, GitHub returned no workflow run or combined status for the latest head. Do not claim test success until an exact-head CI run completes. PR remains Draft, no merge/deploy, no provider connection, no DNS/custom-domain or production changes. Hosted staging remains NOT VERIFIED.
