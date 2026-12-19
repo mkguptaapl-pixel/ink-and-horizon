@@ -13,6 +13,12 @@ test.describe('isolated mainline preview browser safeguards', () => {
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /connect-src 'self'/);
   });
 
+  test('does not expose navigation to the excluded admin page', async ({ page }) => {
+    const preview = path.resolve('dist-preview/index.html');
+    await page.goto(pathToFileURL(preview).href);
+    await expect(page.locator('a[href="admin.html"]')).toHaveCount(0);
+  });
+
   test('blocks dynamically added file uploads and form submissions', async ({ page }) => {
     const preview = path.resolve('dist-preview/index.html');
     await page.goto(pathToFileURL(preview).href);
