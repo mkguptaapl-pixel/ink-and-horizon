@@ -5,7 +5,7 @@ const origins = parseAllowedOrigins(Deno.env.get("ALLOWED_ORIGINS") ?? "");
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const hmacSecret = Deno.env.get("RATE_LIMIT_HMAC_SECRET") ?? "";
-const clientIpTrustConfirmed = isClientIpTrustEnabled(Deno.env.get("CLIENT_IP_HEADER_TRUST_CONFIRMED"));
+const clientIpTrustConfirmed = isClientIpTrustEnabled(Deno.env.get("CLIENT_IP_HEADER_TRUST_CONFIRMED") ?? null);
 
 function response(status: number, body: Record<string, unknown>, origin?: string) {
   const headers = new Headers(jsonHeaders);
