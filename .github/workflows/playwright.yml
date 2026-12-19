@@ -67,6 +67,8 @@ jobs:
         run: node scripts/test-agent-runtime-incidents-contract.mjs
       - name: Verify stale runtime incident scan contract
         run: node scripts/test-stale-runtime-incident-scan-contract.mjs
+      - name: Verify Agent performance summary contract
+        run: node scripts/test-agent-performance-summary-contract.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
@@ -198,5 +200,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219001000_stale_runtime_incident_scan.sql
       - name: Verify Owner-only stale runtime incident scanning
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/stale-runtime-incident-scan-security.sql
+      - name: Apply Agent performance summary migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219001100_agent_performance_summary.sql
+      - name: Verify Agent performance summary calculations and RLS
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-performance-summary-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql

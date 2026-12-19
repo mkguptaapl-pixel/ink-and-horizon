@@ -38,7 +38,7 @@ async function openAgentOffice(page,{owner=true}={}) {
   }));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
-    tasks:[],executions:[],incidents:[{id:'incident-synthetic-1',agent_id:agent.id,incident_key:'TASK_FAILED',severity:'high',status:'open',title:'Synthetic task failure',summary:'A synthetic runtime task failed.',error_code:'TEST_FAILURE',occurrence_count:2,first_seen_at:'2026-12-19T11:00:00Z',last_seen_at:'2026-12-19T12:00:00Z'}],incidentEvents:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],drafts:[{id:'draft-synthetic-1',agent_id:agent.id,department_id:agent.department_id,task_id:'task-synthetic-1',draft_type:'qa_report',title:'Synthetic QA draft',body:'Synthetic draft content for Owner review.',status:'draft',created_at:'2026-12-19T12:00:00Z'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
+    tasks:[],executions:[],performance:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,execution_count_7d:3,success_count_7d:2,failure_count_7d:1,success_rate_percent:66.7,average_duration_seconds:12.4,last_execution_at:'2026-12-19T12:00:00Z'}],incidents:[{id:'incident-synthetic-1',agent_id:agent.id,incident_key:'TASK_FAILED',severity:'high',status:'open',title:'Synthetic task failure',summary:'A synthetic runtime task failed.',error_code:'TEST_FAILURE',occurrence_count:2,first_seen_at:'2026-12-19T11:00:00Z',last_seen_at:'2026-12-19T12:00:00Z'}],incidentEvents:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],drafts:[{id:'draft-synthetic-1',agent_id:agent.id,department_id:agent.department_id,task_id:'task-synthetic-1',draft_type:'qa_report',title:'Synthetic QA draft',body:'Synthetic draft content for Owner review.',status:'draft',created_at:'2026-12-19T12:00:00Z'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
     }],auditEvents:[]
@@ -101,6 +101,9 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#agentGrid')).toContainText('Runtime: stale');
     await expect(page.locator('#runtimeHealthList')).toContainText('STALE');
     await expect(page.locator('#runtimeHealthList')).toContainText('15m ago');
+    await expect(page.locator('#performanceList')).toContainText('3 executions');
+    await expect(page.locator('#performanceList')).toContainText('66.7%');
+    await expect(page.locator('#performanceList')).toContainText('1 failed');
     page.on('dialog',dialog=>dialog.accept('Synthetic Owner confirmation'));
     await expect(page.locator('#incidentList')).toContainText('Synthetic task failure');
     await expect(page.locator('#incidentList')).toContainText('2 occurrences');

@@ -194,3 +194,11 @@ If an isolated deployment is explicitly approved in a future change, first stop 
 
 ### Stale scan rollback
 If this isolated-only feature is deployed under a separately approved rollout, remove the Owner scan RPC and its execute grants, then restore the prior incident-event type check constraint to its previous allowlist. No rollback is needed for this repository-only Draft PR.
+
+## Seven-day Agent performance summary — Draft PR #117
+
+- Additive migration `20261219001100_agent_performance_summary.sql` creates the read-only `agent_office_performance_summary` security-invoker view over existing execution history. It reports seven-day execution count, succeeded/failed count, success percentage, average execution duration and last execution time.
+- The view explicitly requires `agent_office_has_access(department_id,1)` in addition to inheriting RLS from the Agent and execution tables. Performance summaries are therefore limited to Owner and department members with at least L1 Analyze access; L0 directory readers do not receive performance telemetry.
+- Agent Office GET returns the derived view and the Owner workspace displays performance summaries. Values are calculated from recorded executions; the UI does not invent scores or accept Agent-supplied metric values.
+- CI uses synthetic verified runtime credentials and three tasks (two succeeded, one failed) through the existing service-only runtime ingestion RPC, then verifies 3 executions, 2 successes, 1 failure, 66.7% success, duration availability and department RLS. The test also verifies Finance cannot see Technology Agent performance.
+- Performance data is only as complete as the recorded execution history. No worker telemetry feed, CPU/memory/resource metrics, scheduled aggregation or external monitoring is implemented. No migrations/functions were deployed to either Supabase project.
