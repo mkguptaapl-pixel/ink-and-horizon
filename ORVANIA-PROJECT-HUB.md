@@ -59,7 +59,7 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 | [#84](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/84) | Book Trailer / Video Studio | `feat/orvania-book-trailer-video-studio` | `02448d9` | Mergeable |
 | [#85](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/85) | Sales & Royalty Analytics | `feat/orvania-sales-royalty-analytics-studio` | `ecaa706` | Mergeable |
 | [#86](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/86) | Print Inventory & Fulfilment | `feat/orvania-print-inventory-fulfilment-studio` | `e71e448` | Mergeable |
-| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `158605b` | Mergeable |
+| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `8beb19f` | Mergeable |
 | [#88](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/88) | Mobile Homepage Interactions | `fix/orvania-mobile-homepage-interactions` | `ab82507` | **Not mergeable** |
 | [#89](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/89) | Payments & Invoicing Architecture (docs only) | `feat/orvania-payment-invoicing-architecture` | `0ccf4d9` | **Not mergeable** |
 | [#90](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/90) | SEO, AI Discovery & WCAG | `feat/orvania-seo-ai-discovery` | `e23f070` | **Not mergeable** |
@@ -77,11 +77,12 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 ## 5. Verified evidence and current work
 
 ### PR #87 — Author Project / Contract Workflow
-- Latest head: `158605b320665329db03357d13d2bc23ee9c9da6`.
-- Existing exact-head run #50436582712 passed all 3 jobs on parent commit `3c2ceed`.
-- Exact-head run #50439071934 passed all 3 jobs on `6f089034af352deea7f9d70c599466f3d264e05e`.
-- Exact-head run #50439320107 passed all 3 jobs on `a1826f1f6a0cf8515835a3b7172a19e6a8490ad7`: ephemeral PostgreSQL security checks, Playwright website tests, and disposable real ClamAV EICAR integration.
-- `tests/author-account-security-gate.spec.js` now also asserts the disabled author account and dashboard pages make no requests to any Supabase project, and that the recovery panel remains hidden. This test extension is commit `158605b`; exact-head CI for this newest commit is not yet visible and must be checked before claiming it passed.
+- Latest observed head: `8beb19fe027cbdc6a0e4aec52f9fe758d2f7899d` (hub-only update after `1ef4da5`).
+- Exact-head run #50439320107 passed all 3 jobs on `a1826f1f6a0cf8515835a3b7172a19e6a8490ad7`.
+- Exact-head run #50439574480 passed all 3 jobs on hub commit `1ef4da5526a7e18400661c7cd1668b22bfbed5eb`.
+- Exact-head run #50439538032 for security test extension `158605b` had PostgreSQL and ClamAV jobs passed; Playwright was still running at last check.
+- Exact-head run #50439618057 for `8beb19f` had PostgreSQL and ClamAV jobs passed; Playwright was still running at last check.
+- `tests/author-account-security-gate.spec.js` asserts disabled author account/dashboard pages make no requests to Supabase and that recovery remains hidden. Auth config remains disabled; manuscript upload is not live.
 - Auth config remains disabled, test project's publishable key remains empty; manuscript upload is not live.
 - Project/contract workflow is a browser-only planning prototype, not a binding quote, contract, legal opinion, invoice, payment or supplier commitment.
 
@@ -111,7 +112,7 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 
 ## 6. Immediate priorities
 
-1. Check exact-head CI for PR #87 commit `158605b`. Run #50439320107 passed on its parent `a1826f1`; the newest security-test extension must be verified separately.
+1. Verify the Playwright jobs for #50439538032 and #50439618057; their PostgreSQL and ClamAV jobs passed at last poll.
 2. Map branch ancestry and exact conflict/mergeability state for #88, #89 and #90. Resolve safely without rewriting shared history; if the available GitHub integration cannot perform a safe sync, document the precise blocker and stop.
 3. Continue author journey review: account gate, dashboard authorization, author/book RLS isolation, private storage, manuscript quarantine and malware scan. Keep live registration/upload disabled.
 4. Integrate bookshop/help centre/author dashboard routes and check cross-feature navigation.
@@ -125,7 +126,8 @@ Each ChatGPT window should add an entry here before overlapping work and update 
 | Date | Workstream / PR | Window or agent | Branch / commit | Status / next action |
 |---|---|---|---|---|
 | 2026-12-19 | Author access regression tests / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `158605b` | Added disabled-state, hidden recovery panel and no-Supabase-network assertions. Parent commit `a1826f1` exact-head CI run #50439320107 passed all 3 jobs; newest commit CI pending verification. |
-| 2026-12-19 | Central project coordination | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `158605b` | Read latest hub, AGENTS, Copilot instructions, coordinator/QA profiles and mapped orchestration/QA/UI skills; refreshed PR/branch state and recorded current CI and divergence evidence. No application files changed. |
+| 2026-12-19 | Central project coordination | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `8beb19f` | Read latest hub, AGENTS, Copilot instructions, all 19 mapped project skills and relevant specialist profiles. Refreshed CI and branch evidence. |
+| 2026-12-19 | Disabled author SDK loading / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `8beb19f` | Claimed workstream. Add a regression test proving the Supabase SDK CDN is not requested while author auth is disabled; then conditionally load SDK only after explicit isolated-test config validation. No production/database changes. |
 
 ## 8. Required hand-off update format
 
