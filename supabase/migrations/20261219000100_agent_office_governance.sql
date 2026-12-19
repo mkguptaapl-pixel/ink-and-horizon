@@ -64,7 +64,9 @@ create table if not exists public.agent_office_agents (
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default pg_catalog.now(),
   updated_at timestamptz not null default pg_catalog.now(),
-  unique(id, department_id)
+  unique(id, department_id),
+  check (verification_status <> 'verified' or
+    (runtime_identity is not null and runtime_status='healthy' and last_verified_at is not null))
 );
 
 create table if not exists public.agent_office_agent_skills (
@@ -140,7 +142,7 @@ create table if not exists public.agent_office_approval_requests (
   resource_id text,
   request_summary text not null check (char_length(request_summary) between 2 and 1000),
   payload_sha256 text check (payload_sha256 is null or payload_sha256 ~ '^[a-f0-9]{64}$'),
-  status text not null default 'pending' check (status in ('pending','approved','rejected','expired')),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
   requested_by uuid not null references auth.users(id) on delete restrict,
   decided_by uuid references auth.users(id) on delete set null,
   decision_note text not null default '',
@@ -251,6 +253,36 @@ drop trigger if exists on_agent_office_agent_update on public.agent_office_agent
 create trigger on_agent_office_agent_update
 before update on public.agent_office_agents
 for each row execute function public.agent_office_guard_agent_update();
+
+-- Task lifecycle changes are captured independently of agent runtime logs.
+create or replace function public.agent_office_audit_task_change()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $
+declare v_action text;
+begin
+  if tg_op='INSERT' then
+    v_action := 'task.created';
+  elsif new.status is distinct from old.status then
+    v_action := 'task.status_changed';
+  else
+    v_action := 'task.updated';
+  end if;
+  insert into public.agent_office_audit_events(
+    department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary
+  ) values (
+    new.department_id,(select auth.uid()),new.agent_id,v_action,'task',new.id::text,'success',
+    'Task record changed through the department-scoped Agent Office policy.'
+  );
+  return new;
+end;
+$;
+revoke all on function public.agent_office_audit_task_change() from public,anon,authenticated;
+drop trigger if exists on_agent_office_task_change on public.agent_office_tasks;
+create trigger on_agent_office_task_change
+after insert or update on public.agent_office_tasks
+for each row execute function public.agent_office_audit_task_change();
 
 create or replace function public.agent_office_decide_approval(
   p_approval_id uuid,
