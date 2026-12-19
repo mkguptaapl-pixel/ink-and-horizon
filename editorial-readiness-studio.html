@@ -87,7 +87,10 @@
  $('analyseButton').addEventListener('click',analyse);
  $('clearButton').addEventListener('click',()=>{text.value='';$('workTitle').value='';latestReport=null;$('downloadButton').disabled=true;$('wordMetric').textContent='—';$('paragraphMetric').textContent='—';$('sentenceMetric').textContent='—';$('readingMetric').textContent='—';$('summaryMessage').textContent='Paste an excerpt and run the local check to see its structure.';$('checks').innerHTML='<p class="empty">Your preparation prompts will appear here after analysis.</p>';updateCount();});
  $('downloadButton').addEventListener('click',()=>{if(!latestReport)return;const blob=new Blob([JSON.stringify(latestReport,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='orvania-editorial-readiness-report.json';link.click();URL.revokeObjectURL(url);});
- text.addEventListener('input',updateCount); updateCount();
+ function invalidateReport() { latestReport=null; $('downloadButton').disabled=true; }
+ text.addEventListener('input',()=>{invalidateReport();updateCount();});
+ $('workTitle').addEventListener('input',invalidateReport);
+ updateCount();
 })();
 </script>
 </body></html>
