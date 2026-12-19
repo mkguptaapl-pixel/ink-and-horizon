@@ -315,3 +315,27 @@ A QA-matrix documentation refresh was committed to branch `qa/orvania-full-site-
 4. Hosted preview smoke tests, accessibility, browser/device and performance checks remain blocked until the owner provides an isolated preview URL or explicitly authorizes the safe preview upload workflow.
 
 **Release decision remains NOT READY.** No merge, deployment, DNS, production database, secrets, billing or live author/manuscript activity was performed.
+
+
+## 19. Manuscript pipeline verification and QA reconciliation — 20 December 2026
+
+Latest checked evidence:
+
+- PR #15 `phase-2/manuscript-processing-security`, head `f7905f2d2b72d38bb8354197159650148c6e6ffe`, exact workflow [49622723962](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49622723962): **PASS**. The local scanner/parser harness, security tests, container smoke tests and in-memory job ledger are present. This is not a hosted processing service.
+- PR #87 author-account gate, head `d2273521851f95c7f67b6793b69ea0a735f7437c`, exact workflow [50529438950](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529438950): **PASS**, all three jobs. Auth and uploads remain disabled.
+- PR #104 private bucket migration contract, head `74a0b5cb3d36476a5ab9b1703c755f5bb244640f`, exact workflow [50471316291](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50471316291): **PASS** on ephemeral PostgreSQL migration/RLS tests. No live migration applied.
+- PR #106 upload transport decision, head `7165af7ef49c0c7b1bd442c3b5412a23d0d95c49`, exact workflow [50474558273](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50474558273): **PASS** for contract tests only. No upload capability enabled.
+- PR #130 QA matrix commit `be9b2014f013093e0e1646d7cbd4f109d09fdd41`, exact workflow [50529779517](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529779517): **PASS**.
+- A further QA evidence reconciliation commit was added to the same Draft branch as `7e9fdd9f5631b507a2e3774717d54859d05aa09b`. Its own exact-head CI must be checked before calling that latest documentation commit green.
+
+### Security review notes / next implementation gates
+
+1. Do not rebuild the local scanner/parser; it already exists in PR #15. Continue independent code review and extend tests only where a concrete gap is found.
+2. A local ClamAV EICAR test and container smoke tests are CI evidence, not proof of production detection coverage, hostile-kernel isolation or hosted malware operations.
+3. The local parser returns extracted text in its process output. The local orchestration runner captures it and prints only a sanitized summary; any future hosted worker/logging adapter must preserve that boundary and must never send parser stdout containing manuscript text to ordinary CI/service logs.
+4. No durable database job ledger, trusted upload issuer, clean-object promotion service, artifact store, ready-state transition, or ready-only download endpoint is connected.
+5. The browser-role restrictive policies in PR #104 have ephemeral PostgreSQL migration-chain coverage; the draft migration is not applied to any live Supabase project.
+6. PR #15 is stacked on earlier manuscript workspace/storage dependencies. Reconcile branch ancestry and the full PR dependency chain before any merge.
+7. Keep all PRs Draft/open. No merge, deployment, production migration, author activation, upload enablement, DNS, paid service or external manuscript processing.
+
+**Release remains NOT READY.**
