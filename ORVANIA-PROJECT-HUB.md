@@ -1029,3 +1029,11 @@ When finishing a task, append or update a concise row and include:
 - Code remains default-off unless `ORVANIA_ACTION_APPROVALS_ENABLED` is exactly `true`; this PR did not change any hosted flag or secret. Migration catalog has no seed. No hosted Supabase migration, external execution, runtime worker, one-time permit, production activation, merge or deployment.
 - PR #143 remains a superseded duplicate standalone endpoint and stays Draft/open for audit only; do not merge.
 
+## 130. PR #144 opened — request idempotency and rate-limit design-only — 20 Dec 2026
+- Created Draft PR [#144](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/144), branch `docs/orvania-action-request-idempotency-design`, stacked on PR #142 at base SHA `76f4beccc791fe03795e8b657b690a6f6b2d2a32`.
+- Added `docs/ORVANIA-ACTION-REQUEST-IDEMPOTENCY-RATE-LIMIT-DESIGN.md` (design-only): transport idempotency key, same-key/same-envelope retry semantics, same-key/different-envelope conflict, server-derived logical-action fingerprint, database-backed rate limiting, proposed lock order, rollback behavior and concurrency/fault-injection test matrix.
+- Explicit unresolved decisions: whether a rejected logical-action fingerprint is permanently one-shot or may be retried through an Owner-controlled attempt/re-open workflow; rate-limit thresholds/window duration. No defaults were invented or configured.
+- PR #144 changes documentation only: no migration, RPC, Edge Function, runtime or production behavior. It is Draft/open/unmerged and not approved for merge.
+- PR #142 remains exact-head green at `76f4beccc791fe03795e8b657b690a6f6b2d2a32` with workflow #50554822848 3/3 SUCCESS (334 Playwright passed, 2 skipped). PR #142 remains Draft/open/unmerged with no independent security review recorded.
+- Action request feature remains default-off by code; catalog empty by migration design. No hosted Supabase changes, secrets, workers, permits, external dispatch, production activation, merge or deployment.
+
