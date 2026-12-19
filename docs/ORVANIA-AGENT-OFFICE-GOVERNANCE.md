@@ -121,3 +121,5 @@ The function is not deployed. Before any approved deployment, configure exact al
 `agent-office-config.js` defaults `enabled: false`. While disabled, the page makes no authentication or API request. When enabled, the page requires an Auth session and a successful `agent_office_is_owner()` RPC before requesting any directory data. An Admin/Editor role alone is not sufficient. The Owner page is not enabled in production by this PR.
 
 For a future isolated test only: after applying both migrations and deploying the Edge Function to the approved disposable project, configure `supabase-config.js` with that test project's URL and public anon/publishable key, set `ORVANIA_ALLOWED_ORIGINS` to the exact isolated test origin, then enable the feature flag. Never add a service-role key to browser configuration. No such deployment or configuration has been performed.
+
+## Tool authorization preflight — Draft PR #133

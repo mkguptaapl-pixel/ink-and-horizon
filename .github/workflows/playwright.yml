@@ -43,10 +43,14 @@ jobs:
         run: deno check --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/index.ts
       - name: Type-check Agent Runtime Edge Function
         run: deno check --config supabase/functions/agent-runtime/deno.json supabase/functions/agent-runtime/index.ts
+      - name: Type-check Agent Tool Authorization Edge Function
+        run: deno check --config supabase/functions/agent-tool-authorize/deno.json supabase/functions/agent-tool-authorize/index.ts
       - name: Verify Agent Office Edge Function security contract
         run: node scripts/test-agent-office-api-contract.mjs
       - name: Verify Agent Runtime security contract
         run: node scripts/test-agent-runtime-contract.mjs
+      - name: Verify Agent Tool Authorization security contract
+        run: node scripts/test-agent-tool-authorization-contract.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests

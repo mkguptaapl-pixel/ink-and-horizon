@@ -264,7 +264,7 @@ declare
   v_agent_id uuid;
   v_task public.agent_office_tasks%rowtype;
   v_execution_id uuid;
-  v_existing boolean;
+  v_existing_event public.agent_office_runtime_events%rowtype;
   v_summary text:=pg_catalog.left(pg_catalog.btrim(coalesce(p_summary,'')),500);
   v_error text:=pg_catalog.left(pg_catalog.btrim(coalesce(p_error_code,'')),80);
 begin
@@ -305,9 +305,17 @@ begin
     raise exception 'Runtime credential is invalid, expired or revoked' using errcode='42501';
   end if;
 
-  select exists(select 1 from public.agent_office_runtime_events e
-    where e.agent_id=v_agent.id and e.event_id=p_event_id) into v_existing;
-  if v_existing then
+  select e.* into v_existing_event
+  from public.agent_office_runtime_events e
+  where e.agent_id=v_agent.id and e.event_id=p_event_id;
+  if found then
+    if v_existing_event.event_type is distinct from p_event_type
+       or v_existing_event.task_id is distinct from p_task_id
+       or v_existing_event.summary is distinct from v_summary
+       or v_existing_event.error_code is distinct from v_error then
+      raise exception 'Runtime event ID was already used with a different payload'
+        using errcode='22023';
+    end if;
     return pg_catalog.jsonb_build_object('accepted',true,'duplicate',true);
   end if;
 
