@@ -1,0 +1,156 @@
+-- ORVANIA Agent Office governance/RBAC regression tests.
+-- Ephemeral PostgreSQL CI only. Synthetic users and records; never run on production.
+
+do $$
+declare t text;
+begin
+  foreach t in array array[
+    'agent_office_owners','agent_office_memberships','agent_office_departments',
+    'agent_office_agents','agent_office_agent_skills','agent_office_tool_grants',
+    'agent_office_tasks','agent_office_executions','agent_office_approval_requests',
+    'agent_office_audit_events'
+  ] loop
+    if not exists (
+      select 1 from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+      where n.nspname='public' and c.relname=t and c.relrowsecurity
+    ) then raise exception 'Agent Office table % is missing or RLS is disabled',t; end if;
+    if has_table_privilege('anon','public.'||t,'SELECT')
+       or has_table_privilege('anon','public.'||t,'INSERT')
+       or has_table_privilege('anon','public.'||t,'UPDATE')
+       or has_table_privilege('anon','public.'||t,'DELETE') then
+      raise exception 'anon unexpectedly has privileges on %',t;
+    end if;
+  end loop;
+  if has_function_privilege('anon','public.agent_office_is_owner()','EXECUTE')
+     or has_function_privilege('anon','public.agent_office_has_access(uuid,smallint)','EXECUTE') then
+    raise exception 'anon must not execute Agent Office authorization helpers';
+  end if;
+  if not has_function_privilege('authenticated','public.agent_office_has_access(uuid,smallint)','EXECUTE') then
+    raise exception 'authenticated is missing Agent Office access helper';
+  end if;
+  if not has_function_privilege('authenticated','public.agent_office_decide_approval(uuid,text,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.agent_office_suspend_agent(uuid,text)','EXECUTE') then
+    raise exception 'Owner-controlled Agent Office RPCs are missing';
+  end if;
+end;
+$$;
+
+insert into auth.users(id,raw_user_meta_data) values
+ ('66666666-6666-4666-8666-666666666666','{"account_type":"staff","full_name":"Synthetic Office Owner"}'),
+ ('77777777-7777-4777-8777-777777777777','{"account_type":"staff","full_name":"Synthetic Department Analyst"}'),
+ ('88888888-8888-4888-8888-888888888888','{"account_type":"staff","full_name":"Synthetic Department Manager"}'),
+ ('99999999-9999-4999-8999-999999999999','{"account_type":"staff","full_name":"Synthetic Other Department User"}');
+
+insert into public.agent_office_owners(user_id)
+values ('66666666-6666-4666-8666-666666666666');
+
+insert into public.agent_office_memberships(user_id,department_id,permission_level)
+select '77777777-7777-4777-8777-777777777777',id,3
+from public.agent_office_departments where code='technology';
+insert into public.agent_office_memberships(user_id,department_id,permission_level)
+select '88888888-8888-4888-8888-888888888888',id,4
+from public.agent_office_departments where code='technology';
+insert into public.agent_office_memberships(user_id,department_id,permission_level)
+select '99999999-9999-4999-8999-999999999999',id,1
+from public.agent_office_departments where code='finance';
+
+insert into public.agent_office_agents(agent_key,display_name,profile_path,department_id,designation,description)
+select 'ORV-TECH-001','Synthetic QA Agent','.github/agents/orvania-qa.agent.md',id,'QA Specialist','Synthetic test profile'
+from public.agent_office_departments where code='technology';
+insert into public.agent_office_agents(agent_key,display_name,profile_path,department_id,designation,description)
+select 'ORV-FIN-001','Synthetic Finance Agent','.github/agents/orvania-finance-royalties.agent.md',id,'Finance Specialist','Synthetic test profile'
+from public.agent_office_departments where code='finance';
+
+-- A profile record must remain unverified and not-running until runtime evidence exists.
+do $$
+begin
+  if exists(select 1 from public.agent_office_agents where verification_status <> 'unverified' or runtime_status <> 'not_connected') then
+    raise exception 'New Agent Office profiles must not be treated as verified or running';
+  end if;
+end;
+$$;
+
+-- L3 can see only its own department and request approval, but cannot create tasks.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='77777777-7777-4777-8777-777777777777';
+do $$
+declare v_count integer; v_department uuid; v_agent uuid;
+begin
+  select id into v_department from public.agent_office_departments where code='technology';
+  select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+  select count(*) into v_count from public.agent_office_departments;
+  if v_count<>1 then raise exception 'Department membership must be scoped to its department'; end if;
+  insert into public.agent_office_approval_requests(agent_id,department_id,requested_action,resource_type,request_summary)
+  values(v_agent,v_department,'external_publish','publishing_asset','Synthetic approval request');
+  begin
+    insert into public.agent_office_tasks(department_id,title,created_by)
+    values(v_department,'Should be denied',auth.uid());
+    raise exception 'L3 unexpectedly created a task';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+commit;
+
+-- L4 can create tasks only inside its department.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='88888888-8888-4888-8888-888888888888';
+insert into public.agent_office_tasks(department_id,title,created_by)
+select id,'Synthetic QA task',auth.uid()
+from public.agent_office_departments where code='technology';
+do $$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.agent_office_tasks;
+ if v_count<>1 then raise exception 'L4 must be able to create a task in its department'; end if;
+end;
+$$;
+commit;
+
+-- Finance member cannot read Technology records.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='99999999-9999-4999-8999-999999999999';
+do $$
+declare v_count integer;
+begin
+ select count(*) into v_count from public.agent_office_agents;
+ if v_count<>1 or exists(select 1 from public.agent_office_agents where agent_key='ORV-TECH-001') then
+   raise exception 'Cross-department agent access was not denied';
+ end if;
+end;
+$$;
+rollback;
+
+-- Only the explicit Owner can decide approvals and suspend agents; suspension revokes grants.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+do $$
+declare v_approval uuid; v_agent uuid; v_grant uuid;
+begin
+ select id into v_approval from public.agent_office_approval_requests where request_summary='Synthetic approval request';
+ select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+ insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
+ values(v_agent,'github.read','repository:synthetic',1,auth.uid()) returning id into v_grant;
+ if not public.agent_office_decide_approval(v_approval,'approved','Synthetic owner approval') then
+   raise exception 'Owner approval RPC did not approve pending request';
+ end if;
+ if not public.agent_office_suspend_agent(v_agent,'Synthetic security test') then
+   raise exception 'Owner suspend RPC failed';
+ end if;
+ if not exists(select 1 from public.agent_office_tool_grants where id=v_grant and revoked_at is not null) then
+   raise exception 'Agent suspension must revoke active tool grants';
+ end if;
+ if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='agent.suspended') then
+   raise exception 'Agent suspension must write an audit event';
+ end if;
+end;
+$$;
+commit;
+
+select 'PASS' as result,
+ 'Agent Office RLS, department isolation, L3/L4 boundaries, owner approval, suspension, grant revocation and audit trail verified.' as verification;
