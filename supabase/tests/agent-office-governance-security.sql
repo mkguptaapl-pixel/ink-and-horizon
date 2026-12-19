@@ -47,6 +47,23 @@ begin
   if (select count(*) from public.agent_office_departments) <> 8 then
     raise exception 'Exactly eight ORVANIA departments must be provisioned';
   end if;
+  if (select count(*) from public.agent_office_agents) <> 32 then
+    raise exception 'All 32 canonical Agent profiles must be provisioned in the directory';
+  end if;
+  if exists(select 1 from public.agent_office_agents a
+    left join public.agent_office_agent_skills s on s.agent_id=a.id
+    where s.agent_id is null) then
+    raise exception 'Every registered Agent must have at least one canonical skill mapping';
+  end if;
+  if exists(select 1 from public.agent_office_agents
+    where status<>'idle' or verification_status<>'unverified'
+      or runtime_status<>'not_connected' or permission_level<>0) then
+    raise exception 'Seeded profiles must start idle, unverified, not connected and L0';
+  end if;
+  if exists(select 1 from public.agent_office_agents
+    where designation like 'Department Lead%' and permission_level<>0) then
+    raise exception 'A Department Lead designation must not grant L5 permissions';
+  end if;
 end;
 $$;
 
@@ -74,10 +91,10 @@ select '12121212-1212-4121-8121-121212121212',id,5
 from public.agent_office_departments where code='technology';
 
 insert into public.agent_office_agents(agent_key,display_name,profile_path,department_id,designation,description)
-select 'ORV-TECH-001','Synthetic QA Agent','.github/agents/orvania-qa.agent.md',id,'QA Specialist','Synthetic test profile'
+select 'ORV-TEST-TECH-001','Synthetic QA Agent','.github/agents/test-agent-office-qa.agent.md',id,'QA Specialist','Synthetic test profile'
 from public.agent_office_departments where code='technology';
 insert into public.agent_office_agents(agent_key,display_name,profile_path,department_id,designation,description)
-select 'ORV-FIN-001','Synthetic Finance Agent','.github/agents/orvania-finance-royalties.agent.md',id,'Finance Specialist','Synthetic test profile'
+select 'ORV-TEST-FIN-001','Synthetic Finance Agent','.github/agents/test-agent-office-finance.agent.md',id,'Finance Specialist','Synthetic test profile'
 from public.agent_office_departments where code='finance';
 
 -- A profile record must remain unverified and not-running until runtime evidence exists.
@@ -97,7 +114,7 @@ do $$
 declare v_count integer; v_department uuid; v_agent uuid;
 begin
   select id into v_department from public.agent_office_departments where code='technology';
-  select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+  select id into v_agent from public.agent_office_agents where agent_key='ORV-TEST-TECH-001';
   select count(*) into v_count from public.agent_office_departments;
   if v_count<>1 then raise exception 'Department membership must be scoped to its department'; end if;
   insert into public.agent_office_approval_requests(agent_id,department_id,requested_action,resource_type,request_summary)
@@ -144,7 +161,7 @@ set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
 do $$
 declare v_agent uuid; v_approval uuid; v_grant uuid;
 begin
- select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+ select id into v_agent from public.agent_office_agents where agent_key='ORV-TEST-TECH-001';
  insert into public.agent_office_tool_grants(agent_id,tool_key,resource_scope,permission_level,granted_by)
  values(v_agent,'docs.read','department:technology',1,'66666666-6666-4666-8666-666666666666') returning id into v_grant;
  if not exists(select 1 from public.agent_office_tool_grants where id=v_grant and granted_by=auth.uid()) then
@@ -200,7 +217,7 @@ do $$
 declare v_count integer;
 begin
  select count(*) into v_count from public.agent_office_agents;
- if v_count<>1 or exists(select 1 from public.agent_office_agents where agent_key='ORV-TECH-001') then
+ if v_count<>1 or exists(select 1 from public.agent_office_agents where agent_key='ORV-TEST-TECH-001') then
    raise exception 'Cross-department agent access was not denied';
  end if;
 end;
@@ -215,7 +232,7 @@ do $$
 declare v_approval uuid; v_agent uuid; v_grant uuid;
 begin
  select id into v_approval from public.agent_office_approval_requests where request_summary='Synthetic approval request';
- select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+ select id into v_agent from public.agent_office_agents where agent_key='ORV-TEST-TECH-001';
  if not public.agent_office_set_membership('99999999-9999-4999-8999-999999999999',
    (select id from public.agent_office_departments where code='technology'),1,true) then
    raise exception 'Owner membership assignment RPC failed';
@@ -261,7 +278,7 @@ set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
 do $
 begin
   begin
-    update public.agent_office_agents set status='active' where agent_key='ORV-TECH-001';
+    update public.agent_office_agents set status='active' where agent_key='ORV-TEST-TECH-001';
     raise exception 'Department L5 unexpectedly reactivated a suspended agent';
   exception when insufficient_privilege then null;
   end;
@@ -270,7 +287,7 @@ $;
 commit;
 do $
 begin
-  if not exists(select 1 from public.agent_office_agents where agent_key='ORV-TECH-001' and status='suspended') then
+  if not exists(select 1 from public.agent_office_agents where agent_key='ORV-TEST-TECH-001' and status='suspended') then
     raise exception 'Owner-suspended agent must remain suspended after a department-level reactivation attempt';
   end if;
 end;
