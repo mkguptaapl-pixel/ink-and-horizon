@@ -49,10 +49,14 @@ test.describe('ORVANIA Command Center', () => {
 
     await expect(page.getByRole('heading', { name: 'Command Center' })).toBeVisible();
     await expect(page.getByText('Publishing Operations', { exact: true })).toBeVisible();
+    await expect(page.getByText('MX Reader Experience', { exact: true })).toBeVisible();
+    await expect(page.getByText(/Futuristic 3D website roadmap/)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Project Roadmap & Active Tasks' })).toBeVisible();
     await expect(page.getByText('Validate Command Center CI and review its exact-head results')).toBeVisible();
     await expect(page.getByText('AI Agent Registry', { exact: true })).toBeVisible();
     await expect(page.getByText('orvania-coordinator')).toBeVisible();
+    await expect(page.getByText('orvania-mx-reader')).toBeVisible();
+    await expect(page.getByText('orvania-immersive-3d')).toBeVisible();
     await expect(page.getByText('#87 · Author Project & Contract Workflow')).toBeVisible();
     await expect(page.getByText('failure')).toBeVisible();
     await expect(page.getByText('Read-only preview.')).toBeVisible();
