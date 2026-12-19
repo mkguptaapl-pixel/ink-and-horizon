@@ -602,6 +602,37 @@ using (exists(select 1 from public.agent_office_agents a
 with check (exists(select 1 from public.agent_office_agents a
   where a.id=agent_id and public.agent_office_has_access(a.department_id,5)));
 
+-- Skill mapping changes are auditable within the Agent's department.
+create or replace function public.agent_office_audit_skill_change()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $
+declare v_agent_id uuid; v_skill_id text; v_department_id uuid; v_action text;
+begin
+  if tg_op='DELETE' then
+    v_agent_id:=old.agent_id; v_skill_id:=old.skill_id; v_action:='agent_skill.removed';
+  else
+    v_agent_id:=new.agent_id; v_skill_id:=new.skill_id;
+    v_action:=case when tg_op='INSERT' then 'agent_skill.assigned' else 'agent_skill.updated' end;
+  end if;
+  select a.department_id into v_department_id from public.agent_office_agents a where a.id=v_agent_id;
+  insert into public.agent_office_audit_events(
+    department_id,actor_user_id,actor_agent_id,action,target_type,target_id,outcome,summary
+  ) values(
+    v_department_id,(select auth.uid()),v_agent_id,v_action,'agent_skill',
+    v_agent_id::text||':'||v_skill_id,'success','Agent skill mapping changed within its department.'
+  );
+  if tg_op='DELETE' then return old; end if;
+  return new;
+end;
+$;
+revoke all on function public.agent_office_audit_skill_change() from public,anon,authenticated;
+drop trigger if exists on_agent_office_skill_change on public.agent_office_agent_skills;
+create trigger on_agent_office_skill_change
+after insert or update or delete on public.agent_office_agent_skills
+for each row execute function public.agent_office_audit_skill_change();
+
 create policy "Agent Office scoped tool grant read"
 on public.agent_office_tool_grants for select to authenticated
 using (exists(select 1 from public.agent_office_agents a
