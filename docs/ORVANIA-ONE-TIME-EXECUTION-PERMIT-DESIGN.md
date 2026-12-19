@@ -73,7 +73,7 @@ JCS does not normalize strings or preserve arbitrary-precision numeric values. T
 The immutable envelope MUST include:
 
 - Envelope schema and canonicalization versions.
-- Agent ID, department ID, task ID, Owner approval request ID.
+- Agent ID, department ID, task ID, active execution ID, Owner approval request ID.
 - Runtime credential row ID (identity only; never the bearer token or token hash).
 - Tool key, provider identity, provider connection/account identity, adapter name and adapter version.
 - Resource type and exact resource identifier.
@@ -92,7 +92,7 @@ The envelope MUST NOT contain secrets, bearer tokens, passwords, private signing
 - `approval_request_id uuid not null unique` — the final database guard for one permit per approval.
 - `issuing_principal_id uuid not null` — authenticated gateway caller identity bound to the issuance request.
 - `issuance_request_key_sha256 char(64) not null` — one-way digest of the gateway-generated opaque request key; enforce uniqueness on `(issuing_principal_id, approval_request_id, issuance_request_key_sha256)`. Never persist the raw issuance key.
-- `agent_id uuid not null`, `department_id uuid not null`, `task_id uuid not null`
+- `agent_id uuid not null`, `department_id uuid not null`, `task_id uuid not null`, `execution_id uuid not null`
 - `runtime_credential_id uuid not null`
 - `tool_key text not null`, `provider_key text not null`, `provider_connection_id text not null`
 - `adapter_name text not null`, `adapter_version text not null`
@@ -157,9 +157,10 @@ All multi-row permit, authorization, revocation and cancellation operations MUST
 2. Tool-grant rows, sorted by primary key.
 3. Runtime-credential rows, sorted by primary key.
 4. Task row.
-5. Approval-request row.
-6. Execution-permit row.
-7. Global execution-policy / kill-switch row.
+5. Active execution row.
+6. Approval-request row.
+7. Execution-permit row.
+8. Global execution-policy / kill-switch row.
 
 Within a class, acquire locks in deterministic primary-key order. Do not acquire a lock in a lower-numbered class after a higher-numbered class. Any additional shared row class must be assigned a documented position before implementation.
 
@@ -174,7 +175,7 @@ Before a permit migration is implemented, inspect and update every existing func
 The current repository code has these observed behaviors on the #133 base:
 
 - The Agent status trigger updates the Agent row, then revokes tool grants before runtime credentials. This matches the relative order of those row classes.
-- Runtime event ingestion resolves the credential's Agent ID without a row lock, then locks Agent, credential and task in that order; after re-reading the credential under lock it preserves the proposed relative order.
+- Runtime event ingestion resolves the credential's Agent ID without a row lock, then locks Agent, credential and task in that order; after re-reading the credential under lock it preserves the proposed relative order. It inserts the execution row after locking the task on `task_started`, and locks the existing execution after the task on completion/failure; the proposed execution-row lock class therefore follows task and precedes approval/permit.
 - The Owner runtime-credential revoke RPC currently updates/locks the credential row first, then reads Agent department metadata without locking Agent. It MUST be refactored to resolve the Agent ID without a lock, lock Agent first, then lock and revalidate the credential.
 - The Owner approval-decision RPC currently updates a pending approval row directly and supports only `approved` or `rejected`; it does not lock Agent, grant, credential or task first. The current approval table has only `pending`, `approved` and `rejected` states. The future reservation/revocation lifecycle therefore requires a coordinated schema/RPC change; it is not present today.
 - Task status is currently writable through the department-scoped task table policy and audited by a trigger; the observed schema includes `cancelled`, but no dedicated cancellation RPC was found in this migration. Before permit work, task cancellation/status transitions that can affect an approval must be routed through a guarded transaction that acquires Agent and any relevant grants/credential before task, approval and permit rows. Direct table updates must not remain an alternate cancellation path.
@@ -182,7 +183,7 @@ The current repository code has these observed behaviors on the #133 base:
 - Agent operational status is also directly writable by L5 under the Agent UPDATE policy. The current Agent trigger prevents L5 from setting terminal states or reactivating a terminal Agent, but it does not prevent L5 from changing an Agent between `active`, `idle`, `busy` and `pending_approval`. Since tool preflight requires `status='busy'`, this permits a department administrator to manufacture the operational state used as one of the preflight predicates without a runtime event. Split profile editing from operational-state mutation: L5 must not set operational status; Owner and the trusted runtime service use guarded Agent-first transitions that verify matching task/execution state.
 - Task lifecycle is more permissive than a cancellation-only gap. The L4 task INSERT policy does not require `status='queued'`, and the BEFORE trigger does not force that initial state. The L4 UPDATE policy allows direct changes to every status in the table check constraint, including `running`, `completed`, `failed` and `cancelled`; the trigger protects only creator/department identity. Therefore an L4 member can create a task already marked running or directly advance it without a runtime attestation. Because preflight requires a running task, this is a concrete authorization-state fabrication path. Remove direct task status mutation, force new tasks to `queued`, and route assignment, blocking, cancellation and other human transitions through guarded RPCs; only trusted runtime ingestion may set `running`, `completed` or runtime `failed` after locking and validating Agent → relevant grants/credentials → task. Keep non-state metadata edits separately constrained.
 - The Owner approval-decision RPC currently updates/locks only the approval row. It must be replaced with an Agent-first decision/revocation operation that resolves IDs without locks, then locks and revalidates Agent → exact grant(s) → exact runtime credential(s) → task → approval before persisting the Owner-reviewed whole-envelope digest and decision. A task/Agent mismatch or changed grant, credential, provider, adapter, resource, action or payload must fail closed and require a new approval.
-- The current tool-preflight RPC is deliberately a non-locking read-only authorization snapshot. It reads credential, Agent, task, grant and approval without row locks and only writes an audit event. It MUST NOT be treated as a dispatch permit or a concurrency barrier; the future gateway must repeat every check under the global lock order immediately before reserving/marking dispatch.
+- The current tool-preflight RPC is deliberately a non-locking read-only authorization snapshot. It reads credential, Agent, task, grant and approval without row locks and only writes an audit event. It also does not require or validate a matching active execution row; it checks only Agent `busy` and task `running`. It MUST NOT be treated as a dispatch permit or a concurrency barrier. Future permit issuance and dispatch must bind an `execution_id`, lock that execution row after the task row, and verify the same Agent/task execution is still `running`, has not finished, and records the expected runtime identity. The future gateway must repeat every check under the global lock order immediately before reserving/marking dispatch.
 - Foreign-key checks can acquire implicit key-share locks on referenced Agent rows during task/grant inserts or assignments. Future mutation RPCs must explicitly lock the relevant Agent row(s) first (sorted by primary key for reassignment involving multiple Agents), then perform writes, so FK/trigger side effects cannot silently reverse the documented order.
 
 These are prerequisites, not claims that current code already implements the future lock protocol. Any new or existing mutator that touches multiple classes must acquire them in the order above; single-row paths must be reviewed for indirect trigger effects and foreign-key lock interactions. Tests MUST cover the updated functions/triggers together, not only the new permit RPC.
@@ -211,7 +212,7 @@ Claiming MUST use a single conditional update or row-locking RPC so only one wor
 
 Immediately before dispatch, one database transaction MUST:
 
-1. Lock Agent, grants, credential, task, approval, permit and kill-switch rows in the global order.
+1. Lock Agent, grants, credential, task, active execution, approval, permit and kill-switch rows in the global order.
 2. Revalidate the complete authorization tuple, credential validity, task status, grant scope/expiry, approval reservation, permit state/lease and adapter/secret version.
 3. Confirm the emergency kill switch is enabled for this connector/action.
 4. Commit the transition from `claimed` to `dispatching` and append an audit event.
