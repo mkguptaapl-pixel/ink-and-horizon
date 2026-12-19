@@ -41,6 +41,14 @@ jobs:
         run: deno check --config supabase/functions/submit-author-enquiry/deno.json supabase/functions/submit-author-enquiry/index.ts
       - name: Type-check Agent Office Edge Function
         run: deno check --config supabase/functions/agent-office/deno.json supabase/functions/agent-office/index.ts
+      - name: Upload Agent Office Deno dependency lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: agent-office-deno-lock
+          path: supabase/functions/agent-office/deno.lock
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Test strict Agent Office approval JSON and JCS boundary
         run: deno test --frozen --config supabase/functions/agent-office/approval-envelope.deno.json supabase/functions/agent-office/approval-envelope.test.ts
       - name: Test Agent Office action payload schema and envelope builder
