@@ -31,14 +31,16 @@ grant select,insert,update on incident_test_ref to authenticated,service_role;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
-insert into incident_test_ref(agent_id,task_id)
-select a.id,t.id from public.agent_office_agents a
-cross join lateral (
+do $
+declare v_agent uuid; v_department uuid; v_task uuid;
+begin
+  select id,department_id into v_agent,v_department from public.agent_office_agents where agent_key='ORV-TECH-005';
   insert into public.agent_office_tasks(department_id,agent_id,title,created_by,assigned_by)
-  values(a.department_id,a.id,'Synthetic incident task',auth.uid(),auth.uid())
-  returning id
-) t
-where a.agent_key='ORV-TECH-005';
+  values(v_department,v_agent,'Synthetic incident task',auth.uid(),auth.uid())
+  returning id into v_task;
+  insert into incident_test_ref(agent_id,task_id) values(v_agent,v_task);
+end;
+$;
 commit;
 
 -- Trusted runtime ingestion records task failures. A trigger creates and groups incidents.
