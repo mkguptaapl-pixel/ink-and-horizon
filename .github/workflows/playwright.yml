@@ -44,6 +44,8 @@ jobs:
         run: node --check scripts/test-manuscript-isolation.mjs
       - name: Run worker gateway policy tests
         run: npm run test:worker-gateway
+      - name: Run manuscript control-plane policy tests
+        run: npm run test:control-plane
       - name: Run disposable PostgreSQL worker identity tests
         run: bash tests/postgres-worker-gateway/run-tests.sh
       - name: Install Playwright browser
