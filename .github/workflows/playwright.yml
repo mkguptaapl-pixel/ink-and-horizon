@@ -47,6 +47,8 @@ jobs:
         run: node scripts/test-manuscript-security-hardening.mjs
       - name: Check private manuscript bucket security contract
         run: node scripts/test-manuscript-private-buckets.mjs
+      - name: Check manuscript upload transport security contract
+        run: node scripts/test-manuscript-upload-transport-contract.mjs
       - name: Check Supabase migration fixture contracts
         run: npm run test:migration-fixture
       - name: Install PostgreSQL client

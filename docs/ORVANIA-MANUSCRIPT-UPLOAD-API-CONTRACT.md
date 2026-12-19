@@ -44,7 +44,8 @@ Request fields:
 - `original_filename` (basename only; reject path separators/control characters; display value is untrusted)
 - `declared_media_type` (hint only)
 - `expected_byte_size` (integer, 1 through 52,428,800)
-- `extension` (allowlisted: pdf, docx, odt, rtf, txt)
+- `extension` (allowlisted: docx, odt, txt)
+- PDF and RTF remain disabled for the quarantine upload path. The legacy `manuscript_versions.media_type` constraint retaining these types is compatibility-only and does not authorize new uploads.
 
 Server behavior:
 - Revalidate author mapping and project ownership.
@@ -209,6 +210,18 @@ Before selecting implementation runtime:
 - If a robust scanner cannot run within the managed function environment, use a separate isolated worker service with narrowly scoped access.
 - Define secrets manager, queue, worker identity, metrics/alerts and backup/restore plan.
 - Obtain explicit author consent and document AI provider retention/training policy before any external manuscript processing.
+
+### 9.1 Upload transport gate (required before capability issuance)
+
+**No upload capability may be issued until the selected transport passes the transport-specific verification gate.** The current Supabase Storage `createSignedUploadUrl` mechanism is not approved as the default: its documented token lifetime is two hours, Storage checks policies when the URL is created, and an individual signed upload URL cannot be revoked. **A database session expiry does not revoke a previously issued Storage token.** A later account suspension or database-state transition must not be mistaken for token revocation.
+
+Do not describe a standard Storage signed-upload token as single-use or five-minute. The one-object path and no-upsert default reduce overwrite risk, but the token remains a bearer capability for its documented lifetime. The same two-hour expiry applies to resumable uploads using a signed URL.
+
+The preferred feasibility candidate is an S3-compatible SigV4 presigned PUT using Supabase's documented **user-JWT Session Token authentication mode**: `accessKeyId = project_ref`, `secretAccessKey = anonKey`, and `sessionToken = the verified user's JWT`. Supabase documents that S3 operations using this session token are scoped to the authenticated user and Storage RLS is respected. Its current guide says `publishableKey` is not yet supported for this mode; do not substitute it without a verified compatibility update. The author upload service must not use generated S3 access keys: they bypass RLS and grant project-wide Storage access.
+
+The server may test a SigV4 presigned PUT with a target expiry of five minutes, but this remains unapproved until a disposable Supabase project proves that the generated URL embeds the session token correctly, URL expiry and JWT expiry are enforced, current RLS policy is applied to the upload, and exact path/method binding, content-length enforcement, no-overwrite, replay behavior, suspension and cross-author denial all work. A presigned URL is still a bearer URL until expiry; do not claim individual revocation unless live policy-change/suspension tests prove it. Supabase S3 compatibility must be explicitly enabled in that disposable project; do not change production Storage settings or generate privileged S3 credentials. If this candidate cannot meet the gate, assess a separately hosted upload gateway. Do not proxy 50 MiB bodies through an Edge Function by default.
+
+For files above 6 MB, use a tested resumable or S3 path. The 50 MiB bucket limit is not sufficient by itself: the project-wide Storage file size limit must also be at least the accepted maximum. A bucket-level limit cannot override a lower global limit.
 
 ## 10. Non-goals
 
