@@ -64,15 +64,17 @@ for (const profile of Object.keys(metadata)) {
 const agentKeys = Object.values(metadata).map(entry => entry.agent_key);
 if (new Set(agentKeys).size !== agentKeys.length) errors.push('Agent Office agent keys must be unique');
 
-const officeMigrationPath = path.join(root, 'supabase/migrations/20261219000200_agent_office_registry_seed.sql');
-if (!fs.existsSync(officeMigrationPath)) {
-  errors.push('Missing Agent Office governance migration');
+const officeSchemaPath = path.join(root, 'supabase/migrations/20261219000100_agent_office_governance.sql');
+const officeSeedPath = path.join(root, 'supabase/migrations/20261219000200_agent_office_registry_seed.sql');
+if (!fs.existsSync(officeSchemaPath) || !fs.existsSync(officeSeedPath)) {
+  errors.push('Missing Agent Office governance schema or canonical directory seed migration');
 } else {
-  const migration = fs.readFileSync(officeMigrationPath, 'utf8');
-  if (!/status text not null default 'idle'/.test(migration)
-      || !/verification_status text not null default 'unverified'/.test(migration)
-      || !/runtime_status text not null default 'not_connected'/.test(migration)
-      || !/permission_level smallint not null default 0/.test(migration)) {
+  const schemaMigration = fs.readFileSync(officeSchemaPath, 'utf8');
+  const seedMigration = fs.readFileSync(officeSeedPath, 'utf8');
+  if (!/status text not null default 'idle'/.test(schemaMigration)
+      || !/verification_status text not null default 'unverified'/.test(schemaMigration)
+      || !/runtime_status text not null default 'not_connected'/.test(schemaMigration)
+      || !/permission_level smallint not null default 0/.test(schemaMigration)) {
     errors.push('Agent Office profile seeds must default to idle, unverified, not connected and L0');
   }
   for (const [profile, entry] of Object.entries(metadata)) {
@@ -81,12 +83,12 @@ if (!fs.existsSync(officeMigrationPath)) {
     const displayName = (profileFrontmatter.match(/^name:\s*(.+)$/m) || [])[1]?.trim() || profile;
     const quote = value => String(value).replaceAll("'", "''");
     const expectedIdentity = `'${entry.agent_key}', '${quote(displayName)}', '.github/agents/${profile}', '${entry.department}'`;
-    if (!migration.includes(expectedIdentity)) {
-      errors.push(`Agent Office migration is missing canonical profile seed identity: ${profile}`);
+    if (!seedMigration.includes(expectedIdentity)) {
+      errors.push(`Agent Office seed migration is missing canonical profile identity: ${profile}`);
     }
     for (const skill of registry.agents[profile] || []) {
-      if (!migration.includes(`('${entry.agent_key}', '${skill}')`)) {
-        errors.push(`Agent Office migration is missing skill seed ${skill} for ${profile}`);
+      if (!seedMigration.includes(`('${entry.agent_key}', '${skill}')`)) {
+        errors.push(`Agent Office seed migration is missing skill ${skill} for ${profile}`);
       }
     }
   }
