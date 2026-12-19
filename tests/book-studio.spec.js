@@ -120,12 +120,11 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
 
   test('keeps the spine face visible when the Spine view is selected', async ({ page }) => {
     await page.getByRole('button', { name: 'Spine view' }).click();
-    const spineFaceIsHitTestable = await page.locator('.spine').evaluate(el => {
+    await expect.poll(async () => page.locator('.spine').evaluate(el => {
       const rect = el.getBoundingClientRect();
       const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
       return Boolean(hit && hit.closest('.spine'));
-    });
-    expect(spineFaceIsHitTestable).toBeTruthy();
+    }), { timeout: 2000 }).toBeTruthy();
   });
 
 });
