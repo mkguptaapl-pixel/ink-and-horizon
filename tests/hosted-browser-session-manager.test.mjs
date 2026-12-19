@@ -75,6 +75,12 @@ describe("BrowserSessionManager", () => {
     await manager.closeAll();
   });
 
+  it("rejects wildcard host entries instead of broadening network access", async () => {
+    const manager = new BrowserSessionManager({ browser: fakeBrowser() });
+    await assert.rejects(manager.createSession({ allowedHosts: ["*.example.test"] }), /allowed hosts/);
+    await manager.closeAll();
+  });
+
   it("rejects unknown session identifiers", async () => {
     const manager = new BrowserSessionManager({ browser: fakeBrowser() });
     await assert.rejects(manager.pause("missing"), /not found/);
