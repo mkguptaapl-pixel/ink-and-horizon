@@ -89,10 +89,11 @@ export function isAllowedPort(port, allowedPorts = [443]) {
 }
 
 export async function resolveAllowedTarget(hostname, allowedHosts = [], resolver = lookup) {
-  if (!isAllowedTarget(hostname, allowedHosts)) throw new Error("Target host is not allowlisted.");
+  const host = normalizeTargetHost(hostname);
+  if (!host || !isAllowedTarget(host, allowedHosts)) throw new Error("Target host is not allowlisted.");
   let records;
   try {
-    records = await resolver(hostname, { all: true, verbatim: true });
+    records = await resolver(host, { all: true, verbatim: true });
   } catch {
     throw new Error("Target DNS lookup failed.");
   }
