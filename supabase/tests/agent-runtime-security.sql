@@ -645,14 +645,14 @@ rollback;
 
 -- Owner approval decision, task assignment and cancellation use guarded Agent-first RPCs.
 create temporary table owner_task_governance_refs(task_id uuid,approval_id uuid,agent_id uuid);
-grant select,insert on owner_task_governance_refs to authenticated;
+grant select,insert on owner_task_governance_refs to authenticated,service_role;
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 with new_task as (
   insert into public.agent_office_tasks(department_id,agent_id,title,approval_required,created_by,assigned_by)
-  select a.department_id,a.id,'Owner governance assignment test',true,auth.uid(),auth.uid()
+  select a.department_id,a.id,'Owner governance assignment test',true,'66666666-6666-4666-8666-666666666666'::uuid,'66666666-6666-4666-8666-666666666666'::uuid
   from public.agent_office_agents a where a.agent_key='ORV-TECH-002'
   returning id,department_id,agent_id
 ), new_approval as (
@@ -662,7 +662,7 @@ with new_task as (
   )
   select agent_id,department_id,id,'runtime.guard.test','department','technology',
     'Synthetic immutable approval payload',
-    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',auth.uid()
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','66666666-6666-4666-8666-666666666666'::uuid
   from new_task
   returning id,task_id,agent_id
 )
