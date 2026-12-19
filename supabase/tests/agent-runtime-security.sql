@@ -545,3 +545,182 @@ rollback;
 
 select 'PASS' as result,
  'Runtime credential issuance, hash-only storage, Owner revocation, L5 terminal-state denial, trusted service-role failure revocation, suspension revocation, heartbeat attestation, event replay protection, assigned-task lifecycle and approval gate verified.' as verification;
+
+
+-- Agent-first Owner approval, assignment and cancellation governance.
+create temporary table guarded_task_refs(task_key text primary key,task_id uuid,approval_id uuid);
+grant select,insert,update on guarded_task_refs to authenticated;
+
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+-- Restore the synthetic Agent to a verified/healthy idle state after the
+-- preceding suspension/revocation test; this is test-fixture setup only.
+update public.agent_office_agents
+  set status='idle',verification_status='verified',runtime_status='healthy'
+  where id=(select agent_id from issued_before_suspend);
+insert into public.agent_office_tasks(department_id,title,approval_required,created_by)
+select department_id,'Agent-first approval task',true,auth.uid()
+from public.agent_office_agents where id=(select agent_id from issued_before_suspend);
+insert into guarded_task_refs(task_key,task_id)
+select 'approval',id from public.agent_office_tasks where title='Agent-first approval task';
+commit;
+
+-- Assignment must bind only an unassigned queued task to a verified healthy
+-- same-department Agent and record the Owner decision.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+do $agent_first_assignment$
+declare v_task uuid; v_agent uuid;
+begin
+  select task_id into v_task from guarded_task_refs where task_key='approval';
+  select agent_id into v_agent from issued_before_suspend;
+  if not public.agent_office_assign_task(v_task,v_agent) then
+    raise exception 'Owner Agent-first task assignment returned false';
+  end if;
+  if public.agent_office_assign_task(v_task,v_agent) then
+    raise exception 'Already assigned task was assigned a second time';
+  end if;
+end;
+$agent_first_assignment$;
+insert into public.agent_office_approval_requests(
+  agent_id,department_id,task_id,requested_action,resource_type,resource_id,
+  request_summary,payload_sha256
+)
+select a.id,a.department_id,t.id,'publish_test','publishing_job','synthetic-job-001',
+       'Synthetic immutable approval payload',pg_catalog.repeat('a',64)
+from public.agent_office_agents a
+join public.agent_office_tasks t on t.id=(select task_id from guarded_task_refs where task_key='approval')
+where a.id=(select agent_id from issued_before_suspend);
+insert into guarded_task_refs(task_key,task_id,approval_id)
+select 'approval',r.task_id,r.id from public.agent_office_approval_requests r
+where r.task_id=(select task_id from guarded_task_refs where task_key='approval')
+on conflict(task_key) do update set approval_id=excluded.approval_id;
+commit;
+
+-- Only Owner can decide; decision revalidates the Agent/task binding and
+-- requires the task-bound request's immutable payload digest.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+do $agent_first_approval_decision$
+declare v_approval uuid;
+begin
+  select approval_id into v_approval from guarded_task_refs where task_key='approval';
+  if not public.agent_office_decide_approval(v_approval,'approved','Reviewed synthetic payload digest') then
+    raise exception 'Owner Agent-first approval decision returned false';
+  end if;
+end;
+$agent_first_approval_decision$;
+commit;
+
+do $agent_first_approval_persisted$
+begin
+  if not exists(
+    select 1 from public.agent_office_approval_requests r
+    where r.id=(select approval_id from guarded_task_refs where task_key='approval')
+      and r.status='approved'
+      and r.decided_by='66666666-6666-4666-8666-666666666666'::uuid
+      and r.payload_sha256=pg_catalog.repeat('a',64)
+  ) then
+    raise exception 'Agent-first Owner approval decision or payload digest binding was not persisted';
+  end if;
+  if not exists(
+    select 1 from public.agent_office_audit_events e
+    where e.action='approval.approved'
+      and e.target_id=(select approval_id::text from guarded_task_refs where task_key='approval')
+      and e.actor_user_id='66666666-6666-4666-8666-666666666666'::uuid
+  ) then
+    raise exception 'Agent-first approval decision audit event is missing';
+  end if;
+end;
+$agent_first_approval_persisted$;
+
+-- A pending approval becomes unusable when its task is cancelled. Running or
+-- terminal tasks are deliberately outside this human cancellation RPC.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+insert into public.agent_office_tasks(department_id,title,approval_required,created_by)
+select department_id,'Agent-first cancellation task',true,auth.uid()
+from public.agent_office_agents where id=(select agent_id from issued_before_suspend);
+insert into guarded_task_refs(task_key,task_id)
+select 'cancel',id from public.agent_office_tasks where title='Agent-first cancellation task'
+on conflict(task_key) do update set task_id=excluded.task_id,approval_id=null;
+do $agent_first_cancel_assignment$
+declare v_task uuid; v_agent uuid;
+begin
+  select task_id into v_task from guarded_task_refs where task_key='cancel';
+  select agent_id into v_agent from issued_before_suspend;
+  if not public.agent_office_assign_task(v_task,v_agent) then
+    raise exception 'Cancellation fixture task assignment failed';
+  end if;
+end;
+$agent_first_cancel_assignment$;
+insert into public.agent_office_approval_requests(
+  agent_id,department_id,task_id,requested_action,resource_type,resource_id,
+  request_summary,payload_sha256
+)
+select a.id,a.department_id,t.id,'publish_test','publishing_job','synthetic-job-002',
+       'Pending request for cancellation test',pg_catalog.repeat('b',64)
+from public.agent_office_agents a
+join public.agent_office_tasks t on t.id=(select task_id from guarded_task_refs where task_key='cancel')
+where a.id=(select agent_id from issued_before_suspend);
+insert into guarded_task_refs(task_key,task_id,approval_id)
+select 'cancel',r.task_id,r.id from public.agent_office_approval_requests r
+where r.task_id=(select task_id from guarded_task_refs where task_key='cancel')
+on conflict(task_key) do update set approval_id=excluded.approval_id;
+do $agent_first_task_cancel$
+declare v_task uuid;
+begin
+  select task_id into v_task from guarded_task_refs where task_key='cancel';
+  if not public.agent_office_cancel_task(v_task,'Synthetic test cancellation') then
+    raise exception 'Owner Agent-first task cancellation returned false';
+  end if;
+  if public.agent_office_cancel_task(v_task,'Repeated cancellation') then
+    raise exception 'Repeated task cancellation must be an idempotent false result';
+  end if;
+end;
+$agent_first_task_cancel$;
+commit;
+
+do $cancelled_approval_cannot_be_decided$
+declare v_approval uuid;
+begin
+  select approval_id into v_approval from guarded_task_refs where task_key='cancel';
+  if not exists(select 1 from public.agent_office_tasks
+      where id=(select task_id from guarded_task_refs where task_key='cancel') and status='cancelled') then
+    raise exception 'Owner cancellation did not persist task cancelled state';
+  end if;
+  if not exists(select 1 from public.agent_office_approval_requests
+      where id=v_approval and status='pending') then
+    raise exception 'Cancellation unexpectedly rewrote the approval decision record';
+  end if;
+  begin
+    perform public.agent_office_decide_approval(v_approval,'approved','Must be blocked after task cancellation');
+    raise exception 'Approval was accepted after its task was cancelled';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$cancelled_approval_cannot_be_decided$;
+
+-- Browser roles cannot mutate task lifecycle directly; guarded RPCs are the
+-- only authenticated human path for assignment/cancellation.
+do $agent_task_rpc_privileges$
+begin
+  if has_table_privilege('authenticated','public.agent_office_tasks','UPDATE') then
+    raise exception 'Authenticated browser role unexpectedly has table-level task UPDATE';
+  end if;
+  if not has_function_privilege('authenticated','public.agent_office_assign_task(uuid,uuid)','EXECUTE')
+     or not has_function_privilege('authenticated','public.agent_office_cancel_task(uuid,text)','EXECUTE')
+     or not has_function_privilege('authenticated','public.agent_office_decide_approval(uuid,text,text)','EXECUTE') then
+    raise exception 'Guarded task/approval RPC grants are missing';
+  end if;
+  if has_function_privilege('anon','public.agent_office_cancel_task(uuid,text)','EXECUTE')
+     or has_function_privilege('anon','public.agent_office_assign_task(uuid,uuid)','EXECUTE')
+     or has_function_privilege('anon','public.agent_office_decide_approval(uuid,text,text)','EXECUTE') then
+    raise exception 'Guarded task/approval RPCs are exposed to anon';
+  end if;
+end;
+$agent_task_rpc_privileges$;
