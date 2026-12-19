@@ -1,0 +1,105 @@
+const { test, expect } = require('@playwright/test');
+
+function crc32(buffer) {
+  let crc = 0xffffffff;
+  for (const byte of buffer) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function makeStoredZip(entries) {
+  const local = [], central = [];
+  let offset = 0;
+  for (const [name, value] of Object.entries(entries)) {
+    const nameBytes = Buffer.from(name);
+    const data = Buffer.from(value);
+    const crc = crc32(data);
+    const localHeader = Buffer.alloc(30);
+    localHeader.writeUInt32LE(0x04034b50, 0);
+    localHeader.writeUInt16LE(20, 4);
+    localHeader.writeUInt16LE(0, 6);
+    localHeader.writeUInt16LE(0, 8);
+    localHeader.writeUInt32LE(crc, 14);
+    localHeader.writeUInt32LE(data.length, 18);
+    localHeader.writeUInt32LE(data.length, 22);
+    localHeader.writeUInt16LE(nameBytes.length, 26);
+    localHeader.writeUInt16LE(0, 28);
+    local.push(localHeader, nameBytes, data);
+
+    const centralHeader = Buffer.alloc(46);
+    centralHeader.writeUInt32LE(0x02014b50, 0);
+    centralHeader.writeUInt16LE(20, 4);
+    centralHeader.writeUInt16LE(20, 6);
+    centralHeader.writeUInt16LE(0, 8);
+    centralHeader.writeUInt16LE(0, 10);
+    centralHeader.writeUInt32LE(crc, 16);
+    centralHeader.writeUInt32LE(data.length, 20);
+    centralHeader.writeUInt32LE(data.length, 24);
+    centralHeader.writeUInt16LE(nameBytes.length, 28);
+    centralHeader.writeUInt16LE(0, 30);
+    centralHeader.writeUInt16LE(0, 32);
+    centralHeader.writeUInt32LE(0, 38);
+    centralHeader.writeUInt32LE(offset, 42);
+    central.push(centralHeader, nameBytes);
+    offset += localHeader.length + nameBytes.length + data.length;
+  }
+  const centralBytes = Buffer.concat(central);
+  const localBytes = Buffer.concat(local);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(Object.keys(entries).length, 8);
+  end.writeUInt16LE(Object.keys(entries).length, 10);
+  end.writeUInt32LE(centralBytes.length, 12);
+  end.writeUInt32LE(localBytes.length, 16);
+  end.writeUInt16LE(0, 20);
+  return Buffer.concat([localBytes, centralBytes, end]);
+}
+
+function sampleEpub() {
+  return makeStoredZip({
+    'mimetype': 'application/epub+zip',
+    'META-INF/container.xml': '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+    'OEBPS/content.opf': '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Fixture Story</dc:title><dc:language>en</dc:language></metadata><manifest><item id="c1" href="chapter-one.xhtml" media-type="application/xhtml+xml"/><item id="c2" href="chapter-two.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/><itemref idref="c2"/></spine></package>',
+    'OEBPS/chapter-one.xhtml': '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter One</title></head><body><h1>Chapter One</h1><p>This is a synthetic EPUB chapter for local reader testing.</p><p lang="hi">यह एक परीक्षण अध्याय है।</p></body></html>',
+    'OEBPS/chapter-two.xhtml': '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter Two</title></head><body><h1>Chapter Two</h1><p>The next chapter renders without uploading the file.</p></body></html>'
+  });
+}
+
+test.describe('ORVANIA MX Reader local prototype', () => {
+  test('opens a synthetic EPUB, navigates chapters, and stores bookmarks and notes locally', async ({ page }) => {
+    await page.goto('mx-reader.html');
+    await page.locator('#bookFile').setInputFiles({
+      name: 'fixture-story.epub',
+      mimeType: 'application/epub+zip',
+      buffer: sampleEpub(),
+      lastModified: 1700000000000
+    });
+
+    await expect(page.locator('#chapterLabel')).toHaveText('Chapter One');
+    await expect(page.getByText('This is a synthetic EPUB chapter for local reader testing.')).toBeVisible();
+    await expect(page.getByText('यह एक परीक्षण अध्याय है।')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Bookmark this chapter' }).click();
+    await expect(page.locator('.bookmark-item')).toContainText('Chapter One');
+    await page.locator('#readerNotes').fill('Remember this chapter for the editorial review.');
+    await expect(page.locator('#notesStatus')).toContainText('Saved locally');
+
+    await page.getByRole('button', { name: 'Next chapter' }).click();
+    await expect(page.locator('#chapterLabel')).toHaveText('Chapter Two');
+    await expect(page.getByText('The next chapter renders without uploading the file.')).toBeVisible();
+    await page.getByRole('button', { name: 'Previous' }).click();
+    await expect(page.locator('#chapterLabel')).toHaveText('Chapter One');
+  });
+
+  test('rejects unsupported file formats with a clear message', async ({ page }) => {
+    await page.goto('mx-reader.html');
+    await page.locator('#bookFile').setInputFiles({
+      name: 'not-a-book.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('not an ebook')
+    });
+    await expect(page.getByRole('alert')).toContainText('Please choose an EPUB or PDF file');
+  });
+});
