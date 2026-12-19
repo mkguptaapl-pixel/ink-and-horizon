@@ -140,7 +140,7 @@ No hosted worker, staging infrastructure, Supabase migration/function, productio
 - Bearer authorization requires the explicit `Bearer` scheme and uses constant-time comparison after equal-length validation.
 - The existing Agent Office Edge Function contract has been inspected: it authenticates the signed-in Supabase user and exposes the canonical task, execution, runtime-event, runtime-health and audit datasets. It does not yet expose browser-session create/control actions or a browser-session persistence contract.
 - Therefore the browser worker is not yet wired into the Agent Office API or UI. The next safe integration step is a reviewed database migration and Owner-authorized control API, with tests proving task/session ownership and evidence access before any UI controls are added.
-- The expanded suite currently contains 17 expected unit/integration tests. The latest commit has not yet reported a GitHub Actions run/status; do not treat these new tests as CI-passed until a run completes.
+- The expanded suite contains 29 unit tests. GitHub Actions run #23 passed all 29 tests (29 passed, 0 failed, 0 skipped), and all six JavaScript syntax checks passed. An earlier lifecycle test exposed that an omitted approval flag was being defaulted to true; the implementation was corrected to require an explicit approval flag, then the suite passed. The separate ORVANIA Website Tests workflow is still in progress for the current PR head.
 
 
 ## Browser Session control-plane contract
