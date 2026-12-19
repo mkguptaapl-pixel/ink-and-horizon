@@ -13,7 +13,7 @@ for (const marker of [
 ]) assert.ok(migration.includes(marker), `Tool authorization migration is missing: ${marker}`);
 
 for (const marker of [
-  "SUPABASE_SERVICE_ROLE_KEY", "crypto.subtle.digest", "agent_office_authorize_tool_call",
+  "SUPABASE_SERVICE_ROLE_KEY", "verifyRuntimeRequest", "agent_office_consume_runtime_nonce", "agent_office_authorize_tool_call",
   "orv_rt_", "MAX_BODY_BYTES", "no-store", "toolKey", "resourceType",
   "resourceId", "requestedAction", "payloadSha256", "taskId", "approvalRequestId",
 ]) assert.ok(endpoint.includes(marker), `Tool authorization endpoint is missing: ${marker}`);
