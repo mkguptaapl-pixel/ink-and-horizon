@@ -39,4 +39,10 @@ for (const action of [
 assert.doesNotMatch(source, /case\s+["'](?:run_tool|execute_tool|execute_action)["']/,
   'The governance API must not invoke external tools or execute approved actions itself');
 
+
+assert.match(source, /client\\.rpc\\(["']agent_office_is_owner["']\\)/,
+  'Agent Office GET must resolve Owner status before reading Owner-only runtime credential metadata');
+assert.match(source, /if\\s*\\(isOwner\\s*===\\s*true\\)\\s*\\{[\\s\\S]*?client\\.rpc\\(["']agent_office_list_runtime_credentials["']\\)/,
+  'Only a verified Owner may invoke the Owner-only runtime credential listing RPC');
+
 console.log('Agent Office Edge Function security contract passed.');
