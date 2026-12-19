@@ -98,6 +98,12 @@ assert.ok(
   approvalRequestAction.indexOf("validateActionApprovalRequest(payload)") < approvalRequestAction.indexOf("createSupabaseContext("),
   "The exact request-field allowlist must be checked before creating the privileged server context",
 );
+assert.ok(
+  approvalRequestAction.indexOf('from("agent_office_agents")') < approvalRequestAction.indexOf("createSupabaseContext(") &&
+    approvalRequestAction.indexOf('from("agent_office_owners")') < approvalRequestAction.indexOf("createSupabaseContext(") &&
+    approvalRequestAction.indexOf('from("agent_office_memberships")') < approvalRequestAction.indexOf("createSupabaseContext("),
+  "Caller-RLS Agent visibility and L3/Owner authority checks must precede private catalog access and admin context creation",
+);
 assert.match(approvalRequestAction, /p_requested_by:\s*userId/,
   "Only the independently Auth-verified user ID may be passed to the request RPC");
 assert.doesNotMatch(source, /Deno\.env\.get\(["']SUPABASE_(?:SECRET_KEYS|SERVICE_ROLE_KEY)["']\)/,
