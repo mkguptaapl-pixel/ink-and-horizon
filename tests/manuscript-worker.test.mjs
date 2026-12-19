@@ -107,6 +107,16 @@ test('fails closed when the malware scanner executable is unavailable', t => {
   assert.doesNotMatch(result.stdout, /scan_clean_prototype_only/);
 });
 
+test('rejects legacy and macro-enabled Office formats before scanning', t => {
+  const root = fixture(t);
+  for (const extension of ['doc', 'docm', 'dotm']) {
+    const file = path.join(root, 'legacy.' + extension);
+    writeFileSync(file, 'legacy Office payload');
+    const result = run(root, file);
+    rejected(result, 'accepts .txt, .docx and .odt');
+  }
+});
+
 test('accepts DOCX and ODT extensions for malware scanning', t => {
   const root = fixture(t);
   const bin = mkdtempSync(path.join(tmpdir(), 'orvania-fake-clam-'));
