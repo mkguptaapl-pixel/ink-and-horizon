@@ -54,6 +54,8 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='create_task') current.tasks.push({id:'task-1',department_id:payload.departmentId,agent_id:payload.agentId,title:payload.title,description:payload.description,status:'queued',priority:payload.priority});
     if(payload.action==='decide_approval') current.approvals=current.approvals.map(a=>a.id===payload.approvalId?{...a,status:payload.decision}:a);
     if(payload.action==='suspend_agent') current.agents=current.agents.map(a=>a.id===payload.agentId?{...a,status:'suspended'}:a);
+    if(payload.action==='assign_skill') current.skills.push({agent_id:payload.agentId,skill_id:payload.skillId});
+    if(payload.action==='remove_skill') current.skills=current.skills.filter(s=>!(s.agent_id===payload.agentId&&s.skill_id===payload.skillId));
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});
   });
   await page.goto('agent-office.html');
@@ -95,7 +97,15 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#taskList')).toContainText('Synthetic QA task');
     expect(actions.some(a=>a.action==='create_task'&&a.title==='Synthetic QA task')).toBe(true);
 
+    await page.locator('#skillAgent').selectOption('agent-synthetic-1');
+    await page.locator('#skillId').fill('quality-assurance');
+    await page.getByRole('button',{name:'Assign skill'}).click();
+    await expect(page.locator('#agentGrid')).toContainText('quality-assurance');
+    expect(actions.some(a=>a.action==='assign_skill'&&a.skillId==='quality-assurance')).toBe(true);
+
     page.on('dialog',dialog=>dialog.accept('Synthetic approval decision'));
+    await page.getByRole('button',{name:'Remove skill quality-assurance from Synthetic Test Agent'}).click();
+    expect(actions.some(a=>a.action==='remove_skill'&&a.skillId==='quality-assurance')).toBe(true);
     await page.getByRole('button',{name:'Approve'}).click();
     expect(actions.some(a=>a.action==='decide_approval'&&a.decision==='approved')).toBe(true);
 
