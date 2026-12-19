@@ -38,7 +38,7 @@ async function openAgentOffice(page,{owner=true}={}) {
   }));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
-    tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
+    tasks:[],executions:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
     }],auditEvents:[]
@@ -93,6 +93,9 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#dashboard')).toBeVisible();
     await expect(page.locator('#metricAgents')).toHaveText('1');
     await expect(page.locator('#agentGrid')).toContainText('Synthetic Test Agent');
+    await expect(page.locator('#agentGrid')).toContainText('Runtime: stale');
+    await expect(page.locator('#runtimeHealthList')).toContainText('STALE');
+    await expect(page.locator('#runtimeHealthList')).toContainText('15m ago');
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
     page.on('dialog',dialog=>dialog.accept('Synthetic runtime credential approval'));
