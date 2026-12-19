@@ -265,6 +265,18 @@ begin
       using errcode='42501';
   end if;
 
+  -- Terminal lifecycle transitions are not ordinary department status edits.
+  -- Owner may suspend/disable; only the trusted service role may mark a runtime failure.
+  if not public.agent_office_is_owner()
+     and new.status is distinct from old.status
+     and (
+       new.status in ('suspended','disabled')
+       or (new.status='failed' and coalesce((select auth.role()),'') <> 'service_role')
+     ) then
+    raise exception 'Only the Agent Office Owner may suspend or disable an Agent; runtime failure is service-managed'
+      using errcode='42501';
+  end if;
+
   if not public.agent_office_is_owner()
      and (new.agent_key is distinct from old.agent_key
        or new.profile_path is distinct from old.profile_path
