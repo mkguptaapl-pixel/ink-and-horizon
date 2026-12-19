@@ -750,3 +750,8 @@ When finishing a task, append or update a concise row and include:
 - Exact-head workflow lookup for `e481c1c...` returned no pull_request run at first poll; CI is pending/unverified. PR #137 is Draft/open/unmerged; GitHub reports stacked mergeability false. Do not merge, rebase, or rewrite history.
 - No hosted Supabase, production settings, real credentials, external tools, live workers, permit gateway or connector dispatch changed. PR #134 remains design-only. No project-wide progress percentage change.
 - Next: verify exact-head CI and inspect any SQL/test failures; independently review SECURITY DEFINER scope, grant RPC least privilege and lock order. Keep all PRs Draft.
+
+
+## 96. PR #137 exact-head CI started — 20 Dec 2026
+- Exact-head workflow [#50537098951](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50537098951) is now running for head `e481c1cc698073f5333a08b0c222eada7d699a63` (PR #137). First poll: main test, disposable ClamAV, and PostgreSQL migration/security jobs were in progress; no pass/fail conclusion yet.
+- The new PostgreSQL job will apply the Agent-first governance migration and run the extended Agent Runtime security SQL tests. Await all three job conclusions before claiming validation.
