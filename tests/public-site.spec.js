@@ -164,6 +164,20 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#navLinks a[href="admin.html"]')).toHaveCount(0);
   });
 
+  test('homepage light-surface text keeps accessible contrast tokens', async ({ page }) => {
+    await openPublicHomepage(page);
+    const palette = await page.evaluate(() => ({
+      muted: getComputedStyle(document.querySelector('.home-package-card p')).color,
+      packageKicker: getComputedStyle(document.querySelector('.home-package-card .package-kicker')).color,
+      lightEyebrow: getComputedStyle(document.querySelector('.why-heading .eyebrow')).color,
+      heroEyebrow: getComputedStyle(document.querySelector('.hero .eyebrow')).color
+    }));
+    expect(palette.muted).toBe('rgb(93, 108, 114)');
+    expect(palette.packageKicker).toBe('rgb(148, 109, 57)');
+    expect(palette.lightEyebrow).toBe('rgb(132, 99, 51)');
+    expect(palette.heroEyebrow).toBe('rgb(217, 189, 141)');
+  });
+
   test('public catalogue adds database records without duplicating featured titles', async ({ page }) => {
     await openPublicHomepage(page);
     await expect(page.locator('#bookGrid')).toContainText('Mock Published Title');
@@ -179,29 +193,28 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(1);
     await page.locator('#bookSearch').fill('');
     const fictionFilter = page.locator('[data-filter="fiction"]');
+    // Bring the filter into the viewport before hit-testing. elementsFromPoint()
+    // returns an empty stack for off-viewport coordinates; that is not evidence
+    // of a layout or overlay defect.
     await fictionFilter.scrollIntoViewIfNeeded();
-    const mobileLayout = await page.evaluate(() => {
+    const layout = await page.evaluate(() => {
       const target = document.querySelector('[data-filter="fiction"]');
       const rect = target.getBoundingClientRect();
-      const pointX = rect.left + rect.width / 2;
-      const pointY = rect.top + rect.height / 2;
-      const hit = document.elementsFromPoint(pointX, pointY).slice(0, 6).map(el => ({
-        tag: el.tagName, id: el.id, className: typeof el.className === 'string' ? el.className : ''
-      }));
-      const wide = [...document.querySelectorAll('body *')].map(el => {
-        const r = el.getBoundingClientRect();
-        return {tag:el.tagName,id:el.id,className:typeof el.className === 'string' ? el.className : '',
-          left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width)};
-      }).filter(x => x.width && (x.left < -2 || x.right > window.innerWidth + 2)).sort((a,b)=>b.right-a.right).slice(0,12);
-      return {innerWidth:window.innerWidth,clientWidth:document.documentElement.clientWidth,
-        documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
-        scrollX:window.scrollX,filterRect:{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom},hit,wide};
+      const hit = document.elementsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+        .slice(0, 6).map(el => ({ tag: el.tagName, id: el.id, className: typeof el.className === 'string' ? el.className : '' }));
+      return {
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        filter: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom },
+        hit
+      };
     });
-    console.log('ORVANIA_MOBILE_LAYOUT ' + JSON.stringify(mobileLayout));
-    expect(mobileLayout.documentWidth).toBeLessThanOrEqual(mobileLayout.innerWidth);
-    expect(mobileLayout.filterRect.left).toBeGreaterThanOrEqual(0);
-    expect(mobileLayout.filterRect.right).toBeLessThanOrEqual(mobileLayout.innerWidth);
-    expect(mobileLayout.hit[0]?.tag).toBe('BUTTON');
+    expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.filter.left).toBeGreaterThanOrEqual(0);
+    expect(layout.filter.right).toBeLessThanOrEqual(layout.viewportWidth);
+    expect(layout.filter.top).toBeGreaterThanOrEqual(0);
+    expect(layout.filter.bottom).toBeLessThanOrEqual(await page.evaluate(() => window.innerHeight) + 1);
+    expect(layout.hit[0]?.tag).toBe('BUTTON');
     await fictionFilter.click();
     await expect(page.locator('#bookGrid .book-card:visible')).toHaveCount(2);
     await expect(page.locator('[data-filter="fiction"]')).toHaveAttribute('aria-pressed', 'true');
@@ -497,6 +510,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     expect(xml).not.toContain('author-dashboard.html');
     expect(xml).not.toContain('admin.html');
   });
+
 
   test('robots policy keeps private and draft pages out of search indexing', async ({ page }) => {
     await page.goto('/');
