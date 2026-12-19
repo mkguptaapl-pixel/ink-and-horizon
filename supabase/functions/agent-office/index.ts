@@ -396,7 +396,7 @@ Deno.serve(async (request: Request) => {
       case "review_draft": {
         const draftId = uuid(payload.draftId);
         const decision = textValue(payload.decision, 16);
-        const reviewNote = payload.reviewNote == null ? "" : textValue(payload.reviewNote, 500);
+        const reviewNote = payload.reviewNote == null || payload.reviewNote === "" ? "" : textValue(payload.reviewNote, 500);
         if (!draftId || !["approved","rejected"].includes(decision) || reviewNote === null) {
           return response(origin, origins, 400, { error: "Draft review fields are invalid." });
         }
