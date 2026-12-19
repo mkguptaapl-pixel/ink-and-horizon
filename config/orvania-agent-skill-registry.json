@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "policy": "Registry is authoritative for profile-to-skill loading. Profiles are instructions, not running workers.",
+  "version": 2,
+  "policy": "Canonical registry for profile-to-skill and Agent Office department/designation mapping. Profiles are instructions and directory entries, not proof of connected or running workers.",
   "skills": [
     "command-orchestrator",
     "product-manager",
@@ -180,5 +180,201 @@
       "documentation-knowledge",
       "quality-assurance"
     ]
+  },
+  "departments": [
+    {
+      "code": "executive-office",
+      "name": "Executive Office"
+    },
+    {
+      "code": "technology",
+      "name": "Technology Department"
+    },
+    {
+      "code": "quality-assurance",
+      "name": "Quality Assurance Department"
+    },
+    {
+      "code": "publishing",
+      "name": "Publishing Department"
+    },
+    {
+      "code": "creative-studio",
+      "name": "Creative Studio"
+    },
+    {
+      "code": "marketing",
+      "name": "Marketing Department"
+    },
+    {
+      "code": "finance",
+      "name": "Finance Department"
+    },
+    {
+      "code": "legal-compliance",
+      "name": "Legal & Compliance Department"
+    }
+  ],
+  "agent_metadata": {
+    "orvania-ai-platform.agent.md": {
+      "agent_key": "ORV-TECH-001",
+      "department": "technology",
+      "designation": "Platform AI Engineer"
+    },
+    "orvania-analytics.agent.md": {
+      "agent_key": "ORV-MKT-001",
+      "department": "marketing",
+      "designation": "Analytics Specialist"
+    },
+    "orvania-backend-security.agent.md": {
+      "agent_key": "ORV-TECH-002",
+      "department": "technology",
+      "designation": "Backend & Security Engineer"
+    },
+    "orvania-coordinator.agent.md": {
+      "agent_key": "ORV-EXEC-001",
+      "department": "executive-office",
+      "designation": "Department Lead — Executive Office"
+    },
+    "orvania-devops.agent.md": {
+      "agent_key": "ORV-TECH-003",
+      "department": "technology",
+      "designation": "DevOps Engineer"
+    },
+    "orvania-frontend.agent.md": {
+      "agent_key": "ORV-TECH-004",
+      "department": "technology",
+      "designation": "Frontend Engineer"
+    },
+    "orvania-orchestrator.agent.md": {
+      "agent_key": "ORV-EXEC-002",
+      "department": "executive-office",
+      "designation": "Orchestration Specialist"
+    },
+    "orvania-performance.agent.md": {
+      "agent_key": "ORV-TECH-005",
+      "department": "technology",
+      "designation": "Performance Engineer"
+    },
+    "orvania-product-manager.agent.md": {
+      "agent_key": "ORV-EXEC-003",
+      "department": "executive-office",
+      "designation": "Product Manager"
+    },
+    "orvania-publishing-ops.agent.md": {
+      "agent_key": "ORV-PUB-001",
+      "department": "publishing",
+      "designation": "Department Lead — Publishing"
+    },
+    "orvania-qa-devsecops.agent.md": {
+      "agent_key": "ORV-QA-001",
+      "department": "quality-assurance",
+      "designation": "Department Lead — Quality Assurance"
+    },
+    "orvania-qa.agent.md": {
+      "agent_key": "ORV-QA-002",
+      "department": "quality-assurance",
+      "designation": "QA Specialist"
+    },
+    "orvania-release-auditor.agent.md": {
+      "agent_key": "ORV-QA-003",
+      "department": "quality-assurance",
+      "designation": "Independent Release Auditor"
+    },
+    "orvania-security.agent.md": {
+      "agent_key": "ORV-TECH-006",
+      "department": "technology",
+      "designation": "Application Security Specialist"
+    },
+    "orvania-seo.agent.md": {
+      "agent_key": "ORV-MKT-002",
+      "department": "marketing",
+      "designation": "Department Lead — Marketing"
+    },
+    "orvania-supabase.agent.md": {
+      "agent_key": "ORV-TECH-007",
+      "department": "technology",
+      "designation": "Supabase Backend Engineer"
+    },
+    "orvania-ui-ux.agent.md": {
+      "agent_key": "ORV-TECH-008",
+      "department": "technology",
+      "designation": "UI/UX Accessibility Specialist"
+    },
+    "orvania-ux.agent.md": {
+      "agent_key": "ORV-TECH-009",
+      "department": "technology",
+      "designation": "Product UX Specialist"
+    },
+    "orvania-finance-royalties.agent.md": {
+      "agent_key": "ORV-FIN-001",
+      "department": "finance",
+      "designation": "Department Lead — Finance"
+    },
+    "orvania-editorial-manuscript.agent.md": {
+      "agent_key": "ORV-PUB-002",
+      "department": "publishing",
+      "designation": "Editorial & Manuscript Specialist"
+    },
+    "orvania-media-rights.agent.md": {
+      "agent_key": "ORV-LEGAL-001",
+      "department": "legal-compliance",
+      "designation": "Rights & Distribution Specialist"
+    },
+    "orvania-customer-support.agent.md": {
+      "agent_key": "ORV-PUB-003",
+      "department": "publishing",
+      "designation": "Author Support Specialist"
+    },
+    "orvania-payments-commerce.agent.md": {
+      "agent_key": "ORV-FIN-002",
+      "department": "finance",
+      "designation": "Payments & Commerce Specialist"
+    },
+    "orvania-legal-compliance.agent.md": {
+      "agent_key": "ORV-LEGAL-002",
+      "department": "legal-compliance",
+      "designation": "Department Lead — Legal & Compliance"
+    },
+    "orvania-localization.agent.md": {
+      "agent_key": "ORV-PUB-004",
+      "department": "publishing",
+      "designation": "Localization & Language Specialist"
+    },
+    "orvania-brand-cover-design.agent.md": {
+      "agent_key": "ORV-CREATIVE-001",
+      "department": "creative-studio",
+      "designation": "Department Lead — Creative Studio"
+    },
+    "orvania-mx-reader.agent.md": {
+      "agent_key": "ORV-PUB-005",
+      "department": "publishing",
+      "designation": "Reader Experience Specialist"
+    },
+    "orvania-immersive-3d.agent.md": {
+      "agent_key": "ORV-CREATIVE-002",
+      "department": "creative-studio",
+      "designation": "Immersive 3D Experience Specialist"
+    },
+    "orvania-integrations.agent.md": {
+      "agent_key": "ORV-TECH-010",
+      "department": "technology",
+      "designation": "Integrations Engineer"
+    },
+    "orvania-community-reviews.agent.md": {
+      "agent_key": "ORV-MKT-003",
+      "department": "marketing",
+      "designation": "Community & Reviews Specialist"
+    },
+    "orvania-email-marketing.agent.md": {
+      "agent_key": "ORV-MKT-004",
+      "department": "marketing",
+      "designation": "Email & Lifecycle Marketing Specialist"
+    },
+    "orvania-documentation.agent.md": {
+      "agent_key": "ORV-QA-004",
+      "department": "quality-assurance",
+      "designation": "Documentation & Knowledge Specialist"
+    }
   }
 }
