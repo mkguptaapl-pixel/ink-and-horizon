@@ -68,8 +68,9 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 
 ### Dependency / branch structure
 - PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
-- PR #88 is based on #87. Its branch has diverged from the updated base and GitHub reports it not mergeable. Do not force-push or rewrite history. A safe sync/rebase action was not available through the connected GitHub tools at last inspection.
-- PRs #89 and #90 are also based on #87 and currently reported not mergeable. Inspect exact compare/merge conflict details before changing either branch.
+- PR #88 is based on #87 and is diverged: 13 commits ahead / 8 behind; changed files overlap in `index.html`, `tests/public-site.spec.js`, `author-dashboard.html`, and `tests/author-project-contract-workflow.spec.js`. GitHub reports not mergeable. Do not force-push or rewrite history. A safe sync/rebase action is not available through the connected GitHub tools in this session.
+- PR #89 is diverged: 2 commits ahead / 7 behind; its unique architecture document is `docs/ORVANIA-PAYMENTS-INVOICING-ARCHITECTURE.md`, but it also edits `tests/author-project-contract-workflow.spec.js`. GitHub reports not mergeable. Do not rewrite shared history; coordinate a safe branch sync before integration.
+- PR #90 is diverged: 13 commits ahead / 6 behind; changed files overlap in `index.html`, `tests/public-site.spec.js`, `publishing-services.html`, `robots.txt`, and `sitemap.xml`. GitHub reports not mergeable. Do not force-push or rewrite history. A safe sync/rebase action is not available through the connected GitHub tools in this session.
 - PRs #91 and #92 are based on #90 and currently reported mergeable.
 - Do not flatten this stack or change base branches casually. Resolve dependencies in a deliberate, reviewed order.
 
@@ -124,7 +125,7 @@ Each ChatGPT window should add an entry here before overlapping work and update 
 | Date | Workstream / PR | Window or agent | Branch / commit | Status / next action |
 |---|---|---|---|---|
 | 2026-12-19 | Author access regression tests / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `158605b` | Added disabled-state, hidden recovery panel and no-Supabase-network assertions. Parent commit `a1826f1` exact-head CI run #50439320107 passed all 3 jobs; newest commit CI pending verification. |
-| 2026-12-19 | Central project coordination | Current coordinating session | Same branch | Created this hub; all other windows should read it and append their current work/next step. |
+| 2026-12-19 | Central project coordination | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `158605b` | Read latest hub, AGENTS, Copilot instructions, coordinator/QA profiles and mapped orchestration/QA/UI skills; refreshed PR/branch state and recorded current CI and divergence evidence. No application files changed. |
 
 ## 8. Required hand-off update format
 
