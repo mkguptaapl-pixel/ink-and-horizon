@@ -1,5 +1,19 @@
 const { test, expect } = require('@playwright/test');
 
+async function openLocalHomepage(page) {
+  await page.route('**/supabase-config.js', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: 'window.ORVANIA_SUPABASE_CONFIG = {};'
+  }));
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: 'window.supabase = undefined;'
+  }));
+  await openLocalHomepage(page);
+}
+
 test.describe('ORVANIA homepage virtual bookshelf', () => {
   test('provides an accessible 3D bookshelf with a readable 2D content fallback', async ({ page }) => {
     await page.goto('/');
