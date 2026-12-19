@@ -730,3 +730,11 @@ When finishing a task, append or update a concise row and include:
 - PR #136 latest head is now `a72c154391ea2b81bd45664178e920dcc8981495`. Exact-head workflow [#50535303304](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535303304) was created and queued at last poll. Earlier-head workflow #50535154849 had migration/security tests and ClamAV green; the website/Playwright job was still in progress. Do not treat the earlier head's partial results as latest-head CI evidence.
 - PR #136 remains Draft/open/unmerged and stacked on #133; no merge/deploy. No hosted database, gateway, connector, secrets, runtime workers or production settings changed.
 - Next: verify exact-head #50535303304, inspect any failures, and update the hub with completed results. Grant mutation and credential revoke lock-order refactors remain open before permit implementation.
+
+
+## 93. PR #136 exact-head CI verified — 20 Dec 2026
+- Exact latest head `a72c154391ea2b81bd45664178e920dcc8981495` completed GitHub Actions workflow [#50535303304](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535303304) with overall conclusion `success`.
+- All three jobs completed successfully: Author enquiry migration security checks (including Agent/task state-guard migration application and runtime security SQL tests), main `test` job (Deno type checks, Agent Office/Runtime/Tool Authorization security contracts, Playwright website tests), and disposable ClamAV EICAR integration.
+- This is exact-head CI evidence for PR #136 head `a72c154...`; earlier workflow #50535154849 remains historical evidence for its older head only.
+- PR #136 remains Draft/open/unmerged and stacked on #133. CI success does not authorize merge, deployment, hosted Supabase changes, gateway/permit implementation, connector dispatch, secrets, or live workers. Grant-mutation and runtime-credential revoke lock-order remediation remain outstanding. No project-wide progress percentage change.
+- Next: independently inspect and separately remediate Agent-first tool-grant mutation and Owner runtime-credential revocation paths; keep all changes Draft and validate exact-head CI.
