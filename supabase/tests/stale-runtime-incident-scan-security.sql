@@ -14,7 +14,7 @@ begin
 end;
 $scan$;
 
-create temporary table stale_scan_ref(agent_id uuid,incident_id uuid,first_scan integer,second_scan integer);
+create temporary table stale_scan_ref(agent_id uuid,incident_id uuid,first_scan integer,second_scan integer,post_resolution_scan integer,new_stale_cycle_scan integer);
 grant select,insert,update on stale_scan_ref to authenticated;
 
 -- Owner creates a synthetic verified Agent with an old heartbeat.
@@ -91,6 +91,44 @@ update public.agent_office_agents set last_activity_at=pg_catalog.now(),runtime_
 where id=(select agent_id from stale_scan_ref);
 select public.agent_office_update_incident((select incident_id from stale_scan_ref),'resolved','Synthetic runtime heartbeat restored');
 commit;
+
+-- A repeated scan must not recreate an incident while the same stale period remains resolved.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update stale_scan_ref set post_resolution_scan=public.agent_office_scan_stale_runtime_incidents(600);
+commit;
+do $scan$
+begin
+  if (select post_resolution_scan from stale_scan_ref)<>0 then
+    raise exception 'A still-stale runtime recreated an incident after Owner resolution';
+  end if;
+  if (select count(*) from public.agent_office_incidents
+      where agent_id=(select agent_id from stale_scan_ref) and incident_key='STALE_HEARTBEAT')<>1 then
+    raise exception 'A still-stale resolved incident was duplicated';
+  end if;
+end;
+$scan$;
+
+-- A fresh heartbeat after resolution starts a new stale period and may create a new incident.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update public.agent_office_agents set last_activity_at=pg_catalog.now()-interval '3 minutes',runtime_status='healthy'
+where id=(select agent_id from stale_scan_ref);
+update stale_scan_ref set new_stale_cycle_scan=public.agent_office_scan_stale_runtime_incidents(120);
+commit;
+do $scan$
+begin
+  if (select new_stale_cycle_scan from stale_scan_ref)<>1 then
+    raise exception 'A new stale period after a fresh heartbeat did not create a new incident';
+  end if;
+  if (select count(*) from public.agent_office_incidents
+      where agent_id=(select agent_id from stale_scan_ref) and incident_key='STALE_HEARTBEAT')<>2 then
+    raise exception 'A new stale period must create a distinct incident after prior resolution';
+  end if;
+end;
+$scan$;
 
 select 'PASS' as result,
  'Only Owner can scan stale runtimes; stale Agents create one grouped incident; repeated scans are idempotent and resolution remains Owner-controlled.' as verification;
