@@ -477,3 +477,12 @@ No PR merged; no production credentials, Supabase migrations, uploads, worker de
 - PR #25's own workflow is website-only; rely on downstream PR #26's exact-head PostgreSQL run for migration execution evidence, not PR #25's CI badge alone.
 - The disposable Supabase live-validation prerequisite remains unfulfilled: no separate disposable project, protected environment secrets, migrations or synthetic users have been provisioned/applied. Do not use production project ref `oorbdbpjfzypqhvjimfy`.
 - Next: continue independent review of the schema chain's migration assumptions, grants/RLS semantics and storage denial evidence; reconcile any new commits before relying on CI. Keep all PRs Draft/open and do not enable author uploads, real manuscript processing or clean-artifact downloads until a trusted hosted pipeline and live evidence exist.
+
+
+### 20 December 2026 — Anonymous Storage deny-test strengthening
+
+- Independent review found the PR #29 disposable migration-chain fixture simulated a broad pre-existing permissive Storage policy for `authenticated` only, while it asserted anonymous denial too. The production restrictive policy already targeted both `anon` and `authenticated`, but the fixture did not prove the anonymous case against a conflicting broad permissive policy.
+- Expanded `tests/supabase-migration-chain/setup.sql` to create separate broad permissive policies for both `authenticated` and `anon`, so the restrictive legacy-bucket policy must override both.
+- The first exact-head CI [50532085492](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50532085492) failed in the static fixture-contract assertion because it still expected the old policy name. Updated `scripts/check-supabase-migration-fixture.mjs` to require both role-specific broad policies.
+- PR #29 latest head: `8919f8e1b6a6e368911d76045777a38295e16968`. Exact-head CI [50532158028](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50532158028) **PASS**, including static fixture-contract checks, PostgreSQL cross-row migration execution, full migration-chain/RLS-isolation tests, and website Playwright tests.
+- This is stronger synthetic PostgreSQL fixture coverage, not live Supabase Storage API proof. Existing objects are retained; the test validates browser-role SQL denial under the fixture's RLS/policy model.
