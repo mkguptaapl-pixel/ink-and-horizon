@@ -318,3 +318,14 @@ The Command Center reads this owner-visible queue to show current work. GitHub P
 - Updated the integration queue and task board with the full sweep and blockers. No production changes, merge, deployment, paid services or live workflows activated.
 
 | 2026-12-19 | Full backlog CI sweep | command-center-integrator | PR #80–#94 | Exact-head runs #80–#93 green; PR #94 partial pending Playwright; PR #88 divergence explicitly tracked. |
+
+
+## 25. Full historical backlog audit — PR #1 through #94 (19 Dec 2026)
+- User requested that previous work be completed together with new development. The audit therefore expanded from #80–#94 to every open Draft PR returned by GitHub (#1–#94, including gaps where no PR exists).
+- Added [docs/ORVANIA-FULL-BACKLOG-AUDIT.md](docs/ORVANIA-FULL-BACKLOG-AUDIT.md) with exact-head CI evidence, workstream grouping, stale/diverged branch comparisons and ordered follow-ups.
+- Exact-head CI status: PR #1–#93 runs are mostly green; exceptions include PR #59 (30 passed, 6 failed), and no run found for #10, #12, #37, #39, #43 and #71. PR #94 previous head `bc78214c` passed all 3 jobs; latest head `111d692` has run #50447731129 queued.
+- Branch divergence tracked: #1 (126 ahead / 45 behind), #32 (15/17), #43 (23/43), #45 (5/11), #56 (12/45), #88 (13/17). These are not safe to integrate by blind merge/cherry-pick. #88 also touches four shared files.
+- PR #59 exact-head failure logs show pointer interception from the homepage authors section/enquiry textarea. A review comment was posted to PR #59 (comment #7861440818) requesting owner-controlled reconciliation with the later verified PR #88 fix; no contested source file was edited.
+- All PRs remain Draft. No merge, deploy, production database/DNS/secrets, live author intake, payment, payout, distribution or email activation occurred.
+
+| 2026-12-19 | Historical backlog sweep #1–#94 | command-center-integrator | PRs #1–#94 | Full audit recorded; PR59 and six diverged branches tracked as blockers; PR94 latest exact-head CI queued. |
