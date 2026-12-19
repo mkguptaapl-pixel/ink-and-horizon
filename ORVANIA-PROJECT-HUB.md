@@ -368,3 +368,14 @@ Latest reconciled checks:
 - PR #15's earlier prototype head `f7905f2d2b72d38bb8354197159650148c6e6ffe` remains historically PASS; that result does not cover the new test or changes.
 
 All PRs remain Draft/open. No merge, production deployment, database migration, author activation or upload enablement.
+
+
+## 20 December 2026 — Scanner stderr cap follow-up
+
+- Exact-head run [50530476157](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530476157) on `99a5c1f817a5f9e6ce1e9762c71a487baa49ae8a` failed the new test and reported an actual `result.stderr.length` of 3,140 characters. This is recorded as an unresolved test failure, not a pass.
+- Tightened the scanner child-stderr accumulator to a 512-character retained diagnostic cap and the test's complete stderr assertion to under 1,800 characters. Latest head: `3d979294706d88be06144942218d467540aada45`.
+- Exact-head CI [50530555065](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530555065) is **IN PROGRESS**. The worker security test step has passed; pipeline integration tests have passed; the isolated container smoke test is running. Overall CI remains pending until all remaining steps finish.
+- PR #87 exact head `26ac1c9925f6468c0d0aeb7681756340c90faf24` is PASS in [50530184998](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530184998).
+- PR #130 exact head `7e9fdd9f5631b507a2e3774718d467540aada45` is PASS in [50530263506](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530263506).
+
+Do not mark PR #15's new stderr cap as accepted until run 50530555065 completes successfully. All PRs remain Draft/open; no deployment, merge or production manuscript processing.
