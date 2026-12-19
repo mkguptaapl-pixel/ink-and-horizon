@@ -61,12 +61,13 @@ create table if not exists public.agent_office_agents (
   runtime_identity text,
   last_activity_at timestamptz,
   last_verified_at timestamptz,
+  verification_evidence_ref text,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default pg_catalog.now(),
   updated_at timestamptz not null default pg_catalog.now(),
   unique(id, department_id),
   check (verification_status <> 'verified' or
-    (runtime_identity is not null and runtime_status='healthy' and last_verified_at is not null))
+    (runtime_identity is not null and runtime_status='healthy' and last_verified_at is not null and nullif(pg_catalog.btrim(verification_evidence_ref),'') is not null))
 );
 
 create table if not exists public.agent_office_agent_skills (
@@ -212,6 +213,43 @@ revoke all on function public.agent_office_has_access(uuid,smallint) from public
 grant execute on function public.agent_office_is_owner() to authenticated;
 grant execute on function public.agent_office_has_access(uuid,smallint) to authenticated;
 
+-- Membership assignment is an explicit Owner operation; users cannot grant
+-- themselves access or elevate their own department level.
+create or replace function public.agent_office_set_membership(
+  p_user_id uuid,
+  p_department_id uuid,
+  p_permission_level smallint,
+  p_is_active boolean default true
+)
+returns boolean
+language plpgsql security definer
+set search_path = ''
+as $
+begin
+  if not public.agent_office_is_owner() then
+    raise exception 'Agent Office Owner authority required' using errcode='42501';
+  end if;
+  if p_permission_level not between 0 and 5 then
+    raise exception 'Permission level must be between L0 and L5' using errcode='22023';
+  end if;
+  insert into public.agent_office_memberships(user_id,department_id,permission_level,is_active,granted_by)
+  values(p_user_id,p_department_id,p_permission_level,p_is_active,(select auth.uid()))
+  on conflict(user_id,department_id) do update
+    set permission_level=excluded.permission_level,
+        is_active=excluded.is_active,
+        granted_by=excluded.granted_by;
+  insert into public.agent_office_audit_events(
+    department_id,actor_user_id,action,target_type,target_id,outcome,summary
+  ) values(
+    p_department_id,(select auth.uid()),'membership.set','department_membership',
+    p_user_id::text,'success','Owner set department-scoped membership and permission level.'
+  );
+  return true;
+end;
+$;
+revoke all on function public.agent_office_set_membership(uuid,uuid,smallint,boolean) from public,anon;
+grant execute on function public.agent_office_set_membership(uuid,uuid,smallint,boolean) to authenticated;
+
 -- Department-level agent managers may edit ordinary profile/status fields,
 -- but only the non-delegable Owner can change verification or permission level.
 -- Any suspension/disable/failure revokes active tool grants and is audited.
@@ -226,7 +264,8 @@ begin
        or new.permission_level is distinct from old.permission_level
        or new.runtime_identity is distinct from old.runtime_identity
        or new.runtime_status is distinct from old.runtime_status
-       or new.last_verified_at is distinct from old.last_verified_at) then
+       or new.last_verified_at is distinct from old.last_verified_at
+       or new.verification_evidence_ref is distinct from old.verification_evidence_ref) then
     raise exception 'Only the Agent Office Owner may change verification, permission or runtime identity fields'
       using errcode='42501';
   end if;
@@ -382,7 +421,7 @@ grant select on public.agent_office_owners,
   public.agent_office_executions,public.agent_office_approval_requests,
   public.agent_office_audit_events to authenticated;
 
-grant update on public.agent_office_agents to authenticated;
+grant insert,update on public.agent_office_agents to authenticated;
 grant insert,update,delete on public.agent_office_agent_skills,
   public.agent_office_tool_grants to authenticated;
 grant insert,update on public.agent_office_tasks to authenticated;
