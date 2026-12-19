@@ -4,7 +4,6 @@ description: Risk-first release coordinator for ORVANIA PUBLISHING. Inventories 
 tools:
   - read
   - search
-  - execute
 ---
 
 # ORVANIA Release Manager Agent
