@@ -379,3 +379,30 @@ All PRs remain Draft/open. No merge, production deployment, database migration, 
 - PR #130 exact head `7e9fdd9f5631b507a2e3774717d54859d05aa09b` is PASS in [50530263506](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530263506).
 
 Do not mark PR #15's new stderr cap as accepted until run 50530555065 completes successfully. All PRs remain Draft/open; no deployment, merge or production manuscript processing.
+
+
+## 20 December 2026 — Manuscript pipeline and migration-chain reconciliation
+
+### Exact-head CI evidence
+
+- PR #15 — manuscript scanner/parser worker: head `3d979294706d88be06144942218d467540aada45`, exact CI [50530555065](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530555065) **PASS**. Includes bounded ClamAV stderr diagnostics (512-character retained cap) and the noisy-scanner regression test. This is local prototype/integration CI, not a hosted worker.
+- PR #29 — legacy Storage lockdown SQL tests: head `04bda3e6516962be0a7a2b2d3d4546c3d7524b89`, exact CI [49692331454](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49692331454) **PASS**. Synthetic PostgreSQL fixture tests anonymous and authenticated read/upload denial while preserving a broad permissive policy in the fixture. No live Supabase Storage API proof.
+- PR #30 — author-project RLS test grants notes: head `378354d37ec5b70d03e9afdeaa81b5170249112c`, exact CI [49692374595](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49692374595) **PASS**. This PR is documentation-only; it does not itself change RLS grants.
+- PR #33 — migration order and disposable workflow alignment: head `347f19980c5073b6d332c3719f29060fab3b89c4`, exact CI [49756235220](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49756235220) **PASS**. Migration filename/order and fixture alignment checks are synthetic CI only.
+- PR #87 author workflow security: head `26ac1c9925f6468c0d0aeb7681756340c90faf24`, exact CI [50530184998](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530184998) **PASS**.
+- PR #130 full-site QA matrix: head `7e9fdd9f5631b507a2e3774717d54859d05aa09b`, exact CI [50530263506](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50530263506) **PASS**.
+
+### Dependency and release boundary
+
+- PRs #17–29 are an existing stacked control-plane, quarantine schema, fenced queue, worker identity/gateway, ownership-integrity, migration-chain and legacy Storage lockdown sequence. Do not duplicate their work. Verify the exact branch ancestry and each PR's base/head before any merge.
+- PR #31/#32 define a manually gated disposable Supabase live-validation harness. PR #33 documents the migration order and live-test safety setup. The live workflow is not an automated CI job: it requires a manual dispatch from `main`, the exact `I_CONFIRM_DISPOSABLE_ONLY` acknowledgement, and a dedicated `orvania-disposable-supabase` GitHub Environment with synthetic-only secrets.
+- The repository's disposable setup notes state that no disposable Supabase project has been created, no migrations or synthetic users have been applied/created, no Environment secrets have been configured, and the live workflow has not been run. These remain unverified external prerequisites; do not claim hosted validation.
+- Synthetic PostgreSQL migration/RLS tests do not certify Supabase Auth, PostgREST or Storage service behavior. A confirmed existing dummy legacy object is required before a 404 can count as access denial.
+- No production project migration, upload activation, real manuscript processing, service-role key, production credential, merge or deployment is authorized.
+
+### Next engineering actions
+
+1. Continue independent review of the stacked PR #17–33 migration/control-plane chain, especially base/head ancestry, SECURITY DEFINER search paths, grants, worker identity, lease fencing and storage policy behavior.
+2. Keep disposable live validation blocked until the owner explicitly approves creation/use of a separate disposable project and the protected environment is verified. Never use production project ref `oorbdbpjfzypqhvjimfy`.
+3. Keep author sign-in/project creation/upload and clean artifact downloads disabled until live evidence and the complete trusted processing/promotion path exist.
+4. Keep all PRs Draft/open. A general “proceed” is not approval to merge, provision external services, apply migrations or enable uploads.
