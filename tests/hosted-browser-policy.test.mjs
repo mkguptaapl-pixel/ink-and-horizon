@@ -45,6 +45,18 @@ describe("hosted browser network policy", () => {
     }
   });
 
+  it("rejects IPv4-mapped and NAT64 IPv6 translation addresses", () => {
+    for (const address of [
+      "::ffff:127.0.0.1",
+      "::ffff:169.254.169.254",
+      "64:ff9b::7f00:1",
+      "64:ff9b::a9fe:a9fe",
+      "64:ff9b:1::7f00:1"
+    ]) {
+      assert.equal(isPublicAddress(address), false, address);
+    }
+  });
+
   it("rejects loopback, unique-local and link-local IPv6 addresses", () => {
     for (const address of ["::1", "fc00::1", "fd12::1", "fe80::1", "::"]) {
       assert.equal(isPublicAddress(address), false, address);
