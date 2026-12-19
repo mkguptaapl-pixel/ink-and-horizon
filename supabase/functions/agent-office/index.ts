@@ -1,4 +1,5 @@
 import { createSupabaseContext } from "npm:@supabase/server@1.10.0";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { parseStrictApprovalJson } from "./approval-envelope.ts";
 import { buildActionApprovalEnvelope } from "./action-request.ts";
 
@@ -121,8 +122,8 @@ Deno.serve(async (request: Request) => {
 
   // The server SDK supplies caller-scoped and server-only clients. Secret keys
   // are never read from the environment, returned to the browser or logged.
-  const client = contextResult.data.supabase;
-  const admin = contextResult.data.supabaseAdmin;
+  const client = contextResult.data.supabase as SupabaseClient;
+  const admin = contextResult.data.supabaseAdmin as SupabaseClient;
   const userId = uuid(contextResult.data.userClaims?.id);
   if (!userId) return response(origin, origins, 401, { error: "A valid signed-in session is required." });
 
