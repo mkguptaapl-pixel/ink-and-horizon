@@ -40,7 +40,8 @@ insert into auth.users(id,raw_user_meta_data) values
  ('66666666-6666-4666-8666-666666666666','{"account_type":"staff","full_name":"Synthetic Office Owner"}'),
  ('77777777-7777-4777-8777-777777777777','{"account_type":"staff","full_name":"Synthetic Department Analyst"}'),
  ('88888888-8888-4888-8888-888888888888','{"account_type":"staff","full_name":"Synthetic Department Manager"}'),
- ('99999999-9999-4999-8999-999999999999','{"account_type":"staff","full_name":"Synthetic Other Department User"}');
+ ('99999999-9999-4999-8999-999999999999','{"account_type":"staff","full_name":"Synthetic Other Department User"}'),
+ ('12121212-1212-4121-8121-121212121212','{"account_type":"staff","full_name":"Synthetic Department Administrator"}');
 
 insert into public.agent_office_owners(user_id)
 values ('66666666-6666-4666-8666-666666666666');
@@ -54,6 +55,9 @@ from public.agent_office_departments where code='technology';
 insert into public.agent_office_memberships(user_id,department_id,permission_level)
 select '99999999-9999-4999-8999-999999999999',id,1
 from public.agent_office_departments where code='finance';
+insert into public.agent_office_memberships(user_id,department_id,permission_level)
+select '12121212-1212-4121-8121-121212121212',id,5
+from public.agent_office_departments where code='technology';
 
 insert into public.agent_office_agents(agent_key,display_name,profile_path,department_id,designation,description)
 select 'ORV-TECH-001','Synthetic QA Agent','.github/agents/orvania-qa.agent.md',id,'QA Specialist','Synthetic test profile'
@@ -106,8 +110,33 @@ declare v_count integer;
 begin
  select count(*) into v_count from public.agent_office_tasks;
  if v_count<>1 then raise exception 'L4 must be able to create a task in its department'; end if;
+ if not exists(select 1 from public.agent_office_audit_events where action='task.created' and target_type='task') then
+   raise exception 'Task creation must produce an audit event'; end if;
 end;
 $$;
+commit;
+
+-- L5 is department-scoped: it may manage agents but cannot verify a profile or approve globally.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+do $
+declare v_agent uuid; v_approval uuid;
+begin
+ select id into v_agent from public.agent_office_agents where agent_key='ORV-TECH-001';
+ begin
+   update public.agent_office_agents set verification_status='verified' where id=v_agent;
+   raise exception 'L5 unexpectedly verified an Agent profile without Owner authority';
+ exception when insufficient_privilege then null;
+ end;
+ select id into v_approval from public.agent_office_approval_requests where request_summary='Synthetic approval request';
+ begin
+   perform public.agent_office_decide_approval(v_approval,'approved','Must be denied');
+   raise exception 'L5 unexpectedly made an Owner approval decision';
+ exception when insufficient_privilege then null;
+ end;
+end;
+$;
 commit;
 
 -- Finance member cannot read Technology records.
@@ -145,8 +174,8 @@ begin
  if not exists(select 1 from public.agent_office_tool_grants where id=v_grant and revoked_at is not null) then
    raise exception 'Agent suspension must revoke active tool grants';
  end if;
- if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='agent.suspended') then
-   raise exception 'Agent suspension must write an audit event';
+ if not exists(select 1 from public.agent_office_audit_events where actor_user_id=auth.uid() and action='agent.suspended' and summary like '%Synthetic security test%') then
+   raise exception 'Agent suspension must write an audit event with the supplied reason';
  end if;
 end;
 $$;
