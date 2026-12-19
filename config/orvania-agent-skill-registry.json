@@ -20,7 +20,17 @@
     "finance-royalties",
     "editorial-manuscript",
     "media-rights-distribution",
-    "customer-support-operations"
+    "customer-support-operations",
+    "payments-commerce",
+    "legal-compliance",
+    "localization",
+    "brand-cover-design",
+    "mx-reader-experience",
+    "immersive-3d-experience",
+    "integrations",
+    "community-reviews",
+    "email-marketing",
+    "documentation-knowledge"
   ],
   "agents": {
     "orvania-ai-platform.agent.md": [
@@ -124,6 +134,50 @@
     "orvania-customer-support.agent.md": [
       "customer-support-operations",
       "application-security",
+      "quality-assurance"
+    ],
+    "orvania-payments-commerce.agent.md": [
+      "payments-commerce",
+      "quality-assurance",
+      "application-security"
+    ],
+    "orvania-legal-compliance.agent.md": [
+      "legal-compliance",
+      "quality-assurance",
+      "application-security"
+    ],
+    "orvania-localization.agent.md": [
+      "localization",
+      "quality-assurance"
+    ],
+    "orvania-brand-cover-design.agent.md": [
+      "brand-cover-design",
+      "quality-assurance"
+    ],
+    "orvania-mx-reader.agent.md": [
+      "mx-reader-experience",
+      "quality-assurance"
+    ],
+    "orvania-immersive-3d.agent.md": [
+      "immersive-3d-experience",
+      "quality-assurance"
+    ],
+    "orvania-integrations.agent.md": [
+      "integrations",
+      "quality-assurance",
+      "application-security"
+    ],
+    "orvania-community-reviews.agent.md": [
+      "community-reviews",
+      "quality-assurance",
+      "application-security"
+    ],
+    "orvania-email-marketing.agent.md": [
+      "email-marketing",
+      "quality-assurance"
+    ],
+    "orvania-documentation.agent.md": [
+      "documentation-knowledge",
       "quality-assurance"
     ]
   }
