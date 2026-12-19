@@ -182,6 +182,21 @@
       "parallel": false,
       "summary": "Correct the failing Hindi metadata assertion to match the actual configured Hindi copy.",
       "evidence": "Hindi metadata assertion corrected in 890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91; exact-head workflow #50446135365 succeeded."
+    },
+    {
+      "id": "INT-QUEUE-001",
+      "owner": "command-center-integrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "done",
+      "files": [
+        "docs/ORVANIA-PR-INTEGRATION-QUEUE.md"
+      ],
+      "dependsOn": [
+        "QA-PR93-001"
+      ],
+      "parallel": false,
+      "summary": "Publish dependency-aware PR queue and exact shared-file clash matrix using live GitHub PR metadata.",
+      "evidence": "Created in commit cbd1d501f7fadbdcb15d36daf64cef2038d41bb0; no PR branch modified, no merge/rebase performed."
     }
   ],
   "parallelBatches": [
