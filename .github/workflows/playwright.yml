@@ -1,7 +1,7 @@
 name: ORVANIA Website Tests
 on:
   push:
-    branches: [main]
+    branches: [main, feat/orvania-trusted-action-approval-request]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
