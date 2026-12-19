@@ -378,3 +378,11 @@ This is a verified integration map and acceptance contract only. No UI file has 
 - PR ORVANIA Website Tests run #50539380569 passed: website tests, Agent Office/runtime/tool authorization type and security checks, ephemeral PostgreSQL migration/RLS checks, and disposable ClamAV EICAR integration all passed.
 - These CI checks validate the prototype and existing website contracts only. They do not validate or deploy the proposed browser-session database/API/UI integration.
 - No production configuration, hosted infrastructure or live Supabase project was changed.
+
+
+### IPv4-mapped IPv6 and NAT64 regression coverage
+- Added regression cases for IPv4-mapped IPv6 loopback/link-local destinations and the well-known NAT64 translation prefixes, including the local-use prefix.
+- The existing policy only accepts IPv6 global-unicast space under `2000::/3`; these translation prefixes are outside that range and are rejected. This test coverage guards against accidentally broadening that rule.
+- PR-triggered Hosted Browser Worker Tests run #50542874580 passed: 42 tests, 0 failures, 0 skipped; all 8 JavaScript syntax checks passed.
+- PR-triggered ORVANIA Website Tests run #50542874673 passed, including website Playwright tests, Edge Function type/security checks, ephemeral PostgreSQL migration/RLS checks and disposable ClamAV EICAR integration.
+- This is not a complete defense against arbitrary network-specific NAT64 prefixes or DNS rebinding. Production still requires an enforced egress firewall/proxy and isolated per-session containers/VMs; DNS validation and Playwright routing remain defense-in-depth only.
