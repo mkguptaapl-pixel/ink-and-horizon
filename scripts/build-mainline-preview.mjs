@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PUBLIC_FILES = ['index.html', 'publishing-services.html', '404.html'];
+const PUBLIC_FILES = ['index.html', 'publishing-services.html', '404.html', '3d-book-studio.html'];
 
 const STYLE = `<style id="orvania-preview-style">
 #orvania-preview-banner{position:relative;z-index:2147483000;background:#8b2f24;color:#fff;padding:10px 14px;text-align:center;font:700 12px/1.4 Arial,sans-serif;letter-spacing:1px}
