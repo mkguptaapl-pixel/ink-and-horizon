@@ -81,3 +81,24 @@ describe("BrowserSessionManager", () => {
     await manager.closeAll();
   });
 });
+
+
+  describe("session creation cleanup", () => {
+    it("closes a newly created context when page initialization fails", async () => {
+      let closed = false;
+      const browser = {
+        async newContext() {
+          return {
+            async newPage() { throw new Error("synthetic page initialization failure"); },
+            async close() { closed = true; }
+          };
+        }
+      };
+      const manager = new BrowserSessionManager({ browser });
+      await assert.rejects(
+        manager.createSession({ allowedHosts: ["example.test"] }),
+        /synthetic page initialization failure/
+      );
+      assert.equal(closed, true, "partially initialized context must be closed");
+    });
+  });
