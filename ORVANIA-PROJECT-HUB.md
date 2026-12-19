@@ -723,3 +723,10 @@ When finishing a task, append or update a concise row and include:
 - Exact-head workflow [#50535154849](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535154849) was created for the PR head and was queued at last poll; no test result is claimed yet. PR #136 remains Draft/open/unmerged. GitHub reports the stacked PR not mergeable against its base branch; do not merge or rewrite history.
 - Scope is intentionally narrow: tool-grant mutation and Owner runtime-credential revoke lock-order refactors remain outstanding blockers before permit implementation. No gateway, permit, connector dispatch, hosted Supabase, credentials, live workers, production settings, merge or deployment changed.
 - Next: monitor exact-head CI, fix any migration/test failures, and obtain independent review of the state guard and least-privilege column grants. Keep #134 design-only and all PRs Draft.
+
+
+## 92. PR #136 task-status guard defense-in-depth and latest CI head — 20 Dec 2026
+- Hardened the task BEFORE trigger in commit `a72c154391ea2b81bd45664178e920dcc8981495`: lifecycle status changes now require Owner authority or the trusted service-role claim, in addition to the authenticated column-level privilege restriction. This avoids relying on `current_user` inside a SECURITY DEFINER trigger and keeps trusted runtime ingestion working.
+- PR #136 latest head is now `a72c154391ea2b81bd45664178e920dcc8981495`. Exact-head workflow [#50535303304](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50535303304) was created and queued at last poll. Earlier-head workflow #50535154849 had migration/security tests and ClamAV green; the website/Playwright job was still in progress. Do not treat the earlier head's partial results as latest-head CI evidence.
+- PR #136 remains Draft/open/unmerged and stacked on #133; no merge/deploy. No hosted database, gateway, connector, secrets, runtime workers or production settings changed.
+- Next: verify exact-head #50535303304, inspect any failures, and update the hub with completed results. Grant mutation and credential revoke lock-order refactors remain open before permit implementation.
