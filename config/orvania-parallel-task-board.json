@@ -203,7 +203,7 @@
       "owner": "command-center-integrator",
       "branch": "agent/command-center/orchestrator-v1",
       "pr": 94,
-      "status": "done",
+      "status": "doing",
       "files": [
         "docs/ORVANIA-PARALLEL-ORCHESTRATION.md",
         "docs/ORVANIA-PR-INTEGRATION-QUEUE.md",
@@ -216,7 +216,40 @@
       ],
       "parallel": false,
       "summary": "Verify PR94 current exact-head CI and refresh coordination evidence.",
-      "evidence": "PR94 head f19574fe323cbb3c697edcabe48f425bc303f7b2 exact-head workflow #50446638891 completed successfully; GitHub reports PR94 open, Draft and mergeable."
+      "evidence": "Current head bc78214c6d3fae4ac6e39da19b147ffe60e93eb1 exact-head workflow #50447492253: PostgreSQL and ClamAV passed; Playwright test still in progress."
+    },
+    {
+      "id": "QA-LEGACY-PR80-93",
+      "owner": "command-center-integrator",
+      "branch": "agent/command-center/orchestrator-v1",
+      "status": "done",
+      "dependsOn": [
+        "ORC-001"
+      ],
+      "parallel": true,
+      "files": [],
+      "summary": "Recheck latest exact-head workflow runs for legacy stacked feature PRs #80–#93.",
+      "evidence": "Current PR heads for #80 through #93 each have a completed successful ORVANIA Website Tests workflow. Does not authorize merge or deployment."
+    },
+    {
+      "id": "PR88-RECONCILE-001",
+      "owner": "mobile-homepage-pr-owner + command-center-integrator",
+      "branch": "fix/orvania-mobile-homepage-interactions",
+      "pr": 88,
+      "status": "blocked",
+      "dependsOn": [
+        "AUTH-BASE-001",
+        "NAV-CLASH-001"
+      ],
+      "parallel": false,
+      "files": [
+        "author-dashboard.html",
+        "index.html",
+        "tests/author-project-contract-workflow.spec.js",
+        "tests/public-site.spec.js"
+      ],
+      "summary": "Resolve PR88 branch divergence against #87 without force-push or history rewrite.",
+      "evidence": "GitHub compare: 13 commits ahead, 17 behind; merge-base a290a6d4646117bf313a2c1a85fb3ef2fc1800fe. Exact-head CI on ab825077 passed, but branch reconciliation needs owner hand-off."
     }
   ],
   "parallelBatches": [
