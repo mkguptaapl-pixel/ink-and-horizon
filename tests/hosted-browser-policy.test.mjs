@@ -27,6 +27,28 @@ describe("hosted browser network policy", () => {
     assert.equal(isPublicAddress("8.8.8.8"), true);
   });
 
+  it("rejects representative IPv4 special-purpose and reserved ranges", () => {
+    for (const address of [
+      "0.1.2.3",
+      "100.64.0.1",
+      "100.127.255.254",
+      "192.0.0.8",
+      "192.0.2.1",
+      "192.88.99.1",
+      "198.18.0.1",
+      "198.19.255.254",
+      "198.51.100.1",
+      "203.0.113.1",
+      "224.0.0.1",
+      "239.255.255.255",
+      "240.0.0.1",
+      "255.255.255.255"
+    ]) {
+      assert.equal(isPublicAddress(address), false, address);
+    }
+    assert.equal(isPublicAddress("8.8.8.8"), true);
+  });
+
   it("rejects IPv6 special-purpose protocol-assignment space conservatively", () => {
     for (const address of ["2001:0002::1", "2001:0010::1", "2001:0020::1"]) {
       assert.equal(isPublicAddress(address), false, address);
