@@ -71,3 +71,46 @@ test('preview removes navigation to private pages that are excluded from the art
     }
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+
+test('preview refuses a symlinked public page source', () => {
+  const root = fixture();
+  const outside = path.join(path.dirname(root), path.basename(root) + '-outside.html');
+  try {
+    fs.writeFileSync(outside, '<html><body>outside runner file</body></html>');
+    fs.rmSync(path.join(root, 'index.html'));
+    fs.symlinkSync(outside, path.join(root, 'index.html'));
+    assert.throws(() => buildPreview({ rootDir: root }), /symbolic link/i);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { force: true });
+  }
+});
+
+test('preview refuses symlinks anywhere inside the public assets tree', () => {
+  const root = fixture();
+  const outside = path.join(path.dirname(root), path.basename(root) + '-outside.svg');
+  try {
+    fs.writeFileSync(outside, '<svg>outside runner file</svg>');
+    fs.symlinkSync(outside, path.join(root, 'assets', 'leaked.svg'));
+    assert.throws(() => buildPreview({ rootDir: root }), /symbolic link/i);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { force: true });
+  }
+});
+
+test('preview refuses a symlinked assets directory', () => {
+  const root = fixture();
+  const outside = path.join(path.dirname(root), path.basename(root) + '-outside-assets');
+  try {
+    fs.mkdirSync(outside);
+    fs.writeFileSync(path.join(outside, 'leaked.svg'), '<svg>outside runner file</svg>');
+    fs.rmSync(path.join(root, 'assets'), { recursive: true, force: true });
+    fs.symlinkSync(outside, path.join(root, 'assets'), 'dir');
+    assert.throws(() => buildPreview({ rootDir: root }), /symbolic link/i);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
