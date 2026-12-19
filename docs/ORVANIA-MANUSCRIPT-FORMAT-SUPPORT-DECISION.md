@@ -14,6 +14,10 @@
 
 The current parser's DOCX/ODT output is plain-text extraction, not fidelity-preserving manuscript conversion. Tables, headers, footnotes, comments, tracked changes, images, page layout and some reading-order details may be lost. The author must always retain the immutable original.
 
+## Explicit legacy Office rejection
+
+Legacy binary Word `.doc` files and macro-enabled Office `.docm` / `.dotm` files are not part of the prototype allowlist. They must be rejected by both the scanner worker and parser; do not route them through DOCX extraction or attempt format conversion in the shared process. Supporting legacy `.doc` would require a separately selected and sandboxed parser, an adversarial test corpus, and a new owner-reviewed format decision. Macro-enabled formats remain rejected even if their content appears otherwise readable.
+
 ## PDF decision
 
 Do not add a PDF dependency to the shared web/API process. Evaluate a maintained parser in a dedicated, network-disabled container with non-root identity and strict CPU, memory, PID, temporary-disk and wall-clock limits.
