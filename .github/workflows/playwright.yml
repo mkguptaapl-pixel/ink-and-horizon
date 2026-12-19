@@ -43,6 +43,8 @@ jobs:
         run: node --check scripts/assert-storage-access-denied.mjs
       - name: Test disposable Supabase safety gates
         run: node scripts/test-supabase-live-safety-gates.mjs
+      - name: Check author manuscript security hardening contract
+        run: node scripts/test-manuscript-security-hardening.mjs
       - name: Check Supabase migration fixture contracts
         run: npm run test:migration-fixture
       - name: Install PostgreSQL client
