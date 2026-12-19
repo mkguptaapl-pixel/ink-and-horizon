@@ -125,7 +125,7 @@ test("scanner can claim only its assigned scan capability", async () => {
   setup();
   const lease = await gateway.claim(request(scannerToken), "scan_validate");
   assert.equal(lease.jobType, "scan_validate");
-  await assert.rejects(gateway.claim(request(scannerToken), "extract"), /Worker lacks/);
+  await assert.rejects(gateway.claim(request(scannerToken), "extract"), /Worker access denied/g);
 });
 
 test("caller-supplied worker_id cannot impersonate another identity", async () => {
@@ -136,7 +136,7 @@ test("caller-supplied worker_id cannot impersonate another identity", async () =
 
 test("revoked worker cannot claim", async () => {
   setup();
-  await assert.rejects(gateway.claim(request(revokedToken), "scan_validate"), /inactive or revoked/);
+  await assert.rejects(gateway.claim(request(revokedToken), "scan_validate"), /Worker access denied/);
 });
 
 test("wrong worker cannot renew or complete another worker lease", async () => {
