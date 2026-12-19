@@ -24,6 +24,7 @@
 <section class="panel"><div class="eyebrow">AUTHOR PROFILE</div><h2>Your profile</h2><p class="muted" id="profileSummary">Your author profile is ready.</p></section>
 <section class="panel" id="salesRoyaltyAnalyticsPanel"><div class="eyebrow">SALES &amp; ROYALTIES</div><h2>Author Sales &amp; Royalty Analytics</h2><p class="muted">Review synthetic statement examples, returns, currency-separated receipts and illustrative royalty calculations. No distributor data or payouts are connected.</p><div class="actions"><a class="button primary" href="sales-royalty-analytics-studio.html">Open sales &amp; royalty analytics</a></div></section>
 <section class="panel" id="printInventoryFulfilmentPanel"><div class="eyebrow">PRINT INVENTORY &amp; FULFILMENT</div><h2>Inventory &amp; Print Fulfilment Studio</h2><p class="muted">Track edition stock, reservations, damaged units, returns, reorder alerts and print-job progress. Local planning prototype only; no supplier or warehouse updates.</p><div class="actions"><a class="button primary" href="print-inventory-fulfilment-studio.html">Open inventory &amp; fulfilment studio</a></div></section>
+<section class="panel" id="projectContractWorkflowPanel"><div class="eyebrow">PROJECTS &amp; AGREEMENTS</div><h2>Author Project &amp; Contract Workflow</h2><p class="muted">Organise enquiries, scope, itemised quote drafts, agreement review, approvals and project milestones. Planning workspace only; no contract is issued or signed.</p><div class="actions"><a class="button primary" href="author-project-contract-workflow.html">Open project &amp; contract workflow</a></div></section>
 <section class="panel" id="financeWorkspacePanel"><div class="eyebrow">ORDERS &amp; FINANCE</div><h2>Publishing finance workspace</h2><p class="muted">View a clearly labelled prototype of order, invoice and royalty statement screens. Sample data only; no payments or payouts.</p><div class="actions"><a class="button primary" href="author-finance-workspace.html">Open finance workspace</a></div></section>
 <section class="panel" id="threeDBookPreviewStudioPanel"><div class="eyebrow">3D BOOK PRESENTATION</div><h2>3D Book Preview Studio</h2><p class="muted">Create a live 3D concept mockup of your book with front cover, spine, back cover and page block. Visual concept only, not a print proof.</p><div class="actions"><a class="button primary" href="3d-book-preview-studio.html">Open 3D book preview studio</a></div></section>
 <section class="panel" id="interiorFormattingStudioPanel"><div class="eyebrow">INTERIOR FORMATTING</div><h2>Interior Formatting Studio</h2><p class="muted">Preview trim sizes, margins, typography, chapter styles and approximate pagination. This is a concept workspace, not a final typesetting service.</p><div class="actions"><a class="button primary" href="interior-formatting-studio.html">Open interior formatting studio</a></div></section>
@@ -52,7 +53,6 @@
 </div>
 <div class="footer">Your author records are protected by account-level database access policies. Never share your password or verification links.</div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="author-auth-config.js"></script>
 <script>
 (async () => {
@@ -60,11 +60,22 @@
  const cfg = window.ORVANIA_AUTHOR_AUTH_CONFIG || {};
  const TEST_PROJECT_REF = "amxedgyomoyylifblzxv";
  const expectedUrl = "https://" + TEST_PROJECT_REF + ".supabase.co";
- const ready = cfg.enabled === true && cfg.projectRef === TEST_PROJECT_REF &&
+ const configReady = cfg.enabled === true && cfg.projectRef === TEST_PROJECT_REF &&
    cfg.url === expectedUrl && typeof cfg.publishableKey === "string" &&
-   cfg.publishableKey.trim().length > 20 && window.supabase?.createClient;
+   cfg.publishableKey.trim().length > 20;
  function block(message) { $("loadingPanel").hidden = true; $("blockedPanel").hidden = false; $("blockedMessage").textContent = message; }
- if (!ready) return block("The isolated author authentication test environment is not enabled. No production database was contacted.");
+ if (!configReady) return block("The isolated author authentication test environment is not enabled. No production database was contacted.");
+
+ const sdkAvailable = await new Promise(resolve => {
+   const sdk = document.createElement("script");
+   sdk.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+   sdk.async = true;
+   sdk.referrerPolicy = "no-referrer";
+   sdk.addEventListener("load", () => resolve(Boolean(window.supabase?.createClient)), { once: true });
+   sdk.addEventListener("error", () => resolve(false), { once: true });
+   document.head.append(sdk);
+ });
+ if (!sdkAvailable) return block("The authentication library could not be loaded. Author access remains unavailable.");
  const client = window.supabase.createClient(cfg.url, cfg.publishableKey, {
    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
  });

@@ -1,0 +1,269 @@
+# ORVANIA PUBLISHING — Central Project Hub
+
+**Purpose:** This is the single coordination point for every ChatGPT window, AI agent, contributor and GitHub workstream working on ORVANIA PUBLISHING. Read this file before starting work. Update it when work, ownership, branch, PR, test evidence or blockers change.
+
+**Repository:** `mkguptaapl-pixel/ink-and-horizon`  
+**Brand:** ORVANIA PUBLISHING — “Where Every Story Begins”  
+**Website copy:** English. Owner collaboration: Hindi/Hinglish.  
+**Current hub branch:** `feat/orvania-author-project-contract-workflow`  
+**Hub snapshot date:** 19 December 2026 (UTC date shown by GitHub).
+
+## 1. Coordination rules for every ChatGPT window
+
+1. Start by reading this file from the latest hub commit, then `AGENTS.md`, `.github/copilot-instructions.md`, relevant agent profile and mapped skill files.
+2. Treat this file as the shared source of truth for scope, current work, PR ownership, dependencies, blockers and latest verified test evidence.
+3. Before starting, check the PR/branch list below and recent commits. Do not create duplicate work or a duplicate PR for an existing workstream.
+4. Claim a workstream by adding a short entry under **Active work / hand-off log** before making overlapping changes. If two windows are working concurrently, use separate feature branches and coordinate via this file/PR comments.
+5. After every meaningful change, update this hub with commit SHA, files, tests, CI run URL/status, risks and next action. Do not mark a check passed until the exact commit's run is complete and successful.
+6. If another window has already changed the same files or branch, fetch latest state and reconcile; never overwrite, force-push, reset another window's work or change PR base to hide divergence.
+7. Keep all PRs Draft. Do not merge or deploy.
+8. This file is a coordination ledger, not a deployment or production-readiness approval.
+
+## 2. Owner-approved standing scope and boundaries
+
+Routine safe code, tests, documentation, repository review and Draft PR work may proceed without asking about small decisions.
+
+**Never do without explicit owner approval:**
+- Merge any PR or deploy/release to production.
+- Change DNS/domain settings, production secrets, production database/schema/data, or production Supabase configuration.
+- Enable live author registration, manuscript submission/upload, customer support email, payments, payouts, distribution or supplier commitments.
+- Purchase/subscribe to paid APIs, services, packages, hosting or upgrades.
+- Use real manuscripts, author/customer personal data or credentials in tests or unapproved third-party AI services.
+
+Use synthetic fixtures and isolated/disposable test environments. Never commit secrets, .env files, service-role keys, tokens or private data. Clearly distinguish repository/CI validation from hosted-test validation and production readiness.
+
+## 3. Product scope / roadmap
+
+Build a premium, affordable, India-first and global-ready publishing platform while preserving the existing site:
+1. Public homepage, catalogue, service pages, SEO, accessibility, responsive navigation.
+2. Author registration/login, verified identity and private author dashboard.
+3. Publishing packages, enquiries, editorial/manuscript intake and secure quarantine/scanning.
+4. Manuscript review, cover/production studio, print specifications/costing and 3D book previews.
+5. Ebook/print production, inventory, fulfilment and distribution workflows.
+6. Audiobook/audio-series and book-trailer/video studios.
+7. Rights, licensing, translation/localization and marketing/discovery.
+8. Reader bookshop/library.
+9. Sales, royalties, finance, quotes, invoices and payment architecture.
+10. Help centre/support, operational reporting, auditability and release/security readiness.
+
+## 4. Current PR / branch register
+
+Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open Draft PRs**; none are approved for merge or production release. Mergeability is GitHub's current reported state and can change.
+
+| PR | Workstream | Head branch | Head SHA (short) | Current mergeability |
+|---|---|---|---|---|
+| [#80](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/80) | Marketing & Distribution Growth Studio | `feat/orvania-marketing-distribution-growth-studio` | `708eee1` | Mergeable |
+| [#81](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/81) | Rights & Translation Localization Studio | `feat/orvania-rights-translation-localization-studio` | `4277adb` | Mergeable |
+| [#82](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/82) | Reader Bookshop / Library | `feat/orvania-reader-bookshop-library` | `8799f46` | Mergeable |
+| [#83](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/83) | Help Centre / Customer Support | `feat/orvania-help-support-center` | `e071fed` | Mergeable |
+| [#84](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/84) | Book Trailer / Video Studio | `feat/orvania-book-trailer-video-studio` | `02448d9` | Mergeable |
+| [#85](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/85) | Sales & Royalty Analytics | `feat/orvania-sales-royalty-analytics-studio` | `ecaa706` | Mergeable |
+| [#86](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/86) | Print Inventory & Fulfilment | `feat/orvania-print-inventory-fulfilment-studio` | `e71e448` | Mergeable |
+| [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87) | Author Project & Contract Workflow | `feat/orvania-author-project-contract-workflow` | `98c9c51` | Mergeable |
+| [#88](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/88) | Mobile Homepage Interactions | `fix/orvania-mobile-homepage-interactions` | `ab82507` | **Not mergeable** |
+| [#89](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/89) | Payments & Invoicing Architecture (docs only) | `feat/orvania-payment-invoicing-architecture` | `0ccf4d9` | **Not mergeable** |
+| [#90](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/90) | SEO, AI Discovery & WCAG | `feat/orvania-seo-ai-discovery` | `e23f070` | **Not mergeable** |
+| [#91](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/91) | Tablet Navigation Overflow | `fix/orvania-tablet-navigation-overflow` | `63a2573` | Mergeable |
+| [#92](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/92) | Supabase Admin Helper Execution Hardening | `security/restrict-admin-helper-execution` | `cdd317e` | Mergeable |
+
+### Dependency / branch structure
+- PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
+- PR #88 is based on #87 and is diverged: 13 commits ahead / 8 behind; changed files overlap in `index.html`, `tests/public-site.spec.js`, `author-dashboard.html`, and `tests/author-project-contract-workflow.spec.js`. GitHub reports not mergeable. Do not force-push or rewrite history. A safe sync/rebase action is not available through the connected GitHub tools in this session.
+- PR #89 is diverged: 2 commits ahead / 7 behind; its unique architecture document is `docs/ORVANIA-PAYMENTS-INVOICING-ARCHITECTURE.md`, but it also edits `tests/author-project-contract-workflow.spec.js`. GitHub reports not mergeable. Do not rewrite shared history; coordinate a safe branch sync before integration.
+- PR #90 is diverged: 13 commits ahead / 6 behind; changed files overlap in `index.html`, `tests/public-site.spec.js`, `publishing-services.html`, `robots.txt`, and `sitemap.xml`. GitHub reports not mergeable. Do not force-push or rewrite history. A safe sync/rebase action is not available through the connected GitHub tools in this session.
+- PRs #91 and #92 are based on #90 and currently reported mergeable.
+- Do not flatten this stack or change base branches casually. Resolve dependencies in a deliberate, reviewed order.
+
+## 5. Verified evidence and current work
+
+### PR #87 — Author Project / Contract Workflow
+- Latest observed head: `98c9c511c862d4668699f3a9c036d9dc7e63117b`.
+- Exact-head run #50439320107 passed all 3 jobs on `a1826f1f6a0cf8515835a3b7172a19e6a8490ad7`; #50439574480 passed all 3 jobs on `1ef4da5`; #50439618057 passed all 3 jobs on `8beb19f`.
+- RED regression run #50439866044 failed as expected on `fc98f72`: Playwright proved the disabled author-account page still requested `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2`; PostgreSQL and ClamAV jobs passed.
+- Added gated SDK loading to `author-account.html` (commit `1a4f49b`) and `author-dashboard.html` (commit `3dd843f`); extended regression coverage to both pages in `tests/author-account-security-gate.spec.js` (commit `8322e7d`). Updated the disabled-state notice copy in `author-account.html` (commit `98c9c51`) to preserve the existing acceptance assertion.
+- Runs #50439961970 (test commit `8322e7d`), #50439976221 (implementation commit `3dd843f`) and #50440082750 (current head `98c9c51`) had Playwright still running at last poll; PostgreSQL and ClamAV jobs were successful for #50439961970, #50439976221 and #50440082750. Exact-head CI for the latest code remains pending.
+- Auth config remains disabled; both author pages now load the SDK only after valid isolated-test config; live registration and manuscript upload remain off.
+- Auth config remains disabled, test project's publishable key remains empty; manuscript upload is not live.
+- Project/contract workflow is a browser-only planning prototype, not a binding quote, contract, legal opinion, invoice, payment or supplier commitment.
+
+### PR #92 — Admin helper execution hardening
+- Exact-head CI run #50435249498 passed all 3 jobs on `cdd317e`.
+- Migration hardens helper execute grants/search_path and preserves intended anonymous public catalogue visibility via explicit public-only policies.
+- Hosted test project checks were run transactionally and rolled back; no persistent database changes. Production was not touched.
+- Hosted staging rollout, independent live RLS review, rollback rehearsal and production approval remain outstanding.
+
+### PR #88 — Mobile homepage interactions
+- Exact-head CI run #50434380753 passed all 3 jobs on `ab82507`.
+- A truncated inline homepage script was restored and CSS/mobile interaction regressions addressed.
+- Current PR mergeability is false due branch divergence from its moving base (#87). CI success does not resolve branch integration.
+
+### PR #90 — SEO / AI discovery
+- Exact-head CI run #50378607055 passed all 3 jobs on `e23f070`.
+- Repo sitemap, canonical/social metadata, Organization JSON-LD, llms.txt, crawler policy, contrast/focus improvements and tests added.
+- No production deploy. Legal entity/contact/editorial-owner/retention details require owner/legal verification; full raw HTML validation via Nu HTML Checker remains unverified.
+
+### PR #91 — Tablet navigation
+- Exact-head CI run #50426927415 passed all jobs on `63a2573`.
+- Tablet navigation tests cover 768px and 980px behavior.
+
+### PR #82 / #83
+- Earlier exact-head CI runs #50373633028 (#82) and #50373661203 (#83) passed all 3 jobs at the time tested.
+- Re-run if their heads change or when integration is prepared.
+
+## 6. Immediate priorities
+
+1. Verify exact-head Playwright run #50440082750 for `98c9c51`; if green, update the hub with the completed evidence.
+2. Map branch ancestry and exact conflict/mergeability state for #88, #89 and #90. Resolve safely without rewriting shared history; if the available GitHub integration cannot perform a safe sync, document the precise blocker and stop.
+3. Continue author journey review: account gate, dashboard authorization, author/book RLS isolation, private storage, manuscript quarantine and malware scan. Keep live registration/upload disabled.
+4. Integrate bookshop/help centre/author dashboard routes and check cross-feature navigation.
+5. Review mobile/desktop, keyboard access, WCAG, page speed, SEO and broken links across public pages.
+6. Complete security/release audit and produce a release checklist. Keep all PRs Draft until owner explicitly approves merge; no deployment.
+
+## 7. Active work / hand-off log
+
+Each ChatGPT window should add an entry here before overlapping work and update it when handing off.
+
+| Date | Workstream / PR | Window or agent | Branch / commit | Status / next action |
+|---|---|---|---|---|
+| 2026-12-19 | Author access regression tests / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `158605b` | Added disabled-state, hidden recovery panel and no-Supabase-network assertions. Parent commit `a1826f1` exact-head CI run #50439320107 passed all 3 jobs; newest commit CI pending verification. |
+| 2026-12-19 | Central project coordination | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `8beb19f` | Read latest hub, AGENTS, Copilot instructions, all 19 mapped project skills and relevant specialist profiles. Refreshed CI and branch evidence. |
+| 2026-12-19 | Disabled author SDK loading / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `98c9c51` | Added failing Playwright regression first; run #50439866044 reproduced the SDK CDN request. Gated SDK loading on both account and dashboard pages. Latest exact-head run #50440082750 pending; no production/database changes. |
+
+## 8. Required hand-off update format
+
+When finishing a task, append or update a concise row and include:
+- PR and branch; exact head commit SHA.
+- What changed (file paths).
+- Tests and exact run ID/URL; passed/failed/pending.
+- Security/data/production impact.
+- Known conflicts or blockers.
+- Recommended next task.
+
+**Never write “complete” when only a plan, UI prototype, queued CI run or unverified hosted workflow exists.**
+
+
+## 30. Virtual Agent Office registry-to-floor verification — 19 Dec 2026
+- Workstream owner: current coordinating session; implementation branch `feat/orvania-virtual-agent-office`, Draft PR #120, stacked on PR #117. No other PR branch or shared application page is being modified.
+- Scope: prove the 32 canonical Agent profiles and their eight department assignments are represented consistently across the skill registry, Agent Office seed migration and Virtual Office API-driven rendering. Add a 32-profile Playwright regression and strengthen canonical seed/registry drift detection if needed.
+- Acceptance: 32 distinct seeded Agent profiles; each registry profile has exactly one matching Agent Office identity; each profile's mapped skills are seeded; floor renders all 32 records from the authenticated API snapshot; unverified profiles remain Not connected; no fake runtime, task or heartbeat data.
+- Non-goals: no live Supabase credentials, hosted database writes, feature-flag activation, runtime worker start, credential issuance, production deployment, merge or paid dependency.
+- Status: registry-to-floor verification implemented and validated on the current PR head. Earlier baseline head `bcb9b04` passed run [#50493490159](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50493490159). The test-first commit `a7fe82b` produced the expected red-phase run [#50493631763](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50493631763) before the fixture helper was added. Latest head `f29621ab3c8423438ca34ece3f3e9e276b4c4787` passed all three jobs in [#50493680353](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50493680353), including the full test job. No staging/production configuration or live data was changed.
+
+## 31. Virtual Agent Office staging gate assessment — 19 Dec 2026
+- Rechecked the mandatory operating manual, Copilot instructions, canonical skill registry, QA/DevSecOps profile and QA, application-security, release-auditor and DevOps playbooks.
+- Exact-head CI for Draft PR #120 passed: commit `f29621ab3c8423438ca34ece3f3e9e276b4c4787`, run [#50493680353](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50493680353), all three jobs successful. The test-first run [#50493631763](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50493631763) was the expected red phase before the fixture helper landed.
+- Dependency check: PR #117 remains open and Draft; PR #120 remains open and Draft, based on `feat/orvania-agent-performance-summary`. Do not merge or retarget either PR out of order.
+- Release decision: BLOCKED for staging/production activation at this hand-off. The current evidence is repository/CI-only; the governance document explicitly states that no Supabase migration or function has been deployed and no runtime worker or credential is active. No verified isolated staging target, staging secrets, migration/rollback execution evidence or staging smoke-test evidence was established in this review.
+- Safety: no environment secrets were requested or exposed; no hosted database writes, migrations, runtime credential issuance, workers, feature-flag activation, deployment, merge or production changes were performed.
+- Next action: resolve and review the parent PR dependency, then conduct a separately authorized staging-readiness review with a dedicated isolated Supabase project and deployment target. Require owner approval before any hosted migration/function deployment or feature activation.
+
+## 32. Agent Office dependency-chain CI audit — 19 Dec 2026
+- Rechecked exact PR head commits and latest pull-request workflow runs for the Agent Office dependency chain. PRs #93, #94 and #108–#117 each have a completed successful workflow run on their currently reported head commit: #93 run [50446135365](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50446135365); #94 [50448540213](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50448540213); #108 [50478692130](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50478692130); #109 [50480612227](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50480612227); #110 [50481130910](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50481130910); #111 [50481702870](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50481702870); #112 [50482016325](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50482016325); #113 [50482748699](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50482748699); #114 [50483564859](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50483564859); #115 [50484868877](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50484868877); #116 [50485318159](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50485318159); #117 [50486330004](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50486330004); #120 [50493680353](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50493680353).
+- This is a CI status audit, not approval to merge: every PR in this dependency chain remains open and Draft at the time checked. PR #117 is based on #116; #116 → #108 chain ultimately depends on #94 → #93. Preserve the established merge order and do not retarget stacked PRs.
+- PR #117 has no submitted review records or inline review threads at time checked. Automated green CI does not replace human review of security-sensitive migrations, runtime authentication, RLS, and Owner-only controls.
+- Staging remains blocked: no isolated hosted staging project, staging secrets, migration deployment/rollback evidence, or staging smoke-test evidence has been established. No hosted changes were made.
+- Next safe step: request/perform independent review of the earliest security-sensitive foundation PRs in dependency order, then plan a separately approved isolated staging environment. Do not merge, deploy or enable the feature without explicit Owner approval.
+
+## 33. Runtime credential listing Owner-gate fix — 19 Dec 2026
+- Security/functional review found that the Agent Office GET Edge Function invoked the Owner-only `agent_office_list_runtime_credentials` RPC unconditionally. This caused non-Owner authenticated directory requests to fail rather than returning the department-scoped view.
+- Fix on PR #109: the GET handler now calls the authenticated `agent_office_is_owner` helper first and invokes the credential-list RPC only when it returns true. Non-Owners receive an empty `runtimeCredentials` collection; Owner behavior is retained. Owner-check errors fail closed.
+- Test-first evidence: run [#50495803930](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50495803930) on test-only commit `7b885ab` failed at the new security-contract assertion as expected. An intermediate implementation run [#50495838323](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50495838323) exposed a defect in the test assertion itself; the assertion was corrected and the latest code/test head is `27171e70bee815b8bf1e7483384c2ace04480850`.
+- Latest run [#50495998206](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50495998206): Agent Office and Agent Runtime Deno type checks passed; both security contract checks passed; ephemeral PostgreSQL migration/RLS/runtime security checks passed; disposable ClamAV integration passed. Full Playwright website test step was still running at this update. Do not claim the run fully passed until it completes.
+- PR #109 remains Draft. No migration/function was deployed, no runtime credential was issued, and no worker, hosted DB or production setting was changed.
+
+
+## 34. Agent Office security follow-through — 19 Dec 2026
+- PR #108 exact head `8ca25761ee995b35c75e92d16553ab83f95063f7` completed [CI run #50496512933](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50496512933) successfully: all three jobs passed, including full Playwright website tests, ephemeral PostgreSQL Agent Office governance/RBAC checks, and disposable ClamAV integration. The L4 task-execution-status guard's test-first red phase is [#50496370709](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50496370709). PR #108 description has been updated with the completed result. It remains Draft.
+- Read-only review of PR #111 (`ca84bab89969988f4e8d84c024d2ddba82c51f98`) checked the security-invoker health view, grants, trigger execution context, per-Agent rate-limit counting, and runtime ingestion transaction. The ingestion function locks the Agent row before credential/event work, so concurrent events for the same Agent serialize before the rate-limit trigger counts the rolling one-minute window. The trigger independently requires the service-role JWT claim. No confirmed critical/high defect was found in this focused pass; this is not an independent approval. Exact-head CI [#50481702870](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50481702870) passed all three jobs. Known limitation remains: per-Agent limits do not provide per-IP/network abuse protection.
+- Read-only review of PR #112 (`09591696d4f2b283e2b5df0fc0ca88e8d11b03b5`) checked Owner-only assignment RPC, same-department composite foreign key, unique manager assignment, audit record, and the explicit no-permission/no-verification elevation contract. No confirmed critical/high defect found in this focused pass; independent review remains outstanding. Exact-head CI [#50482016325](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50482016325) passed all three jobs.
+- All PRs #108, #111 and #112 remain open Draft PRs. No hosted migration, runtime credential issuance, worker start, feature activation, merge or deployment was performed. Staging remains blocked pending a dedicated isolated hosted environment, secrets, deployment/rollback evidence, smoke tests and independent review.
+- Next safe action: continue focused review of the next Agent Office dependency PRs, especially signed request/nonce replay protection and incident telemetry. Preserve the existing stack and do not merge/deploy.
+
+
+## 35. Signed runtime request review and exact-head CI — 19 Dec 2026
+- PR #114 (`feat/orvania-runtime-challenge-response`, head `df6fa784e8d82a35db495ec68e4f516b845308d8`) reviewed in read-only mode. The shared HMAC verifier binds timestamp, nonce, HTTP method, exact URL path and raw-body SHA-256; it validates timestamp skew and constant-time signature equality. All three machine endpoints verify the proof and consume the nonce before invoking their protected database RPCs. The service-role-only nonce RPC rechecks credential validity/revocation and locks Agent before credential; the nonce table has RLS and no direct browser/service-role grants.
+- Focused review did not confirm a critical/high defect. Operational boundaries remain: a compromised bearer/HMAC token is still compromised; worker clocks must stay within ±60 seconds; nonce consumption occurs before the protected action and a failed action requires a newly signed request; global expired-nonce cleanup may need batching/monitoring at higher traffic. This is not independent security approval.
+- Exact-head workflow [#50483564859](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50483564859) completed successfully across all three jobs, including Deno type-checks/HMAC tests, static contracts, ephemeral PostgreSQL nonce/replay security, full Playwright and disposable ClamAV. PR #114 description was updated with completed evidence.
+- PR #114 remains open Draft and stacked on #113. No runtime credential, worker, external tool, hosted database change, merge or deployment was performed.
+- Earlier review follow-through: PR #108 exact-head all-green CI [#50496512933](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50496512933); PR #111 [#50481702870](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50481702870); PR #112 [#50482016325](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50482016325). PRs remain Draft; staging is still blocked.
+- Next safe action: continue reviewing the incident telemetry and Owner triage slices (#115–#116), preserving dependency order and the no-merge/no-deploy boundary.
+
+
+## 36. Runtime incident telemetry review — 19 Dec 2026
+- PR #115 (`feat/orvania-agent-runtime-incidents`, head `a03e999ae38de708ad9d8a976e1df01432ea27d9`) reviewed in read-only mode. The incident capture trigger accepts only service-role runtime event inserts, groups active incidents by Agent + error code, increments occurrence counts, reopens acknowledged incidents on a new failure, and appends source-linked incident timeline records. Browser mutation grants are revoked; RLS scopes reads by department; the Owner-only triage RPC records both incident timeline and audit events.
+- Focused review did not confirm a critical/high defect. The in-app incident queue is not external alerting, stale-heartbeat auto-incident creation is not included, and event-history append-only behavior is enforced against browser roles rather than by a separate immutable-table trigger. Treat this as a design boundary, not independent security approval.
+- Exact-head CI [#50484868877](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50484868877) completed successfully across all three jobs: ephemeral PostgreSQL incident/RLS security, Deno/static contracts and Playwright, and disposable ClamAV. PR #115 description updated to reflect completed evidence.
+- PR #115 remains open Draft, stacked on #114. No hosted migration, real runtime worker, credentials, external notifications, merge or deployment was performed.
+- Next safe action: inspect PR #116 stale-runtime incident scanning for correct Owner gating, bounded workload and idempotency; preserve dependency order.
+
+
+## 37. Stale-runtime scan resolution lifecycle hardening — 19 Dec 2026
+- Focused review of Draft PR #116 found a lifecycle edge case: after the Owner resolved a `STALE_HEARTBEAT` incident, a later manual scan could create another incident for the same unchanged stale period because the partial unique index excludes resolved rows.
+- Updated `supabase/migrations/20261219001000_stale_runtime_incident_scan.sql` to suppress recreation while a resolved stale-heartbeat incident is newer than or equal to the Agent's last heartbeat. A heartbeat newer than the resolution timestamp starts a new stale period and may create a distinct incident.
+- Extended `supabase/tests/stale-runtime-incident-scan-security.sql` to verify both behaviors: repeated scan after resolution does not duplicate the same stale period; a later heartbeat followed by a new stale interval creates a new incident. The test fixture was corrected so the original heartbeat remains stale during the post-resolution assertion.
+- Current PR #116 head: `306c84fc82b3cd6ee269b481681168697b2be294`. Exact-head workflow [#50498197971](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50498197971) is running; do not claim this follow-up passed until all three jobs finish. Earlier head runs are not final evidence for the current code.
+- PR #116 remains Draft. No hosted migration, worker, credential, feature activation, merge or deployment was performed.
+
+
+## 38. Agent Office performance review and stale-scan validation follow-through — 19 Dec 2026
+- PR #117 (`feat/orvania-agent-performance-summary`, head `2282a82f41195e9017009c32c89e6298daf3970f`) received a focused read-only review. Its summary view is `security_invoker=true`, applies department L1 access, inherits underlying execution RLS, and is SELECT-only for authenticated users. The success-rate denominator is terminal succeeded/failed executions only; total execution count includes every execution state in the seven-day window. PR description now records this distinction and the review limitation. Exact-head CI [#50486330004](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50486330004) passed all three jobs. No critical/high defect was confirmed in this focused pass; this is not independent security approval.
+- PR #116 stale-period lifecycle fix remains under validation. The test-fixture permission error in [#50498306226](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50498306226) was caused by attempting to UPDATE the protected incident table while authenticated; the database correctly denied it. The synthetic resolved timestamp is now prepared outside the authenticated test transaction, while the actual Owner scan/heartbeat behavior remains tested under authenticated roles.
+- Current PR #116 head `84744fd7b951c8f21c398cb45f11604e048bd0df`; exact-head CI [#50498718147](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50498718147) has passed the ephemeral PostgreSQL migration/security job and disposable ClamAV job. Full Playwright website test job is still running at this update; do not call the workflow green until it completes successfully.
+- PRs #116 and #117 remain open Draft. No hosted migration, runtime credentials, worker, feature activation, merge or deployment performed. Staging and production remain blocked pending independent review, isolated hosted staging, secrets, migration/rollback evidence and smoke tests.
+- Next safe action: confirm #116 exact-head Playwright completion, then continue the dependency-stack audit without merging or deploying.
+
+
+## 39. Stale-runtime incident scan exact-head validation completed — 19 Dec 2026
+- Draft PR #116 current head `84744fd7b951c8f21c398cb45f11604e048bd0df` passed exact-head workflow [#50498718147](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50498718147): ephemeral PostgreSQL migration/RLS/stale-scan security checks, Deno/static contracts and full Playwright website tests, and disposable ClamAV EICAR integration all passed.
+- The earlier run [#50498306226](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50498306226) exposed a test-fixture permission error, not an application authorization defect: authenticated direct UPDATE of the protected incident table was denied as designed. The fixture now performs only synthetic resolved-timestamp setup outside the authenticated transaction; Owner scan and heartbeat lifecycle behavior remain tested under authenticated roles.
+- PR description updated with final exact-head evidence. PR #116 remains open Draft and stacked on #115. The stale-period lifecycle regression covers suppression after Owner resolution while the same heartbeat remains stale, and allows a new incident only after a newer heartbeat begins another stale period.
+- No hosted migration/function deployment, staging setup, runtime credential issuance, worker start, feature activation, merge or production change was performed. Staging and production remain BLOCKED pending independent review, isolated hosted staging, secrets, migration/rollback evidence and smoke tests.
+- Next safe action: continue the dependency-chain review with the remaining security-sensitive PRs and validate each current head; preserve stack order and the no-merge/no-deploy boundary.
+
+
+## 40. Production release gates and Release Manager documentation review — 19 Dec 2026
+- Reviewed Draft PR #118 (`919f233ce5cf5fbedf06a0a6b0f4217cacb69a90`) and its `PRODUCTION-RELEASE-RISK-GATES.md` policy. The policy correctly separates development, exact-head QA, risk review, isolated staging, release candidate, explicit Owner approval and deployment; it classifies private-data/payment/database/infrastructure changes conservatively and requires approval bound to the exact SHA and production scope. It explicitly says that a green CI or completed task is not deployment permission. Exact-head workflow [#50490339182](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50490339182) passed its test job.
+- Reviewed Draft PR #119 (`93c9c1143f7ec8ef84f82b2a35980d1538b55852`) and its Release Manager agent/runbook. The agent is read/search-only, may issue evidence-based readiness recommendations, and explicitly cannot merge, push, deploy, edit secrets or activate production functionality. It distinguishes PASS, FAIL, NOT VERIFIED and NOT APPLICABLE and requires exact-SHA owner approval. Exact-head workflow [#50492948120](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50492948120) passed its test job; PR description updated with this evidence.
+- Focused documentation review found no material contradiction with the current risk-first release boundary. This is not independent external approval or proof of hosted infrastructure readiness.
+- Both PRs remain open Draft and target `main`; no merge or deployment performed. The existing staging blockers remain: no verified isolated hosted staging project, staging secrets, migration/rollback execution evidence or staging smoke tests.
+- Next safe action: continue reviewing current exact-head PRs and consolidate public-site preview work only after confirming branch ancestry, changed-file overlap and isolated-preview boundaries. Keep production BLOCKED until the required evidence and explicit Owner approval exist.
+
+
+## 41. Public static foundation and isolated preview review — 19 Dec 2026
+- Reviewed Draft PR #122 (`feat/orvania-public-static-foundation`, head `f99dc68ea53d576b09a91c56465163baafa821fe`, base `main`). Scope is public static 404/search-discovery/test-server work only. The 404 uses root-relative navigation and logo paths; local Playwright testing serves the checked-out repository files rather than relying on an already-deployed site. Exact-head CI [#50495875853](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50495875853) passed its test job. No backend/auth/data scope was introduced in the reviewed diff.
+- Reviewed Draft PR #123 (`feat/orvania-mainline-static-preview`, head `bffdef263e17e9d45b986bef79ae5a765efd8f08`, base `main`). Builder has an explicit public-page/assets allowlist, repository-local output-path guard, noindex metadata, visible non-production banner, CSP `connect-src 'self'`, form/upload disabling and Supabase fetch/XHR/sendBeacon blocking. Node safety tests and Playwright browser checks cover the preview boundaries. Exact-head CI [#50497843144](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50497843144) passed its test job, including build/artifact and browser checks.
+- Relationship/overlap: #122 and #123 are sibling Draft PRs against `main`, not a sequential stack. #122 changes public 404/discovery/test-server files; #123 builds a separate preview from its own mainline baseline and changes workflow/build/test assets. Reconcile shared files against the eventual selected integration candidate; do not merge both blindly.
+- No hosted preview was created, no hosting provider/account/DNS/custom domain/GitHub Pages configuration was changed, and no backend, author login, enquiry, manuscript upload, payment or Agent runtime was enabled. A CI artifact is not hosted staging and cannot be called live.
+- Focused review is repository-level only; it does not establish independent security approval or production readiness. Staging/production remain BLOCKED pending the required isolated hosted environment, secrets, rollback/restore evidence, smoke tests, independent review and explicit exact-SHA Owner approval.
+- Next safe action: compare current mainline public-site branches for shared-file overlap and choose one canonical preview integration path; keep the static preview separate from production and from author/backend features.
+
+
+## 42. Isolated preview external-script CSP hardening — 19 Dec 2026
+- During the #122/#123 public-site branch audit, identified that #123's preview CSP blocked Supabase network connections but still permitted arbitrary HTTPS script sources via `script-src`. This was unnecessarily broad for a backend-free static preview.
+- Opened stacked Draft PR #124 against #123: [security: restrict isolated preview scripts to local sources](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/124).
+- TDD red phase: test-only commit `087d68d1c995e30d36349a8d596df630b76dca6c` failed as expected because the generated policy still contained `script-src 'self' 'unsafe-inline' https:`. Evidence: [run #50499795936](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50499795936).
+- Fix commit `efee8830cd1e193f0ad4d9997cf8f59f2f46c2dc` removes external HTTPS script permission. Inline page code and same-origin scripts remain allowed; the existing CSP still limits connections to self and the builder strips the Supabase SDK/config script references.
+- Exact-head CI [#50499840516](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50499840516) passed all steps: Node safety tests, isolated preview build, artifact upload, Playwright browser tests and test-report upload.
+- PR #124 remains Draft and stacked on #123. This is a focused CSP hardening, not a full independent security review. No hosted preview, merge, deployment, production configuration or live feature activation occurred.
+- Integration choice remains: #122 and #123 are sibling candidates on main; #124 depends on #123. Do not merge sibling branches blindly. Select and review the static preview path after the dependency and changed-file overlap audit.
+- Production and hosted staging remain BLOCKED pending isolated hosted staging, secrets, rollback/restore evidence, smoke tests, independent review and explicit exact-SHA Owner approval.
+
+
+## 43. Public static preview PR dependency stack — 19 Dec 2026
+- Rechecked branch ancestry and changed-file overlap for Draft PRs #122, #123 and #124 before integration. #122 and #123 originally shared the same main base SHA (73a8917bf6c89a25ebbe89f4882cfb2abfd23d41) and had disjoint changed-file sets: #122 owns the public 404/robots/sitemap/local test server; #123 owns the isolated preview workflow, builder, tests and guide.
+- Safely retargeted Draft PR #123 from main to feat/orvania-public-static-foundation (#122). This establishes the intended review order: #122 public static foundation → #123 isolated preview builder → #124 CSP hardening. No PR was merged and no branch code was force-pushed.
+- The retargeted #123 comparison still reports only its five intended changed files; no changed-file overlap with #122 was found. The preview builder already has optional 404.html support, so the stacked merge candidate can include the foundation's 404 page in its generated preview.
+- After retargeting, exact-head pull-request workflow run [#50497848314](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50497848314) for #123 completed successfully. #124 remains based on #123 and still reports mergeable; its exact-head workflow run [#50499846030](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50499846030) also completed successfully.
+- All three PRs remain open Draft. GitHub currently reports #123 and #124 mergeable, but that is not approval to merge. No hosting, DNS, GitHub Pages, production secrets, Supabase, backend, author workflows or runtime configuration changed.
+- Next safe step: inspect the combined #122→#123→#124 review candidate and verify the preview artifact actually contains the branded 404 page plus the intended public assets. Keep the stack Draft and production/hosted staging BLOCKED until independent review, isolated hosted staging evidence, rollback/restore evidence, smoke tests and explicit exact-SHA Owner approval.
+
+
+## 44. Combined public preview artifact verification — 19 Dec 2026
+- Artifact inspection exposed an integration gap: merely changing PR #123's base to #122 did not put #122's files into the PR head branch, and the first #124 artifact therefore lacked 404.html. This was treated as a failed integration check, not accepted as complete.
+- Created a two-parent merge commit on the #123 feature branch (`4c3ecf05c88d98dea0ea2d5382e8c49f183bf7a3`) combining the #123 preview builder with #122's exact reviewed tree entries. This preserves #123 as a child of #122 and leaves the PR diff scoped to its five preview files.
+- Created a corresponding two-parent sync commit on the #124 feature branch (`5762be8411910e9de8883ae930b321fcaffeec3e`) so the CSP-hardening branch also contains the updated #123/#122 ancestry. PR #124 remains a three-file CSP-only diff relative to #123.
+- Exact-head push and PR CI for #123 passed: [push #50500528768](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50500528768), [PR #50500533470](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50500533470). All steps passed, including Node safety tests, preview build, artifact upload and Playwright browser tests.
+- Exact-head push and PR CI for #124 passed: [push #50500605656](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50500605656), [PR #50500610345](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50500610345). All steps passed, including CSP regression tests, preview build, artifact upload and browser tests.
+- Downloaded and inspected the #124 artifact from run #50500605656. It contains `404.html`, `index.html`, `publishing-services.html` and `assets/orvania-logo.svg`; the 404 heading is retained, the preview banner is present, and the generated CSP contains `script-src 'self' 'unsafe-inline';` with no external HTTPS script source.
+- PR #122, #123 and #124 remain open Draft. No merge to main, hosted staging, DNS/hosting change, production configuration, Supabase/backend enablement or deployment occurred. Artifact verification is repository/CI evidence only, not independent security approval or hosted staging.
+- Next safe action: inspect the final stacked PRs and request independent review; then prepare an isolated host-generated preview only after the Owner explicitly chooses/authorizes the host. Production remains BLOCKED pending isolated hosted staging, secrets, rollback/restore evidence, smoke tests, independent review and explicit exact-SHA Owner approval.
