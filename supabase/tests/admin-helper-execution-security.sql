@@ -1,4 +1,5 @@
--- Administrator authorization helper execution checks. Ephemeral PostgreSQL CI only.
+-- Administrator authorization helper execution and anonymous catalogue checks.
+-- Ephemeral PostgreSQL CI only.
 -- Verify anonymous/public execution is removed while authenticated RLS execution remains.
 
 do $$
@@ -40,5 +41,69 @@ begin
 end;
 $$;
 
+-- Assert that the authenticated policies still use the administrator helper,
+-- while anon receives narrowly scoped public-only policies.
+do $$
+begin
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='authors'
+      and policyname='Public can read visible authors'
+      and roles=array['authenticated']::name[]
+      and coalesce(qual,'') like '%is_orvania_admin%'
+  ) then
+    raise exception 'Authenticated author visibility/admin policy is missing or incorrect';
+  end if;
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='authors'
+      and policyname='Anonymous can read visible authors'
+      and roles=array['anon']::name[]
+      and coalesce(qual,'') like '%is_public%'
+      and coalesce(qual,'') not like '%is_orvania_admin%'
+  ) then
+    raise exception 'Anonymous author policy must expose only public authors without admin helper';
+  end if;
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='books'
+      and policyname='Public can read published books'
+      and roles=array['authenticated']::name[]
+      and coalesce(qual,'') like '%is_orvania_admin%'
+  ) then
+    raise exception 'Authenticated book visibility/admin policy is missing or incorrect';
+  end if;
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='books'
+      and policyname='Anonymous can read published books'
+      and roles=array['anon']::name[]
+      and coalesce(qual,'') like '%published%'
+      and coalesce(qual,'') not like '%is_orvania_admin%'
+  ) then
+    raise exception 'Anonymous book policy must expose only published books without admin helper';
+  end if;
+end;
+$$;
+
+-- Exercise the public read path as anon, not just policy metadata.
+insert into public.authors (name,is_public)
+values ('ORVANIA CI Public Author',true),('ORVANIA CI Private Author',false);
+insert into public.books (title,status)
+values ('ORVANIA CI Published Book','published'),('ORVANIA CI Draft Book','draft');
+
+set role anon;
+do $$
+begin
+  if (select count(*) from public.authors where name like 'ORVANIA CI % Author') <> 1 then
+    raise exception 'Anonymous author read must return only the public author fixture';
+  end if;
+  if (select count(*) from public.books where title like 'ORVANIA CI % Book') <> 1 then
+    raise exception 'Anonymous book read must return only the published book fixture';
+  end if;
+end;
+$$;
+reset role;
+
 select 'PASS' as result,
- 'Tracked admin authorization helpers deny anonymous execution, retain authenticated RLS execution, and pin an empty search_path; optional legacy helper is hardened when present.' as verification;
+ 'Admin helpers deny anon execution; authenticated policies retain admin checks; anonymous catalogue reads expose only public authors and published books.' as verification;
