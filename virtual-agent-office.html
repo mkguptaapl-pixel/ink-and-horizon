@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10232b">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Owner-only isometric live activity floor for the ORVANIA Agent Office.">
+<title>Virtual Agent Office | ORVANIA PUBLISHING</title>
+<link rel="icon" type="image/svg+xml" href="assets/orvania-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#10232b;--navy2:#193641;--gold:#c49a5b;--paper:#f7f4ed;--line:#e5ddcf;--muted:#687980;--green:#26734e;--amber:#8a642d;--red:#a33d35;--white:#fff;--shadow:0 18px 42px #10232b18}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f5f1e8,#fbfaf6);color:var(--navy);font:14px 'DM Sans',Arial,sans-serif}
+.top{background:var(--navy);color:#fff;padding:14px max(3%,calc((100% - 1500px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none}.brand img{width:40px;height:40px}.brand strong{font:600 17px 'Playfair Display',Georgia,serif;letter-spacing:1.5px}.brand small{display:block;color:#d9bd91;font-size:10px;letter-spacing:2px;text-transform:uppercase}.toplinks{display:flex;gap:13px;align-items:center;flex-wrap:wrap}.toplinks a{color:#f2e7d5;text-decoration:none;font-size:12px}
+.wrap{width:min(1500px,96%);margin:25px auto 60px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8a642d;font-weight:700}.hero h1{font:600 clamp(30px,4vw,45px) 'Playfair Display',Georgia,serif;margin:7px 0}.hero p{color:var(--muted);max-width:760px;line-height:1.55;margin:0}.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:16px 0}.btn{border:1px solid var(--navy);border-radius:8px;padding:9px 13px;background:var(--navy);color:#fff;font:700 11px 'DM Sans',Arial,sans-serif;cursor:pointer}.btn.secondary{background:#fff;color:var(--navy);border-color:#d5ccbd}.btn:disabled{opacity:.55;cursor:wait}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:30px;background:#efede7;color:#52636a;font-size:10px;font-weight:700}.pill.green{background:#e7f3eb;color:var(--green)}.pill.amber{background:#f6f0e5;color:var(--amber)}.pill.red{background:#fbeceb;color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.metric,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 25px #10232b08}.metric{padding:14px 16px}.metric span{font-size:10px;color:var(--muted)}.metric strong{display:block;font:600 27px 'Playfair Display',Georgia,serif;margin:3px 0}.metric small{font-size:10px;color:var(--muted)}
+.panel{padding:17px;margin:14px 0}.panel h2{font:600 20px 'Playfair Display',Georgia,serif;margin:0 0 10px}.muted{font-size:11px;line-height:1.55;color:var(--muted)}.notice{padding:12px 14px;border:1px solid #e4d4b4;background:#f4efe4;color:#5e4b2e;border-radius:9px;margin:13px 0;line-height:1.5;font-size:12px}.notice.error{background:#fbeceb;border-color:#efc9c5;color:#8e302a}.hidden{display:none!important}
+.controls{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;min-width:160px;flex:1}.field label{font-size:10px;font-weight:700;color:var(--muted)}input,select{width:100%;border:1px solid #d8d1c5;border-radius:8px;background:#fff;padding:10px;color:var(--navy);font:inherit;font-size:12px}
+.office-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:14px;align-items:start}.floor-shell{background:radial-gradient(ellipse at 50% 40%,#fff 0,#f5f0e6 72%);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:12px;min-height:500px}.floor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 4px 12px}.floor-head strong{font:600 16px 'Playfair Display',Georgia,serif}.floor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;perspective:1200px;padding:6px}
+.department-zone{position:relative;min-width:0;min-height:190px;padding:13px 12px 15px;border:1px solid #d8d0c1;border-radius:12px;background:linear-gradient(145deg,#f4efe5,#eae3d6);box-shadow:0 8px 0 #d6cebf,0 13px 18px #10232b12;transform:rotateX(3deg) rotateZ(-1deg);transition:transform .18s,box-shadow .18s}
+.department-zone:nth-child(2n){transform:rotateX(3deg) rotateZ(1deg);background:linear-gradient(145deg,#edf2ed,#e2e9e1);box-shadow:0 8px 0 #cbd5ca,0 13px 18px #10232b12}
+.zone-title{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #d5ccbd;padding-bottom:8px;margin-bottom:11px}.zone-title strong{font-size:11px;letter-spacing:.4px}.zone-title span{font-size:9px;color:var(--muted)}
+.desk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.desk{position:relative;text-align:left;border:1px solid #d6c8b2;border-radius:9px;padding:9px 8px 9px 39px;background:linear-gradient(180deg,#fff,#f8f4ec);color:var(--navy);min-height:75px;box-shadow:0 4px 0 #d7c9b4,0 7px 12px #10232b12;cursor:pointer;transition:transform .16s,box-shadow .16s;min-width:0}.desk:hover,.desk:focus-visible{transform:translateY(-4px);box-shadow:0 7px 0 #d7c9b4,0 12px 16px #10232b20;outline:2px solid #c49a5b;outline-offset:2px}.avatar{position:absolute;left:9px;top:11px;width:23px;height:23px;border-radius:7px;background:linear-gradient(145deg,#294c56,#10232b);color:#f6e8d0;display:grid;place-items:center;font-size:10px;font-weight:700}.desk:before{content:"";position:absolute;left:8px;bottom:8px;width:25px;height:4px;background:#c49a5b;border-radius:4px;opacity:.8}.desk-name{display:block;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.desk-role{display:block;font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.desk-state{display:flex;align-items:center;gap:4px;font-size:8px;font-weight:700;margin-top:7px;text-transform:uppercase;letter-spacing:.3px}.dot{width:6px;height:6px;border-radius:50%;background:#9aa5a7;flex:none}.dot.green{background:#27945d;box-shadow:0 0 0 3px #27945d20}.dot.amber{background:#c18b36}.dot.red{background:#b84a42}.task-line{font-size:9px;line-height:1.35;color:#59686c;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.task-list{display:grid;gap:8px}.task{border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:#fff}.task-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.task strong{font-size:11px;line-height:1.4}.task small{display:block;color:var(--muted);font-size:10px;line-height:1.45;margin-top:5px}.task p{font-size:10px;color:var(--muted);line-height:1.45;margin:6px 0 0}.detail-empty{border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}.detail-block{border-top:1px solid var(--line);padding-top:11px;margin-top:11px}.detail-block h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8a642d;margin:0 0 7px}.detail-block p,.detail-block li{font-size:11px;color:#52636a;line-height:1.55}.detail-block ul{padding-left:17px;margin:5px 0}.login{max-width:440px;margin:35px auto;padding:22px;background:#fff;border:1px solid var(--line);border-radius:13px}.login h2{font:600 23px 'Playfair Display',Georgia,serif;margin:0 0 8px}.login .field{margin:12px 0}.empty{padding:15px;text-align:center;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:11px}.footer{border-top:1px solid var(--line);padding-top:14px;margin-top:24px;color:var(--muted);font-size:10px;line-height:1.6}
+@media(max-width:950px){.office-layout{grid-template-columns:1fr}.floor-shell{min-height:0}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wrap{width:94%;margin-top:18px}.top{padding:12px 4%}.brand strong{font-size:14px}.floor{grid-template-columns:1fr;gap:12px}.department-zone{min-height:0}.desk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:11px}.metric strong{font-size:23px}.panel{padding:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="index.html"><img src="assets/orvania-logo.svg" alt=""><span><strong>ORVANIA PUBLISHING</strong><small>Central AI Workforce</small></span></a>
+ <nav class="toplinks"><a href="agent-office.html">Agent Office Controls</a><a href="command-center.html">Command Center</a><a href="index.html">Website</a><button class="btn secondary hidden" id="signOutBtn" type="button">Sign out</button></nav>
+</header>
+<main class="wrap">
+ <section class="hero"><div><div class="eyebrow">Owner-only · Isometric workspace</div><h1>Virtual Agent Office</h1><p>Walk the office floor, see each registered Agent at a desk, and inspect assigned work and recorded runtime activity from one window.</p></div></section>
+ <div id="disabledNotice" class="notice">Virtual Agent Office is currently disabled. No authentication or API requests will be made. Enable it only after the reviewed Agent Office migrations and Edge Function are deployed in an isolated test environment.</div>
+ <div id="configNotice" class="notice error hidden">Supabase browser-safe configuration is missing. Configure only the project URL and anon/publishable key. Never add a service-role key.</div>
+ <section id="loginPanel" class="login hidden">
+  <h2>Owner sign in</h2><p class="muted">Sign in with the Auth account that has the explicit, non-delegable Agent Office Owner grant.</p>
+  <form id="loginForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" maxlength="254" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required></div><button class="btn" id="loginBtn" type="submit">Sign in securely</button></form><div id="loginMessage" class="notice hidden" aria-live="polite"></div>
+ </section>
+ <section id="accessDenied" class="panel hidden"><h2>Owner authority required</h2><p class="muted">This account does not have the non-delegable Agent Office Owner grant. No workforce data was loaded.</p><button class="btn secondary" id="deniedSignOut" type="button">Sign out</button></section>
+ <section id="officeDashboard" class="hidden">
+  <div class="toolbar"><span class="pill green">Owner authenticated</span><span id="ownerEmail" class="muted"></span><span id="lastRefresh" class="muted">Not refreshed yet</span><button class="btn secondary" id="refreshBtn" type="button">Refresh office</button></div>
+  <div id="liveTruthNotice" class="notice">Live activity is based only on recorded runtime events and heartbeat data. Registered profiles without verified runtime evidence are shown as not connected. No simulated Agents or tasks are displayed.</div>
+  <div class="metrics">
+   <div class="metric"><span>Registered Agents</span><strong id="metricAgents">—</strong><small>Canonical directory profiles</small></div>
+   <div class="metric"><span>Verified &amp; connected</span><strong id="metricConnected">—</strong><small>Healthy verified runtime heartbeat</small></div>
+   <div class="metric"><span>Stale runtimes</span><strong id="metricStale">—</strong><small>Heartbeat outside freshness window</small></div>
+   <div class="metric"><span>Open tasks</span><strong id="metricTasks">—</strong><small>Queued or running tasks</small></div>
+  </div>
+  <section class="panel"><div class="controls"><div class="field"><label for="departmentFilter">Department</label><select id="departmentFilter"><option value="">All departments</option></select></div><div class="field"><label for="agentSearch">Find an Agent or task</label><input id="agentSearch" type="search" placeholder="Search name, role, Agent ID or task"></div><div class="field"><label for="activityFilter">Agent state</label><select id="activityFilter"><option value="">All states</option><option value="connected">Connected</option><option value="stale">Stale</option><option value="not-connected">Not connected</option></select></div></div></section>
+  <div class="office-layout">
+   <section class="floor-shell">
+    <div class="floor-head"><strong>Office floor · Department desks</strong><span class="muted" id="floorCount">Loading directory…</span></div>
+    <div id="floorPlan" class="floor"><div class="empty">Loading the verified Agent directory…</div></div>
+   </section>
+   <aside>
+    <section class="panel"><h2>Agent details</h2><div id="agentDetail" class="detail-empty">Select any desk on the office floor to inspect its Agent, assigned tasks, runtime health and latest recorded activity.</div></section>
+    <section class="panel"><h2>Current task board</h2><p class="muted">Tasks are grouped by recorded assignment. Unassigned tasks remain visible and are never attributed to an Agent.</p><div id="taskBoard" class="task-list"><div class="empty">Loading tasks…</div></div></section>
+   </aside>
+  </div>
+ </section>
+ <p class="footer">ORVANIA PUBLISHING · This is a monitoring and navigation view, not proof of autonomous execution. Agent status and task states are sourced from the authenticated Agent Office API. No external tool execution, task mutation, credential issuance or production deployment is performed here.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="agent-office-config.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const supa=window.ORVANIA_SUPABASE_CONFIG||{};
+const office=window.ORVANIA_AGENT_OFFICE_CONFIG||{enabled:false};
+let client=null,session=null,snapshot={departments:[],agents:[],tasks:[],runtimeHealth:[],runtimeEvents:[]},selectedAgentId=null,refreshTimer=null;
+const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const show=(id,visible)=>$(id).classList.toggle('hidden',!visible);
+const publicKey=()=>supa.anonKey||supa.publishableKey||'';
+const endpoint=()=>String(supa.url||'').replace(/\/+$/,'')+'/functions/v1/agent-office';
+function safeDate(value){if(!value)return 'Not recorded';const date=new Date(value);return Number.isNaN(date.getTime())?'Not recorded':date.toLocaleString();}
+function departmentName(id){return snapshot.departments.find(department=>department.id===id)?.name||'Unknown department';}
+function healthFor(agent){return snapshot.runtimeHealth.find(item=>item.agent_id===agent.id)||null;}
+function runtimeState(agent){
+ const health=healthFor(agent);
+ if(!health||agent.verification_status!=='verified')return 'not-connected';
+ if(health.health_state==='stale')return 'stale';
+ if(health.health_state==='healthy')return 'connected';
+ return 'not-connected';
+}
+function stateLabel(agent){
+ const state=runtimeState(agent);
+ if(state==='connected')return 'Connected';
+ if(state==='stale')return 'Stale heartbeat';
+ return 'Not connected';
+}
+function tasksFor(agentId){return snapshot.tasks.filter(task=>task.agent_id===agentId);}
+function latestEvent(agentId){return snapshot.runtimeEvents.filter(event=>event.agent_id===agentId).sort((a,b)=>Date.parse(b.received_at||0)-Date.parse(a.received_at||0))[0]||null;}
+function renderMetrics(){
+ const connected=snapshot.agents.filter(agent=>runtimeState(agent)==='connected').length;
+ const stale=snapshot.agents.filter(agent=>runtimeState(agent)==='stale').length;
+ const open=snapshot.tasks.filter(task=>['queued','running','in_progress','pending'].includes(String(task.status||'').toLowerCase())).length;
+ $('metricAgents').textContent=snapshot.agents.length;
+ $('metricConnected').textContent=connected;
+ $('metricStale').textContent=stale;
+ $('metricTasks').textContent=open;
+}
+function renderFilters(){
+ const current=$('departmentFilter').value;
+ $('departmentFilter').innerHTML='<option value="">All departments</option>'+snapshot.departments.map(department=>'<option value="'+esc(department.id)+'">'+esc(department.name)+'</option>').join('');
+ if(current&&snapshot.departments.some(department=>department.id===current))$('departmentFilter').value=current;
+}
+function visibleAgents(){
+ const department=$('departmentFilter').value,query=$('agentSearch').value.trim().toLowerCase(),activity=$('activityFilter').value;
+ return snapshot.agents.filter(agent=>{
+  const taskText=tasksFor(agent.id).map(task=>task.title+' '+task.description).join(' ');
+  const haystack=[agent.agent_key,agent.display_name,agent.designation,agent.description,departmentName(agent.department_id),taskText].join(' ').toLowerCase();
+  const state=runtimeState(agent);
+  return (!department||agent.department_id===department)&&(!query||haystack.includes(query))&&(!activity||state===activity);
+ });
+}
+function renderFloor(){
+ const agents=visibleAgents();
+ const departments=snapshot.departments.filter(department=>!$('departmentFilter').value||department.id===$('departmentFilter').value);
+ const filteredDepartments=departments.filter(department=>agents.some(agent=>agent.department_id===department.id));
+ $('floorCount').textContent=agents.length+' of '+snapshot.agents.length+' Agents visible';
+ $('floorPlan').innerHTML=filteredDepartments.map(department=>{
+  const group=agents.filter(agent=>agent.department_id===department.id);
+  const desks=group.map(agent=>{
+   const tasks=tasksFor(agent.id),current=tasks.find(task=>['running','in_progress'].includes(String(task.status||'').toLowerCase()))||tasks[0];
+   const state=runtimeState(agent),dot=state==='connected'?'green':state==='stale'?'amber':'';
+   const initials=String(agent.display_name||'AI').split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
+   const taskLine=current?current.title+(current.status?' · '+current.status:''):'No assigned task';
+   return '<button class="desk" type="button" data-agent-id="'+esc(agent.id)+'" aria-label="Open '+esc(agent.display_name)+' details"><span class="avatar" aria-hidden="true">'+esc(initials)+'</span><span class="desk-name">'+esc(agent.display_name)+'</span><span class="desk-role">'+esc(agent.designation||'Agent')+'</span><span class="desk-state"><i class="dot '+dot+'"></i>'+esc(stateLabel(agent))+'</span><span class="task-line">'+esc(taskLine)+'</span></button>';
+  }).join('');
+  return '<section class="department-zone"><div class="zone-title"><strong>'+esc(department.name)+'</strong><span>'+group.length+' desk'+(group.length===1?'':'s')+'</span></div><div class="desk-grid">'+desks+'</div></section>';
+ }).join('')||'<div class="empty">No Agents match the selected filters.</div>';
+ $('floorPlan').querySelectorAll('[data-agent-id]').forEach(button=>button.addEventListener('click',()=>selectAgent(button.dataset.agentId)));
+}
+function selectAgent(agentId){
+ const agent=snapshot.agents.find(item=>item.id===agentId);if(!agent)return;
+ selectedAgentId=agentId;
+ const tasks=tasksFor(agent.id),event=latestEvent(agent.id),health=healthFor(agent),state=runtimeState(agent);
+ const taskMarkup=tasks.length?'<ul>'+tasks.map(task=>'<li><strong>'+esc(task.title)+'</strong> · '+esc(task.status||'unknown')+' · '+esc(task.priority||'normal')+'</li>').join('')+'</ul>':'<p>No task is currently assigned to this Agent.</p>';
+ $('agentDetail').className='';
+ $('agentDetail').innerHTML='<div><span class="pill '+(state==='connected'?'green':state==='stale'?'amber':'')+'">'+esc(stateLabel(agent))+'</span><h3 style="font:600 19px Playfair Display,Georgia,serif;margin:9px 0 3px">'+esc(agent.display_name)+'</h3><p class="muted">'+esc(agent.agent_key)+' · '+esc(agent.designation)+'</p><p>'+esc(agent.description||agent.role_description||'No profile description.')+'</p></div><div class="detail-block"><h3>Department &amp; permissions</h3><p>'+esc(departmentName(agent.department_id))+'<br>Verification: '+esc(agent.verification_status||'unknown')+'<br>Permission: L'+esc(agent.permission_level??0)+'</p></div><div class="detail-block"><h3>Runtime health</h3><p>'+esc(health?.health_state||'No runtime health record')+'<br>Last heartbeat: '+esc(safeDate(health?.last_heartbeat_at||agent.last_activity_at))+'<br>Heartbeat age: '+(health?.heartbeat_age_seconds==null?'Not available':esc(health.heartbeat_age_seconds)+' seconds')+'</p></div><div class="detail-block"><h3>Assigned tasks · '+tasks.length+'</h3>'+taskMarkup+'</div><div class="detail-block"><h3>Latest recorded activity</h3><p>'+(event?esc(event.event_type)+' · '+esc(event.summary||'No summary')+'<br>'+esc(safeDate(event.received_at)):'No runtime event has been recorded.')+'</p></div>';
+ document.querySelectorAll('.desk[aria-pressed]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.agentId===agentId)));
+}
+function renderTasks(){
+ const tasks=snapshot.tasks.filter(task=>!$('departmentFilter').value||task.department_id===$('departmentFilter').value).filter(task=>{const query=$('agentSearch').value.trim().toLowerCase();return !query||[task.title,task.description,task.status].join(' ').toLowerCase().includes(query);});
+ $('taskBoard').innerHTML=tasks.map(task=>{
+  const agent=snapshot.agents.find(item=>item.id===task.agent_id);
+  const assigned=agent?agent.display_name:'Unassigned';
+  return '<article class="task"><div class="task-top"><strong>'+esc(task.title)+'</strong><span class="pill">'+esc(task.status||'unknown')+'</span></div><small>'+esc(departmentName(task.department_id))+' · '+esc(assigned)+' · '+esc(task.priority||'normal')+'</small><p>'+esc(task.description||'No task description.')+'</p></article>';
+ }).join('')||'<div class="empty">No tasks match this view.</div>';
+}
+function render(){
+ renderMetrics();renderFilters();renderFloor();renderTasks();
+ if(selectedAgentId&&snapshot.agents.some(agent=>agent.id===selectedAgentId))selectAgent(selectedAgentId);
+ else{$('agentDetail').className='detail-empty';$('agentDetail').textContent='Select any desk on the office floor to inspect its Agent, assigned tasks, runtime health and latest recorded activity.';}
+ $('lastRefresh').textContent='Last refreshed '+new Date().toLocaleTimeString();
+}
+async function apiGet(){
+ if(!session?.access_token)throw new Error('Your signed-in session has expired.');
+ const response=await fetch(endpoint(),{headers:{apikey:publicKey(),Authorization:'Bearer '+session.access_token}});
+ const body=await response.json().catch(()=>({error:'Invalid Agent Office response.'}));
+ if(!response.ok)throw new Error(body.error||'Unable to load Agent Office data.');
+ return body;
+}
+async function loadOffice(){
+ const result=await apiGet();
+ snapshot={departments:Array.isArray(result.departments)?result.departments:[],agents:Array.isArray(result.agents)?result.agents:[],tasks:Array.isArray(result.tasks)?result.tasks:[],runtimeHealth:Array.isArray(result.runtimeHealth)?result.runtimeHealth:[],runtimeEvents:Array.isArray(result.runtimeEvents)?result.runtimeEvents:[]};
+ render();
+}
+async function signOut(){
+ if(refreshTimer)clearInterval(refreshTimer);refreshTimer=null;
+ await client.auth.signOut();session=null;show('officeDashboard',false);show('accessDenied',false);show('loginPanel',true);show('signOutBtn',false);
+}
+async function ownerSession(nextSession){
+ session=nextSession;
+ if(!session){show('officeDashboard',false);show('loginPanel',true);show('signOutBtn',false);return;}
+ const {data:owner,error}=await client.rpc('agent_office_is_owner');
+ if(error||owner!==true){await client.auth.signOut();session=null;show('officeDashboard',false);show('loginPanel',false);show('accessDenied',true);show('signOutBtn',false);return;}
+ show('loginPanel',false);show('accessDenied',false);show('officeDashboard',true);show('signOutBtn',true);
+ $('ownerEmail').textContent=session.user.email||session.user.id;
+ try{await loadOffice();if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(!document.hidden)loadOffice().catch(error=>{$('lastRefresh').textContent='Refresh failed: '+error.message;});},30000);}
+ catch(error){$('liveTruthNotice').textContent=error.message;$('liveTruthNotice').classList.add('error');}
+}
+function bindEvents(){
+ $('loginForm').addEventListener('submit',async event=>{
+  event.preventDefault();$('loginBtn').disabled=true;
+  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  $('loginBtn').disabled=false;
+  if(error){$('loginMessage').textContent='Sign-in failed. Check your credentials.';show('loginMessage',true);return;}
+  await ownerSession(data.session);
+ });
+ $('signOutBtn').addEventListener('click',signOut);$('deniedSignOut').addEventListener('click',signOut);
+ $('refreshBtn').addEventListener('click',async()=>{const button=$('refreshBtn');button.disabled=true;try{await loadOffice();}catch(error){$('liveTruthNotice').textContent=error.message;$('liveTruthNotice').classList.add('error');}finally{button.disabled=false;}});
+ ['departmentFilter','activityFilter'].forEach(id=>$(id).addEventListener('change',()=>{renderFloor();renderTasks();}));
+ $('agentSearch').addEventListener('input',()=>{renderFloor();renderTasks();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('agentDetail').className='detail-empty';$('agentDetail').textContent='Select any desk on the office floor to inspect its Agent, assigned tasks, runtime health and latest recorded activity.';selectedAgentId=null;}});
+}
+if(!office.enabled){show('disabledNotice',true);}
+else if(!window.supabase||!supa.url||!publicKey()){show('disabledNotice',false);show('configNotice',true);}
+else{
+ show('disabledNotice',false);show('loginPanel',true);
+ client=window.supabase.createClient(supa.url,publicKey(),{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ bindEvents();
+ client.auth.getSession().then(({data})=>ownerSession(data.session));
+ client.auth.onAuthStateChange((_event,nextSession)=>{if(nextSession)ownerSession(nextSession);});
+}
+})();
+</script>
+</body>
+</html>
