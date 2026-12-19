@@ -13,11 +13,12 @@ function fakeBrowser() {
         closed: false,
         async route(pattern, handler) { this.routes.push({ pattern, handler }); },
         async newPage() {
-          return {
+          this.page = {
             navigated: [],
             async goto(url) { this.navigated.push(url); },
             async screenshot() { return Buffer.from("synthetic-image"); }
           };
+          return this.page;
         },
         async close() { this.closed = true; }
       };
@@ -65,7 +66,7 @@ describe("BrowserSessionManager", () => {
       manager.navigate(session.id, "https://user:password@example.test/private"),
       /embedded credentials/
     );
-    assert.deepEqual(browser.contexts[0] ? [] : [], []);
+    assert.equal(browser.contexts[0].page.navigated.length, 0);
     await manager.closeAll();
   });
 
