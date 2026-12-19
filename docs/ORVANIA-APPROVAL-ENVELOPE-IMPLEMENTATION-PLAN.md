@@ -148,3 +148,29 @@ This closes the currently proven direct-insert bypass without pretending the can
 - The API request action remains HTTP 503 (`approval_requests_disabled`); strict parser/JCS is still standalone and not integrated into a trusted Edge Function. The service_role-only request RPC exists but is not called by the browser-facing endpoint. The action catalog remains empty.
 - The current platform-supported trusted-boundary candidate is a separate Edge Function using Supabase `withSupabase({ auth: 'user' })`: it receives a verified user identity and both an RLS-scoped client and a server-side admin client. Pin the package version, validate raw bytes before parsing, derive requester identity only from verified claims, and use the admin client solely for the service_role-only request RPC. Do not change the existing `agent-office` function's auth mode or expose a secret key to browser code. This is a candidate architecture only; it has not been implemented or deployed.
 - No action catalog seeds, hosted Supabase changes, secret/configuration changes, runtime workers, provider dispatch, one-time permit, production activation, merge or deployment.
+
+## 9. Stage C — trusted request path integrated into Agent Office (20 Dec 2026)
+
+### 9.1 Server trust boundary
+- The existing `agent-office` Edge Function now uses `createSupabaseContext(request, { auth: "user" })` from exact-pinned `@supabase/server@1.10.0`. The server SDK verifies the caller and supplies the caller-RLS client plus a server-only admin client. `@supabase/supabase-js@2.120.1`, `ajv@8.17.1`, and `canonicalize@5.1.0` are exact-pinned in `supabase/functions/agent-office/deno.lock`.
+- The function derives `requested_by` only from verified `contextResult.data.userClaims.id`; it never accepts a user ID from the request body. It does not manually read, log, return, or expose Supabase secret keys.
+- Agent visibility is checked through the caller-RLS client. The server-owned action catalog is read through the server admin client, and the only privileged write is the service_role-only `agent_office_request_action_approval` RPC. Existing direct authenticated approval INSERT remains revoked.
+- `supabase/config.toml` keeps `verify_jwt = true`; the explicit website-origin allowlist and bounded body size remain enforced.
+
+### 9.2 Strict request validation before routing
+- `readBody` now preserves the bounded original UTF-8 bytes and runs `parseStrictApprovalJson(rawBytes)` before any action routing or ordinary `JSON.parse`. Duplicate/escaped-equivalent keys, malformed UTF-8, BOM, non-NFC values, lone surrogates, excessive nesting and oversized input are rejected before a request can select a handler.
+- `validateActionApprovalRequest` accepts an exact allowlist only: `action`, `agentId`, `taskId`, `actionKey`, `grantScope`, `requestSummary`, `resourceId`, and `payload`. Caller-supplied requester identity, permission thresholds, tool/resource mapping, catalog versions, and digest fields are rejected. Agent/task UUIDs, canonical action key, exact non-wildcard scope, bounded summary/resource IDs and object payload are validated.
+- Ajv payload validation is strict and non-mutating: no type coercion, defaults, removal of additional properties, or format plug-ins; external references are rejected; schema depth and encoded size are bounded. The catalog is migration-controlled and remains empty by default.
+- Payload and 12-field action envelope are canonicalized with the pinned RFC 8785 implementation; SHA-256 digests are computed server-side. The database RPC rechecks the exact server-owned catalog version, Agent/department, L3/Owner authority, Agent verification/runtime health/freshness, active runtime credential, exact active grant/tool/scope/permission, task eligibility and absence of active executions before atomically creating the request and envelope.
+
+### 9.3 Rollout remains disabled
+- The action request path is gated by server environment flag `ORVANIA_ACTION_APPROVALS_ENABLED`. Unless it is exactly `true`, the endpoint returns HTTP 503 with `approval_requests_disabled` before invoking the request RPC. No environment flag or hosted secret has been changed in this work.
+- The action catalog remains empty; no action can be requested. No provider dispatch, external tool execution, one-time permit, runtime worker, hosted Supabase change, production activation, merge or deployment is included.
+- The Owner action review UI and dedicated Owner decision RPC remain separate from legacy workflow approvals as documented in Stage D/E.
+
+### 9.4 Verification and outstanding gates
+- Exact earlier head `895a8dd81546476423aedd63c45f18f8c698cd53` completed the Agent Office Deno type-check, strict JSON/JCS tests, Ajv action-request tests, Agent Office API security contract, PostgreSQL migration/RLS/runtime/envelope/request/decision tests, and disposable ClamAV EICAR. Its full Playwright job was still running at last poll.
+- The subsequent head `a1325eb9d8dc79b5f0b30ed44b89eb1716431e70` adds the committed Deno lock and `--frozen` checks for the Agent Office Edge Function and action-request tests; exact-head workflow was queued at this update. Do not claim the frozen run green until all jobs complete.
+- No independent security review has been recorded. PR #142 remains Draft/open/unmerged. Separate PR #143 was marked superseded because it created a duplicate standalone endpoint; retain it Draft/open for audit only and do not merge it.
+- Next gate: exact-head frozen CI green, then independent review of the raw-byte parser/routing boundary, Supabase server-context trust boundary, schema validator, RPC ACLs and complete database lock graph. Only after that may a separately reviewed catalog entry and rollout decision be considered.
+
