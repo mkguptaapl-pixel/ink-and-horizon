@@ -266,16 +266,25 @@ begin
     exception when insufficient_privilege then null;
     end;
     if not exists(select 1 from public.agent_office_agents where id=v_agent and status='idle')
-       or not exists(select 1 from public.agent_office_runtime_credentials
-         where credential_id=(select credential_id from issued_before_l5_attempt) and revoked_at is null)
        or not exists(select 1 from public.agent_office_tool_grants
          where id=(select grant_id from l5_guard_tool_grant) and revoked_at is null) then
-      raise exception 'Denied L5 terminal transition changed Agent status or revoked runtime/tool credentials';
+      raise exception 'Denied L5 terminal transition changed Agent status or revoked its active tool grant';
     end if;
   end loop;
 end;
 $runtime_l5_terminal_guard$;
 rollback;
+
+do $runtime_l5_preserves_credentials$
+begin
+  if not exists(select 1 from public.agent_office_runtime_credentials
+      where id=(select credential_id from issued_before_l5_attempt) and revoked_at is null)
+     or not exists(select 1 from public.agent_office_tool_grants
+      where id=(select grant_id from l5_guard_tool_grant) and revoked_at is null) then
+    raise exception 'Denied L5 terminal transition revoked an active runtime credential or tool grant';
+  end if;
+end;
+$runtime_l5_preserves_credentials$;
 
 -- The trusted service role may mark runtime failure; the runtime trigger must revoke all active grants and credentials.
 begin;
