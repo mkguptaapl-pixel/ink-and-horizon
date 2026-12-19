@@ -140,3 +140,15 @@ When finishing a task, append or update a concise row and include:
 - Recommended next task.
 
 **Never write “complete” when only a plan, UI prototype, queued CI run or unverified hosted workflow exists.**
+
+
+## 9. Command Center dashboard — new workstream (19 Dec 2026)
+- Feature branch: `feat/orvania-command-center-dashboard`, based on PR #87 head `0341ddeac98fc7e256b077eac78ba1bffedcc83e`.
+- New page: `command-center.html`. It provides a responsive, noindex, read-only operational view with links to the current publishing modules, public GitHub pull requests, visible repository branches, recent Actions runs and the repository's reusable agent-skill registry.
+- New Playwright acceptance suite: `tests/command-center.spec.js` covers module/agent/PR/CI rendering, PR filtering and API-unavailable fallback. Browser tests use mocked GitHub responses and do not mutate repository state.
+- Data is sourced from anonymous public GitHub REST endpoints and the raw public registry file. No token, Supabase connection, private author data, manuscript data, conversation synchronization, code mutation, merge, deployment or agent execution is included.
+- Important: `noindex` is not access control. This is a public read-only dashboard preview and must not display secrets or private project information. A later authenticated control plane requires a separately reviewed identity, authorization and server-side API design.
+- Verified local module destinations against the repository root listing before adding links: services, author dashboard, editorial, cover, production, 3D preview, audio, video, marketing/distribution, rights/translation, bookshop, royalties, fulfilment, finance, support and project workflow.
+- PR #87 exact-head run #50440197821 failed only the Playwright public author-account notice assertion on desktop/mobile (294 passed, 2 failed); the notice correctly says registration/login remain disabled, while the old assertion expected the previous phrase "test preparation". The test assertion was updated in commit `0341dde`; new exact-head run #50441368142 is pending at hand-off. PostgreSQL security and ClamAV jobs passed on the preceding head.
+- Command Center acceptance tests and page are committed on this branch; CI will begin after the Draft PR is opened. Do not claim browser tests pass until the exact PR head run completes.
+- Next: open Draft PR against `feat/orvania-author-project-contract-workflow`, review CI, refine failures, then extend the dashboard with hub-derived roadmap/task summaries only after confirming robust parsing and source-of-truth rules.
