@@ -45,8 +45,9 @@ Deno.test("strict approval parser rejects lone surrogates and non-NFC strings", 
 });
 
 Deno.test("strict approval parser rejects excessive nesting and oversized input", () => {
-  const nested = "[".repeat(34) + "0" + "]".repeat(34);
+  const nested = `{"value":${"[".repeat(34)}0${"]".repeat(34)}}`;
   assertThrows(() => parse(nested), "nesting above configured maximum must be rejected");
+  assertThrows(() => parse("[1,2,3]"), "root arrays must be rejected");
   assertThrows(() => parseStrictApprovalJson(new Uint8Array(16_385).fill(0x20)),
     "input above configured maximum must be rejected");
 });
