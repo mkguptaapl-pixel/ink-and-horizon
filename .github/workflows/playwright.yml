@@ -1,6 +1,10 @@
 name: ORVANIA Website Tests
 on:
   push:
+    branches:
+      - main
+      - fix/admin-panel-click-and-login-state
+  pull_request:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
