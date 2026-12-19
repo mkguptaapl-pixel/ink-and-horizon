@@ -39,7 +39,7 @@ Before uploading content, decide how the preview should be protected:
 - **Private:** In Cloudflare, open Workers & Pages → \`orvania-preview\` → Settings → General → enable Access policy for preview deployments. Configure an allowlist for the intended reviewers. Confirm that the preview URL requires authentication.
 - **Public:** Only choose this if anyone with the preview URL may view the unpublished design. The workflow prints a public-preview warning and requires explicit confirmation.
 
-Cloudflare documents preview deployments as public by default and supports protecting them with Cloudflare Access. Official guide: https://developers.cloudflare.com/pages/configuration/preview-deployments/
+Cloudflare documents preview deployments as public by default and supports protecting them with Cloudflare Access. The workflow does not inspect Access policies automatically: selecting `private` is an owner attestation. Before deploying in private mode, open the preview URL in a signed-out/private browser session and confirm that Access blocks unauthenticated viewing. Official guide: https://developers.cloudflare.com/pages/configuration/preview-deployments/
 
 ## Step 3 — Deploy the tested preview
 
