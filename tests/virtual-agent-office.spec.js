@@ -24,7 +24,7 @@ const snapshot = {
   executions: []
 };
 
-async function openVirtualOffice(page, { enabled = true, owner = true } = {}) {
+async function openVirtualOffice(page, { enabled = true, owner = true, officeSnapshot = snapshot } = {}) {
   await page.addInitScript(({ ownerValue }) => { window.__OFFICE_OWNER__ = ownerValue; }, { ownerValue: owner });
   await page.route('**/supabase-config.js', route => route.fulfill({
     status: 200, contentType: 'application/javascript',
@@ -49,7 +49,7 @@ async function openVirtualOffice(page, { enabled = true, owner = true } = {}) {
   let apiCalls = 0;
   await page.route('https://office.test/functions/v1/agent-office', async route => {
     apiCalls += 1;
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snapshot) });
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(officeSnapshot) });
   });
   await page.goto('/virtual-agent-office.html');
   return { getApiCalls: () => apiCalls };
