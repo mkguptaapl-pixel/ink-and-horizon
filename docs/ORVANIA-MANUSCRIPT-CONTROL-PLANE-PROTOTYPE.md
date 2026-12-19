@@ -17,6 +17,7 @@ This prototype implements adapter-driven policy for:
 - `resolveActiveAuthor(userId)`: must resolve exactly one active author mapping; missing/ambiguous/inactive fails closed.
 - `repository`: all ownership checks and state changes must use transactional database operations. `finalizeAndEnqueueScan` MUST atomically insert version metadata, enqueue exactly one outbox job, append audit and transition the session.
 - `storage.inspectObject`: fetches actual object metadata from trusted Storage API, not browser claims.
+- Upload-session creation re-checks the repository response against the verified author, project, filename, media type, size, expiry window and exact quarantine object-key shape before issuing any capability. Finalization rejects an observed Storage media type that conflicts with the authorized session; file signatures still require scanner validation.
 - `uploadAuthorizer.issue`: creates one-time, no-upsert, quarantine-only upload authorization. Verify real Supabase semantics before implementing.
 - `downloadAuthorizer.issue`: issues a short-lived read capability for one clean artifact only.
 
