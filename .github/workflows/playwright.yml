@@ -31,6 +31,16 @@ jobs:
         run: npm install
       - name: Validate ORVANIA agent skill registry
         run: npm run agents:check
+      - name: Test isolated static preview build safety
+        run: node --test tests/static-preview-build.test.mjs
+      - name: Build isolated static website preview
+        run: node scripts/build-preview.mjs
+      - name: Upload isolated static website preview
+        uses: actions/upload-artifact@v6
+        with:
+          name: orvania-static-test-preview
+          path: dist-preview/
+          retention-days: 7
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
