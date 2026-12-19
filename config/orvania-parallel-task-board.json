@@ -26,14 +26,14 @@
       "dependsOn": [],
       "parallel": false,
       "summary": "Introduce the orchestration policy, task ledger and initial lock ledger.",
-      "evidence": "This branch; documentation/config only."
+      "evidence": "Protocol/task board/lock ledger committed; prior PR94 run #50446169327 passed all three jobs on ce1bc396. Latest PR94 head bcb6f804 has a new exact-head run #50446320045 in progress."
     },
     {
       "id": "QA-PR93-001",
       "owner": "command-center-integrator",
       "branch": "feat/orvania-command-center-dashboard",
       "pr": 93,
-      "status": "doing",
+      "status": "done",
       "files": [
         "index.html",
         "tests/public-site.spec.js",
@@ -44,7 +44,7 @@
       ],
       "parallel": false,
       "summary": "Complete bilingual metadata and mobile Escape regression CI; shared files remain integrator-owned.",
-      "evidence": "Fix commit 890249c. Latest observed run #50446135365: PostgreSQL and ClamAV passed; Playwright still running."
+      "evidence": "Exact-head run #50446135365 on 890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91 completed successfully: Playwright, ephemeral PostgreSQL security/migration and disposable ClamAV EICAR jobs all passed."
     },
     {
       "id": "SEO-PR90-REV",
@@ -172,7 +172,7 @@
       "owner": "command-center-integrator",
       "branch": "feat/orvania-command-center-dashboard",
       "pr": 93,
-      "status": "doing",
+      "status": "done",
       "files": [
         "tests/public-site.spec.js"
       ],
@@ -181,7 +181,7 @@
       ],
       "parallel": false,
       "summary": "Correct the failing Hindi metadata assertion to match the actual configured Hindi copy.",
-      "evidence": "Fix committed as 890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91; exact-head CI run not yet returned."
+      "evidence": "Hindi metadata assertion corrected in 890249c9d7a4aa92df69a8762bc4ddf8ef5e4e91; exact-head workflow #50446135365 succeeded."
     }
   ],
   "parallelBatches": [
