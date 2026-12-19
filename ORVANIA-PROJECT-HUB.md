@@ -1016,3 +1016,16 @@ When finishing a task, append or update a concise row and include:
 - Rollout remains blocked on independent security review, request retry idempotency/deduplication, rate limiting, new Supabase key environment readiness and an empty action catalog. Feature flag remains default-off; no hosted Supabase change, external execution, worker, permit, production activation, merge or deployment.
 - PR #142 remains Draft/open/unmerged. PR #143 remains superseded Draft/open for audit only; do not merge.
 
+## 129. PR #142 exact-head CI fully green after strict schema and compatibility hardening — 20 Dec 2026
+- Current PR #142 head: `76f4beccc791fe03795e8b657b690a6f6b2d2a32`.
+- Exact-head workflow [#50554822848](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50554822848) completed all 3 jobs SUCCESS:
+  - Frozen Deno type-check and tests: strict raw JSON/JCS, action request allowlist, nested closed payload schemas, regex schema restrictions.
+  - API security contract: caller Auth, feature-gate ordering, RLS Agent/Owner/L3 checks before admin context/catalog access, service_role-only request RPC.
+  - PostgreSQL migrations/RLS/Agent Runtime/envelope/request/decision security tests, including no authenticated/anon direct INSERT/UPDATE/DELETE on approval requests.
+  - Disposable ClamAV EICAR integration.
+  - Playwright website tests: 334 passed, 2 skipped.
+- PR body updated with exact-head green status. PR remains Draft/open/unmerged; no independent security review recorded.
+- Remaining rollout gates: request idempotency/deduplication, rate limiting, independent security review, new Supabase named-key environment readiness, and explicit later catalog seed/feature rollout decision.
+- Code remains default-off unless `ORVANIA_ACTION_APPROVALS_ENABLED` is exactly `true`; this PR did not change any hosted flag or secret. Migration catalog has no seed. No hosted Supabase migration, external execution, runtime worker, one-time permit, production activation, merge or deployment.
+- PR #143 remains a superseded duplicate standalone endpoint and stays Draft/open for audit only; do not merge.
+
