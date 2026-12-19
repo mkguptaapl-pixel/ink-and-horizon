@@ -1,0 +1,72 @@
+# ORVANIA Agent Office — Governance Foundation
+
+**Status:** Implemented in Draft PR #108 as a backend governance foundation. Not deployed and not yet connected to a live agent runtime.
+
+## Product decision
+
+Extend the existing Command Center (PR #93) and orchestration/resource coordination layer (PR #94). Reuse the canonical `config/orvania-agent-skill-registry.json`, the 32 existing agent profiles and 29 skill playbooks. Do not create a second profile or skill registry.
+
+The eight database departments are seeded as:
+1. Executive Office
+2. Technology Department
+3. Quality Assurance Department
+4. Publishing Department
+5. Creative Studio
+6. Marketing Department
+7. Finance Department
+8. Legal & Compliance Department
+
+The department code is a stable machine identifier. Agent profile-to-department mapping is a separate registry synchronization task; a profile's existence does not create a connected runtime agent.
+
+## Permission model
+
+| Level | Meaning | Current database behavior |
+|---|---|---|
+| L0 | View Only | Read department-scoped directory, tasks and approval requests. |
+| L1 | Analyze | L0 plus scoped tool-grant, execution and audit-history reads. |
+| L2 | Draft | Reserved for a future draft/artifact service; no direct write privilege is granted by this migration. |
+| L3 | Execute Approved Actions | Can submit an approval request. It cannot execute an external action. A future trusted runtime must independently verify the approved request before execution. |
+| L4 | Manage Assigned Resources | Can create/update tasks within assigned departments, with agent/department consistency checks. |
+| L5 | Department Administrator | Can update ordinary agent operational status, skill mappings and tool-grant records within assigned departments. Cannot grant memberships, verify agents, approve owner-only actions or administer another department. |
+
+**Owner is separate from L0–L5.** Owner identity is non-delegable and is not equivalent to L5. Only the explicit Owner can grant/revoke department memberships, create agent records, set verification/permission/runtime identity fields, approve/reject requests and invoke the global suspension RPC.
+
+## Enforcement implemented
+
+- All Agent Office tables have RLS enabled and anonymous privileges revoked.
+- Department membership is checked in SQL authorization helpers; users cannot self-enrol or elevate their own permission level.
+- L3 approval requests are stored as pending. Only the Owner decision RPC can approve/reject them.
+- L4 task creation/update is limited to the assigned department.
+- L5 can manage operational agent status and tool-grant/skill records only in its department.
+- Only the Owner can change verification status, permission level or runtime identity/health fields.
+- An agent cannot be marked `verified` unless runtime identity, healthy runtime status, verification timestamp and a non-empty evidence reference are present. New profiles default to `unverified` and `not_connected`.
+- Suspension/disable/failure revokes all active tool-grant records and writes an audit event. The Owner suspension RPC records the supplied reason.
+- Task creation/update, membership changes, approval decisions and agent suspension produce audit events.
+- Execution history and audit events are read-only to authenticated members; direct browser writes are not granted.
+
+## Important boundaries — not yet implemented
+
+1. **No autonomous runtime is connected.** Agent profiles and skill files are instructions/metadata, not proof of running workers.
+2. **Tool grants are governance records, not yet an external connector firewall.** Before any agent can invoke GitHub, email, payments, storage or other tools, a trusted server-side execution gateway must check agent identity, current status, department scope, exact tool/resource grant, expiry/revocation, task binding and approval state on every call. Direct connector access must not bypass this gateway.
+3. **An approved request does not execute itself.** No external action is performed by the approval RPC.
+4. **Execution records are currently read-only.** A separately authenticated worker identity and append-only event ingestion path must be designed and tested before workers can write execution history.
+5. **Agent verification is an owner attestation gate, not cryptographic runtime attestation.** The evidence reference is required, but automated challenge/response verification and independent evidence validation are future work.
+6. L2 draft-artifact service, department manager-agent assignment, live performance metrics, error telemetry and alerting are not connected.
+7. No owner has been bootstrapped by this PR. The owner row must be inserted through a trusted, reviewed administrative process after the correct Auth user identity is verified. There is no self-service owner signup.
+8. The migration has not been applied to either Supabase project. CI uses ephemeral PostgreSQL fixtures only.
+
+## Owner bootstrap — future controlled setup
+
+After an independently reviewed rollout to an approved environment, an authorized database operator must insert the verified Auth user UUID into `public.agent_office_owners`. Do not expose an owner-bootstrap form or allow an authenticated user to insert their own row. Do not put a real user UUID in repository documentation or fixtures.
+
+## Suspension and revocation semantics
+
+The suspension transaction updates the agent status, revokes all currently active database tool-grant records and records an audit event. This prevents a correctly designed future gateway from authorizing new calls. It cannot cancel an external request already in flight or revoke credentials held outside the gateway; those require runtime cancellation and provider-side credential isolation.
+
+## Validation
+
+The PR adds a synthetic SQL regression suite to the existing ephemeral PostgreSQL workflow. It covers anonymous denial, department isolation, L3/L4/L5 boundaries, owner-only membership and approval controls, verification evidence requirements, task audit events, suspension and grant revocation. The exact-head CI result is the authoritative status; a local/static check or a green unrelated PR is not a substitute.
+
+## Rollback
+
+This migration is additive. If rejected before deployment, close the Draft PR; no database rollback is needed. If a future approved environment applies it, rollback requires a separately reviewed migration that first exports/retains audit evidence and checks for dependent records. Do not drop the tables or delete audit history as an emergency shortcut.
