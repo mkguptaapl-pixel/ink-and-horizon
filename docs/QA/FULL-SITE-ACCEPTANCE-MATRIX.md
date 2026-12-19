@@ -206,3 +206,19 @@ This addendum supersedes any older in-progress status below for the same exact c
 | Inventory and royalty local-prototype tests | [#131](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/131), `66559cef12af15a5fae4b8e7c2b167100cdd76cc` | PASS — [50529209125](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529209125) | Ten synthetic browser-local tests. No live stock, retailer, bank, contract, accounting or payout integration. |
 
 **Current interpretation:** CI is green for these exact commits, but all PRs remain Draft and unmerged. These checks do not authorize a production database migration, author login, manuscript upload, hosting deployment or release. The full-site acceptance matrix still contains NOT VERIFIED capabilities, and hosted preview/device/accessibility/performance acceptance remains outstanding.
+
+
+## 20 December 2026 — Exact-head status reconciliation
+
+This section supersedes earlier pending/in-progress labels for the exact commit SHAs below. Historical run results remain tied to their own commits.
+
+| Workstream | Draft PR / exact head | Exact-head CI | Verified scope and boundary |
+|---|---|---|---|
+| Author account/dashboard security gate | [#87](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/87), `d2273521851f95c7f67b6793b69ea0a735f7437c` | PASS — [50529438950](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529438950), 3 jobs | Disabled auth/upload gates and zero Supabase SDK/API requests while disabled. No live author login, hosted profile or manuscript upload. |
+| Manuscript scanner/parser prototype | [#15](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/15), `f7905f2d2b72d38bb8354197159650148c6e6ffe` | PASS — [49622723962](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/49622723962) | Local scanner/parser harness, deterministic security tests, container smoke tests and in-memory ledger. Does not prove a hosted worker, durable queue, Storage promotion, author download or production malware service. |
+| Private quarantine/clean bucket migration contract | [#104](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/104), `74a0b5cb3d36476a5ab9b1703c755f5bb244640f` | PASS — [50471316291](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50471316291) | Ephemeral PostgreSQL migration-chain tests prove anon/authenticated read/write denial for the two draft buckets. No migration applied to live Supabase. |
+| Upload transport security decision | [#106](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/106), `7165af7ef49c0c7b1bd442c3b5412a23d0d95c49` | PASS — [50474558273](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50474558273) | Documentation/static contract tests only. No upload capability issuer or S3 credentials enabled. |
+| Full-site QA matrix latest refresh | [#130](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/130), `be9b2014f013093e0e1646d7cbd4f109d09fdd41` | PASS — [50529779517](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529779517) | Exact-head documentation/website workflow passed. This does not itself execute all acceptance areas or prove hosted preview acceptance. |
+| Inventory / royalty local prototype tests | [#131](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/131), `66559cef12af15a5fae4b8e7c2b167100cdd76cc` | PASS — [50529209125](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50529209125) | Ten synthetic browser-local tests only. No live retailer, bank, accounting, contract or payout integration. |
+
+**Release interpretation:** All listed PRs remain Draft/open. The CI results are evidence for their exact heads only. No production migration, upload, worker deployment, author activation, merge or release is authorized by these checks.
