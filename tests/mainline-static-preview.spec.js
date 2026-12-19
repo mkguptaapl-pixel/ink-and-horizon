@@ -16,18 +16,23 @@ test.describe('isolated mainline preview browser safeguards', () => {
   test('blocks dynamically added file uploads and form submissions', async ({ page }) => {
     const preview = path.resolve('dist-preview/index.html');
     await page.goto(pathToFileURL(preview).href);
-    const result = await page.evaluate(() => {
+    const submissionPrevented = await page.evaluate(() => {
       const form = document.createElement('form');
-      const upload = document.createElement('input');
-      upload.type = 'file';
-      form.append(upload);
       document.body.append(form);
       const event = new Event('submit', { bubbles: true, cancelable: true });
       const accepted = form.dispatchEvent(event);
-      return { uploadDisabled: upload.disabled, submissionPrevented: !accepted || event.defaultPrevented };
+      return !accepted || event.defaultPrevented;
     });
-    expect(result.uploadDisabled).toBeTruthy();
-    expect(result.submissionPrevented).toBeTruthy();
+    const upload = page.locator('input[type="file"]');
+    await page.evaluate(() => {
+      const form = document.createElement('form');
+      const input = document.createElement('input');
+      input.type = 'file';
+      form.append(input);
+      document.body.append(form);
+    });
+    await expect(upload).toBeDisabled();
+    expect(submissionPrevented).toBeTruthy();
   });
 
   test('blocks Supabase fetch and XHR requests in the browser', async ({ page }) => {
