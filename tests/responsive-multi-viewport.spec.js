@@ -82,7 +82,7 @@ for (const viewport of VIEWPORTS) {
 
     const menu = page.locator('#menuBtn');
     const nav = page.locator('#navLinks');
-    if (viewport.width <= 980) {
+    if (viewport.width <= 1100) {
       await expect(menu).toBeVisible();
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await menu.click();
