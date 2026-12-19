@@ -106,3 +106,28 @@ Never store raw cookies, passwords, authorization headers, full page bodies or u
 ## Next implementation step
 
 Inspect and map the current Agent Office Edge Function, task authorization, runtime event schema and Owner-only UI contracts. Then write failing tests for the session authorization/lifecycle boundary before implementing a local-only Playwright worker. Do not begin hosted staging provisioning until the threat model, hosting decision and Owner approval are complete.
+
+
+## Implementation progress — local-only prototype
+
+- Added a Node.js network policy module that allowlists configured DNS hostnames and rejects non-public IPv4/IPv6 DNS answers.
+- Added a Playwright-compatible session manager with a fresh browser context per session, blocked service workers/downloads, session TTL, pause/resume/stop and bounded concurrent sessions.
+- Added a loopback-only HTTP worker entrypoint. It refuses to start unless explicitly enabled, requires a 32-character bearer token and a non-empty host allowlist, and binds only to 127.0.0.1.
+- Added Node test cases for hostname allowlisting, private-address rejection, mixed public/private DNS answers, separate contexts, paused navigation, stop cleanup and unknown sessions.
+- Added a dedicated GitHub Actions workflow to run the unit tests and JavaScript syntax checks.
+
+### Prototype security limitations
+
+This is a local proof of concept, not a production sandbox. Browser contexts share one local Chromium process and host kernel; they are not equivalent to per-session containers or VM isolation. The Node DNS check plus Playwright routing is defense-in-depth but cannot by itself eliminate DNS rebinding or browser-level network escape. Hosted staging must enforce outbound network policy outside Chromium (container/network namespace or egress proxy/firewall), including private, loopback, link-local, metadata and internal destinations, and must prove redirect and DNS-rebinding resistance. Do not use real credentials or sensitive third-party accounts in this prototype.
+
+### Local run instructions
+
+1. Install project dependencies with `npm install`.
+2. Install the Playwright Chromium binary using `npx playwright install chromium`.
+3. Set `ORVANIA_HOSTED_BROWSER_ENABLED=true`.
+4. Set `ORVANIA_BROWSER_WORKER_TOKEN` to a randomly generated secret of at least 32 characters.
+5. Set `ORVANIA_BROWSER_ALLOWED_HOSTS` to one or more explicit test hostnames separated by commas.
+6. Start with `node scripts/hosted-browser-worker.mjs`. The server listens only on `127.0.0.1`.
+7. Run `npm run test:unit` for policy and lifecycle tests.
+
+No hosted worker, staging infrastructure, Supabase migration/function, production secret, feature flag or production configuration has been deployed or enabled.
