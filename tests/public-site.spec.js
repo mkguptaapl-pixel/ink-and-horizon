@@ -57,7 +57,15 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(notFound, '404 page navigation returned no HTTP response').toBeTruthy();
   expect(notFound.status()).toBeLessThan(400);
   await expect(page.getByRole('heading', { name: 'This page seems to have wandered off.' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Return to homepage' })).toHaveAttribute('href', 'index.html');
+  const homeLink = page.getByRole('link', { name: 'Return to homepage' });
+  const servicesLink = page.getByRole('link', { name: 'Publishing services' });
+  const logo = page.locator('.brand img');
+  await expect(homeLink).toHaveAttribute('href', '/');
+  await expect(servicesLink).toHaveAttribute('href', '/publishing-services.html');
+  await expect(logo).toHaveAttribute('src', '/assets/orvania-logo.svg');
+  expect(new URL(await homeLink.getAttribute('href'), 'https://orvaniaglobal.com/missing/deep/path').pathname).toBe('/');
+  expect(new URL(await servicesLink.getAttribute('href'), 'https://orvaniaglobal.com/missing/deep/path').pathname).toBe('/publishing-services.html');
+  expect(new URL(await logo.getAttribute('src'), 'https://orvaniaglobal.com/missing/deep/path').pathname).toBe('/assets/orvania-logo.svg');
 
   const robots = await request.get(new URL('robots.txt', baseURL).toString());
   expect(robots.ok()).toBeTruthy();
