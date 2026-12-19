@@ -142,8 +142,8 @@ test("revoked worker cannot claim", async () => {
 test("wrong worker cannot renew or complete another worker lease", async () => {
   setup();
   const lease = await gateway.claim(request(scannerToken), "scan_validate");
-  await assert.rejects(gateway.renew(request(parserToken), leaseRef(lease)), /Worker lacks/);
-  await assert.rejects(gateway.complete(request(parserToken), leaseRef(lease)), /Worker lacks/);
+  await assert.rejects(gateway.renew(request(parserToken), leaseRef(lease)), /Worker access denied/);
+  await assert.rejects(gateway.complete(request(parserToken), leaseRef(lease)), /Worker access denied/);
 });
 
 test("stale fencing generation is rejected", async () => {
