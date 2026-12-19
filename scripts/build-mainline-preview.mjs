@@ -36,11 +36,17 @@ const RUNTIME = `<script id="orvania-preview-runtime">
     const nativeBeacon = navigator.sendBeacon.bind(navigator);
     navigator.sendBeacon = (url, data) => blocked(url) ? false : nativeBeacon(url, data);
   }
+  const isLocalCoverPicker = (input) =>
+    location.pathname.endsWith('/3d-book-studio.html') && input.id === 'coverImageInput';
   const disableUnsafeControls = (root) => {
     if (root.nodeType !== Node.ELEMENT_NODE) return;
-    if (root.matches('input[type="file"], form button[type="submit"], form input[type="submit"]')) root.disabled = true;
-    root.querySelectorAll('input[type="file"], form button[type="submit"], form input[type="submit"]')
-      .forEach(input => { input.disabled = true; });
+    if ((root.matches('input[type="file"]') && !isLocalCoverPicker(root)) ||
+        root.matches('form button[type="submit"], form input[type="submit"]')) root.disabled = true;
+    root.querySelectorAll('input[type="file'], form button[type="submit"], form input[type="submit"]')
+      .forEach(input => {
+        if ((input.matches('input[type="file"]') && !isLocalCoverPicker(input)) ||
+            input.matches('form button[type="submit"], form input[type="submit"]')) input.disabled = true;
+      });
   };
   const observer = new MutationObserver(records => {
     for (const record of records) {

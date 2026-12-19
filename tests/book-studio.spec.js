@@ -62,6 +62,7 @@ test.describe('ORVANIA 3D Book Studio prototype', () => {
   test('previews a selected cover image locally without uploading it', async ({ page }) => {
     const cover = page.locator('#coverImageInput');
     await expect(cover).toHaveAttribute('type', 'file');
+    await expect(cover).toBeEnabled();
     await cover.setInputFiles({
       name: 'sample-cover.png',
       mimeType: 'image/png',
