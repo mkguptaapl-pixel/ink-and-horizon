@@ -100,6 +100,7 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#agentGrid')).toContainText('Runtime: stale');
     await expect(page.locator('#runtimeHealthList')).toContainText('STALE');
     await expect(page.locator('#runtimeHealthList')).toContainText('15m ago');
+    page.on('dialog',dialog=>dialog.accept('Synthetic Owner confirmation'));
     await expect(page.locator('#incidentList')).toContainText('Synthetic task failure');
     await expect(page.locator('#incidentList')).toContainText('2 occurrences');
     await page.locator('[data-incident="incident-synthetic-1"][data-status="acknowledged"]').click();
@@ -107,7 +108,6 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     expect(actions.some(a=>a.action==='update_incident'&&a.incidentId==='incident-synthetic-1'&&a.status==='acknowledged')).toBe(true);
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
-    page.on('dialog',dialog=>dialog.accept('Synthetic Owner confirmation'));
     await page.locator('#permissionAgent').selectOption('agent-synthetic-1');
     await page.locator('#permissionLevel').selectOption('2');
     await page.getByRole('button',{name:'Save Agent Permission'}).click();
