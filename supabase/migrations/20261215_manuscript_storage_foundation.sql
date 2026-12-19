@@ -52,13 +52,13 @@ create index if not exists manuscript_versions_project_uploaded_idx
 create or replace function public.set_manuscript_project_updated_at()
 returns trigger
 language plpgsql
-set search_path = public
-as $$
+set search_path = ''
+as $orvania_trigger$
 begin
   new.updated_at = now();
   return new;
 end;
-$$;
+$orvania_trigger$;
 
 drop trigger if exists manuscript_projects_set_updated_at on public.manuscript_projects;
 create trigger manuscript_projects_set_updated_at
@@ -118,22 +118,9 @@ using (exists (
     and aa.account_status = 'active'
 ));
 
-drop policy if exists "Authors can add own manuscript versions" on public.manuscript_versions;
-create policy "Authors can add own manuscript versions"
-on public.manuscript_versions for insert to authenticated
-with check (
-  uploaded_by = (select auth.uid())
-  and storage_path like
-    (select auth.uid())::text || '/' || project_id::text || '/' || id::text || '/original.%'
-  and exists (
-    select 1
-    from public.manuscript_projects mp
-    join public.author_accounts aa on aa.author_id = mp.author_id
-    where mp.id = manuscript_versions.project_id
-      and aa.auth_user_id = (select auth.uid())
-      and aa.account_status = 'active'
-  )
-);
+-- No browser INSERT policy exists for manuscript_versions.
+-- Only a trusted quarantine/scan service may create immutable version records after
+-- validating the actual stored object and its processing state.
 
 -- Do not inherit broad default table privileges. Authors can edit descriptive project
 -- fields only; workflow status and version records are controlled by trusted services.
@@ -143,8 +130,7 @@ grant select on table public.manuscript_projects to authenticated;
 grant insert(author_id, title, language, genre, notes) on table public.manuscript_projects to authenticated;
 grant update(title, language, genre, notes) on table public.manuscript_projects to authenticated;
 grant select on table public.manuscript_versions to authenticated;
-grant insert(id, project_id, version_number, storage_path, original_filename, media_type, byte_size, uploaded_by)
-  on table public.manuscript_versions to authenticated;
+-- Browser roles receive no INSERT/UPDATE/DELETE privilege on manuscript_versions.
 
 -- Private bucket. ON CONFLICT DO NOTHING intentionally avoids silently changing
 -- an existing bucket's privacy/configuration; verify its settings before testing.
@@ -208,7 +194,7 @@ with check (
 comment on table public.manuscript_projects is
   'Private author-owned manuscript projects. Ownership is resolved through active author_accounts mapping and auth.uid().';
 comment on table public.manuscript_versions is
-  'Append-only manuscript version metadata. Original objects are private and immutable to authors.';
+  'Immutable manuscript version metadata created only by trusted quarantine/scanning services after object validation.';
 comment on column public.manuscript_versions.processing_status is
   'Metadata status only; uploads must not be parsed until a separate malware scanning/quarantine service marks them ready.';
 
