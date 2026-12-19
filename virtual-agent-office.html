@@ -178,9 +178,19 @@ async function signOut(){
  if(refreshTimer)clearInterval(refreshTimer);refreshTimer=null;
  await client.auth.signOut();session=null;show('officeDashboard',false);show('accessDenied',false);show('loginPanel',true);show('signOutBtn',false);
 }
+function clearOwnerSession(){
+ if(refreshTimer)clearInterval(refreshTimer);refreshTimer=null;
+ session=null;snapshot={departments:[],agents:[],tasks:[],runtimeHealth:[],runtimeEvents:[]};selectedAgentId=null;
+ show('officeDashboard',false);show('loginPanel',true);show('accessDenied',false);show('signOutBtn',false);
+ $('floorPlan').innerHTML='<div class="empty">Sign in as Owner to load the verified Agent directory.</div>';
+ $('taskBoard').innerHTML='<div class="empty">Sign in as Owner to load assigned tasks.</div>';
+ $('agentDetail').className='detail-empty';$('agentDetail').textContent='Select any desk on the office floor to inspect its Agent, assigned tasks, runtime health and latest recorded activity.';
+ ['metricAgents','metricConnected','metricStale','metricTasks'].forEach(id=>$(id).textContent='—');
+ $('floorCount').textContent='Owner sign-in required';$('lastRefresh').textContent='Not refreshed';
+}
 async function ownerSession(nextSession){
  session=nextSession;
- if(!session){show('officeDashboard',false);show('loginPanel',true);show('signOutBtn',false);return;}
+ if(!session){clearOwnerSession();return;}
  const {data:owner,error}=await client.rpc('agent_office_is_owner');
  if(error||owner!==true){await client.auth.signOut();session=null;show('officeDashboard',false);show('loginPanel',false);show('accessDenied',true);show('signOutBtn',false);return;}
  show('loginPanel',false);show('accessDenied',false);show('officeDashboard',true);show('signOutBtn',true);
@@ -209,7 +219,7 @@ else{
  client=window.supabase.createClient(supa.url,publicKey(),{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  bindEvents();
  client.auth.getSession().then(({data})=>ownerSession(data.session));
- client.auth.onAuthStateChange((_event,nextSession)=>{if(nextSession)ownerSession(nextSession);});
+ client.auth.onAuthStateChange((_event,nextSession)=>{if(nextSession)session=nextSession;else clearOwnerSession();});
 }
 })();
 </script>
