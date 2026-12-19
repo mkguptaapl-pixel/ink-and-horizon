@@ -203,7 +203,7 @@
       "owner": "command-center-integrator",
       "branch": "agent/command-center/orchestrator-v1",
       "pr": 94,
-      "status": "doing",
+      "status": "done",
       "files": [
         "docs/ORVANIA-PARALLEL-ORCHESTRATION.md",
         "docs/ORVANIA-PR-INTEGRATION-QUEUE.md",
@@ -216,7 +216,7 @@
       ],
       "parallel": false,
       "summary": "Verify PR94 current exact-head CI and refresh coordination evidence.",
-      "evidence": "Current PR94 head 2e0fae43c5820828b30cfa366cefa62bcc5b2baa; exact-head workflow #50448198222 is active. At last check all three jobs (Playwright, disposable ClamAV, PostgreSQL security) were in progress."
+      "evidence": "Exact-head PR #94 SHA eb2ea0efd37f3fe382b7e014389381dc6d392756 validated by workflow #50448273127; Playwright, disposable ClamAV EICAR and PostgreSQL enquiry-migration security jobs all passed. Any later commit requires a new exact-head run."
     },
     {
       "id": "QA-LEGACY-PR80-93",
@@ -365,6 +365,20 @@
       ],
       "summary": "Obtain successful exact-head Playwright run for editorial readiness studio.",
       "evidence": "Read-only review comment #7861474237: PR head 490e817 has no reported CI run; retain browser-only privacy boundary."
+    },
+    {
+      "id": "SEC-PR43-HONEYPOT-RATELIMIT-001",
+      "owner": "public-enquiry-implementation-owner",
+      "branch": "security/enquiry-rate-limit-notifications",
+      "pr": 43,
+      "status": "blocked",
+      "parallel": false,
+      "files": [
+        "supabase/functions/public-enquiry/index.ts",
+        "supabase/functions/public-enquiry/validation_test.ts"
+      ],
+      "summary": "Fix honeypot path bypassing per-IP atomic rate limit; preserve no-persist behaviour and add regression coverage.",
+      "evidence": "P1 finding posted in comment #7861519539. Move trusted IP/rate-limit before honeypot return; test quota consumption, repeated honeypot throttling, no DB insert, and fail-closed RPC/IP behaviour. Separate exact-route IP provenance gate remains blocked."
     }
   ],
   "parallelBatches": [
