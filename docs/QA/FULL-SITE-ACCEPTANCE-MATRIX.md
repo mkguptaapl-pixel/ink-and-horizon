@@ -75,6 +75,32 @@ The reviewed repository tree on `main` contains Playwright configuration and pub
 - Unresolved critical/high security findings.
 - Missing exact-commit CI or hosted-preview smoke-test evidence.
 
+
+## Repository audit findings (main branch)
+
+A source-level audit of `main` at the baseline SHA above found these concrete coverage limits:
+
+1. The committed Playwright suite on `main` contains only `tests/public-site.spec.js` and `tests/admin-ui.spec.js`.
+2. Public-site tests check homepage section presence, local links, services-page HTTP response, signed-out admin login visibility and required submission fields. They do not submit an enquiry or prove backend persistence.
+3. Admin UI tests replace the Supabase client with an in-memory mock. They exercise display/edit behavior and UI role gating, but do not prove real Supabase Auth, server-side authorization or database RLS.
+4. The Playwright config defines Chromium desktop and Pixel 7 Chromium projects only. Firefox and Microsoft Edge are not configured in this baseline.
+5. The default Playwright `baseURL` points to the GitHub Pages project URL. The workflow does not set `BASE_URL`; therefore its default run is not evidence of a smoke test against the Cloudflare Pages preview URL.
+6. The website workflow installs Playwright Chromium and runs the test command. It does not itself provision a disposable Supabase environment or execute the manually dispatched author-RLS workflow.
+7. The author-RLS workflow is manual and explicitly checks the configured Supabase hostname against the dedicated disposable project before running read-only checks. Its passing status must be checked separately; a regular website workflow does not imply it ran.
+
+**Interpretation:** baseline automated tests are useful smoke/UI checks, not comprehensive end-to-end or authorization acceptance. The separate PR preview suites add useful static-preview checks but do not remove the above main-branch limitations until the exact candidate commit and hosted environment are tested.
+
+## QA matrix document CI
+
+- QA matrix commit: `9e54b398b826b979a20db2c5b13a431b297c235d`.
+- Workflow run: `50528844502`.
+- Result: PASS (CI), one job (`test`) completed successfully, including dependency install, Chromium install, website tests and report artifact upload.
+- This validates the PR's current automated workflow; it does not validate the completeness of the QA matrix or execute every feature-level test.
+
+## Change log update
+
+- 2026-12-20: Added source-level audit of committed Playwright tests and workflow boundaries; QA documentation CI passed on the exact matrix commit.
+
 ## Change log
 
 - 2026-12-20: Initial evidence-based matrix created from repository inventory and exact-head CI records. No production systems were changed and no live user data was used.
