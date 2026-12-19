@@ -224,3 +224,19 @@ test('rejects EPUB archives whose central directory offset points outside the fi
   });
   await expect(page.getByRole('alert')).toContainText('The EPUB archive directory is damaged.');
 });
+
+
+test('rejects EPUB entries when the local filename differs from the central directory', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  const archive = sampleEpub();
+  const localName = Buffer.from('META-INF/container.xml');
+  const localNameOffset = archive.indexOf(localName);
+  expect(localNameOffset).toBeGreaterThan(30);
+  archive[localNameOffset] = 'X'.charCodeAt(0);
+  await page.locator('#bookFile').setInputFiles({
+    name: 'local-central-name-mismatch.epub',
+    mimeType: 'application/epub+zip',
+    buffer: archive
+  });
+  await expect(page.getByRole('alert')).toContainText('The EPUB local file entry does not match its directory.');
+});
