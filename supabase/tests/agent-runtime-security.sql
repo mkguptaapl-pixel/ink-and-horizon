@@ -36,6 +36,10 @@ begin
      or has_function_privilege('anon','public.agent_office_issue_runtime_credential(uuid,timestamp with time zone)','EXECUTE') then
     raise exception 'Runtime RPCs are exposed to an unauthorized role';
   end if;
+  if not has_function_privilege('authenticated','public.agent_office_revoke_tool_grant(uuid)','EXECUTE')
+     or has_function_privilege('anon','public.agent_office_revoke_tool_grant(uuid)','EXECUTE') then
+    raise exception 'ID-specific grant revocation RPC privileges are incorrect';
+  end if;
 end;
 $$;
 
@@ -458,6 +462,68 @@ begin
   end if;
 end;
 $l5_grant_rpc_revoke_persisted_state$;
+commit;
+
+-- ID-specific revocation must not affect a replacement grant that reuses the same tuple.
+create temporary table replacement_grant_ref(grant_id uuid);
+grant select,insert on replacement_grant_ref to authenticated,service_role;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+select public.agent_office_set_tool_grant(
+  (select agent_id from issued_before_l5_attempt),
+  'runtime.guard.test','department:technology',3,null,false
+);
+reset role;
+insert into replacement_grant_ref
+select id from public.agent_office_tool_grants
+where agent_id=(select agent_id from issued_before_l5_attempt)
+  and tool_key='runtime.guard.test'
+  and resource_scope='department:technology'
+  and revoked_at is null;
+commit;
+
+-- L4 cannot revoke an L5-managed grant by ID.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='88888888-8888-4888-8888-888888888888';
+do $l4_grant_id_revoke_denied$
+begin
+  begin
+    perform public.agent_office_revoke_tool_grant((select grant_id from replacement_grant_ref));
+    raise exception 'L4 unexpectedly revoked a tool grant by ID';
+  exception when insufficient_privilege then null;
+  end;
+  if not exists(select 1 from public.agent_office_tool_grants
+      where id=(select grant_id from replacement_grant_ref) and revoked_at is null) then
+    raise exception 'Denied L4 ID-specific revocation changed the active grant';
+  end if;
+end;
+$l4_grant_id_revoke_denied$;
+rollback;
+
+-- The previously revoked row ID is a no-op even after the same tuple is re-granted.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='12121212-1212-4121-8121-121212121212';
+do $l5_grant_id_revoke_exact$
+begin
+  if public.agent_office_revoke_tool_grant((select grant_id from l5_guard_tool_grant)) then
+    raise exception 'Revoking an already-revoked grant ID unexpectedly succeeded';
+  end if;
+  if not exists(select 1 from public.agent_office_tool_grants
+      where id=(select grant_id from replacement_grant_ref) and revoked_at is null) then
+    raise exception 'A stale grant ID revocation affected its replacement grant';
+  end if;
+  if not public.agent_office_revoke_tool_grant((select grant_id from replacement_grant_ref)) then
+    raise exception 'L5 could not revoke the exact replacement grant ID';
+  end if;
+  if exists(select 1 from public.agent_office_tool_grants
+      where id=(select grant_id from replacement_grant_ref) and revoked_at is null) then
+    raise exception 'Exact ID-specific grant revocation did not persist';
+  end if;
+end;
+$l5_grant_id_revoke_exact$;
 commit;
 
 -- Owner credential revocation uses Agent-first locking and persists its audit event.
