@@ -655,6 +655,7 @@ rollback;
 -- A queued task with a running execution cannot be reassigned or cancelled.
 create temporary table active_execution_guard_ref(task_id uuid,agent_id uuid,department_id uuid);
 grant select,insert on active_execution_guard_ref to authenticated;
+grant select on active_execution_guard_ref to service_role;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
