@@ -5,7 +5,13 @@ description: Handles confidential manuscript intake, structural diagnostics, edi
 # Editorial and Manuscript Skill
 
 ## Scope
-Own manuscript intake quality gates, document extraction requirements, editorial assessment structure, issue anchoring, version comparison, editor handoff and author approval.
+Own manuscript intake quality gates, document extraction requirements, structural/substantive editing, proofreading and copy-editing QA, synopsis and book-blurb review, sample-chapter assessment, tone/continuity checks, issue anchoring, version comparison, editor handoff and author approval.
+
+## Publishing content QA
+- Review book descriptions, back-cover blurbs, synopses, author bios and sample chapters for clarity, genre fit, factual consistency, grammar, spelling, tone and reader-facing accuracy.
+- Preserve the author's voice; distinguish proofreading, copy-editing, developmental suggestions and marketing-copy adaptation.
+- Use an approved style sheet and terminology list; flag continuity conflicts and unsupported marketing claims rather than inventing details.
+- Return source-linked corrections and tracked suggestions for human/editor approval; never overwrite the manuscript or publish copy automatically.
 
 ## Required workflow
 1. Confirm ownership/consent, permitted use, retention policy and manuscript access scope.
