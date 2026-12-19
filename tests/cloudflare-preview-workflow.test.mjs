@@ -60,8 +60,14 @@ function checkShellBlock(stepName) {
   const start = workflow.indexOf(runMarker, step);
   assert.notEqual(start, -1);
   const bodyStart = start + runMarker.length;
-  const end = workflow.indexOf('\n      - name:', bodyStart);
-  assert.notEqual(end, -1);
+  const boundaries = [
+    workflow.indexOf('\n      - name:', bodyStart),
+    workflow.indexOf('\n  prepare:', bodyStart),
+    workflow.indexOf('\n  build:', bodyStart),
+    workflow.indexOf('\n  deploy:', bodyStart)
+  ].filter(index => index !== -1);
+  const end = Math.min(...boundaries);
+  assert.ok(Number.isFinite(end));
   const script = workflow.slice(bodyStart, end)
     .split('\n')
     .map(line => line.startsWith('          ') ? line.slice(10) : line)
