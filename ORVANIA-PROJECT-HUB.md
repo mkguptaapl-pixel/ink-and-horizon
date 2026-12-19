@@ -240,3 +240,15 @@ A separate preview candidate was created from the verified current `main` baseli
 - During source review, an escaping issue in the sanitization regex was caught and corrected before declaring CI verification.
 
 **Verification state: PENDING.** At the time of this update, GitHub returned no workflow run or combined status for the latest head. Do not claim test success until an exact-head CI run completes. PR remains Draft, no merge/deploy, no provider connection, no DNS/custom-domain or production changes. Hosted staging remains NOT VERIFIED.
+
+
+
+### PR #123 follow-up hardening — 19 December 2026
+
+Latest preview branch head: `d4f1841eae4aeb89632744a9a8125df757a92cfe`.
+
+- Added an early-in-head Content Security Policy: `connect-src 'self'`, `form-action 'none'`, `frame-src 'none'`, `object-src 'none'`; public fonts/images retain limited external allowlists.
+- Moved the preview runtime guard into the document head so it executes before ordinary page scripts; added a regression assertion for that ordering.
+- Added CSP assertion and enabled push-trigger workflow on the dedicated preview branch.
+- Clarified that 404 is included only when present; current mainline did not contain `404.html` at the time of inspection.
+- Exact-head GitHub Actions workflow runs and combined status remain unavailable/empty for the latest head. Therefore all test and artifact outcomes remain **NOT VERIFIED**. Do not infer a pass from the configured workflow.
