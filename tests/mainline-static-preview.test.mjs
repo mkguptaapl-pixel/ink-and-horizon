@@ -35,6 +35,8 @@ test('preview removes production metadata and Supabase script references', () =>
     assert.match(html, /noindex,nofollow/);
     assert.match(html, /Content-Security-Policy/);
     assert.match(html, /connect-src ['\"]self['\"]/);
+    assert.match(html, /script-src ['\"]self['\"] ['\"]unsafe-inline['\"]/);
+    assert.doesNotMatch(html, /script-src[^>]*https:/i, 'preview must not allow arbitrary external scripts');
     assert.match(html, /TEST PREVIEW/);
     assert.ok(html.indexOf('orvania-preview-runtime') < html.indexOf('previewProbe'), 'guards must load before page scripts');
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
