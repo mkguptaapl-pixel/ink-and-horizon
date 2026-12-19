@@ -102,6 +102,16 @@ def inspect_archive(path: Path) -> tuple[str, str]:
                 mode = (info.external_attr >> 16) & 0xFFFF
                 if stat.S_ISLNK(mode):
                     raise Rejected("ZIP symbolic links are not accepted")
+                # Enforce archive-member limits against every central-directory
+                # entry, including media/attachments that this text extractor
+                # never opens. Otherwise oversized or highly-compressed unused
+                # members can bypass the documented package policy.
+                if info.flag_bits & 0x1:
+                    raise Rejected("Encrypted ZIP members are not accepted")
+                if info.file_size > MAX_MEMBER_BYTES:
+                    raise Rejected("ZIP member exceeds the per-file expansion limit")
+                if info.file_size and (info.compress_size == 0 or info.file_size / info.compress_size > MAX_COMPRESSION_RATIO):
+                    raise Rejected("ZIP compression ratio exceeds the safety limit")
                 total += info.file_size
                 if total > MAX_EXPANDED_BYTES:
                     raise Rejected("Total ZIP expansion exceeds the safety limit")
