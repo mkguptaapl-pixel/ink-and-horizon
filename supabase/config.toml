@@ -13,3 +13,7 @@ verify_jwt = false
 [functions.agent-tool-authorize]
 # Authorization-only preflight; custom runtime bearer credentials are verified in the function.
 verify_jwt = false
+
+[functions.agent-action-approval-request]
+# User JWT is verified by Supabase; this endpoint remains default-off in server code.
+verify_jwt = true
