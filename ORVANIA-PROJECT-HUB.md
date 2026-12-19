@@ -71,8 +71,10 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 | [#96](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/96) | Audio Production Studio Regression Fixes | `fix/orvania-audio-studio-regressions-on-author-stack` | `54df11a` | Mergeable |
 | [#97](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/97) | Protected Disposable Supabase Workflow | `security/protect-disposable-supabase-workflow` | `4ec1282` | Mergeable |
 | [#98](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/98) | Legacy Office Format Security Regression Tests | `security/explicit-legacy-office-format-deny` | `11eb5f2` | Mergeable |
+| [#99](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/99) | Central Project Hub / coordination evidence | `docs/update-central-hub-pr96-98-evidence` | `0790208` | Mergeable |
 | [#100](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/100) | Parser ZIP archive member limits | `security/parser-archive-member-limits` | `27004e0` | Mergeable |
 | [#101](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/101) | Isolated static website test preview | `preview/orvania-cloudflare-pages` | `2ee0091` | Mergeable |
+| [#102](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/102) | Responsive multi-viewport homepage coverage | `test/responsive-multi-viewport-matrix` | `28ea80b` | Mergeable |
 
 ### Dependency / branch structure
 - PRs #80–#87 form a stacked sequence: each successive feature branch is based on the previous feature branch, ending with #87 based on #86.
@@ -166,7 +168,7 @@ Snapshot freshly queried from GitHub on 19 Dec 2026. All listed PRs are **open D
 - Current head: `28ea80b9b15e0594c37f77584d872e9b04b7d691`; branch `test/responsive-multi-viewport-matrix`, stacked on PR #91's tablet-navigation branch.
 - Added `tests/responsive-multi-viewport.spec.js` covering 14 viewport widths: 320, 360, 375, 390, 414, 540, 700, 760, 768, 980, 1024, 1280, 1440 and 1920px, across the existing desktop Chromium and Pixel 7 mobile projects.
 - Initial exact-head run #50462827420 exposed horizontal document overflow at 1024px in both projects (324 passed, 2 failed). Fixed the homepage nav breakpoint to collapse through 1100px and extended the test assertion for compact-laptop widths.
-- Latest exact-head run #50466542560: ephemeral PostgreSQL author enquiry/identity/private storage/quarantine/project milestone/admin/rate-limit checks passed; disposable ClamAV EICAR integration passed; Playwright website test step was still running at last check. Do not mark the run green until the Playwright job completes successfully.
+- Exact-head workflow #50466542560 completed successfully across all 3 jobs. Playwright: 326 passed, 2 skipped (desktop Chromium + Pixel 7 mobile); all 14 viewport widths passed, including 1024px. Scanner worker unit suite: 19 passed. Ephemeral PostgreSQL author enquiry/identity/private storage/quarantine/project milestone/admin/rate-limit checks passed; disposable ClamAV EICAR integration passed. Playwright report artifact #17301685539 was uploaded with 14-day retention.
 - Local mock only; no live Supabase, real author data, manuscript uploads, production database, secrets, DNS or deployment changes. Draft only; no merge/deployment.
 
 ### Author identity / manuscript security branch reconciliation — PRs #31 and #51
@@ -198,6 +200,7 @@ Each ChatGPT window should add an entry here before overlapping work and update 
 | 2026-12-19 | Central project coordination | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `8beb19f` | Read latest hub, AGENTS, Copilot instructions, all 19 mapped project skills and relevant specialist profiles. Refreshed CI and branch evidence. |
 | 2026-12-19 | Parser ZIP archive member limits / #100 and website preview assessment | Current coordinating session | `security/parser-archive-member-limits` / `27004e0`; CI #50460277813 | Exact-head parser, isolated Docker and Playwright website tests passed. GitHub Pages is enabled but the default-branch CNAME is the production domain; no isolated preview URL verified. Keep test preview off Pages until a separate host/domain is approved. |
 | 2026-12-19 | Isolated static website preview / #101 | Current coordinating session | `preview/orvania-cloudflare-pages` / `2ee0091`; CI #50461491986 | Built and uploaded 22-page static preview artifact #17298074869. Safety tests, actual build, Playwright, ephemeral PostgreSQL and ClamAV jobs passed. Cloudflare Pages setup documented; owner account connection required. No production hosting/domain/settings changed. |
+| 2026-12-19 | Responsive viewport matrix / #102 | Current coordinating session | `test/responsive-multi-viewport-matrix` / `28ea80b`; CI #50466542560 | Fixed 1024px horizontal overflow by collapsing navigation through 1100px. Exact-head CI passed all 3 jobs; Playwright 326 passed / 2 skipped, scanner worker 19 passed, ephemeral PostgreSQL and disposable ClamAV checks passed. No production changes; Draft only. |
 | 2026-12-19 | Disabled author SDK loading / #87 | Current coordinating session | `feat/orvania-author-project-contract-workflow` / `98c9c51` | Added failing Playwright regression first; run #50439866044 reproduced the SDK CDN request. Gated SDK loading on both account and dashboard pages. Latest exact-head run #50440082750 pending; no production/database changes. |
 
 ## 8. Required hand-off update format
