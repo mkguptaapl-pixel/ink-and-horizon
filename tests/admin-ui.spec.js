@@ -15,6 +15,15 @@ async function openMockAdmin(page, role = 'admin') {
     })
   );
 
+  // Keep admin UI tests isolated from the real project configuration.
+  await page.route('**/supabase-config.js', route =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: "window.ORVANIA_SUPABASE_CONFIG = { url: 'https://mock.supabase.test', anonKey: 'mock-publishable-key' };"
+    })
+  );
+
   await page.goto('admin.html');
 }
 
