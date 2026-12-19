@@ -71,3 +71,14 @@ A narrow test-runner configuration change was committed to PR #59:
 ## Governance
 
 This inventory is evidence only. It does not mark any PR ready, merge any branch, authorize production changes or claim that the website is live. Refresh all PR heads and workflow results before making a release decision.
+
+
+## CI refresh — 2026-12-19 (latest check)
+
+The following exact-head workflow states were rechecked after the initial snapshot:
+
+- **PR #119**, exact head `41893cd009ad982fc4bf8674e3088cce2e3be7ee`: GitHub Actions run [50492680481](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50492680481) completed successfully. The single `test` job, including the Playwright website test step and report upload, completed with success. This is CI evidence for the documentation branch's current exact head; it is not a production release approval.
+- **PR #59**, exact head `96a6a833c834b25233b4a164310ff0f316cf896e`: GitHub Actions run [50492661742](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50492661742) was still in progress at the latest check. The author-enquiry migration security job passed; the website test job was still running. Therefore PR #59 remains **NOT VERIFIED** until the full workflow completes successfully and its result is rechecked.
+- **PR #118**, exact head `919f233ce5cf5fbedf06a0a6b0f4217cacb69a90`: its exact-head workflow run [50490339182](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50490339182) completed successfully.
+
+These updates do not change the overall decision: **NOT READY**. No PR was merged and no production deployment was performed.
