@@ -279,7 +279,7 @@ begin
       agent_id,department_id,task_id,tool_grant_id,tool_key,
       resource_type,resource_id,grant_scope,required_permission_level,
       payload_sha256,envelope_sha256,canonical_payload,canonical_envelope
-    ) select approval_request_id,1,1,'test.action',agent_id,department_id,task_id,
+    ) select approval_id,1,1,'test.action',agent_id,department_id,task_id,
       grant_id,'approval.test','department','technology','department:technology',3,
       repeat('a',64),repeat('b',64),'{"operation":"read"}','{"x":1}'
       from action_envelope_ref where approval_id=v_approval;
