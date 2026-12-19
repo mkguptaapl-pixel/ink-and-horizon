@@ -172,9 +172,9 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
       lightEyebrow: getComputedStyle(document.querySelector('.why-heading .eyebrow')).color,
       heroEyebrow: getComputedStyle(document.querySelector('.hero .eyebrow')).color
     }));
-    expect(palette.muted).toBe('rgb(99, 115, 121)');
+    expect(palette.muted).toBe('rgb(93, 108, 114)');
     expect(palette.packageKicker).toBe('rgb(148, 109, 57)');
-    expect(palette.lightEyebrow).toBe('rgb(141, 106, 55)');
+    expect(palette.lightEyebrow).toBe('rgb(132, 99, 51)');
     expect(palette.heroEyebrow).toBe('rgb(217, 189, 141)');
   });
 
