@@ -54,10 +54,30 @@ for (const viewport of VIEWPORTS) {
     await expect(page.locator('#books')).toBeAttached();
     await expect(page.locator('#submissionForm')).toBeAttached();
 
-    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    const overflowReport = await page.evaluate(() => {
+      const offenders = [...document.querySelectorAll('body *')]
+        .map(element => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            element: element.tagName.toLowerCase(),
+            id: element.id,
+            className: typeof element.className === 'string' ? element.className : '',
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            position: style.position,
+            overflow: style.overflow,
+            text: (element.innerText || '').trim().slice(0, 70)
+          };
+        })
+        .filter(item => item.width > 0 && item.right > innerWidth + 1)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 12);
+      return { documentWidth: document.documentElement.scrollWidth, offenders };
+    });
     expect(
-      documentWidth,
-      `Unexpected horizontal document overflow at ${viewport.width}px: document is ${documentWidth}px wide`
+      overflowReport.documentWidth,
+      `Unexpected horizontal document overflow at ${viewport.width}px: ${JSON.stringify(overflowReport)}`
     ).toBeLessThanOrEqual(viewport.width);
 
     const menu = page.locator('#menuBtn');
