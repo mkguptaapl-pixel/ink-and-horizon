@@ -1,0 +1,80 @@
+# ORVANIA Full-Site QA Acceptance Matrix
+
+**Status:** In-progress QA inventory; not a release approval.
+**Repository baseline:** `main` at `73a8917bf6c89a25ebbe89f4882cfb2abfd23d41`.
+**Review date:** 2026-12-20.
+**Test data policy:** Synthetic/public data only. Never run destructive or upload tests against production.
+**Release boundary:** This document does not authorize merging, deployment, DNS changes, production credentials, paid services, or destructive database operations.
+
+## Evidence rules
+
+- **PASS (CI)** means the exact commit listed below passed its GitHub Actions workflow. It does not mean the hosted preview or every site feature passed.
+- **PARTIAL** means a limited automated test exists, but end-to-end behavior or the real hosted environment is not verified.
+- **NOT VERIFIED** means there is not yet sufficient evidence. It must not be presented as a pass.
+- **BLOCKED** means a prerequisite or safe test environment is missing.
+- Re-run tests against the exact immutable commit intended for release. A later commit invalidates earlier exact-head evidence.
+
+## Verified CI evidence
+
+| Scope | Exact commit | Run ID | Result | What it proves |
+|---|---|---:|---|---|
+| Mainline static-preview build and browser tests | `bd1314880d6385af80be79061f10d6db521b743b` | `50505218960` | PASS (CI) | Isolated preview safety/build/Playwright pipeline completed. |
+| Preview interactions and homepage regression | `ddefd10a7efe03b5aac20571ffb66df9ffd08a58` | `50522325872` | PASS (CI) | English/Hindi switch, catalogue filters, mobile navigation and hidden admin link tests passed on the isolated static preview. |
+| 3D Book Studio prototype | `8dfcae092b3d8448ad151075564497a67c7bffd8` | `50525788761` | PASS (CI) | Studio controls, book faces, trim/theme/format/page count, local cover preview, spine calculations and preview safety tests passed. |
+| Agent Office isometric floor and governance | `f29621ab3c8423438ca34ece3f3e9e276b4c4787` | `50493680353` | PASS (CI) | The workflow's ephemeral PostgreSQL migration/RLS checks, runtime security contracts, TypeScript checks and website tests passed for this PR commit. |
+
+All listed pull requests were observed as Draft/open during this review. A successful workflow does not mean the PR is merged or deployed.
+
+## Full-site acceptance matrix
+
+| Area | Current status | Evidence needed for acceptance |
+|---|---|---|
+| Public homepage, language switch, catalogue filters, mobile navigation | PARTIAL — PASS (CI) for isolated preview | Repeat on hosted preview at desktop/mobile widths; verify all navigation destinations and broken links. |
+| Static preview isolation and safety | PARTIAL — PASS (CI) | Verify deployed preview banner, noindex, CSP, blocked backend calls and disabled unsafe forms/uploads on the actual preview URL. |
+| Publishing services page and enquiry workflow | NOT VERIFIED end-to-end | Validate page content, field rules, consent, error/success states, backend persistence and owner/admin visibility in a disposable environment. |
+| Login, signup, logout, password reset, session expiry/refresh | NOT VERIFIED end-to-end | Synthetic accounts; verify all flows, session revocation, role changes and unauthorized-route behavior. |
+| Author dashboard, profile and project workspace | NOT VERIFIED | Test owner/author separation, CRUD permissions, empty/error states and audit trail using synthetic accounts. |
+| Manuscript upload, quarantine, malware scanning and review | PARTIAL — migration/security CI exists | Test real upload flow in isolated staging with harmless synthetic files; verify size/type limits, quarantine, scanner fail-closed behavior, review permissions and deletion/retention. Never use real manuscripts. |
+| AI manuscript review | NOT VERIFIED | Verify provider boundary, consent, data minimization, error handling, cost controls and no unauthorized external transfer. |
+| Cover Studio | NOT VERIFIED | Exercise all controls, image validation, export, mobile layout and file handling; confirm whether the feature is functional or a visual prototype. |
+| 3D Book Studio | PARTIAL — PASS (CI) | Hosted-preview smoke test on desktop and Android; drag rotation, front/spine/back visibility, image preview, validation, calculations, resize and reduced-motion behavior. |
+| Reader (EPUB/PDF), bookmarks, notes and progress | NOT VERIFIED | Use synthetic public test books; test parsing/rendering, navigation, persistence, resume, malformed files and access isolation. |
+| Agent Office / runtime / task monitoring | PARTIAL — PASS (CI) | Verify only connected agents show live status; test runtime authentication, stale heartbeat, task/event visibility, RBAC and owner revocation in isolated staging. Directory entries are not proof that agents are running. |
+| Agent marketplace and skill assignments | NOT VERIFIED end-to-end | Verify discovery, assignment permissions, tenant isolation, versioning and that unavailable skills are not represented as active. |
+| Payments / checkout / refunds | NOT VERIFIED | Test sandbox only: success, decline, cancellation, duplicate callback, refund and webhook signature/idempotency. Do not use live payment credentials. |
+| Distribution / inventory / royalty calculations | NOT VERIFIED | Validate formulas against independently calculated synthetic cases, rounding, adjustments, permissions and audit history. |
+| Audiobook / video-book services | NOT VERIFIED | Confirm implementation state, playback/export workflow, media permissions, upload limits and accessibility. |
+| Admin portal and owner controls | NOT VERIFIED end-to-end | Test least privilege, MFA/session policy if supported, audit events, unauthorized access and destructive-action confirmation. |
+| Security / RLS / API boundaries | PARTIAL — migration and contract CI exists | Independent staging tests with multiple synthetic roles/tenants; verify actual API responses, storage access, secret exposure and rate limits. |
+| Accessibility | NOT VERIFIED | Keyboard-only pass, focus order, labels, contrast, screen-reader smoke test, zoom and reduced-motion checks. |
+| Browser/device compatibility | NOT VERIFIED on hosted site | Chrome, Edge, Firefox desktop; Android Chrome; tablet; responsive breakpoints and touch interactions. |
+| Performance / reliability | NOT VERIFIED | Measure representative mobile/desktop load, console errors, failed requests, image sizes and interaction responsiveness. |
+
+## Current known automated test coverage
+
+The reviewed repository tree on `main` contains Playwright configuration and public-site/admin UI specs. The preview QA PR adds isolated-preview interaction tests; the 3D Studio PR adds a dedicated `tests/book-studio.spec.js` suite. These suites provide useful coverage but are not evidence of complete end-to-end coverage for every product module listed above.
+
+## Required next QA sequence
+
+1. Confirm the exact candidate branch/commit and build the isolated preview from that commit.
+2. Deploy only to the already separate non-production preview host; no production domain or DNS changes.
+3. Run hosted-preview smoke tests: homepage, all public links, language toggle, catalogue filters, services page, mobile menu and 3D Studio.
+4. Execute authentication, author, manuscript, admin and Agent Office tests against a disposable staging backend with synthetic accounts and data.
+5. Test reader, cover, payment, distribution, royalty, audiobook and video-book modules only where implemented; mark absent features NOT IMPLEMENTED after code inspection.
+6. Complete accessibility, browser/device and performance checks.
+7. Fix critical/high defects, rerun regression tests, and produce one final exact-commit QA report.
+8. Keep production release blocked until the owner explicitly approves the exact release candidate.
+
+## Release blockers
+
+- Any cross-user/tenant data access or authorization bypass.
+- Any secret or private manuscript exposure.
+- Any upload/scanner path that fails open.
+- Payment duplication, incorrect money/royalty calculations or unverified webhook handling.
+- Critical broken author/admin workflows.
+- Unresolved critical/high security findings.
+- Missing exact-commit CI or hosted-preview smoke-test evidence.
+
+## Change log
+
+- 2026-12-20: Initial evidence-based matrix created from repository inventory and exact-head CI records. No production systems were changed and no live user data was used.
