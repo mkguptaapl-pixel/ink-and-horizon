@@ -2,55 +2,120 @@
 
 **Status:** Draft design only. No executor, connector dispatch, hosted migration, or production capability is implemented by this document.
 
+**Design revision:** v2 — addresses the independent review on PR #134. This revision is a specification, not proof that the repository or hosting platform already enforces these controls.
+
 ## 1. Purpose and security boundary
 
-The Agent Tool Authorization preflight in Draft PR #133 is an authorization snapshot. It proves that a particular runtime credential, Agent, task, grant, Owner approval, resource, action, and payload digest match at the time of the check. It does **not** reserve or consume the approval and it does not make an external action safe to execute later.
+The Agent Tool Authorization preflight in Draft PR #133 is an authorization snapshot. It proves that a particular runtime credential, Agent, task, grant, Owner approval, resource, action, and payload digest match at the time of the check. It does **not** reserve or consume the approval and does not make a later external action safe.
 
-A future execution gateway must close the time-of-check/time-of-use gap. It must be the only path to external connectors. Browser clients, Agent Office UI, runtime workers, and general-purpose Agents must never receive connector credentials or a direct dispatch capability.
+A future execution gateway must close the time-of-check/time-of-use gap. It must be the only path to external connectors. Browser clients, Agent Office UI, general-purpose Agents, and ordinary runtime workers must never receive provider credentials or a direct dispatch capability.
 
-This proposal is a design gate, not an implementation or release authorization.
+This proposal is a design gate, not an implementation or release authorization. Every requirement marked **MUST** is a future acceptance criterion. If a hosting, connector, or network platform cannot enforce a requirement, that limitation must be recorded as a residual risk and the affected connector must remain disabled.
 
-## 2. Required invariants
+## 2. Security invariants
 
-1. One Owner approval authorizes at most one immutable action envelope.
-2. A permit is bound to exactly one Agent, department, task, tool, resource type, resource identifier, action, canonical payload digest, and idempotency key.
-3. A permit cannot be changed after issuance; a different payload requires a new Owner approval.
-4. Only the trusted execution gateway service role can create, claim, dispatch, reconcile, or finalize permits.
-5. Creating a permit atomically revalidates and locks the live Agent, runtime credential, running task, active exact-scope grant, and Owner approval, then reserves the approval in the same database transaction.
-6. No network call occurs while database row locks are held. The transaction creates the durable permit and commits; dispatch happens afterwards.
-7. A permit cannot be claimed by two gateway workers concurrently. All retries use the same permit and idempotency key.
-8. No alternate endpoint, UI path, runtime RPC, or plugin credential may bypass the gateway.
-9. Revocation, Agent suspension/disable/failure, task cancellation, credential expiry/revocation, grant revocation, and approval revocation must block any permit that has not crossed the defined dispatch boundary.
-10. The system must not claim exactly-once external effects when the downstream provider does not support idempotency or reliable outcome lookup.
+1. One Owner approval authorizes at most one immutable action envelope and at most one logical provider operation.
+2. A permit is bound to exactly one Agent, department, task, runtime credential identity, tool, provider/connection, adapter version, resource type, resource identifier, action, canonical payload, and provider idempotency key.
+3. A permit's binding fields never change after insertion. State, lease, timestamps and provider outcome fields are separately controlled mutable lifecycle data.
+4. Only a dedicated, isolated gateway identity may issue, claim, dispatch, reconcile, or finalize permits.
+5. Issuance atomically revalidates and locks all relevant authorization state, reserves the approval, and inserts the unique permit in one database transaction.
+6. No network/provider call occurs while database row locks are held.
+7. A pre-dispatch lease can be reclaimed safely; a permit past the dispatch marker can never be reclaimed for a second logical dispatch.
+8. Retries and reconciliation refer to the same permit and stable provider idempotency key. A new key is never generated to retry an uncertain operation.
+9. Revocation before the dispatch marker prevents dispatch. After the marker, revocation blocks future logical actions but cannot promise cancellation of an already-sent provider request.
+10. Exactly-once external effects are never claimed unless the provider contract supplies idempotency or reliable operation lookup sufficient to establish the result.
+11. No alternate endpoint, UI path, runtime RPC, model tool, plugin credential, or network route may bypass the gateway.
+12. The global execution kill switch defaults to disabled and is checked transactionally at the dispatch boundary.
 
-## 3. Proposed data model
+## 3. Canonicalization and digest contract
 
-### execution_permits
+### 3.1 Accepted input
 
-Suggested columns:
+The gateway MUST receive a bounded raw UTF-8 JSON document, not an already-parsed JSONB value supplied by an untrusted worker. The parser MUST:
+
+- Reject invalid UTF-8 and a UTF-8 BOM.
+- Reject duplicate object keys, including keys that become equal after JSON escape decoding.
+- Reject lone Unicode surrogate code points and invalid JSON escapes.
+- Require every string to already be Unicode NFC; reject non-NFC strings rather than silently rewriting user data.
+- Reject non-finite numbers, negative zero, and integers outside the safe IEEE-754 integer range.
+- Enforce a documented maximum raw byte length, nesting depth, collection count, and string length before database insertion.
+- Reject unknown envelope fields. Schema evolution requires a new envelope schema version.
+
+### 3.2 Canonical representation
+
+Use RFC 8785 JSON Canonicalization Scheme (JCS) after strict parsing and validation. Pin the implementation and conformance-test vectors. Record:
+
+- `envelope_schema_version`
+- `canonicalization_version` (for example, `RFC8785-JCS-v1`)
+- `canonical_envelope_bytes` or an equivalently unambiguous canonical representation
+- `envelope_sha256`
+
+The gateway computes the canonical bytes and digest from the exact validated envelope that it will dispatch. It MUST NOT trust a digest supplied by an Agent, browser, runtime worker, or caller as proof of payload identity.
+
+Compute a domain-separated digest over the entire canonical envelope:
+
+```text
+SHA-256(
+  UTF8("ORVANIA:EXECUTION-ENVELOPE:v1") ||
+  0x00 ||
+  canonical_envelope_bytes
+)
+```
+
+The payload digest may also be retained for compatibility with the existing preflight approval tuple, but it is not a substitute for the whole-envelope digest. At issuance, the gateway MUST verify that the payload represented in the envelope matches the payload digest approved by the Owner. At dispatch, the adapter MUST send the payload represented by those same canonical bytes; it must not rebuild or mutate the payload from separate mutable fields.
+
+JCS does not normalize strings or preserve arbitrary-precision numeric values. The NFC and number restrictions above are therefore explicit input validation rules, not assumptions about JCS. Any future change to these rules requires a new canonicalization version and test vectors.
+
+## 4. Immutable action envelope and permit record
+
+### 4.1 Immutable binding fields
+
+The immutable envelope MUST include:
+
+- Envelope schema and canonicalization versions.
+- Agent ID, department ID, task ID, Owner approval request ID.
+- Runtime credential row ID (identity only; never the bearer token or token hash).
+- Tool key, provider identity, provider connection/account identity, adapter name and adapter version.
+- Resource type and exact resource identifier.
+- Requested action and the complete validated action payload.
+- Owner-approved payload digest and whole-envelope digest.
+- Provider idempotency key.
+- A reference to the provider secret's stable identity/version, where applicable; never the secret value, access token, or credential material.
+
+The envelope MUST NOT contain secrets, bearer tokens, passwords, private signing keys, or secret-manager values. A secret reference identifies the approved credential version without disclosing it.
+
+### 4.2 Suggested table shape
+
+`execution_permits`:
 
 - `id uuid primary key`
-- `approval_request_id uuid not null unique` — one permit per approval
+- `approval_request_id uuid not null unique` — the final database guard for one permit per approval.
+- `issuance_request_key text not null unique` — caller retry key for permit creation; not the provider idempotency key.
 - `agent_id uuid not null`, `department_id uuid not null`, `task_id uuid not null`
 - `runtime_credential_id uuid not null`
-- `tool_key text not null`, `resource_type text not null`, `resource_id text not null`
-- `requested_action text not null`
-- `canonical_envelope jsonb not null` — immutable, redacted of secrets
-- `payload_sha256 text not null` — computed by trusted gateway from canonical bytes, not accepted as proof from an untrusted worker
-- `idempotency_key text not null unique`
+- `tool_key text not null`, `provider_key text not null`, `provider_connection_id text not null`
+- `adapter_name text not null`, `adapter_version text not null`
+- `resource_type text not null`, `resource_id text not null`, `requested_action text not null`
+- `envelope_schema_version text not null`, `canonicalization_version text not null`
+- `canonical_envelope_bytes bytea not null`, `envelope_sha256 text not null`
+- `payload_sha256 text not null`, `provider_idempotency_key text not null unique`
+- `provider_secret_reference text` — reference only, never secret material.
 - `state text not null`
-- `created_at`, `expires_at`, `claimed_at`, `dispatch_started_at`, `completed_at`
-- `claim_owner text`, `claim_lease_expires_at timestamptz`
-- `provider_reference text`, `outcome_code text`, `outcome_summary text`
-- `attempt_count integer not null default 0`
+- Lifecycle timestamps, claim owner/lease, provider reference and bounded outcome metadata.
 
-Add database constraints for valid state values, digest format, expiry ordering, and immutable binding fields. Permit and approval references use restrictive foreign keys; do not cascade-delete audit or execution history.
+Constraints MUST validate digest encoding, state values, required lifecycle timestamps, expiry ordering and uniqueness. Foreign keys to authorization/audit records must use restrictive deletion behavior; execution history must not cascade-delete.
 
-### approval reservation
+### 4.3 Immutability enforcement
 
-Prefer an explicit approval lifecycle or a separate one-to-one reservation relation. Do not overload a generic `approved` status with ambiguous meanings.
+A database trigger or equivalent database-enforced mechanism MUST reject changes to every binding field after insertion, including canonical bytes, all IDs, provider/adapter identity/version, action/resource fields, both digests, issuance request key, provider idempotency key and secret reference. Only explicitly enumerated lifecycle columns may change through guarded transition RPCs.
 
-Possible approval states:
+A hash comparison in application code alone is insufficient. The database must prevent mutation, and the gateway must verify the stored envelope digest before dispatch.
+
+## 5. Approval reservation and issuance idempotency
+
+### 5.1 Approval lifecycle
+
+The intended approval lifecycle is:
 
 - `pending`
 - `approved_available`
@@ -60,93 +125,188 @@ Possible approval states:
 - `revoked`
 - `expired`
 
-The transition from `approved_available` to `reserved` and insertion of the unique permit must commit atomically. A unique constraint on `approval_request_id` is the final concurrency guard, not an application-only check.
+The existing preflight currently recognizes the repository's `approved` state. These proposed lifecycle names are a future schema design and MUST NOT be mistaken for states already implemented.
 
-## 4. Transactional permit issuance
+The transition from available approval to `reserved` and insertion of its unique permit MUST commit atomically. A unique `approval_request_id` constraint is the final concurrency guard, not an application-only check.
 
-A single SECURITY DEFINER RPC, executable only by the dedicated gateway role, should:
+### 5.2 Retry and conflict rules
 
-1. Validate the caller's service identity and bounded input.
-2. Resolve the runtime credential by token hash and lock the owning Agent first.
-3. Lock the credential, task, grant, approval, and any relevant policy rows in a documented global lock order.
-4. Revalidate credential active/unexpired, Agent verified/healthy/eligible and permission ceiling, task running and assigned to the Agent/department, grant active/unexpired with exact scope and sufficient level, and approval Owner-decided and matching the complete action envelope.
-5. Recompute or verify the canonical payload digest at the trusted gateway boundary. Canonicalization must be versioned and deterministic; reject duplicate keys, ambiguous Unicode normalization, unsupported numeric encodings, and oversized envelopes.
-6. Atomically reserve the approval and insert one immutable permit with a cryptographically random idempotency key.
-7. Append an audit event containing permit ID, approval ID, binding digest, and decision metadata but no bearer token or secret payload.
-8. Return only the permit ID, idempotency key, and state needed by the gateway.
+- Same `issuance_request_key` + byte-for-byte identical canonical immutable envelope: return the existing permit; do not insert another.
+- Same issuance key + any changed immutable field: reject with a conflict and audit the mismatch.
+- Different issuance key + approval that already has a permit: reject; never create a second permit, even if the caller claims the earlier request was lost.
+- Same approval ID but changed payload, provider, adapter version, resource, action, task, Agent, credential or secret reference: reject and require a new Owner approval.
+- A retry MUST look up and return the durable existing permit; it MUST NOT create a fresh provider idempotency key.
 
-Any failed check rolls back the reservation and permit insert. Repeated requests with the same caller-supplied request key must return the already-created matching permit only if every immutable field matches; changed fields must be rejected. A new request key must not create a second permit for the same approval.
+### 5.3 Reservation recovery and revocation
 
-## 5. Gateway claim and dispatch protocol
+A reserved approval is not automatically released merely because a request or worker lease times out. The unique permit remains the durable authority.
 
-Use a small state machine:
+If a gateway crashes after reservation but before dispatch, a worker may reclaim the same `issued` or pre-dispatch `claimed` permit under the same immutable envelope. The approval remains reserved.
 
-- `issued`: durable permit exists; no dispatch claim.
-- `claimed`: one gateway worker owns a short claim lease.
-- `dispatching`: gateway has crossed the dispatch boundary; no second worker may start a new logical action.
+If approval revocation, task cancellation, grant/credential revocation or Agent suspension wins before the dispatch marker, the same transaction MUST mark the permit `cancelled` (or `expired` where applicable) and the approval `revoked`/terminal. A cancelled or expired permit is never reissued. A new action requires a new approval.
+
+After the dispatch marker, the approval is considered consumed for that one logical action. Revocation can prevent further actions but cannot erase the already-authorized in-flight operation. The gateway records the revocation and follows provider cancellation/reconciliation rules where supported.
+
+## 6. Global database lock order
+
+All multi-row permit, authorization, revocation and cancellation operations MUST use this single order, omitting rows that are not relevant but never acquiring a later class and then an earlier class:
+
+1. Agent row.
+2. Tool-grant rows, sorted by primary key.
+3. Runtime-credential rows, sorted by primary key.
+4. Task row.
+5. Approval-request row.
+6. Execution-permit row.
+7. Global execution-policy / kill-switch row.
+
+Within a class, acquire locks in deterministic primary-key order. Do not acquire a lock in a lower-numbered class after a higher-numbered class. Any additional shared row class must be assigned a documented position before implementation.
+
+### 6.1 Resolving IDs without reversing the order
+
+When a token hash or permit ID is used to discover the Agent, an initial non-locking lookup may resolve candidate IDs only. The transaction then locks the Agent first, locks the remaining rows in the order above, and re-reads/revalidates every lookup result under lock. If any mapping changed, abort and retry from the beginning. A non-locking lookup is never authorization evidence.
+
+### 6.2 Existing mutation paths are prerequisites
+
+Before a permit migration is implemented, inspect and update every existing function/trigger that touches these records, including Agent suspension/failure, runtime credential revocation, tool-grant revocation, task cancellation, approval decision/revocation and permit lifecycle transitions.
+
+The current runtime migration's Agent status trigger updates tool grants before runtime credentials, which is compatible with the order above. Runtime event ingestion locks Agent, then credential, then task, also preserving the relative order of the classes it touches. The current Owner credential-revoke RPC updates the credential row before reading Agent metadata without an Agent lock; it must be refactored to resolve the Agent, lock Agent first, then lock/revalidate the credential before it can safely participate in a shared permit/revocation protocol.
+
+No assumption is made here that approval revocation or task cancellation already follows this order. Their actual definitions must be located and reviewed before implementation. Tests MUST cover the updated functions together, not only the new permit RPC.
+
+### 6.3 Deadlock and stale-state proof
+
+Issuance, revocation and cancellation must lock the same relevant rows in the same order and revalidate authorization after acquiring locks. If revocation obtains the required locks first, issuance/dispatch sees the revoked state and fails. If issuance/dispatch obtains the locks first and commits the dispatch marker, later revocation is post-boundary and cannot claim that the provider request was never sent.
+
+Database concurrency tests MUST exercise both lock winners, verify no deadlocks, and verify the expected committed state. A statement that lock order is documented is not sufficient evidence.
+
+## 7. Gateway claim, dispatch marker and crash recovery
+
+### 7.1 States
+
+- `issued`: durable permit exists; no worker claim.
+- `claimed`: one gateway worker owns a short pre-dispatch lease.
+- `dispatching`: the dispatch marker transaction committed; a provider request may or may not have been sent.
 - `succeeded`: provider outcome is confirmed successful.
 - `failed_final`: provider confirms no effect and the action is terminally failed.
-- `outcome_unknown`: request may have reached the provider but confirmation is unavailable; automatic new action is prohibited.
-- `cancelled` / `expired`: permit did not cross dispatch and can no longer be used.
+- `outcome_unknown`: request may have reached the provider but its outcome cannot currently be established.
+- `cancelled` / `expired`: permit did not cross the dispatch boundary and can no longer be used.
 
-Claiming uses a single conditional UPDATE or row-locking RPC so only one worker wins. The gateway rechecks permit state, lease, approval reservation, Agent/task/grant/credential status and emergency kill switch immediately before dispatch. It then commits the dispatch-start marker before making the network request.
+### 7.2 Claim and dispatch boundary
 
-The external request uses the same stable idempotency key on every retry. If the provider supports idempotency, retries must return or reconcile the same logical operation. If it does not, a timeout after dispatch is `outcome_unknown`; do not blindly retry and risk duplicate side effects. Use provider lookup, webhook reconciliation, or human review.
+Claiming MUST use a single conditional update or row-locking RPC so only one worker wins. A pre-dispatch claim lease may be reclaimed only while the permit remains `claimed` and no dispatch marker exists.
 
-A worker lease may be reclaimed only before dispatch starts. Once state is `dispatching`, lease expiry must not permit a second worker to initiate a new action.
+Immediately before dispatch, one database transaction MUST:
 
-## 6. Revocation and race semantics
+1. Lock Agent, grants, credential, task, approval, permit and kill-switch rows in the global order.
+2. Revalidate the complete authorization tuple, credential validity, task status, grant scope/expiry, approval reservation, permit state/lease and adapter/secret version.
+3. Confirm the emergency kill switch is enabled for this connector/action.
+4. Commit the transition from `claimed` to `dispatching` and append an audit event.
 
-Define and document one linearization point: the successful transaction that transitions the permit into `dispatching` after a final authorization recheck.
+The committed `dispatching` transition is the linearization point. It means **dispatch may have been attempted**; it does not prove that bytes reached the provider.
 
-Before that point, revocation/cancellation wins and dispatch is denied. After that point, revocation prevents future actions but cannot guarantee cancellation of an already accepted external request; the gateway must attempt provider cancellation only where supported and record the result.
+No network call occurs in this transaction. The gateway sends the exact approved payload after commit.
 
-All RPCs that lock Agent, credential, task, grant, approval, and permit rows must follow one global lock order. Add concurrency tests for simultaneous permit issuance, duplicate request keys, grant revocation, credential revocation, task cancellation, Agent suspension, approval revocation, and two competing gateway workers.
+### 7.3 Crash cases
 
-## 7. RLS, roles, secrets, and audit
+- Crash before the dispatch-marker transaction commits: the permit remains pre-dispatch and may be safely reclaimed after its lease expires, subject to full revalidation.
+- Crash after the marker commits but before the network send: the system cannot distinguish this from a send whose response was lost. Do not return the permit to `issued` or create a new logical operation.
+- Crash during send or after provider acceptance but before local outcome persistence: treat as potentially executed; reconcile with the same provider idempotency key or provider operation lookup.
+- If the provider supports idempotency with documented retention and semantics, a retry may send the same logical request with the same key, through the same adapter version and immutable payload.
+- If the provider lacks reliable idempotency or lookup, transition to `outcome_unknown`; require provider-side evidence or explicit human reconciliation. Never blindly resend.
+
+A reconciler is not a second dispatcher. Once `dispatching` is committed, no new worker may initiate a new logical action. Any provider retry allowed by contract must be an idempotent replay of the same operation and must be separately audited.
+
+## 8. Kill switch and race semantics
+
+Use a strongly consistent database policy row for each connector or action class, with a global default-deny switch. Missing, unreadable or ambiguous policy state means disabled.
+
+The dispatch-marker transaction MUST lock the relevant policy row last in the global order and verify that it is enabled before committing `dispatching`. The operation that disables the switch must update that same row transactionally.
+
+- If disable commits first, no later dispatch-marker transaction may commit as enabled.
+- If the dispatch-marker transaction locks and commits first, the operation has crossed the defined boundary; disabling blocks subsequent permits but cannot guarantee cancellation of that in-flight request.
+- A worker claim alone never grants permission to dispatch.
+- Re-enabling requires explicit Owner action and an audit event; deployment must never enable the switch implicitly.
+
+Add a concurrency test that races switch-off against dispatch-marker commit and verifies that exactly one of the two defined outcomes occurs.
+
+## 9. Direct connector bypass prevention
+
+The gateway-only property MUST be enforced through capability separation, not merely documented:
+
+1. Provider credentials exist only in a secret manager scope readable by the gateway identity. Agents, browser clients, Agent Office UI, and ordinary runtime workers receive no provider secret, token, or credential-bearing connection string.
+2. Only the gateway identity can call permit lifecycle RPCs and provider adapter dispatch functions.
+3. Connector/plugin credentials and direct tool grants must not be attached to model sessions or general-purpose Agents. All actions must enter through the permit gateway.
+4. Where infrastructure supports it, ordinary workers and UI backends must have outbound network egress denied to provider APIs; the gateway alone receives narrowly allowlisted egress.
+5. Provider credentials are scoped to the minimum account, resource and action; use separate credentials per connector where feasible.
+6. Tests must prove anon/authenticated roles and the runtime service cannot read secrets, invoke provider adapters, or dispatch directly; only the gateway test identity can do so.
+7. Deployment review must inspect connector registrations, environment variables, secret-manager policies, egress rules, service identities and any alternate plugin path.
+
+If the selected platform cannot enforce egress separation or prevent an alternate connector/plugin path, document the exact residual bypass risk, mark gateway exclusivity **unproven**, and keep that connector disabled. Database RLS alone cannot prevent a process that already possesses provider credentials from making a direct network request.
+
+## 10. RLS, roles, secrets and audit
 
 - Revoke direct table access from `anon` and `authenticated`; enable RLS and keep permit rows inaccessible to browser clients.
-- Use a dedicated least-privilege gateway database role if the platform supports it; otherwise document the service-role blast radius and isolate the function secret.
-- Never expose service-role or provider credentials to browser code, Agents, task payloads, logs, or audit metadata.
-- Store provider secrets in the platform's secret manager; scope each connector credential to the minimum resource/action.
-- Append audit records for permit issued, denied, claimed, dispatch started, confirmed, failed, unknown, reconciled, cancelled, and expired.
-- Add a global execution kill switch defaulting to disabled. No deploy or activation may enable it implicitly.
+- Use a dedicated least-privilege gateway database role if supported. If only a broad service role is available, document its blast radius and isolate the function secret; do not imply that service-role credentials are least-privilege.
+- Revoke execute on permit lifecycle functions from `public`, `anon` and `authenticated`; grant only to the gateway identity.
+- Never expose service-role or provider credentials to browser code, Agents, task payloads, logs or audit metadata.
+- Store provider secrets in a secret manager and bind a permit to a stable secret identity/version reference.
+- Append audit records for permit issued, denied, claimed, dispatch started, confirmed, failed, unknown, reconciled, cancelled and expired.
+- Audit data includes permit ID, approval ID, envelope digest, provider/adapter identity, actor identity and bounded outcome metadata; it excludes bearer tokens, secret values and unnecessary private payload content.
+- Audit history is append-only and tamper-resistant to the extent supported by the platform.
 
-## 8. Required verification before implementation can be considered
+## 11. Required verification before implementation can be considered
 
-### Database and authorization tests
+### 11.1 Canonicalization and immutability
 
-- Authenticated/anon cannot read or mutate permits or call gateway RPCs.
-- Only the gateway role can issue/claim/finalize permits.
+- Duplicate JSON keys (including escaped-equivalent keys), invalid UTF-8, BOM, lone surrogates, non-NFC strings, unsupported numbers and oversized/deep envelopes are rejected.
+- RFC 8785 test vectors and project-specific canonicalization vectors pass in the gateway language/runtime.
+- Same semantic canonical envelope yields the same bytes/digest; any binding-field or payload change changes the envelope digest.
+- Database rejects every attempted update to immutable fields.
+- Gateway verifies stored digest and dispatches the exact approved payload bytes.
+
+### 11.2 Database authorization and concurrency
+
+- Anon/authenticated cannot read or mutate permits or call lifecycle RPCs.
+- Runtime service cannot issue, claim, dispatch or finalize permits.
+- Only the dedicated gateway identity can issue/claim/finalize.
 - Two concurrent issuance requests for one approval create exactly one permit.
-- Same idempotency request and same envelope returns the same permit; altered envelope is rejected.
-- Agent, task, credential, grant, approval, and scope mismatches deny issuance.
-- Revocation racing issuance has deterministic lock-order outcomes.
+- Same issuance key and same envelope returns the same permit; altered envelope is rejected.
+- Different issuance key for an approval with an existing permit is rejected.
+- Agent, task, credential, grant, approval, provider, adapter, resource or scope mismatches deny issuance.
+- Credential revocation, grant revocation, task cancellation, approval revocation and Agent suspension race issuance and dispatch without deadlock and with deterministic outcomes.
 - Two workers racing to claim a permit produce one winner.
-- A permit already dispatching cannot be reclaimed into a second dispatch.
-- Every transition is validated by database constraints/RPC, not just UI state.
-- Audit history is append-only and contains no secrets.
+- A permit already in `dispatching` cannot be reclaimed for a new logical dispatch.
+- Kill-switch disable racing dispatch-marker commit produces only the defined lock-order outcomes.
+- Every transition is enforced by database constraints/RPCs, not UI state.
 
-### Gateway and provider contract tests
+### 11.3 Crash and provider fault injection
 
-- Provider idempotency key remains stable across retries.
-- Simulated timeout before send, during send, and after provider acceptance is reconciled safely.
-- Unknown outcomes never trigger a new logical action automatically.
-- Provider without idempotency support requires explicit reconciliation policy.
-- Direct connector invocation outside the gateway is blocked by credentials/network policy.
-- Emergency kill switch blocks new dispatches.
+- Crash before dispatch marker commit; verify safe pre-dispatch lease reclaim.
+- Crash immediately after dispatch marker commit but before socket/send; verify no new logical operation is created.
+- Timeout during send and after provider acceptance; verify same-key reconciliation.
+- Provider idempotency retention expiry; verify no unsafe replay after the provider's guarantee expires.
+- Provider without idempotency/lookup; verify `outcome_unknown` and human reconciliation.
+- Unknown outcomes never trigger a new key or a second logical action automatically.
 - No test invokes a real external action; use disposable mocks and synthetic credentials.
 
-### Release gates
+### 11.4 Bypass and release tests
 
-1. Independent security review of schema, RPC, lock order, gateway code, provider adapters, and bypass prevention.
+- Browser/UI, Agent and ordinary runtime identity cannot access provider secrets or dispatch APIs.
+- Network egress policy blocks provider API access from non-gateway workloads where supported.
+- Connector inventory contains no enabled alternate direct-dispatch route.
+- Secret rotation, least privilege, kill-switch default-deny, backup/restore and rollback are demonstrated.
+- If egress/bypass controls cannot be proven, the connector remains disabled and the residual risk is explicit.
+
+## 12. Release gates
+
+1. Independent security review of schema, RPCs, lock order, gateway code, provider adapters and bypass prevention.
 2. Isolated hosted staging with synthetic data only.
-3. Concurrency and fault-injection evidence.
-4. Secret rotation and least-privilege review.
+3. Concurrency, canonicalization and fault-injection evidence.
+4. Secret rotation, provider idempotency contract and least-privilege review.
 5. Backup/restore and rollback evidence.
-6. Owner reviews exact commit SHA, enabled connectors, resource scopes, and kill-switch behavior.
+6. Owner reviews exact commit SHA, enabled connectors, resource scopes, provider behavior and kill-switch semantics.
 7. Explicit Owner approval before any production activation.
 
-## 9. Explicit non-goals
+## 13. Explicit non-goals
 
 This design does not implement an execution gateway, call external tools, create credentials, deploy functions, modify hosted Supabase, enable Agents, or authorize production release. PR #133 remains a preflight-only authorization layer until a separately reviewed implementation satisfies these gates.
