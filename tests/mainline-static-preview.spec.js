@@ -29,14 +29,15 @@ test.describe('isolated mainline preview browser safeguards', () => {
       const accepted = form.dispatchEvent(event);
       return !accepted || event.defaultPrevented;
     });
-    const upload = page.locator('input[type="file"]');
     await page.evaluate(() => {
       const form = document.createElement('form');
       const input = document.createElement('input');
       input.type = 'file';
+      input.id = 'dynamically-added-preview-upload';
       form.append(input);
       document.body.append(form);
     });
+    const upload = page.locator('#dynamically-added-preview-upload');
     await expect(upload).toBeDisabled();
     expect(submissionPrevented).toBeTruthy();
   });
@@ -51,13 +52,25 @@ test.describe('isolated mainline preview browser safeguards', () => {
       } catch {
         fetchBlocked = true;
       }
-      let xhrBlocked = false;
-      try {
+      const xhrBlocked = await new Promise(resolve => {
         const xhr = new XMLHttpRequest();
-        xhr.open('GET', 'https://orvania-test.supabase.co/rest/v1/');
-      } catch {
-        xhrBlocked = true;
-      }
+        let settled = false;
+        const finish = blocked => {
+          if (settled) return;
+          settled = true;
+          resolve(blocked);
+        };
+        xhr.addEventListener('error', () => finish(true), { once: true });
+        xhr.addEventListener('timeout', () => finish(true), { once: true });
+        xhr.addEventListener('load', () => finish(false), { once: true });
+        xhr.timeout = 3000;
+        try {
+          xhr.open('GET', 'https://orvania-test.supabase.co/rest/v1/');
+          xhr.send();
+        } catch {
+          finish(true);
+        }
+      });
       return { fetchBlocked, xhrBlocked };
     });
     expect(result.fetchBlocked).toBeTruthy();
