@@ -161,6 +161,23 @@ select public.agent_office_ingest_runtime_event(
   (select task_id from runtime_task_ref),
   'Duplicate replay must not create a second execution',''
 );
+do $conflicting_event_replay$
+declare v_hash text;
+begin
+  select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
+    into v_hash from issued_runtime_credential;
+  begin
+    perform public.agent_office_ingest_runtime_event(
+      v_hash,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','task_started',
+      (select task_id from runtime_task_ref),
+      'Conflicting summary with reused event ID',''
+    );
+    raise exception 'A reused runtime event ID with a different payload was accepted';
+  exception when sqlstate '22023' then
+    null;
+  end;
+end;
+$conflicting_event_replay$;
 select public.agent_office_ingest_runtime_event(
   (select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex') from issued_runtime_credential),
   'cccccccc-cccc-4ccc-8ccc-cccccccccccc','task_succeeded',
