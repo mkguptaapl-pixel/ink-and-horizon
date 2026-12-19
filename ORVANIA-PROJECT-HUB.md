@@ -152,3 +152,13 @@ When finishing a task, append or update a concise row and include:
 - PR #87 exact-head run #50440197821 failed only the Playwright public author-account notice assertion on desktop/mobile (294 passed, 2 failed); the notice correctly says registration/login remain disabled, while the old assertion expected the previous phrase "test preparation". The test assertion was updated in commit `0341dde`; new exact-head run #50441368142 is pending at hand-off. PostgreSQL security and ClamAV jobs passed on the preceding head.
 - Command Center acceptance tests and page are committed on this branch; CI will begin after the Draft PR is opened. Do not claim browser tests pass until the exact PR head run completes.
 - Next: open Draft PR against `feat/orvania-author-project-contract-workflow`, review CI, refine failures, then extend the dashboard with hub-derived roadmap/task summaries only after confirming robust parsing and source-of-truth rules.
+
+
+## Command Center Task Feed
+The Command Center reads this small, owner-visible queue to show current work. Update statuses when work changes; GitHub PRs and CI remain the authoritative execution evidence.
+
+- [in-progress] Validate Command Center CI and review its exact-head results.
+- [in-progress] Verify PR #87 author-access regression CI on its latest exact commit.
+- [blocked] Resolve stacked PR branch-divergence blockers (#88, #89 and #90) without force-push or history rewriting.
+- [pending] Extend Command Center with richer project milestone tracking after the first dashboard's data-source and accessibility review.
+- [pending] Complete private manuscript quarantine, storage authorization and cross-author security review using synthetic data and disposable environments only.
