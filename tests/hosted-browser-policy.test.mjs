@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { isAllowedTarget, isPublicAddress, resolveAllowedTarget } from "../scripts/hosted-browser-policy.mjs";
+import { createPinnedConnectionPlan, isAllowedPort, isAllowedTarget, isPublicAddress, normalizeTargetHost, resolveAllowedTarget } from "../scripts/hosted-browser-policy.mjs";
 
 describe("hosted browser network policy", () => {
   it("matches exact hosts only and rejects wildcard allowlist entries", () => {
@@ -100,6 +100,90 @@ describe("hosted browser network policy", () => {
     await assert.rejects(
       resolveAllowedTarget("empty.example.test", ["empty.example.test"], async () => []),
       /DNS/
+    );
+  });
+});
+
+
+describe("hosted browser egress gateway policy core", () => {
+  it("canonicalizes DNS hostnames, including IDNs and a single trailing dot", () => {
+    assert.equal(normalizeTargetHost("Example.TEST."), "example.test");
+    assert.equal(normalizeTargetHost("bücher.example"), "xn--bcher-kva.example");
+    assert.equal(normalizeTargetHost("bad..example"), null);
+    assert.equal(normalizeTargetHost("127.0.0.1"), null);
+  });
+
+  it("compares canonical hostnames against exact canonical allowlist entries", () => {
+    assert.equal(isAllowedTarget("EXAMPLE.test.", ["example.test"]), true);
+    assert.equal(isAllowedTarget("bücher.example", ["xn--bcher-kva.example"]), true);
+    assert.equal(isAllowedTarget("sub.example.test", ["example.test"]), false);
+  });
+
+  it("allows only explicitly configured TCP destination ports", () => {
+    assert.equal(isAllowedPort(443), true);
+    assert.equal(isAllowedPort(8443, [443, 8443]), true);
+    for (const port of [80, 22, 2375, 5432, 65536, 0, "443", 1.5]) {
+      assert.equal(isAllowedPort(port), false, String(port));
+    }
+    assert.equal(isAllowedPort(8443, [443]), false);
+  });
+
+  it("creates an immutable pinned-destination plan only after validating every DNS answer", async () => {
+    let resolvedHost;
+    const plan = await createPinnedConnectionPlan(
+      "Example.TEST.",
+      443,
+      ["example.test"],
+      [443],
+      async host => {
+        resolvedHost = host;
+        return [
+          { address: "8.8.8.8", family: 4 },
+          { address: "2606:4700:4700::1111", family: 6 }
+        ];
+      }
+    );
+    assert.equal(resolvedHost, "example.test");
+    assert.equal(plan.hostname, "example.test");
+    assert.equal(plan.port, 443);
+    assert.equal(plan.tlsServerName, "example.test");
+    assert.deepEqual(plan.addresses, [
+      { address: "8.8.8.8", family: 4 },
+      { address: "2606:4700:4700::1111", family: 6 }
+    ]);
+    assert.equal(Object.isFrozen(plan), true);
+    assert.equal(Object.isFrozen(plan.addresses), true);
+    assert.equal(Object.isFrozen(plan.addresses[0]), true);
+  });
+
+  it("rejects an unauthorized port before DNS resolution", async () => {
+    let called = false;
+    await assert.rejects(
+      createPinnedConnectionPlan("example.test", 5432, ["example.test"], [443], async () => {
+        called = true;
+        return [{ address: "8.8.8.8", family: 4 }];
+      }),
+      /port/
+    );
+    assert.equal(called, false);
+  });
+
+  it("rejects the entire DNS answer set if even one address is private", async () => {
+    await assert.rejects(
+      createPinnedConnectionPlan("mixed.example.test", 443, ["mixed.example.test"], [443], async () => [
+        { address: "8.8.8.8", family: 4 },
+        { address: "10.0.0.8", family: 4 }
+      ]),
+      /non-public/
+    );
+  });
+
+  it("rejects malformed resolver records rather than producing a dial plan", async () => {
+    await assert.rejects(
+      createPinnedConnectionPlan("example.test", 443, ["example.test"], [443], async () => [
+        { address: "8.8.8.8", family: 6 }
+      ]),
+      /invalid DNS/
     );
   });
 });
