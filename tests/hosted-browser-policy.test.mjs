@@ -187,3 +187,13 @@ describe("hosted browser egress gateway policy core", () => {
     );
   });
 });
+
+
+describe("gateway DNS record integrity", () => {
+  it("rejects null or malformed DNS answer objects with a controlled policy error", async () => {
+    await assert.rejects(
+      createPinnedConnectionPlan("example.test", 443, ["example.test"], [443], async () => [null]),
+      /invalid DNS/
+    );
+  });
+});
