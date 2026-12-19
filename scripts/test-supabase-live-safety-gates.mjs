@@ -84,7 +84,7 @@ const workflow = await readFile(
 );
 assert.match(
   workflow,
-  /environment:\\s*orvania-disposable-supabase/,
+  /environment:\s*orvania-disposable-supabase/,
   'Hosted live validation must require the protected disposable Supabase GitHub Environment'
 );
 for (const secretName of [
@@ -103,7 +103,7 @@ for (const secretName of [
 }
 assert.doesNotMatch(
   workflow,
-  /secrets\\.(?:SUPABASE_URL|SUPABASE_ANON_KEY|AUTHOR_A_EMAIL|AUTHOR_A_PASSWORD|AUTHOR_B_EMAIL|AUTHOR_B_PASSWORD)\\b/,
+  /secrets\.(?:SUPABASE_URL|SUPABASE_ANON_KEY|AUTHOR_A_EMAIL|AUTHOR_A_PASSWORD|AUTHOR_B_EMAIL|AUTHOR_B_PASSWORD)\b/,
   'Hosted live validation must not fall back to repository-wide generic secrets'
 );
 
