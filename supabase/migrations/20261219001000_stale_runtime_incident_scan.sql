@@ -31,13 +31,13 @@ begin
 
   for v_agent in
     select a.id,a.department_id,a.display_name,a.agent_key,a.last_activity_at,
-      h.heartbeat_age_seconds
+      coalesce(h.heartbeat_age_seconds,p_threshold_seconds) as heartbeat_age_seconds
     from public.agent_office_agents a
     join public.agent_office_runtime_health h on h.agent_id=a.id
     where a.verification_status='verified'
       and a.status not in ('suspended','disabled','failed')
       and h.health_state='stale'
-      and h.heartbeat_age_seconds>=p_threshold_seconds
+      and (h.heartbeat_age_seconds is null or h.heartbeat_age_seconds>=p_threshold_seconds)
     order by a.agent_key
     for update of a
   loop
