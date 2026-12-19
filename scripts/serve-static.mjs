@@ -10,6 +10,7 @@ const port = Number(process.env.PORT || 4173);
 const PUBLIC_ROOT_FILES = new Set([
   'index.html',
   'publishing-services.html',
+  '3d-book-studio.html',
   '404.html',
   'admin.html',
   'robots.txt',
