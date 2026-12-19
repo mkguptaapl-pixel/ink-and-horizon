@@ -238,3 +238,62 @@ The local sanitizer produces only eventType, actorType, actionName, allowlisted 
 The current workspace exposes GitHub repository editing but does not provide a checked-out repository with the Supabase CLI. Supabase's migration workflow requires creating the file with `supabase migration new <name>` and validating against a local database before commit. Therefore this milestone intentionally records the reviewed schema and invariants without fabricating a timestamped migration filename or applying DDL to a live project. No Supabase project, database, branch, Edge Function or Storage bucket has been mutated.
 
 When a local Supabase CLI workspace is available, the implementation sequence is: (1) `supabase --version` and `supabase migration --help`; (2) `supabase migration new agent_office_hosted_browser_sessions`; (3) implement schema/RPCs from this contract; (4) start local Supabase and run migrations; (5) test Owner/non-Owner, wrong-Agent, stale lease, replay, idempotency and terminal-state cases; (6) run `supabase db advisors` and migration status; (7) review generated diff; only then open a follow-up PR for API/UI integration. Never push this migration to production as part of the current architecture PR.
+
+## Agent Office API contract for the Browser Monitor (design only)
+
+The existing `agent-office` Edge Function authenticates a Supabase user session, validates the configured website origin and API key, bounds JSON bodies, and dispatches a fixed `action` switch. Extend this same endpoint only for Owner-facing controls; do not create another dashboard API or duplicate Agent registry.
+
+### GET response extension
+
+Add two Owner-gated collections to the existing GET response:
+- `browserSessions`: bounded recent session summaries (never worker secrets, raw browser context state, raw URLs, or private evidence bytes).
+- `browserSessionEvents`: bounded recent sanitized events, newest first, with server timestamps and pagination cursor.
+
+The query path must first establish `agent_office_is_owner()` (prefer a narrowly scoped RPC or explicit Owner check) before returning browser session data. Department membership alone is insufficient. Avoid an unbounded event feed; default to the latest 100 events and support a server-validated cursor.
+
+### POST action contract
+
+| Action | Required request fields | Expected result |
+|---|---|---|
+| `create_browser_session` | `taskId`, `allowedHosts`, `ttlSeconds`, `approvalConfirmed: true` | 201 with session ID, queued state and expiry; never returns worker credentials |
+| `pause_browser_session` | `sessionId` | 200 with paused state; idempotent for already-paused sessions |
+| `resume_browser_session` | `sessionId` | 200 with queued/resuming state; reject expired or terminal sessions |
+| `stop_browser_session` | `sessionId` | 200 with stopping/stopped state; idempotent |
+| `get_browser_session_evidence_url` | `sessionId`, `evidenceId` | 200 with a short-lived signed URL after Owner check and audit record |
+
+All identifiers must pass strict UUID validation; `allowedHosts` must be a small bounded array of normalized hostnames (not URLs, wildcard patterns, IP literals, or private/reserved names); `ttlSeconds` must be an integer between 30 and 900. The API must reject unknown fields or discard them explicitly; database procedures revalidate every invariant.
+
+### Worker API boundary
+
+Create a separate `agent-browser-runtime` Edge Function for machine-to-machine operations. It must reuse the current Agent Runtime HMAC-SHA256 request signing and nonce consumption implementation rather than adding a second signature scheme. Its fixed actions are:
+- `claim_next_session`: no caller-supplied Agent/task identity; derive Agent from the credential hash after HMAC verification and nonce consumption. Atomically claim only an eligible queued session for that Agent.
+- `heartbeat`: session ID, lease token, event ID and bounded heartbeat metadata; verify the credential Agent, current lease owner and expiry.
+- `append_event`: session ID, lease token, event ID, allowlisted event payload. Derive all canonical IDs and actor identity from authenticated session/credential state; ignore/reject payload identity overrides.
+- `upload_evidence`: short-lived upload authorization for a server-generated object key only; worker cannot choose bucket or arbitrary object path.
+
+Use no browser-origin CORS access for this endpoint. Enforce request timestamp freshness, UUID nonce, constant-time signature comparison, bounded body, content-type, no-store response headers, credential expiry/revocation, and one-time nonce consumption. No service-role key is exposed to a worker process.
+
+### HTTP behavior and failure mapping
+
+- 400: malformed/unsupported fields, host policy violation, invalid TTL.
+- 401: absent/invalid/expired machine credential or signature.
+- 403: authenticated but not Owner / wrong Agent / invalid lease / unauthorized state transition.
+- 404: unknown or inaccessible session (avoid leaking another Agent's session existence).
+- 409: duplicate conflicting state transition or active-session uniqueness conflict.
+- 410: expired session/evidence authorization.
+- 413: body exceeds configured limit.
+- 429: per-Agent and per-Owner rate limit reached.
+- 500/503: generic safe error only; internal exception details stay in server logs with correlation ID.
+
+### Browser Monitor UI contract
+
+Add a Browser Monitor section inside the existing Virtual Agent Office page, not a new dashboard. It should show session ID (short form), assigned Agent, linked task, state, allowed origins (host only), expiry/remaining TTL, worker heartbeat, last sanitized event and action controls. Owner-only actions are create, pause, resume, stop and evidence view. Destructive actions require confirmation. Disable controls while a request is pending and refresh state from the server after each result; do not optimistically mark a session stopped. Show stale heartbeat and lease expiry as warnings. Never display HMAC secrets, runtime tokens, full URLs, page content, cookies, local storage or browser profile data.
+
+### Live Supabase inventory check (read-only, 20 Dec 2026)
+
+The connected Supabase account exposes two active ORVANIA-named projects. Read-only inventory showed:
+- `ORVANIA-PUBLISHING`: existing publishing tables (`admin_users`, `authors`, `books`); no Agent Office tables or Edge Functions were present.
+- `ORVANIA-IP-TEST`: author workspace tables including `author_accounts`, `manuscript_projects` and `manuscript_versions`; no Agent Office tables or Edge Functions were present.
+- The Supabase migration-list endpoint returned an empty list for both projects. Treat this as migration-history visibility, not proof that the live schema has never been changed.
+
+This means the Agent Office schema in the GitHub feature branch is not yet installed in either inspected ORVANIA project. Do not apply browser-session DDL to either project until the owner explicitly confirms the intended development target and the project has an isolated development branch or disposable local environment. No database writes, migrations, branches, functions or buckets were created during this inventory.
