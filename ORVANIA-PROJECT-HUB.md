@@ -5,7 +5,7 @@
 **Repository:** `mkguptaapl-pixel/ink-and-horizon`  
 **Brand:** ORVANIA PUBLISHING — “Where Every Story Begins”  
 **Website copy:** English. Owner collaboration: Hindi/Hinglish.  
-**Current hub branch:** `feat/orvania-command-center-dashboard`  
+**Current hub branch:** `feat/orvania-author-project-contract-workflow`  
 **Hub snapshot date:** 19 December 2026 (UTC date shown by GitHub).
 
 ## 1. Coordination rules for every ChatGPT window
