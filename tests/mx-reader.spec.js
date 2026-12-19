@@ -62,7 +62,7 @@ function sampleEpub() {
     'mimetype': 'application/epub+zip',
     'META-INF/container.xml': '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
     'OEBPS/content.opf': '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Fixture Story</dc:title><dc:language>en</dc:language></metadata><manifest><item id="c1" href="chapter-one.xhtml" media-type="application/xhtml+xml"/><item id="c2" href="chapter-two.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/><itemref idref="c2"/></spine></package>',
-    'OEBPS/chapter-one.xhtml': '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter One</title></head><body><h1>Chapter One</h1><p>This is a synthetic EPUB chapter for local reader testing.</p><p lang="hi">यह एक परीक्षण अध्याय है।</p></body></html>',
+    'OEBPS/chapter-one.xhtml': '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter One</title></head><body><h1>Chapter One</h1><p>This is a synthetic EPUB chapter for local reader testing.</p><p lang="hi">यह एक परीक्षण अध्याय है।</p><script>window.__epubInjected = true;</script></body></html>',
     'OEBPS/chapter-two.xhtml': '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter Two</title></head><body><h1>Chapter Two</h1><p>The next chapter renders without uploading the file.</p></body></html>'
   });
 }
@@ -80,6 +80,8 @@ test.describe('ORVANIA MX Reader local prototype', () => {
     await expect(page.locator('#chapterLabel')).toHaveText('Chapter One');
     await expect(page.getByText('This is a synthetic EPUB chapter for local reader testing.')).toBeVisible();
     await expect(page.getByText('यह एक परीक्षण अध्याय है।')).toBeVisible();
+    await expect(page.locator('#epubPage script')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__epubInjected)).toBeUndefined();
 
     await page.getByRole('button', { name: 'Bookmark this chapter' }).click();
     await expect(page.locator('.bookmark-item')).toContainText('Chapter One');
@@ -102,4 +104,16 @@ test.describe('ORVANIA MX Reader local prototype', () => {
     });
     await expect(page.getByRole('alert')).toContainText('Please choose an EPUB or PDF file');
   });
+});
+
+test('opens a PDF locally without uploading it', async ({ page }) => {
+  await page.goto('mx-reader.html');
+  await page.locator('#bookFile').setInputFiles({
+    name: 'local-sample.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\\n% synthetic test PDF\\n')
+  });
+  await expect(page.locator('#pdfFrame')).toHaveAttribute('src', /^blob:/);
+  await expect(page.locator('#formatLabel')).toContainText('PDF · browser viewer · local device');
+  await expect(page.getByRole('button', { name: 'Close book' })).toBeEnabled();
 });
