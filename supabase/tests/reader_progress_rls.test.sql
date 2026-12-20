@@ -93,9 +93,9 @@ set local role authenticated;
 set local "request.jwt.claim.sub" = '10000000-0000-4000-8000-000000000001';
 
 select lives_ok(
-  $update$update public.reader_progress
+  $update$update$update public.reader_progress
     set last_chapter_index = 1, font_size = 22, bookmarked_chapters = array[1]
-    where book_id = '30000000-0000-4000-8000-000000000003'$update$,
+    where book_id = '30000000-0000-4000-8000-000000000003'$update$update$,
   'a reader can update their own saved reading state'
 );
 
