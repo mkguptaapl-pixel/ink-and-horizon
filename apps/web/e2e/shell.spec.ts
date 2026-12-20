@@ -138,3 +138,32 @@ test("interior studio imports DOCX text and preserves chapter headings", async (
   await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 1: First Light");
   await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 2: New Roads");
 });
+
+test("interior studio extracts selectable text and chapter headings from a PDF", async ({ page }) => {
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Length 124 >>\nstream\nBT /F1 18 Tf 72 720 Td (Chapter 1: First Light) Tj 0 -32 Td /F1 12 Tf (Selectable PDF manuscript paragraph.) Tj ET\nendstream"
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  objects.forEach((object, index) => {
+    offsets.push(Buffer.byteLength(pdf, "binary"));
+    pdf += (index + 1) + " 0 obj\n" + object + "\nendobj\n";
+  });
+  const xrefOffset = Buffer.byteLength(pdf, "binary");
+  pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+  offsets.slice(1).forEach(offset => { pdf += String(offset).padStart(10, "0") + " 00000 n \n"; });
+  pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
+  await page.goto("/author/interior");
+  await page.getByLabel("Import manuscript file").setInputFiles({
+    name: "selectable-manuscript.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(pdf, "binary")
+  });
+  await expect(page.getByLabel("Manuscript text")).toHaveValue(/Selectable PDF manuscript paragraph/);
+  await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 1: First Light");
+  await expect(page.getByTestId("manuscript-import-status")).toContainText("selectable-manuscript.pdf");
+});
