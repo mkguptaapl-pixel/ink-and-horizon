@@ -52,6 +52,10 @@ where d.code='technology'
     select 1 from public.agent_office_list_runtime_credentials() c
     where c.agent_id=a.id and c.revoked_at is null
   )
+  and not exists (
+    select 1 from public.agent_office_tasks t
+    where t.agent_id=a.id and t.status in ('queued','assigned','running')
+  )
 order by a.agent_key
 limit 1;
 
