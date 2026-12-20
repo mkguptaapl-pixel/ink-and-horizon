@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import mammoth from "mammoth";
 type ManuscriptChapter = { title: string; content: string };
 
@@ -51,6 +51,58 @@ export function InteriorStudio() {
   const [indent,setIndent]=useState("1.3");
   const [paragraphSpacing,setParagraphSpacing]=useState("6");
   const [pageMargin,setPageMargin]=useState("0.65");
+  const [draftReady,setDraftReady]=useState(false);
+  const [draftStatus,setDraftStatus]=useState("Checking this browser for a saved draft…");
+  const draftStorageKey="orvania:interior-draft:v1";
+  useEffect(() => {
+    try {
+      const raw=window.localStorage.getItem(draftStorageKey);
+      if(raw) {
+        const saved=JSON.parse(raw) as Record<string, unknown>;
+        if(saved.schemaVersion==="1.0") {
+          if(typeof saved.title==="string") setTitle(saved.title);
+          if(typeof saved.author==="string") setAuthor(saved.author);
+          if(typeof saved.manuscript==="string") setManuscript(saved.manuscript);
+          if(typeof saved.sourceFilename==="string" || saved.sourceFilename===null) setSourceFilename(saved.sourceFilename as string | null);
+          if(typeof saved.font==="string") setFont(saved.font);
+          if(typeof saved.size==="string") setSize(saved.size);
+          if(typeof saved.trim==="string") setTrim(saved.trim);
+          if(typeof saved.language==="string") setLanguage(saved.language);
+          if(typeof saved.lineSpacing==="string") setLineSpacing(saved.lineSpacing);
+          if(typeof saved.alignment==="string") setAlignment(saved.alignment);
+          if(typeof saved.indent==="string") setIndent(saved.indent);
+          if(typeof saved.paragraphSpacing==="string") setParagraphSpacing(saved.paragraphSpacing);
+          if(typeof saved.pageMargin==="string") setPageMargin(saved.pageMargin);
+          setDraftStatus("Restored your last local draft from this browser.");
+        }
+      } else {
+        setDraftStatus("No saved local draft in this browser yet.");
+      }
+    } catch {
+      setDraftStatus("Could not read the local draft. Browser storage may be unavailable.");
+    } finally {
+      setDraftReady(true);
+    }
+  }, []);
+  useEffect(() => {
+    if(!draftReady) return;
+    try {
+      const payload={schemaVersion:"1.0",savedAt:new Date().toISOString(),title,author,manuscript,sourceFilename,font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin};
+      window.localStorage.setItem(draftStorageKey,JSON.stringify(payload));
+      setDraftStatus("Draft saved locally in this browser. It is not uploaded or backed up online.");
+    } catch {
+      setDraftStatus("Local save unavailable. Export a copy to keep your work safe.");
+    }
+  },[draftReady,title,author,manuscript,sourceFilename,font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin]);
+  function clearLocalDraft() {
+    try {
+      window.localStorage.removeItem(draftStorageKey);
+      setDraftStatus("Local draft deleted from this browser.");
+    } catch {
+      setDraftStatus("Could not delete the local draft from this browser.");
+    }
+  }
+
   const words=useMemo(()=>manuscript.trim()?manuscript.trim().split(/\s+/).length:0,[manuscript]);
   const chapterContent=useMemo(()=>parseManuscriptChapters(manuscript),[manuscript]);
   const chapters=chapterContent.length;
@@ -219,6 +271,11 @@ export function InteriorStudio() {
         <label>Author<input value={author} onChange={e=>setAuthor(e.target.value)} placeholder="Author name"/></label>
         <label>Book language<select aria-label="Book language" value={language} onChange={e=>setLanguage(e.target.value)}><option value="en">English</option><option value="hi">Hindi</option></select></label>
         <label>Trim size<select value={trim} onChange={e=>setTrim(e.target.value)}><option>5 × 8 in</option><option>5.5 × 8.5 in</option><option>6 × 9 in</option></select></label>
+        <section className="manuscript-structure" aria-label="Local draft status">
+          <h3>Draft backup</h3>
+          <p className="fine-print" role="status" data-testid="local-draft-status">{draftStatus}</p>
+          <button className="button button-light studio-export" type="button" onClick={clearLocalDraft}>Delete local draft</button>
+        </section>
         <h2>Typography & layout</h2>
         <div className="two-fields"><label>Body font<select value={font} onChange={e=>setFont(e.target.value)}><option>Georgia</option><option>Times New Roman</option><option>Garamond</option><option>Palatino Linotype</option><option>Arial</option></select></label><label>Body font size<select aria-label="Body font size" value={size} onChange={e=>setSize(e.target.value)}>{["9","9.5","10","10.5","11","11.5","12","12.5","13","14"].map(v=><option key={v} value={v}>{v} pt</option>)}</select></label></div>
         <div className="two-fields"><label>Line spacing<select aria-label="Line spacing" value={lineSpacing} onChange={e=>setLineSpacing(e.target.value)}>{["1.2","1.4","1.5","1.65","1.8","2"].map(v=><option key={v} value={v}>{v}</option>)}</select></label><label>Paragraph alignment<select aria-label="Paragraph alignment" value={alignment} onChange={e=>setAlignment(e.target.value)}><option value="justify">Justified</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div>
