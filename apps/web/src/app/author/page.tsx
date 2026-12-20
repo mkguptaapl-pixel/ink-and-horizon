@@ -23,6 +23,7 @@ export default async function AuthorPage() {
           <div className="studio-shortcuts" aria-label="Local author production tools">
             <h2>Continue with local book tools</h2>
             <p>These tools run in your browser. Projects are not uploaded to an ORVANIA cloud workspace.</p>
+            <Link className="button button-dark" href="/author/readiness">Open Publishing Readiness Check ↗</Link>
             <Link className="button button-dark" href="/author/design">Open Book Design Studio ↗</Link>
             <Link className="button button-dark" href="/author/interior">Open Interior Formatter ↗</Link>
             <Link className="button button-dark" href="/author/media">Open Media Production Desk ↗</Link>
