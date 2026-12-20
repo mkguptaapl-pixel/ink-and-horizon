@@ -17,7 +17,7 @@ test("manuscript doctor flags long sentences and exports a private summary", asy
   await page.getByLabel("Paste manuscript text").fill(
     "Chapter 1\n\nThis sentence contains many words and continues with additional phrases so that the total length goes beyond the recommended reading threshold for a single sentence and should be considered for a careful split."
   );
-  await expect(page.getByText(/Long sentences/i)).toBeVisible();
+  await expect(page.getByText("Long sentences", { exact: true })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export analysis summary" }).click();
   const download = await downloadPromise;
