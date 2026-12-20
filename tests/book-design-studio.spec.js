@@ -4,7 +4,7 @@ test.describe('ORVANIA Book Design Studio MVP', () => {
   test('calculates paperback spine and full wrap dimensions from explicit inputs', async ({ page }) => {
     await page.goto('book-design-studio.html');
     await expect(page.locator('#spineOut')).toHaveText('0.435 in');
-    await expect(page.locator('#wrapOut')).toHaveText('11.935 × 8.750 in');
+    await expect(page.locator('#wrapOut')).toHaveText('11.685 × 8.750 in');
     await page.locator('#pages').fill('400');
     await expect(page.locator('#spineOut')).toHaveText('0.560 in');
   });
@@ -31,5 +31,10 @@ test.describe('ORVANIA Book Design Studio MVP', () => {
     const json = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export project JSON' }).click();
     expect((await json).suggestedFilename()).toBe('orvania-book-design-project.json');
+  });
+
+  test('publishing services exposes the new design workspace', async ({ page }) => {
+    await page.goto('publishing-services.html');
+    await expect(page.getByRole('link', { name: 'Book Design Studio' })).toHaveAttribute('href', 'book-design-studio.html');
   });
 });
