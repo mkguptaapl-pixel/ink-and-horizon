@@ -314,3 +314,21 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .mood-selection .mood-catalogue-status { margin:1rem 0; padding-left:1rem; border-left:2px solid var(--archival-gold); font:.8rem/1.7 Arial,sans-serif; }
 @media(max-width:800px) { .mood-discovery { grid-template-columns:1fr; margin:0 0 2rem; padding:1.3rem; }.mood-discovery-intro { grid-row:auto; }.mood-choice-grid { grid-template-columns:1fr 1fr; } }
 @media(max-width:480px) { .mood-choice-grid { grid-template-columns:1fr; }.mood-choice { min-height:50px; } }
+
+
+/* Audio and video format hub */
+.media-formats { max-width:1120px; margin:0 auto 6rem; padding:2.5rem; border:1px solid var(--line); background:#fffefa; }
+.media-formats-intro { max-width:680px; margin-bottom:2rem; }
+.media-formats-intro h2 { margin:1rem 0; color:var(--ink-navy); font:400 clamp(2.1rem,4vw,3.4rem)/1.08 Georgia,serif; letter-spacing:-.035em; }
+.media-formats-intro h2 em { color:var(--crimson); }
+.media-formats-intro > p:last-child,.media-format-card > p:not(.eyebrow) { color:var(--muted); font:.92rem/1.75 Georgia,serif; }
+.media-format-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.media-format-card { min-width:0; padding:1.5rem; border:1px solid var(--line); background:var(--warm-ivory); }
+.media-format-card h3 { margin:.7rem 0; color:var(--ink-navy); font:1.7rem Georgia,serif; }
+.media-format-status { margin-top:1.2rem; padding:.8rem; border-left:2px solid var(--archival-gold); background:#f4f0e9; color:var(--charcoal) !important; font:.76rem/1.6 Arial,sans-serif !important; }
+.media-next-steps { display:flex; flex-wrap:wrap; align-items:center; gap:1.2rem; margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--line); }
+.media-next-steps > div { flex:1 1 100%; }
+.media-next-steps strong { color:var(--ink-navy); font:1.1rem Georgia,serif; }
+.media-next-steps > div p,.media-preview-disclosure { color:var(--muted); font:.78rem/1.7 Arial,sans-serif; }
+.media-preview-disclosure { margin-top:1.5rem; padding-left:1rem; border-left:2px solid var(--archival-gold); }
+@media(max-width:650px) { .media-formats { padding:1.25rem; margin-bottom:3rem; }.media-format-grid { grid-template-columns:1fr; }.media-next-steps { align-items:flex-start; flex-direction:column; } }
