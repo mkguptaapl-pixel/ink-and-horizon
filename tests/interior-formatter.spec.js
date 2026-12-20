@@ -235,3 +235,22 @@ test('offers typography controls for body and chapter headings',async({page})=>{
   await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).lineHeight)).toBe('28.8px');
   await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).textAlign)).toBe('left');
 });
+
+
+test('supports right-aligned paragraphs and selectable print margins in preview and exports',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await expect(page.locator('#alignment option[value="right"]')).toHaveCount(1);
+  await expect(page.locator('#pageMargin')).toBeVisible();
+  await page.locator('#alignment').selectOption('right');
+  await page.locator('#pageMargin').selectOption('0.85');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).textAlign)).toBe('right');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  const file=await download;
+  const html=fs.readFileSync(await file.path(),'utf8');
+  expect(html).toContain('text-align:right');
+  expect(html).toContain('margin:.85in');
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.getByRole('button',{name:'Print / Save as PDF'}).click();
+  await expect.poll(()=>page.locator('#orvania-print-page-size').evaluate(el=>el.textContent)).toContain('margin:.85in');
+});
