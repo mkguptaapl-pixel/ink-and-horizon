@@ -139,7 +139,28 @@ from public.agent_office_agents a where a.id=(select agent_id from issued_runtim
 insert into runtime_task_ref select id from public.agent_office_tasks where title='Synthetic runtime task';
 commit;
 
--- A verified runtime can start and finish only its own assigned task; event replay is idempotent.
+-- When the lease migration is present, the runtime must claim its task before starting it.
+-- This test remains compatible with the earlier migration-only test stage in CI.
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $
+declare v_hash text; v_task uuid; v_claim jsonb;
+begin
+  if to_regprocedure('public.agent_office_claim_runtime_task(text)') is not null then
+    select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
+      into v_hash from issued_runtime_credential;
+    select task_id into v_task from runtime_task_ref;
+    execute 'select public.agent_office_claim_runtime_task($1)' into v_claim using v_hash;
+    if v_claim is null or v_claim->>'task_id'<>v_task::text then
+      raise exception 'Verified runtime could not claim its assigned test task';
+    end if;
+  end if;
+end;
+$;
+commit;
+
+-- A verified runtime can start and finish only its own leased task; event replay is idempotent.
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
