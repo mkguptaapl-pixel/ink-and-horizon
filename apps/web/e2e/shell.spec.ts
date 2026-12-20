@@ -230,3 +230,16 @@ test("interior studio exports and restores a complete editable project backup", 
   await expect(page.getByLabel("Body font size")).toHaveValue("12");
   await expect(page.getByLabel("Manuscript text")).toHaveValue(/Backup manuscript content/);
 });
+
+test("interior studio keeps named local manuscript versions and restores a selected version", async ({ page }) => {
+  await page.goto("/author/interior");
+  await page.getByLabel("Book title").fill("Versioned Story");
+  await page.getByLabel("Manuscript text").fill("Chapter 1\n\nOriginal manuscript version.");
+  await page.getByRole("button", { name: /Save version now/i }).click();
+  await expect(page.getByTestId("version-history")).toContainText("Version 1");
+  await page.getByLabel("Manuscript text").fill("Chapter 1\n\nRevised manuscript version.");
+  await page.getByRole("button", { name: /Save version now/i }).click();
+  await expect(page.getByTestId("version-history")).toContainText("Version 2");
+  await page.getByRole("button", { name: /Restore Version 1/i }).click();
+  await expect(page.getByLabel("Manuscript text")).toHaveValue(/Original manuscript version/);
+});
