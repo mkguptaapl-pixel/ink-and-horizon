@@ -145,7 +145,7 @@ test("interior studio extracts selectable text and chapter headings from a PDF",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    (() => { const stream = "BT /F1 18 Tf 72 720 Td (Chapter 1: First Light) Tj 0 -32 Td /F1 12 Tf (Selectable PDF manuscript paragraph.) Tj ET"; return "<< /Length " + Buffer.byteLength(stream, "binary") + " >>\\nstream\\n" + stream + "\\nendstream"; })()
+    (() => { const stream = "BT /F1 18 Tf 72 720 Td (Chapter 1: First Light) Tj 0 -32 Td /F1 12 Tf (Selectable PDF manuscript paragraph.) Tj ET"; return "<< /Length " + Buffer.byteLength(stream, "binary") + " >>\nstream\n" + stream + "\nendstream"; })()
   ];
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
