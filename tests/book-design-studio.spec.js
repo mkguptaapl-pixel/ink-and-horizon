@@ -5,6 +5,7 @@ async function openLocalPage(page, file) {
   let html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>', '');
   html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>', '');
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>', '');
   await page.setContent(html);
 }
 
