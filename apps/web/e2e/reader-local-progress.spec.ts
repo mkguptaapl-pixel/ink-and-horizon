@@ -22,7 +22,7 @@ test("sample reader keeps bookmarks separate for each chapter", async ({ page })
   await page.reload();
   await expect(page.getByRole("heading", { name: "The Map Room" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove bookmark" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Previous chapter" }).click();
+  await page.getByRole("button", { name: "← Previous" }).click();
   await expect(page.getByRole("heading", { name: "The Letter Without a Name" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove bookmark" })).toHaveAttribute("aria-pressed", "true");
 });
