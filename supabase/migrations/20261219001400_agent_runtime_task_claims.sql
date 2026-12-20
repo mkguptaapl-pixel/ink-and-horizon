@@ -246,7 +246,7 @@ begin
   set runtime_lease_expires_at=pg_catalog.now()+interval '5 minutes',
       updated_at=pg_catalog.now()
   where t.id=p_task_id and t.agent_id=v_agent_id and t.status='running'
-    and t.runtime_lease_expires_at>pg_catalog.now()
+    and t.runtime_lease_expires_at>pg_catalog.clock_timestamp()
     and exists(
       select 1 from public.agent_office_executions e
       where e.task_id=t.id and e.agent_id=v_agent_id and e.status='running'
