@@ -31,6 +31,7 @@ for (const marker of [
   "runtime_lease_expires_at",
   "runtime_claim_attempts",
   "expired pre-start lease",
+  "L4 department member unexpectedly extended a runtime lease",
 ]) assert.ok(sqlTest.toLowerCase().includes(marker.toLowerCase()), `Runtime task claim security test missing: ${marker}`);
 
 console.log("PASS: Signed Agent Runtime task claim, lease and approval-gate contract.");
