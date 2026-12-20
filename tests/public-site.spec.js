@@ -29,6 +29,24 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
+
+ test('books catalogue page loads with honest availability labels', async ({ page }) => {
+  const response = await page.goto('books.html');
+  expect(response, 'Books page navigation returned no HTTP response').toBeTruthy();
+  expect(response.status(), 'Books page HTTP status: ' + response.status()).toBeLessThan(400);
+  await expect(page.getByRole('heading', { name: 'Stories worth discovering.' })).toBeVisible();
+  await expect(page.getByText('Published title')).toBeVisible();
+  await expect(page.getByText('In development')).toBeVisible();
+ });
+
+ test('authors page loads and links to publishing services', async ({ page }) => {
+  const response = await page.goto('authors.html');
+  expect(response, 'Authors page navigation returned no HTTP response').toBeTruthy();
+  expect(response.status(), 'Authors page HTTP status: ' + response.status()).toBeLessThan(400);
+  await expect(page.getByRole('heading', { name: 'Every voice has a story worth meeting.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Publishing with ORVANIA' })).toHaveAttribute('href', 'publishing-services.html');
+ });
+
  test('publishing services page loads', async ({ page }) => {
   const response = await page.goto('publishing-services.html');
   expect(response, 'Publishing services navigation returned no HTTP response').toBeTruthy();
