@@ -79,9 +79,34 @@ from public.agent_office_departments where code='finance';
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
-select public.agent_office_set_coordination_capability(
-  (select id from public.agent_office_agents where agent_key='ORV-EXEC-001'), true
-);
+do $
+declare v_plan uuid; v_package uuid; v_department uuid; v_exec uuid;
+begin
+  select id into v_exec from public.agent_office_agents where agent_key='ORV-EXEC-001';
+  perform public.agent_office_set_coordination_capability(v_exec,true);
+  if not exists(select 1 from public.agent_office_coordination_capabilities
+    where agent_id=v_exec and is_enabled and granted_by=auth.uid()) then
+    raise exception 'Owner capability grant was not persisted with grant evidence';
+  end if;
+  select id into v_department from public.agent_office_departments where code='technology';
+  v_plan := public.agent_office_create_coordination_plan(
+    'Website platform readiness','Complete the platform through verified, department-owned work packages.','high'
+  );
+  v_package := public.agent_office_create_work_package(
+    v_plan,v_department,'Technology delivery readiness',
+    'Prepare the isolated technical implementation and report blockers.',
+    'A department-owned task exists only after the manager explicitly accepts and creates it.'
+  );
+  if not exists(select 1 from public.agent_office_work_packages
+    where id=v_package and status='proposed' and department_id=v_department) then
+    raise exception 'Owner-created work package was not recorded as proposed';
+  end if;
+  if not exists(select 1 from public.agent_office_handoff_events
+    where work_package_id=v_package and action='proposed') then
+    raise exception 'Initial work package handoff event is missing';
+  end if;
+end;
+$;
 commit;
 
 -- Executive capability is not inherited from designation or L0-L5.
