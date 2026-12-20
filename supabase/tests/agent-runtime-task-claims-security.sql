@@ -172,8 +172,6 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  select runtime_lease_expires_at into v_old_expiry
-  from public.agent_office_tasks where id=v_task;
   v_result:=public.agent_office_ingest_runtime_event(v_hash,
     'a2222222-2222-4222-8222-222222222222','task_started',v_task,
     'Synthetic claimed task started','');
@@ -181,6 +179,8 @@ begin
      or not exists(select 1 from public.agent_office_tasks where id=v_task and status='running') then
     raise exception 'A valid claimed task did not start';
   end if;
+  select runtime_lease_expires_at into v_old_expiry
+  from public.agent_office_tasks where id=v_task;
 
   if public.agent_office_renew_runtime_task_lease(v_hash,v_task) is distinct from true then
     raise exception 'Running task lease could not be renewed by its own runtime';
