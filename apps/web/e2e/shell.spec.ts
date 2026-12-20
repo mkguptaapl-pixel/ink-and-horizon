@@ -29,6 +29,7 @@ test("mobile layout keeps navigation and content within the viewport", async ({ 
 
 test("author design studio calculates a paperback spine and exports project settings", async ({ page }) => {
   await page.goto("/author/design");
+  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { name: /Design your book cover/i })).toBeVisible();
   await expect(page.getByTestId("spine-width")).toHaveText("0.435 in");
   await page.getByLabel("Interior pages").fill("400");
@@ -40,6 +41,7 @@ test("author design studio calculates a paperback spine and exports project sett
 
 test("interior studio updates live typography preview and exports a local HTML proof", async ({ page }) => {
   await page.goto("/author/interior");
+  await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { name: /Format your manuscript interior/i })).toBeVisible();
   await page.getByLabel("Manuscript text").fill("Chapter 1\nA beginning in a quiet town.");
   await page.getByLabel("Body font size").selectOption("12");
