@@ -3,33 +3,27 @@
 -- without separate schema review, backup, hosted RLS tests and release approval.
 begin;
 
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'author-manuscripts',
-  'author-manuscripts',
-  false,
-  26214400,
-  array[
-    'application/pdf',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/msword',
-    'application/vnd.oasis.opendocument.text',
-    'application/rtf',
-    'text/rtf',
-    'text/plain'
-  ]::text[]
-)
-on conflict (id) do nothing;
-
--- Refuse to silently change a bucket that already exists with unsafe settings.
+-- Storage metadata is managed by Supabase Storage APIs, not direct SQL writes.
+-- Create this private bucket first in the Supabase Dashboard:
+--   ID: author-manuscripts | Public: OFF | Size limit: 25 MiB
+--   Allowed MIME types: PDF, DOCX, DOC, ODT, RTF, TXT.
+-- The existing orvania-manuscripts bucket is intentionally left untouched.
 do $$
 declare v_bucket storage.buckets%rowtype;
 begin
   select * into v_bucket from storage.buckets where id='author-manuscripts';
-  if not found then raise exception 'Private author-manuscripts bucket was not created'; end if;
-  if v_bucket.name is distinct from 'author-manuscripts' then raise exception 'Unexpected author-manuscripts bucket name'; end if;
-  if v_bucket.public is distinct from false then raise exception 'author-manuscripts bucket must remain private'; end if;
-  if v_bucket.file_size_limit is distinct from 26214400 then raise exception 'author-manuscripts bucket has an unexpected size limit; review manually'; end if;
+  if not found then
+    raise exception 'Create the private author-manuscripts bucket in Supabase Storage before applying this policy migration';
+  end if;
+  if v_bucket.name is distinct from 'author-manuscripts' then
+    raise exception 'Unexpected author-manuscripts bucket name';
+  end if;
+  if v_bucket.public is distinct from false then
+    raise exception 'author-manuscripts bucket must remain private';
+  end if;
+  if v_bucket.file_size_limit is distinct from 26214400 then
+    raise exception 'author-manuscripts bucket must have a 25 MiB size limit';
+  end if;
   if v_bucket.allowed_mime_types is null
      or not (v_bucket.allowed_mime_types <@ array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/vnd.oasis.opendocument.text','application/rtf','text/rtf','text/plain']::text[])
      or not (array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/msword','application/vnd.oasis.opendocument.text','application/rtf','text/rtf','text/plain']::text[] <@ v_bucket.allowed_mime_types) then
@@ -38,18 +32,16 @@ begin
 end;
 $$;
 
-alter table storage.objects enable row level security;
-grant usage on schema storage to authenticated;
-grant select, insert, update, delete on table storage.objects to authenticated;
--- Prevent the legacy catch-all policy from granting access to the new private bucket.
--- RLS policies are permissive by default, so this policy must exclude BOTH private
--- manuscript buckets; author-specific policies below then govern author-manuscripts.
+ 
+-- Preserve the existing restrictive guard: retired legacy uploads remain blocked,
+-- while the new bucket passes through to its explicit authenticated author policies.
 drop policy if exists "ORVANIA block legacy manuscript client access" on storage.objects;
 create policy "ORVANIA block legacy manuscript client access"
-on storage.objects for all to anon, authenticated
-using (bucket_id not in ('orvania-manuscripts','author-manuscripts'))
-with check (bucket_id not in ('orvania-manuscripts','author-manuscripts'));
--- Keep existing anon grants intact for unrelated public buckets; this bucket has no anon policy.
+on storage.objects as restrictive for all to anon, authenticated
+using (bucket_id <> 'orvania-manuscripts')
+with check (bucket_id <> 'orvania-manuscripts');
+-- The restrictive guard does not grant access: author-manuscripts still requires
+-- one of the authenticated, owner-and-active-account policies defined below.
 
 -- Object keys: <auth.uid()>/<random-id>-<sanitized-filename>.
 -- Only an active author may access objects beneath their own user-id path.
