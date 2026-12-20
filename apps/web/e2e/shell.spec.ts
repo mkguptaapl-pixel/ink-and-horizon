@@ -25,3 +25,27 @@ test("mobile layout keeps navigation and content within the viewport", async ({ 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });
+
+
+test("author design studio calculates a paperback spine and exports project settings", async ({ page }) => {
+  await page.goto("/author/design");
+  await expect(page.getByRole("heading", { name: /Design your book cover/i })).toBeVisible();
+  await expect(page.getByTestId("spine-width")).toHaveText("0.435 in");
+  await page.getByLabel("Interior pages").fill("400");
+  await expect(page.getByTestId("spine-width")).toHaveText("0.560 in");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export project settings/i }).click();
+  expect((await download).suggestedFilename()).toBe("orvania-cover-settings.json");
+});
+
+test("interior studio updates live typography preview and exports a local HTML proof", async ({ page }) => {
+  await page.goto("/author/interior");
+  await expect(page.getByRole("heading", { name: /Format your manuscript interior/i })).toBeVisible();
+  await page.getByLabel("Manuscript text").fill("Chapter 1\nA beginning in a quiet town.");
+  await page.getByLabel("Body font size").selectOption("12");
+  await expect(page.getByTestId("interior-preview")).toContainText("A beginning in a quiet town.");
+  await expect(page.getByTestId("interior-preview")).toHaveCSS("font-size", "16px");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export HTML proof/i }).click();
+  expect((await download).suggestedFilename()).toBe("orvania-interior-proof.html");
+});
