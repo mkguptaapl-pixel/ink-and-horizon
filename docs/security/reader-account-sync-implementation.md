@@ -46,7 +46,7 @@ The primary key makes a user's progress unique per book and supports idempotent 
 
 This table is reading-state metadata, not proof of purchase and not a content licence. Before paid eBooks/audio/video are served, implement a separate entitlement/licence model and enforce it at every content-delivery boundary. Browser storage and RLS do not replace DRM, signed media URLs, or server-side licence checks.
 
-The current website does not have verified published books, a working reader account sign-in flow, purchase entitlements, or media delivery. Keep the account-sync UI disabled until those prerequisites exist.
+The website already has a Supabase password sign-in/sign-out flow and callback route, currently presented as invitation-based author access. Reader self-registration/onboarding and a reader-facing account experience are not implemented. Supabase environment configuration may still be absent from the deployed web app. There are no verified published books, purchase entitlements, or media delivery. Keep reader account-sync UI disabled until those prerequisites exist.
 
 ## Security blockers observed in the connected project
 
