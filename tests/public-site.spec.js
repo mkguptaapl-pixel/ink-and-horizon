@@ -200,3 +200,15 @@ test.describe('ORVANIA page-level discovery metadata', () => {
   }
  });
 });
+
+
+test('publishing services page exposes the shared large social preview image', async ({ page, baseURL }) => {
+ await page.goto('publishing-services.html');
+ const imageUrl = await page.locator('meta[property="og:image"]').getAttribute('content');
+ expect(imageUrl, 'Missing Open Graph image on publishing services').toBe('https://orvaniaglobal.com/assets/orvania-social-preview.png');
+ await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+ await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', imageUrl);
+ const imageResponse = await page.request.get(new URL('assets/orvania-social-preview.png', baseURL).toString());
+ expect(imageResponse.ok(), 'Social preview image HTTP status: ' + imageResponse.status()).toBeTruthy();
+ expect(imageResponse.headers()['content-type']).toContain('image/png');
+});
