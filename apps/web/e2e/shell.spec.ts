@@ -359,3 +359,26 @@ test("primary journeys and visible calls to action point to real application rou
     }
   }
 });
+
+
+test("publishing brief builder validates required fields and downloads an honest local brief", async ({ page }) => {
+  await page.goto("/packages");
+  await expect(page.getByRole("heading", { name: /Prepare your publishing brief/i })).toBeVisible();
+  await page.getByLabel("Book title").fill("The Unanswered Letter");
+  await page.getByLabel("Book format").selectOption("ebook-audiobook");
+  await page.getByLabel("Editorial review & editing").check();
+  await page.getByLabel("Cover design").check();
+  await page.getByRole("button", { name: /Download publishing brief/i }).click();
+  await expect(page.getByTestId("brief-validation")).toContainText("Add your author name");
+  await page.getByLabel("Author name").fill("A Test Author");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Download publishing brief/i }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("orvania-publishing-brief-the-unanswered-letter.json");
+  const brief = JSON.parse(await readFile(await download.path(), "utf8"));
+  expect(brief.format).toBe("orvania-publishing-enquiry-brief");
+  expect(brief.project.title).toBe("The Unanswered Letter");
+  expect(brief.project.author).toBe("A Test Author");
+  expect(brief.project.services).toEqual(["editing", "cover-design"]);
+  await expect(page.getByText(/Brief downloaded to your device. It has not been submitted/i)).toBeVisible();
+});
