@@ -82,6 +82,7 @@ export function AuthorWorkspace({
                 <h3>{project.title}</h3>
                 <p>{project.language}{project.genre ? " · " + project.genre : ""}</p>
                 <div className="author-project-actions">
+                  <Link href="/author/readiness">Readiness check ↗</Link>
                   <Link href="/author/design">Cover studio ↗</Link>
                   <Link href="/author/interior">Interior studio ↗</Link>
                   <Link href="/author/media">Media production ↗</Link>
