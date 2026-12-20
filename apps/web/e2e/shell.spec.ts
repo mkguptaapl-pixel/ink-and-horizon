@@ -75,3 +75,13 @@ test("interior studio exposes book typography and paragraph layout controls", as
   await expect(page.getByTestId("interior-preview")).toHaveAttribute("lang", "hi");
 });
 
+
+test("reader library explains protected eBook, audiobook and video access without offering raw downloads", async ({ page }) => {
+  await page.goto("/reader");
+  await expect(page.getByRole("heading", { name: /Your ORVANIA library/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /eBooks/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Audiobooks/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Video books/i })).toBeVisible();
+  await expect(page.getByText(/protected offline access is planned/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: /download book file/i })).toHaveCount(0);
+});
