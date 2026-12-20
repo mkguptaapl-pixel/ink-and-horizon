@@ -107,3 +107,13 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
   await page.getByRole('button',{name:'Print / Save as PDF'}).click();
   await expect.poll(()=>page.locator('#orvania-print-page-size').evaluate(el=>el.textContent)).toContain('6in 9in');
  });;
+
+test('exports the selected language in the HTML proof document',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('hi');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  const file=await download;
+  const html=fs.readFileSync(await file.path(),'utf8');
+  expect(html).toContain('<html lang="hi">');
+});
