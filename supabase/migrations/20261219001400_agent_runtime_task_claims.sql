@@ -229,8 +229,12 @@ begin
   where a.id=v_agent_id
   for update;
   if not found or v_agent.status in ('suspended','disabled','failed')
-    or v_agent.verification_status<>'verified' then
-    raise exception 'Agent is not permitted to renew a runtime task lease' using errcode='42501';
+    or v_agent.verification_status<>'verified'
+    or v_agent.runtime_status<>'healthy'
+    or v_agent.last_activity_at is null
+    or v_agent.last_activity_at<=pg_catalog.now()-interval '2 minutes' then
+    raise exception 'Agent must be Owner-verified with a fresh healthy heartbeat to renew a runtime task lease'
+      using errcode='42501';
   end if;
 
   select c.id into v_credential_id
