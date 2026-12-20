@@ -73,6 +73,8 @@ jobs:
         run: node scripts/test-executive-coordination-api-contract.mjs
       - name: Verify Department Manager inbox and workspace contract
         run: node scripts/test-department-manager-inbox-contract.mjs
+      - name: Verify signed Agent Runtime task claim contract
+        run: node scripts/test-agent-runtime-task-claims-contract.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
@@ -216,5 +218,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219001300_department_manager_inbox.sql
       - name: Verify Department Manager inbox isolation and L4 access
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/department-manager-inbox-security.sql
+      - name: Apply signed Agent Runtime task claim and lease migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219001400_agent_runtime_task_claims.sql
+      - name: Verify signed Agent Runtime task claim, lease and approval gate
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/agent-runtime-task-claims-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql
