@@ -47,6 +47,12 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await expect(page.getByRole('link', { name: 'Publishing with ORVANIA' })).toHaveAttribute('href', 'publishing-services.html');
  });
 
+ test('publishing services Hindi toggle switches translated content', async ({ page }) => {
+  await page.goto('publishing-services.html');
+  await page.getByRole('button', { name: 'हिन्दी' }).click();
+  await expect(page.getByRole('heading', { name: 'आपकी कहानी। आपकी आवाज़। प्रकाशन का सही रास्ता।' })).toBeVisible();
+ });
+
  test('publishing services page loads', async ({ page }) => {
   const response = await page.goto('publishing-services.html');
   expect(response, 'Publishing services navigation returned no HTTP response').toBeTruthy();
