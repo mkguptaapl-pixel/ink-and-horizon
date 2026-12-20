@@ -261,7 +261,6 @@ export function InteriorStudio() {
       destroyPdf = () => pdfDocument.destroy();
       if (pdfDocument.numPages > 20) {
         setOcrStatus("This browser OCR mode is limited to 20 pages per run. Split the PDF and retry.");
-        await pdfDocument.destroy();
         return;
       }
       const tesseract = await import("tesseract.js");
