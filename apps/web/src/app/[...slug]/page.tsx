@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { routeContent, type RouteKey } from "@/lib/routes";
-import { PublishingBriefBuilder } from "@/components/publishing-brief-builder";
+import { MoodDiscovery } from "@/components/mood-discovery";
 
 export function generateStaticParams() {
   return Object.keys(routeContent).map((slug) => ({ slug: [slug] }));
@@ -44,6 +44,8 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
             <Link className="button button-dark" href="/reader/sample-preview">Try the sample reader ↗</Link>
           </div>
         </section>
+      ) : slug[0] === "moodverse" ? (
+        <MoodDiscovery />
       ) : (
         <section className="feature-grid" aria-label="Section overview">
           {content.cards.map(([title, description], index) => (
@@ -55,7 +57,6 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
           ))}
         </section>
       )}
-      {slug[0] === "packages" && <PublishingBriefBuilder />}
       {slug[0] === "author" && <section className="studio-shortcuts" aria-label="Author production tools">
         <h2>Start creating your book</h2>
         <Link className="button button-dark" href="/author/design">Open Book Design Studio ↗</Link>
