@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
+const READER_STORAGE_KEY = "orvania:sample-reader:v1";
+
 const chapters = [
   {
     title: "The Letter Without a Name",
@@ -33,14 +35,55 @@ const chapters = [
 export default function SampleEbookReader() {
   const [chapterIndex, setChapterIndex] = useState(0);
   const [fontSize, setFontSize] = useState(18);
-  const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarkedChapters, setBookmarkedChapters] = useState<number[]>([]);
+  const [storageReady, setStorageReady] = useState(false);
   const hydrationRef = useRef<HTMLElement>(null);
-  useEffect(() => { hydrationRef.current?.setAttribute("data-hydrated", "true"); }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(READER_STORAGE_KEY);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          const data = parsed as { chapterIndex?: unknown; bookmarkedChapters?: unknown };
+          if (typeof data.chapterIndex === "number" && Number.isInteger(data.chapterIndex)) {
+            setChapterIndex(Math.max(0, Math.min(chapters.length - 1, data.chapterIndex)));
+          }
+          if (Array.isArray(data.bookmarkedChapters)) {
+            setBookmarkedChapters(data.bookmarkedChapters.filter(
+              (value): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < chapters.length
+            ));
+          }
+        }
+      }
+    } catch {
+      // Ignore unavailable or malformed browser storage; the reader remains usable.
+    } finally {
+      setStorageReady(true);
+      hydrationRef.current?.setAttribute("data-hydrated", "true");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      window.localStorage.setItem(READER_STORAGE_KEY, JSON.stringify({ chapterIndex, bookmarkedChapters }));
+    } catch {
+      // Storage may be disabled or full; reading remains available for this session.
+    }
+  }, [chapterIndex, bookmarkedChapters, storageReady]);
+
   const chapter = chapters[chapterIndex];
+  const bookmarked = bookmarkedChapters.includes(chapterIndex);
 
   function changeChapter(next: number) {
     setChapterIndex(Math.max(0, Math.min(chapters.length - 1, next)));
-    setBookmarked(false);
+  }
+
+  function toggleBookmark() {
+    setBookmarkedChapters((current) => bookmarked
+      ? current.filter((index) => index !== chapterIndex)
+      : [...current, chapterIndex].sort((a, b) => a - b));
   }
 
   return (
@@ -75,7 +118,7 @@ export default function SampleEbookReader() {
             <span>{fontSize}px</span>
             <button type="button" aria-label="Increase text size" onClick={() => setFontSize((size) => Math.min(28, size + 2))}>A+</button>
             <span className="control-spacer" />
-            <button type="button" className="bookmark-control" aria-label={bookmarked ? "Remove bookmark" : "Bookmark this chapter"} aria-pressed={bookmarked} onClick={() => setBookmarked((value) => !value)}>
+            <button type="button" className="bookmark-control" aria-label={bookmarked ? "Remove bookmark" : "Bookmark this chapter"} aria-pressed={bookmarked} onClick={toggleBookmark}>
               {bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
             </button>
           </div>
@@ -90,7 +133,7 @@ export default function SampleEbookReader() {
           </nav>
         </article>
       </section>
-      <p className="ebook-disclaimer">Preview only. This sample is not a purchased or licensed edition. Sign-in, saved progress, synced bookmarks, content licences and protected offline access are not connected yet.</p>
+      <p className="ebook-disclaimer">Preview only. This sample is not a purchased or licensed edition. Chapter progress and bookmarks are saved only in this browser on this device; they are not synced to an account. Clearing browser data may erase them. Sign-in, content licences and protected offline access are not connected.</p>
     </main>
   );
 }
