@@ -800,3 +800,14 @@ When finishing a task, append or update a concise row and include:
 - Exact PR #138 head at opening: `081b5bdee485b7b3a0240c5cdbc48a667c85106e`. Workflow #50539011291 was observed in progress; no pass/fail conclusion is recorded yet.
 - Review limitation: the approval digest remains the request's pre-existing `payload_sha256` field; this migration does not introduce an immutable canonical action-envelope schema, reservation/consumption lifecycle, or execution permit. Task cancellation intentionally refuses running work rather than pretending an external action can be cancelled. These are still prerequisites for gateway work.
 - PR #138 is Draft/open/unmerged; PR #137 remains the base dependency. No hosted Supabase, production, secrets, workers, external tools, connector dispatch, gateway, merge or deployment changes. No overall project progress percentage change.
+
+
+## 44. Public-page SEO metadata follow-up — 20 Dec 2026
+- Workstream: Books and Authors page structured data, social-sharing preview metadata, and sitemap freshness signals.
+- Branch: `fix/orvania-public-seo-social-schema` (created from current `main`, after public-site PR #147 was merged).
+- Scope: inspect current live/public-page HTML and existing SEO PR overlap before changing files; add focused Playwright regression coverage first; update only public static metadata/assets/tests and this hub.
+- Boundaries: no DNS, hosting, production database/Supabase, author upload, manuscript, payment or private-data changes; keep the PR Draft and do not merge/deploy.
+- Implementation: added one shared 1200×630 branded PNG social preview and Open Graph/Twitter large-image metadata to the homepage, Books and Authors pages; added `CollectionPage`/`ItemList` schema for the book catalogue and `ProfilePage`/`Person` schema for the author page, linked to the publisher and WebSite entities; added date-accurate `<lastmod>` entries for all four public URLs in `sitemap.xml`; added Playwright coverage for image delivery, page schema and sitemap freshness.
+- Exact code-head evidence: commit `63c417ce3909a4bd8796f98653a1b32ca0f8201a`; workflow [#50618150861](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50618150861) passed **48/48 Playwright tests** (15.9 seconds). Earlier red-phase runs were cancelled by subsequent commits or exposed a test-regex syntax defect; the final test suite passed on the completed implementation.
+- Existing Draft PR #90 is a separate stacked SEO workstream that also touches `sitemap.xml` and `index.html`; PR #148 is mainline-based and targets the live public-site follow-up. Keep PR #148 Draft and reconcile the older #90 stack before any integration. No merge/deployment, DNS, production Supabase/database, manuscript or payment changes.
+- Next: complete final branch-head CI after this hub update, verify the generated PNG blob and PR metadata, then hand off PR #148 for owner review.
