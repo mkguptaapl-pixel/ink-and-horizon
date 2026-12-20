@@ -51,3 +51,15 @@ test("interior studio updates live typography preview and exports a local HTML p
   await page.getByRole("button", { name: /Export HTML proof/i }).click();
   expect((await download).suggestedFilename()).toBe("orvania-interior-proof.html");
 });
+
+test("cover studio supports subtitle, back-cover copy and local artwork preview", async ({ page }) => {
+  await page.goto("/author/design");
+  await page.getByLabel("Cover subtitle").fill("A story of memory");
+  await page.getByLabel("Back-cover description").fill("Some letters change everything.");
+  await expect(page.getByTestId("cover-subtitle-preview")).toHaveText("A story of memory");
+  await expect(page.getByTestId("cover-back-preview")).toContainText("Some letters change everything.");
+  const artwork = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Zx8AAAAASUVORK5CYII=", "base64");
+  await page.getByLabel("Front-cover artwork").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: artwork });
+  await expect(page.getByTestId("cover-artwork-preview")).toBeVisible();
+});
+
