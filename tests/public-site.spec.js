@@ -16,7 +16,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
    await page.goto(path);
    await expect(page.locator('a.skip-link')).toHaveAttribute('href', '#main-content');
    await expect(page.locator('main#main-content')).toBeAttached();
-   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeAttached();
+   await expect(page.locator('nav[aria-label="Main navigation"]')).toBeAttached();
   }
  });
 
