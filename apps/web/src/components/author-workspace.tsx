@@ -26,6 +26,7 @@ export function AuthorWorkspace() {
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
         if (Array.isArray(parsed)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setProjects(parsed.filter((item): item is BookProject =>
             item && typeof item.id === "string" &&
             typeof item.title === "string" &&
@@ -36,8 +37,10 @@ export function AuthorWorkspace() {
         }
       }
     } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setError("Saved browser projects could not be read. You can still create a new project.");
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(true);
   }, []);
 
