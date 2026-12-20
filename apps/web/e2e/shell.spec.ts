@@ -100,3 +100,14 @@ test("sample eBook reader supports chapter navigation, text sizing and bookmarks
   await expect(page.getByRole("button", { name: /Remove bookmark/i })).toBeVisible();
   await expect(page.getByText(/Preview only/i)).toBeVisible();
 });
+
+test("interior studio imports a plain-text manuscript and reports its source", async ({ page }) => {
+  await page.goto("/author/interior");
+  await page.getByLabel("Import manuscript file").setInputFiles({
+    name: "sample-manuscript.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("The Imported Story\\n\\nChapter 1\\nA manuscript imported from a local text file.")
+  });
+  await expect(page.getByLabel("Manuscript text")).toContainText("A manuscript imported from a local text file.");
+  await expect(page.getByTestId("manuscript-import-status")).toContainText("sample-manuscript.txt");
+});
