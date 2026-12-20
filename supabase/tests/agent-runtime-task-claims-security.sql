@@ -270,9 +270,14 @@ insert into runtime_claim_tasks(task_key,task_id) select 'expired-lease',id from
 commit;
 
 begin;
-set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $$
+-- Simulate the trusted database-side expiry boundary without granting the
+-- runtime service direct UPDATE access to lease metadata.
+update public.agent_office_tasks
+  set runtime_lease_expires_at=pg_catalog.now()-interval '1 second'
+  where id=(select task_id from runtime_claim_tasks where task_key='expired-lease');
+set local role service_role;
+do $
 declare v_hash text; v_first jsonb; v_second jsonb; v_task uuid;
 begin
   select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
@@ -282,9 +287,6 @@ begin
   if v_first is null or v_task<>(select task_id from runtime_claim_tasks where task_key='expired-lease') then
     raise exception 'The new task was not claimed';
   end if;
-  update public.agent_office_tasks
-    set runtime_lease_expires_at=pg_catalog.now()-interval '1 second'
-    where id=v_task;
   v_second:=public.agent_office_claim_runtime_task(v_hash);
   if v_second is null or (v_second->>'task_id')::uuid<>v_task
      or not exists(select 1 from public.agent_office_tasks
