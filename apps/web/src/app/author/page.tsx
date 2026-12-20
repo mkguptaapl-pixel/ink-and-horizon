@@ -25,6 +25,7 @@ export default async function AuthorPage() {
             <p>These tools run in your browser. Projects are not uploaded to an ORVANIA cloud workspace.</p>
             <Link className="button button-dark" href="/author/design">Open Book Design Studio ↗</Link>
             <Link className="button button-dark" href="/author/interior">Open Interior Formatter ↗</Link>
+            <Link className="button button-dark" href="/author/media">Open Media Production Desk ↗</Link>
           </div>
         </section>
       </main>

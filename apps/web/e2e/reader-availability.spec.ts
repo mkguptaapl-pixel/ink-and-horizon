@@ -1,0 +1,18 @@
+import { expect, test } from "@playwright/test";
+
+test("reader library distinguishes sample, unavailable audio and unavailable video", async ({ page }) => {
+  await page.goto("/reader");
+  await expect(page.getByRole("heading", { name: /Your ORVANIA library/i })).toBeVisible();
+  await expect(page.getByText("Sample preview available")).toBeVisible();
+  await expect(page.getByText("No released eBook editions")).toBeVisible();
+  await expect(page.getByText("Audio playback and narration are not connected")).toBeVisible();
+  await expect(page.getByText("Video rendering and streaming are not connected")).toBeVisible();
+  await expect(page.getByText("Not yet available").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Try the sample reader/i })).toHaveAttribute("href", "/reader/sample-preview");
+});
+
+test("sample reader remains explicitly labelled as a preview", async ({ page }) => {
+  await page.goto("/reader/sample-preview");
+  await expect(page.getByText("SAMPLE EDITION · PREVIEW ONLY")).toBeVisible();
+  await expect(page.locator(".ebook-disclaimer")).toContainText("not a purchased or licensed edition");
+});

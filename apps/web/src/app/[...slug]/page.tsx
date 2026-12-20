@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { routeContent, type RouteKey } from "@/lib/routes";
+import { MoodDiscovery } from "@/components/mood-discovery";
+import { MediaFormats } from "@/components/media-formats";
 import { PublishingBriefBuilder } from "@/components/publishing-brief-builder";
 
 export function generateStaticParams() {
@@ -27,7 +29,9 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
         <p>{content.description}</p>
         <span className="preview-note">PLATFORM FOUNDATION · PREVIEW</span>
       </section>
-      {slug[0] === "bookstore" ? (
+      {slug[0] === "media" ? (
+        <MediaFormats />
+      ) : slug[0] === "bookstore" ? (
         <section className="catalogue-empty-state" aria-labelledby="catalogue-status-heading">
           <div className="catalogue-empty-copy">
             <p className="eyebrow">VERIFIED CATALOGUE</p>
@@ -44,6 +48,8 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
             <Link className="button button-dark" href="/reader/sample-preview">Try the sample reader ↗</Link>
           </div>
         </section>
+      ) : slug[0] === "moodverse" ? (
+        <MoodDiscovery />
       ) : (
         <section className="feature-grid" aria-label="Section overview">
           {content.cards.map(([title, description], index) => (

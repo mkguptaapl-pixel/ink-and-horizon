@@ -45,7 +45,6 @@ export async function createProjectAction(
       title,
       language,
       genre: genre || null,
-      status: "draft",
     });
 
   if (insertError) return { error: "The project could not be saved. Please try again." };
