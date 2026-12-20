@@ -77,9 +77,9 @@ select throws_ok(
 );
 
 select throws_ok(
-  $insert into public.manuscript_projects (author_id, title, language, status)
+  $$insert into public.manuscript_projects (author_id, title, language, status)
     values ('80000000-0000-4000-8000-000000000008',
-            'Self-published Draft', 'English', 'published')$,
+            'Self-published Draft', 'English', 'published')$$,
   '42501',
   null,
   'an author cannot set publication status from the client'
