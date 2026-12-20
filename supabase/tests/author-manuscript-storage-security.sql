@@ -135,7 +135,7 @@ commit;
 
 begin;
 set local role anon;
-do $ declare v_count integer; begin
+do $$ declare v_count integer; begin
  select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
  if v_count<>0 then raise exception 'Anonymous visitor can read private manuscripts'; end if;
  select count(*) into v_count from storage.objects where bucket_id='public-assets';
@@ -146,7 +146,7 @@ do $ declare v_count integer; begin
   raise exception 'Anonymous visitor unexpectedly uploaded to private manuscript bucket';
  exception when insufficient_privilege then null;
  end;
-end; $;
+end; $$;
 commit;
 
 select 'PASS' as result, 'Bucket is private, limited to 25 MiB and allowlisted document types; active authors can access only their own path; suspended and anonymous users cannot read files.' as verification;
