@@ -367,6 +367,18 @@ Deno.serve(async (request: Request) => {
         if (error) return databaseFailure(origin, origins, error);
         return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
       }
+      case "assign_department_manager": {
+        const departmentId = uuid(payload.departmentId);
+        const agentId = payload.agentId == null || payload.agentId === "" ? null : uuid(payload.agentId);
+        if (!departmentId || (payload.agentId != null && payload.agentId !== "" && !agentId)) {
+          return response(origin, origins, 400, { error: "A valid Department and optional Agent profile are required." });
+        }
+        const { data, error } = await client.rpc("agent_office_assign_department_manager", {
+          p_department_id: departmentId, p_agent_id: agentId,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
+      }
       default:
         return response(origin, origins, 400, { error: "This Agent Office action is not supported." });
     }

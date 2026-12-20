@@ -140,3 +140,16 @@ The authorization preflight is a server-side policy decision endpoint, not an ex
 - The view is query-time derived; no cron, scheduled job or background worker is introduced. A stale runtime is shown in the dashboard but no email/SMS/chat alert is sent. Heartbeat freshness is not proof of cryptographic worker identity beyond the Owner-issued credential.
 - Tests verify stale-to-healthy transition, least-privilege view grants and rejection of the 121st heartbeat in a one-minute window using synthetic runtime events in ephemeral PostgreSQL.
 - Rollback: remove the `before_agent_office_runtime_event_rate_limit` trigger, drop `agent_office_enforce_runtime_event_rate_limit()`, then drop `agent_office_runtime_health` in the isolated environment. No data table is added or removed. Do not drop the underlying runtime event/credential tables.
+
+## Department Manager assignments — Draft PR #112
+
+- Each department can have one explicit `manager_agent_id` pointing to an Agent profile. A composite foreign key binds the manager profile to the same department; a unique index prevents one Agent profile from being assigned to multiple departments.
+- Only the non-delegable Owner can assign or clear the manager through `agent_office_assign_department_manager`. Direct browser updates to the departments table are not granted. Assignments are recorded in the append-only audit history.
+- The Owner dashboard displays the assigned manager and provides a department-scoped profile selector. The UI explicitly explains that this is organizational metadata only.
+- Manager assignment does not grant L5, any membership, tool grant, runtime credential or verification status. An unverified/unconnected profile can be named manager without being represented as an active runtime.
+- SQL tests cover Owner-only assignment, same-department constraints, non-Owner denial, clearing and unchanged permission/verification values.
+- Rollback: drop the assignment RPC, department manager composite FK, manager uniqueness index, `manager_agent_id` column and supporting Agent composite unique index in an isolated environment. No Agent or department rows need to be deleted.
+
+## Management hierarchy and operating model
+
+See [ORVANIA Management Hierarchy](ORVANIA-MANAGEMENT-HIERARCHY.md) for the consolidated Owner, Executive Office, Department Manager, Department Agent and L0–L5 permission model, including reporting responsibilities and acceptance criteria. The document preserves the canonical registry and does not grant permissions or assign managers.
