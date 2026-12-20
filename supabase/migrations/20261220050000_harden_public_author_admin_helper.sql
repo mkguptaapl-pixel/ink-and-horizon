@@ -18,6 +18,22 @@ for select
 to authenticated
 using (public.is_orvania_admin());
 
+-- Keep the public book catalogue independent from the staff-only helper.
+-- Signed-in staff retain access to private/draft books through a separate policy.
+drop policy if exists "Public can read published books" on public.books;
+
+create policy "Public can read published books"
+on public.books
+for select
+to anon, authenticated
+using (status = 'published');
+
+create policy "Admins can read all books"
+on public.books
+for select
+to authenticated
+using (public.is_orvania_admin());
+
 revoke execute on function public.is_orvania_admin() from anon;
 
 commit;
