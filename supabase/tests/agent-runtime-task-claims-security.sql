@@ -30,18 +30,37 @@ begin
 end;
 $$;
 
+create temporary table runtime_claim_agent(agent_id uuid primary key);
 create temporary table runtime_claim_credential(
   credential_id uuid, token text, agent_id uuid
 );
 create temporary table runtime_claim_tasks(task_key text primary key, task_id uuid);
 create temporary table runtime_claim_approval(approval_id uuid);
-grant select,insert,update on runtime_claim_credential,runtime_claim_tasks,runtime_claim_approval
+grant select,insert,update on runtime_claim_agent,runtime_claim_credential,runtime_claim_tasks,runtime_claim_approval
   to authenticated,service_role;
 
 -- Owner prepares a synthetic verified Agent, runtime credential, normal task and approval-gated task.
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+insert into runtime_claim_agent(agent_id)
+select a.id
+from public.agent_office_agents a
+where not exists (
+  select 1 from public.agent_office_list_runtime_credentials() c
+  where c.agent_id=a.id and c.revoked_at is null
+)
+order by a.agent_key
+limit 1;
+
+ do $fixture$
+begin
+  if not exists(select 1 from runtime_claim_agent) then
+    raise exception 'No Agent without an active runtime credential is available for the isolated claim fixture';
+  end if;
+end;
+$fixture$;
+
 update public.agent_office_agents
 set status='idle',
     verification_status='verified',
@@ -50,12 +69,12 @@ set status='idle',
     last_activity_at=pg_catalog.now(),
     last_verified_at=pg_catalog.now(),
     verification_evidence_ref='synthetic-runtime-task-claim-security-test'
-where agent_key='ORV-TECH-005';
+where id=(select agent_id from runtime_claim_agent);
 
 insert into runtime_claim_credential(credential_id,token,agent_id)
-select credential_id,token,(select id from public.agent_office_agents where agent_key='ORV-TECH-005')
+select credential_id,token,(select agent_id from runtime_claim_agent)
 from public.agent_office_issue_runtime_credential(
-  (select id from public.agent_office_agents where agent_key='ORV-TECH-005'),
+  (select agent_id from runtime_claim_agent),
   pg_catalog.now()+interval '1 day'
 );
 
@@ -63,7 +82,7 @@ with created as (
   insert into public.agent_office_tasks(department_id,agent_id,title,description,priority,created_by,assigned_by,approval_required)
   select a.department_id,a.id,'Runtime claim normal task',
     'A normal task eligible for the verified runtime claim.', 'normal',auth.uid(),auth.uid(),false
-  from public.agent_office_agents a where a.agent_key='ORV-TECH-005'
+  from public.agent_office_agents a where a.id=(select agent_id from runtime_claim_agent)
   returning id
 )
 insert into runtime_claim_tasks(task_key,task_id) select 'normal',id from created;
@@ -72,7 +91,7 @@ with created as (
   insert into public.agent_office_tasks(department_id,agent_id,title,description,priority,created_by,assigned_by,approval_required)
   select a.department_id,a.id,'Runtime claim approval-gated task',
     'A critical task requiring an explicit Owner approval.', 'critical',auth.uid(),auth.uid(),true
-  from public.agent_office_agents a where a.agent_key='ORV-TECH-005'
+  from public.agent_office_agents a where a.id=(select agent_id from runtime_claim_agent)
   returning id,agent_id,department_id
 ), approval as (
   insert into public.agent_office_approval_requests(
@@ -243,7 +262,7 @@ with created as (
   insert into public.agent_office_tasks(department_id,agent_id,title,description,priority,created_by,assigned_by,approval_required)
   select a.department_id,a.id,'Runtime claim expired lease task',
     'A task used to verify expired lease recovery.', 'low',auth.uid(),auth.uid(),false
-  from public.agent_office_agents a where a.agent_key='ORV-TECH-005'
+  from public.agent_office_agents a where a.id=(select agent_id from runtime_claim_agent)
   returning id
 )
 insert into runtime_claim_tasks(task_key,task_id) select 'expired-lease',id from created;
