@@ -41,7 +41,12 @@ async function openAgentOffice(page,{owner=true}={}) {
     tasks:[],executions:[],performance:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,execution_count_7d:3,success_count_7d:2,failure_count_7d:1,success_rate_percent:66.7,average_duration_seconds:12.4,last_execution_at:'2026-12-19T12:00:00Z'}],incidents:[{id:'incident-synthetic-1',agent_id:agent.id,incident_key:'TASK_FAILED',severity:'high',status:'open',title:'Synthetic task failure',summary:'A synthetic runtime task failed.',error_code:'TEST_FAILURE',occurrence_count:2,first_seen_at:'2026-12-19T11:00:00Z',last_seen_at:'2026-12-19T12:00:00Z'}],incidentEvents:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],drafts:[{id:'draft-synthetic-1',agent_id:agent.id,department_id:agent.department_id,task_id:'task-synthetic-1',draft_type:'qa_report',title:'Synthetic QA draft',body:'Synthetic draft content for Owner review.',status:'draft',created_at:'2026-12-19T12:00:00Z'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
-    }],auditEvents:[]
+    }],auditEvents:[],
+    coordinationCapabilities:[],
+    coordinationPlans:[{id:'plan-existing',title:'ORVANIA platform readiness',objective:'Prepare a safe, tested platform foundation.',priority:'high',status:'draft',created_at:'2026-12-19T10:00:00Z'}],
+    workPackages:[{id:'package-existing',plan_id:'plan-existing',department_id:'dept-1',title:'Technology readiness review',scope_summary:'Review the technical foundation and identify blockers.',acceptance_criteria:'A reviewed checklist with evidence and open risks.',priority:'high',status:'proposed',response_note:'',created_at:'2026-12-19T11:00:00Z'}],
+    handoffEvents:[{id:'handoff-existing',work_package_id:'package-existing',department_id:'dept-1',action:'proposed',note:'Owner issued this work package.',created_at:'2026-12-19T11:00:00Z'}],
+    coordinationSnapshot:{plans_total:1,packages_total:1,departments:[{department_id:'dept-1',code:'technology',name:'Technology Department',manager_agent_id:null,work_packages_proposed:1,work_packages_accepted:0,work_packages_blocked:0}]}
   };
   const actions=[];
   await page.route('https://agent-office.test/functions/v1/agent-office',async route=>{
@@ -65,6 +70,22 @@ async function openAgentOffice(page,{owner=true}={}) {
     if(payload.action==='review_draft') current.drafts=current.drafts.map(d=>d.id===payload.draftId?{...d,status:payload.decision}:d);
     if(payload.action==='update_incident') current.incidents=current.incidents.map(i=>i.id===payload.incidentId?{...i,status:payload.status}:i);
     if(payload.action==='scan_stale_runtimes') responseBody.created=1;
+    if(payload.action==='create_coordination_plan') {
+      current.coordinationPlans.push({id:'plan-created',title:payload.title,objective:payload.objective,priority:payload.priority,status:'draft',created_at:'2026-12-20T12:00:00Z'});
+      current.coordinationSnapshot.plans_total=current.coordinationPlans.length;
+      responseBody.planId='plan-created';
+    }
+    if(payload.action==='create_work_package') {
+      current.workPackages.push({id:'package-created',plan_id:payload.planId,department_id:payload.departmentId,title:payload.title,scope_summary:payload.scopeSummary,acceptance_criteria:payload.acceptanceCriteria,priority:'normal',status:'proposed',response_note:'',created_at:'2026-12-20T12:05:00Z'});
+      current.handoffEvents.push({id:'handoff-created',work_package_id:'package-created',department_id:payload.departmentId,action:'proposed',note:'Owner issued this work package.',created_at:'2026-12-20T12:05:00Z'});
+      current.coordinationSnapshot.packages_total=current.workPackages.length;
+      responseBody.workPackageId='package-created';
+    }
+    if(payload.action==='respond_work_package') {
+      current.workPackages=current.workPackages.map(p=>p.id===payload.workPackageId?{...p,status:payload.response,response_note:payload.note}:p);
+      current.handoffEvents.push({id:'handoff-response',work_package_id:payload.workPackageId,department_id:'dept-1',action:payload.response,note:payload.note,created_at:'2026-12-20T12:10:00Z'});
+      responseBody.ok=true;
+    }
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
@@ -171,4 +192,38 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     expect(actions.some(a=>a.action==='suspend_agent'&&a.agentId==='agent-synthetic-1')).toBe(true);
     await expect(page.locator('#agentGrid')).toContainText('suspended');
   });
+  test('Owner can create company plans and department handoffs without creating execution tasks',async({page})=>{
+    const {actions,current}=await openAgentOffice(page,{owner:true});
+    page.on('dialog',dialog=>dialog.accept('Synthetic Owner confirmation'));
+    await page.locator('#email').fill('owner@example.test');
+    await page.locator('#password').fill('synthetic-password');
+    await page.getByRole('button',{name:'Sign in securely'}).click();
+    await expect(page.locator('#executiveCoordinationPanel')).toBeVisible();
+    await expect(page.locator('#coordinationPlanList')).toContainText('ORVANIA platform readiness');
+    await expect(page.locator('#workPackageList')).toContainText('Technology readiness review');
+    await expect(page.locator('#coordinationDepartmentList')).toContainText('Technology Department');
+
+    await page.locator('#coordinationPlanTitle').fill('Website delivery governance');
+    await page.locator('#coordinationPlanObjective').fill('Complete the platform safely with reviewed evidence.');
+    await page.locator('#coordinationPlanPriority').selectOption('critical');
+    await page.getByRole('button',{name:'Create company plan'}).click();
+    await expect(page.locator('#coordinationPlanList')).toContainText('Website delivery governance');
+    expect(actions.some(a=>a.action==='create_coordination_plan'&&a.priority==='critical')).toBe(true);
+
+    await page.locator('#workPackagePlan').selectOption('plan-created');
+    await page.locator('#workPackageDepartment').selectOption('dept-1');
+    await page.locator('#workPackageTitle').fill('Technology implementation checklist');
+    await page.locator('#workPackageScope').fill('Review the implementation plan and identify technical dependencies.');
+    await page.locator('#workPackageAcceptance').fill('Checklist approved with test evidence and unresolved risks documented.');
+    await page.getByRole('button',{name:'Propose department work'}).click();
+    await expect(page.locator('#workPackageList')).toContainText('Technology implementation checklist');
+    expect(actions.some(a=>a.action==='create_work_package'&&a.planId==='plan-created'&&a.departmentId==='dept-1')).toBe(true);
+
+    await page.locator('[data-work-package="package-created"][data-response="accepted"]').click();
+    await expect(page.locator('#workPackageList')).toContainText('accepted');
+    expect(actions.some(a=>a.action==='respond_work_package'&&a.workPackageId==='package-created'&&a.response==='accepted')).toBe(true);
+    expect(current.tasks).toHaveLength(0);
+    expect(current.workPackages.find(p=>p.id==='package-created').status).toBe('accepted');
+  });
+
 });
