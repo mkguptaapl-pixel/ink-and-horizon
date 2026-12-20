@@ -81,7 +81,7 @@
  var toast=document.getElementById('toast');
  function setLanguage(next){
   language=next;document.documentElement.lang=next;
-  document.querySelectorAll('[data-en][data-hi]').forEach(function(el){el.innerHTML=el.getAttribute(next);});
+  document.querySelectorAll('[data-en][data-hi]').forEach(function(el){el.innerHTML=el.getAttribute('data-'+next);});
   langBtn.textContent=next==='en'?'हिन्दी':'English';
  }
  langBtn.addEventListener('click',function(){setLanguage(language==='en'?'hi':'en');});
