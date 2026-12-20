@@ -28,7 +28,7 @@ for (const marker of [
   'id="coordinationPlanForm"', 'id="workPackageForm"',
   'id="coordinationPlanList"', 'id="workPackageList"',
   "create_coordination_plan", "create_work_package",
-  "No execution task is created", "Executive coordination",
+  "does not create an Agent task", "Executive coordination",
 ]) assert.ok(ui.includes(marker), `Executive coordination UI missing: ${marker}`);
 
 console.log("PASS: Owner-only Executive coordination API and dashboard contract.");
