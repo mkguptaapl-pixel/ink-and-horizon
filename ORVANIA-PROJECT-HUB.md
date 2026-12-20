@@ -811,3 +811,24 @@ When finishing a task, append or update a concise row and include:
 - Exact code-head evidence: commit `63c417ce3909a4bd8796f98653a1b32ca0f8201a`; workflow [#50618150861](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50618150861) passed **48/48 Playwright tests** (15.9 seconds). Earlier red-phase runs were cancelled by subsequent commits or exposed a test-regex syntax defect; the final test suite passed on the completed implementation.
 - Existing Draft PR #90 is a separate stacked SEO workstream that also touches `sitemap.xml` and `index.html`; PR #148 is mainline-based and targets the live public-site follow-up. Keep PR #148 Draft and reconcile the older #90 stack before any integration. No merge/deployment, DNS, production Supabase/database, manuscript or payment changes.
 - Next: complete final branch-head CI after this hub update, verify the generated PNG blob and PR metadata, then hand off PR #148 for owner review.
+
+
+## 20 December 2026 — deployment and social-preview follow-up
+
+### PR #148 — public SEO/social metadata
+- Merged with owner approval on 20 Dec 2026; merge commit: `7e0c593565c0a37ea33bfbdeffc3f781a377e29d`.
+- Exact merge-commit website test run #50618831816 completed successfully.
+- GitHub Pages deployment run #50618830735 completed successfully.
+- PR: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/148
+- Workflow evidence: https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50618830735 and https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50618831816
+- The public domain could not be fetched from the current execution environment for independent page-by-page verification. Deployment workflow success is confirmed; live metadata/image delivery still requires an external browser check.
+
+### PR #149 — Publishing Services social-preview completion
+- Draft PR: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/149
+- Branch: `fix/publishing-services-social-preview`
+- Head: `215c1219362ef6c702dc3b08b0bdf981b8efb243`
+- Adds the shared 1200×630 Open Graph image, Twitter/X large-image card and matching image/alt metadata to `publishing-services.html`.
+- Adds Playwright regression coverage for image URL, card type, response status and PNG content type.
+- Exact-head CI run #50619054648 was queued immediately after PR creation; recheck before reporting a result.
+- Static page/test changes only. No production data, Supabase, auth, manuscript storage, payments, DNS or hosting configuration changed.
+- Keep Draft; no merge or deployment without explicit owner approval.
