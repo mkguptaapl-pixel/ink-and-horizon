@@ -41,6 +41,9 @@ export function InteriorStudio() {
   const [author,setAuthor]=useState("");
   const [manuscript,setManuscript]=useState("Chapter 1\n\nBegin with your manuscript text. Your preview updates as you write.");
   const [importStatus,setImportStatus]=useState("No manuscript file imported.");
+  const [scannedPdfFile,setScannedPdfFile]=useState<File | null>(null);
+  const [ocrLanguage,setOcrLanguage]=useState("eng");
+  const [ocrStatus,setOcrStatus]=useState("");
   const [sourceFilename,setSourceFilename]=useState<string | null>(null);
   const [font,setFont]=useState("Georgia");
   const [size,setSize]=useState("11");
@@ -151,6 +154,8 @@ export function InteriorStudio() {
   const chapters=chapterContent.length;
   async function importManuscript(file?: File) {
     if (!file) return;
+    setScannedPdfFile(null);
+    setOcrStatus("");
     const extension = file.name.toLowerCase().split(".").pop();
     const isDocx = extension === "docx";
     const isPdf = extension === "pdf";
@@ -190,7 +195,9 @@ export function InteriorStudio() {
         }
         text = pageTexts.join("\n\n");
         if (!text.trim()) {
-          setImportStatus("No selectable text was found. Scanned/image-only PDFs need OCR, which is not enabled yet.");
+          setScannedPdfFile(file);
+          setOcrStatus("Scanned PDF detected. Choose OCR language and start when ready.");
+          setImportStatus("No selectable text found. The original PDF remains in this browser; OCR is optional.");
           return;
         }
       } else if (extension === "json") {
@@ -240,6 +247,52 @@ export function InteriorStudio() {
       setImportStatus("Imported " + file.name + " · " + text.trim().split(/\s+/).length.toLocaleString("en-IN") + " words");
     } catch {
       setImportStatus("Could not read this file. Confirm it is a valid, unencrypted PDF, DOCX or UTF-8 text/Markdown file.");
+    }
+  }
+  async function runPdfOcr() {
+    if (!scannedPdfFile) return;
+    setOcrStatus("Loading OCR engine and language data…");
+    let worker: import("tesseract.js").Worker | null = null;
+    let pdfDocument: Awaited<ReturnType<typeof import("pdfjs-dist").getDocument>> | null = null;
+    try {
+      const pdfjs = await import("pdfjs-dist");
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+      pdfDocument = await pdfjs.getDocument({ data: new Uint8Array(await scannedPdfFile.arrayBuffer()), useSystemFonts: true, isEvalSupported: false }).promise;
+      if (pdfDocument.numPages > 20) {
+        setOcrStatus("This browser OCR mode is limited to 20 pages per run. Split the PDF and retry.");
+        await pdfDocument.destroy();
+        return;
+      }
+      const tesseract = await import("tesseract.js");
+      const languages = ocrLanguage === "eng+hin" ? ["eng", "hin"] : [ocrLanguage];
+      worker = await tesseract.createWorker(languages, 1, { logger: message => {
+        if (message.status === "recognizing text") setOcrStatus("Recognising text · " + Math.round((message.progress || 0) * 100) + "%");
+      } });
+      const pageTexts: string[] = [];
+      for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber += 1) {
+        setOcrStatus("Rendering and recognising page " + pageNumber + " of " + pdfDocument.numPages + "…");
+        const page = await pdfDocument.getPage(pageNumber);
+        const base = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: Math.min(1.5, 1800 / Math.max(base.width, base.height)) });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+        const context = canvas.getContext("2d", { alpha: false });
+        if (!context) throw new Error("Canvas unavailable");
+        await page.render({ canvas, canvasContext: context, viewport }).promise;
+        const result = await worker.recognize(canvas);
+        if (result.data.text.trim()) pageTexts.push(result.data.text.trim());
+        page.cleanup(); canvas.width = 0; canvas.height = 0;
+      }
+      const extracted = pageTexts.join("\n\n");
+      if (!extracted.trim()) { setOcrStatus("OCR found no readable text. Try a clearer scan or another language."); return; }
+      setManuscript(extracted); setSourceFilename(scannedPdfFile.name);
+      setImportStatus("OCR extracted text from " + scannedPdfFile.name + ". Review every page for recognition errors.");
+      setScannedPdfFile(null); setOcrStatus("OCR complete. Proofread the extracted manuscript before use.");
+    } catch {
+      setOcrStatus("OCR could not complete. Check your connection for the optional engine/language download, then retry with a smaller or clearer PDF.");
+    } finally {
+      if (worker) await worker.terminate();
+      if (pdfDocument) await pdfDocument.destroy();
     }
   }
   async function exportEpub() {
@@ -388,6 +441,14 @@ export function InteriorStudio() {
         <label>Page margins<select aria-label="Page margins" value={pageMargin} onChange={e=>setPageMargin(e.target.value)}><option value="0.5">Compact · 0.5 in</option><option value="0.65">Standard · 0.65 in</option><option value="0.75">Roomy · 0.75 in</option><option value="0.85">Wide · 0.85 in</option><option value="1">Large · 1 in</option></select></label>
         <label>Import manuscript file<input aria-label="Import manuscript file" type="file" accept=".txt,.md,.docx,.pdf,.json,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,application/json" onChange={e=>importManuscript(e.target.files?.[0])}/></label>
         <p className="fine-print" data-testid="manuscript-import-status" role="status">{importStatus}</p>
+        {scannedPdfFile && <section className="manuscript-structure" aria-label="Scanned PDF OCR" data-testid="ocr-panel">
+          <h3>Scanned PDF · optional OCR</h3>
+          <p className="fine-print">OCR runs in this browser; the PDF is not uploaded. The engine and language data download only when you start. First use requires a network connection.</p>
+          <label>OCR language<select aria-label="OCR language" value={ocrLanguage} onChange={event=>setOcrLanguage(event.target.value)}><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">Hindi + English</option></select></label>
+          <button className="button button-dark studio-export" type="button" onClick={runPdfOcr}>Run OCR on scanned PDF</button>
+          <p className="fine-print" role="status" data-testid="ocr-status">{ocrStatus}</p>
+          <p className="fine-print">Memory-aware mode: one page at a time, reduced render scale and a 20-page limit per run. OCR accuracy depends on scan quality; proofread the result.</p>
+        </section>}
         <section className="manuscript-structure" aria-label="Detected chapter structure">
           <h3>Detected chapters · {chapterContent.length}</h3>
           <ol data-testid="chapter-structure">{chapterContent.map((chapter,index)=><li key={index}>{chapter.title}</li>)}</ol>
