@@ -108,6 +108,6 @@ test("interior studio imports a plain-text manuscript and reports its source", a
     mimeType: "text/plain",
     buffer: Buffer.from("The Imported Story\\n\\nChapter 1\\nA manuscript imported from a local text file.")
   });
-  await expect(page.getByLabel("Manuscript text")).toContainText("A manuscript imported from a local text file.");
+  await expect(page.getByLabel("Manuscript text")).toHaveValue(/A manuscript imported from a local text file\./);
   await expect(page.getByTestId("manuscript-import-status")).toContainText("sample-manuscript.txt");
 });
