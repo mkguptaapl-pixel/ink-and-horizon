@@ -50,6 +50,42 @@
    <p class="muted">Assign one Agent profile to coordinate each department. This is an organizational assignment only; it does not grant permissions, L5 access or runtime verification.</p>
    <form id="managerForm"><div class="form-grid"><div class="field"><label for="managerDepartment">Department</label><select id="managerDepartment" required></select></div><div class="field"><label for="managerAgent">Manager Agent profile</label><select id="managerAgent"><option value="">Unassigned</option></select></div></div><button class="btn" type="submit">Save Department Manager</button><div id="managerMessage" aria-live="polite"></div></form>
   </section>
+  <section class="panel" id="executiveCoordinationPanel">
+   <h2>Executive coordination</h2>
+   <p class="muted">Owner-led company planning and department handoffs. A work package is a planning record only: accepting it does not create an Agent task, start a worker or execute an external action. Department responses require authenticated L4 membership or Owner authority.</p>
+   <div class="metrics">
+    <div class="metric"><span>Company plans</span><strong id="coordinationPlanCount">—</strong><small>Recorded coordination plans</small></div>
+    <div class="metric"><span>Work packages</span><strong id="coordinationPackageCount">—</strong><small>Department handoffs proposed</small></div>
+    <div class="metric"><span>Awaiting response</span><strong id="coordinationPendingCount">—</strong><small>Proposed or clarification requested</small></div>
+    <div class="metric"><span>Accepted</span><strong id="coordinationAcceptedCount">—</strong><small>Not yet execution tasks</small></div>
+   </div>
+   <div class="two">
+    <section class="panel">
+     <h3>Company coordination plan</h3>
+     <form id="coordinationPlanForm">
+      <div class="field"><label for="coordinationPlanTitle">Plan title</label><input id="coordinationPlanTitle" maxlength="180" minlength="3" required></div>
+      <div class="field"><label for="coordinationPlanObjective">Objective and expected outcome</label><textarea id="coordinationPlanObjective" maxlength="2000" minlength="3" required></textarea></div>
+      <div class="field"><label for="coordinationPlanPriority">Priority</label><select id="coordinationPlanPriority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+      <button class="btn" type="submit">Create company plan</button><div id="coordinationPlanMessage" aria-live="polite"></div>
+     </form>
+     <h3>Recorded plans</h3><div id="coordinationPlanList" class="records"><div class="empty">No coordination plans yet.</div></div>
+    </section>
+    <section class="panel">
+     <h3>Department work package</h3>
+     <form id="workPackageForm">
+      <div class="field"><label for="workPackagePlan">Company plan</label><select id="workPackagePlan" required></select></div>
+      <div class="field"><label for="workPackageDepartment">Department</label><select id="workPackageDepartment" required></select></div>
+      <div class="field"><label for="workPackageTitle">Work package title</label><input id="workPackageTitle" maxlength="180" minlength="3" required></div>
+      <div class="field"><label for="workPackageScope">Scope and deliverables</label><textarea id="workPackageScope" maxlength="2000" minlength="3" required></textarea></div>
+      <div class="field"><label for="workPackageAcceptance">Acceptance criteria</label><textarea id="workPackageAcceptance" maxlength="2000" minlength="3" required></textarea></div>
+      <button class="btn" type="submit">Propose department work</button><div id="workPackageMessage" aria-live="polite"></div>
+     </form>
+     <h3>Department handoffs</h3><div id="workPackageList" class="records"><div class="empty">No department work packages yet.</div></div>
+    </section>
+   </div>
+   <h3>Department workload snapshot</h3><div id="coordinationDepartmentList" class="records"><div class="empty">No coordination snapshot available.</div></div>
+   <h3>Handoff history</h3><div id="handoffEventList" class="records"><div class="empty">No handoff events recorded.</div></div>
+  </section>
   <section class="panel"><div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Agent Directory</h2><div class="toolbar" style="margin:0"><div class="field"><label for="agentSearch">Search</label><input id="agentSearch" placeholder="Name, ID, skill or designation"></div><div class="field"><label for="departmentFilter">Department</label><select id="departmentFilter"><option value="">All departments</option></select></div><div class="field"><label for="statusFilter">Status</label><select id="statusFilter"><option value="">All statuses</option><option>active</option><option>idle</option><option>busy</option><option>pending_approval</option><option>suspended</option><option>disabled</option><option>failed</option></select></div></div></div><div id="agentGrid" class="agent-grid"><div class="empty">Loading Agents…</div></div></section>
   <div class="two">
    <section class="panel"><h2>Create task</h2><form id="taskForm"><div class="form-grid"><div class="field"><label for="taskDepartment">Department</label><select id="taskDepartment" required></select></div><div class="field"><label for="taskAgent">Assign Agent (optional)</label><select id="taskAgent"><option value="">Unassigned</option></select></div><div class="field"><label for="taskPriority">Priority</label><select id="taskPriority"><option>normal</option><option>low</option><option>high</option><option>critical</option></select></div><div class="field wide"><label for="taskTitle">Task title</label><input id="taskTitle" maxlength="180" required></div><div class="field wide"><label for="taskDescription">Description</label><textarea id="taskDescription" maxlength="5000"></textarea></div></div><p><label class="muted"><input id="taskApproval" type="checkbox" style="width:auto"> Requires Owner approval before external action</label></p><button class="btn" type="submit">Create task</button><div id="taskMessage" aria-live="polite"></div></form></section>
@@ -90,7 +126,7 @@
 const $=id=>document.getElementById(id);
 const supa=window.ORVANIA_SUPABASE_CONFIG||{};
 const office=window.ORVANIA_AGENT_OFFICE_CONFIG||{enabled:false};
-let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[],runtimeHealth:[],drafts:[]};
+let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[],runtimeHealth:[],drafts:[],performance:[],incidents:[],coordinationCapabilities:[],coordinationPlans:[],workPackages:[],handoffEvents:[],coordinationSnapshot:null};
 const statuses=['active','idle','busy','pending_approval','suspended','disabled','failed'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function notice(id,text,type){$(id).textContent=text;$(id).className='notice '+(type||'');}
@@ -125,6 +161,45 @@ function renderDepartments(){
   if(id==='departmentFilter')el.innerHTML='<option value="">All departments</option>'+opts;else el.innerHTML=opts;
   if(old)el.value=old;
  });
+}
+function renderCoordination(){
+ const plans=data.coordinationPlans||[],packages=data.workPackages||[],snapshot=data.coordinationSnapshot||{};
+ $('coordinationPlanCount').textContent=String(snapshot.plans_total??plans.length);
+ $('coordinationPackageCount').textContent=String(snapshot.packages_total??packages.length);
+ $('coordinationPendingCount').textContent=String(packages.filter(p=>p.status==='proposed'||p.status==='needs_information').length);
+ $('coordinationAcceptedCount').textContent=String(packages.filter(p=>p.status==='accepted').length);
+ const oldPlan=$('workPackagePlan').value;
+ $('workPackagePlan').innerHTML=plans.filter(p=>p.status==='draft'||p.status==='active')
+  .map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+' · '+esc(p.status)+'</option>').join('')
+  ||'<option value="">Create a company plan first</option>';
+ if(oldPlan&&plans.some(p=>p.id===oldPlan))$('workPackagePlan').value=oldPlan;
+ const oldDepartment=$('workPackageDepartment').value;
+ $('workPackageDepartment').innerHTML=data.departments.filter(d=>d.is_active!==false)
+  .map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');
+ if(oldDepartment&&data.departments.some(d=>d.id===oldDepartment))$('workPackageDepartment').value=oldDepartment;
+ $('coordinationPlanList').innerHTML=plans.map(p=>'<div class="record"><div><strong>'+esc(p.title)+' · '+esc(p.status)+'</strong><small>'+esc(p.priority)+' priority · '+esc(p.objective)+'<br>Created: '+esc(p.created_at)+'</small></div></div>').join('')
+  ||'<div class="empty">No company plans yet. Create the first Owner-approved plan above.</div>';
+ $('workPackageList').innerHTML=packages.map(p=>{
+  const actions=(p.status==='proposed'||p.status==='needs_information')
+   ?'<div class="record-actions"><button class="btn" data-work-package="'+esc(p.id)+'" data-response="accepted">Accept</button><button class="btn danger" data-work-package="'+esc(p.id)+'" data-response="declined">Decline</button><button class="btn secondary" data-work-package="'+esc(p.id)+'" data-response="needs_information">Request information</button></div>':'';
+  return '<div class="record"><div><strong>'+esc(p.title)+' · '+esc(p.status)+'</strong><small>'+esc(departmentName(p.department_id))+' · '+esc(p.priority)+' priority<br>Scope: '+esc(p.scope_summary)+'<br>Acceptance: '+esc(p.acceptance_criteria)+'<br>Response: '+esc(p.response_note||'No department response recorded')+'</small></div>'+actions+'</div>';
+ }).join('')||'<div class="empty">No department work packages have been proposed.</div>';
+ $('workPackageList').querySelectorAll('[data-work-package]').forEach(el=>el.addEventListener('click',async()=>{
+  const response=el.dataset.response;
+  const note=prompt(response==='needs_information'?'What information is required?':'Optional response note:');
+  if(note===null)return;
+  if(!confirm('Record the Owner response "'+response.replace(/_/g,' ')+'"? This does not create an execution task.'))return;
+  try{await api('POST',{action:'respond_work_package',workPackageId:el.dataset.workPackage,response,note});notice('workPackageMessage','Department handoff response recorded. No Agent task was created.','success');await loadDirectory();}
+  catch(err){notice('workPackageMessage',err.message,'error');}
+ }));
+ $('coordinationDepartmentList').innerHTML=(snapshot.departments||[]).map(d=>{
+  const manager=data.agents.find(a=>a.id===d.manager_agent_id);
+  return '<div class="record"><div><strong>'+esc(d.name)+'</strong><small>Manager profile: '+esc(manager?.display_name||'Unassigned')+'<br>Proposed: '+esc(d.work_packages_proposed)+' · Accepted: '+esc(d.work_packages_accepted)+' · Needs information: '+esc(d.work_packages_blocked)+'</small></div></div>';
+ }).join('')||'<div class="empty">Department workload snapshot is unavailable.</div>';
+ $('handoffEventList').innerHTML=(data.handoffEvents||[]).slice(0,50).map(event=>{
+  const pkg=packages.find(p=>p.id===event.work_package_id);
+  return '<div class="record"><div><strong>'+esc(event.action)+' · '+esc(pkg?.title||event.work_package_id)+'</strong><small>'+esc(departmentName(event.department_id))+' · '+esc(event.note||'No note')+'<br>'+esc(event.created_at)+'</small></div></div>';
+ }).join('')||'<div class="empty">No handoff events recorded.</div>';
 }
 function renderManagerAgentOptions(){
  const departmentId=$('managerDepartment').value;
@@ -258,7 +333,7 @@ function renderAudit(){
  $('auditList').innerHTML=data.auditEvents.slice(0,40).map(e=>'<div class="record"><div><strong>'+esc(e.action)+' · '+esc(e.outcome)+'</strong><small>'+esc(e.summary)+'<br>'+esc(e.created_at)+'</small></div></div>').join('')||'<div class="empty">No audit events yet.</div>';
 }
 function renderAll(){
- renderDepartments();renderAgentSelects();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderPerformance();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
+ renderDepartments();renderAgentSelects();renderCoordination();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderPerformance();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
  $('metricAgents').textContent=data.agents.length;
  $('metricActive').textContent=data.agents.filter(a=>a.status==='active'||a.status==='busy').length;
  $('metricUnverified').textContent=data.agents.filter(a=>a.verification_status!=='verified').length;
@@ -297,6 +372,27 @@ function bindEvents(){
   finally{$('scanStaleRuntimes').disabled=false;}
  });
  ['agentSearch','departmentFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='agentSearch'?'input':'change',renderAgents));
+ $('coordinationPlanForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!confirm('Create this company-level coordination plan? It will not activate any Agent or worker.'))return;
+  try{
+   await api('POST',{action:'create_coordination_plan',title:$('coordinationPlanTitle').value,objective:$('coordinationPlanObjective').value,priority:$('coordinationPlanPriority').value});
+   $('coordinationPlanForm').reset();
+   notice('coordinationPlanMessage','Company coordination plan created.','success');
+   await loadDirectory();
+  }catch(err){notice('coordinationPlanMessage',err.message,'error');}
+ });
+ $('workPackageForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!$('workPackagePlan').value){notice('workPackageMessage','Create a company plan before proposing department work.','error');return;}
+  if(!confirm('Propose this department work package? It creates a planning handoff only, not an execution task.'))return;
+  try{
+   await api('POST',{action:'create_work_package',planId:$('workPackagePlan').value,departmentId:$('workPackageDepartment').value,title:$('workPackageTitle').value,scopeSummary:$('workPackageScope').value,acceptanceCriteria:$('workPackageAcceptance').value});
+   $('workPackageForm').reset();
+   notice('workPackageMessage','Department work package proposed. No Agent task was created.','success');
+   await loadDirectory();
+  }catch(err){notice('workPackageMessage',err.message,'error');}
+ });
  $('taskForm').addEventListener('submit',async e=>{
   e.preventDefault();
   try{await api('POST',{action:'create_task',departmentId:$('taskDepartment').value,agentId:$('taskAgent').value||null,title:$('taskTitle').value,description:$('taskDescription').value,priority:$('taskPriority').value,approvalRequired:$('taskApproval').checked});$('taskForm').reset();notice('taskMessage','Task created.','success');await loadDirectory();}
