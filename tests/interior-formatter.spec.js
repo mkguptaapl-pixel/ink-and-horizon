@@ -44,4 +44,14 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
   expect(bytes.subarray(30,30+nameLength).toString('utf8')).toBe('mimetype');
   expect(bytes.subarray(30+nameLength,30+nameLength+dataLength).toString('utf8')).toBe('application/epub+zip');
  });
+ test('offers a browser print-to-PDF workflow and print layout rules',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await expect(page.getByRole('button',{name:'Print / Save as PDF'})).toBeVisible();
+  const source=fs.readFileSync(path.join(__dirname,'..','interior-formatter.html'),'utf8');
+  expect(source).toContain('@media print');
+  expect(source).toContain('@page');
+  await page.evaluate(()=>{window.print=()=>{window.__orvaniaPrintCalled=true;};});
+  await page.getByRole('button',{name:'Print / Save as PDF'}).click();
+  expect(await page.evaluate(()=>window.__orvaniaPrintCalled)).toBe(true);
+ });
 });
