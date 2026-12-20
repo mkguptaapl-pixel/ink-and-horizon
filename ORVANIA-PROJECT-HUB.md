@@ -867,3 +867,14 @@ When finishing a task, append or update a concise row and include:
 - Replaced the Python web server dependency with scripts/serve-static.js, a small Node.js built-in HTTP server restricted to 127.0.0.1, serving the checked-out working tree with basic path traversal protection and GET/HEAD handling. Updated playwright.config.js to launch it with node; no new npm dependencies.
 - Latest branch head before this hub note: a476bb5a254c2dcd312a3cc1ee380f20c7e395df. Exact-head PR workflow #50621120326 is queued; no test conclusion yet. Owner must rerun npm.cmd run test:e2e locally on the latest head.
 - PR #150 remains Draft/open/unmerged and GitHub reports mergeable true. No production/database/auth/storage/payment/DNS/hosting changes. No merge or deployment.
+
+
+## 20 December 2026 — Next.js platform migration planning
+- New isolated branch: docs/nextjs-platform-migration-plan.
+- Added docs/ORVANIA-NEXTJS-PLATFORM-MIGRATION-PLAN.md (commit 3ce94eceff535a22aab9cd04b43d01c98457f00b).
+- Read-only discovery: repository main is HTML/static with Playwright as its only package.json dependency; current public pages and test suites must be preserved during migration.
+- Supabase ORVANIA-PUBLISHING project oorbdbpjfzypqhvjimfy is ACTIVE_HEALTHY in ap-south-1. Existing public tables authors, books and admin_users have RLS enabled; existing admin role constraint only permits admin/editor. Migration listing returned no migrations. A full read-only audit of grants, policies, Auth and Storage remains required before schema design.
+- The supplied 12-route target is a migration requirement; do not claim 24 screens currently exist until the visual inventory is captured.
+- Hosting blocker: GitHub Pages static hosting cannot run Next.js server routes/webhooks/background workers. A Node-compatible host is needed; do not change DNS or domain until preview, cost and rollback are approved.
+- No production Supabase schema/data/Auth/Storage changes, no payment/AI provider setup, no DNS/hosting changes, no merge or deployment.
+- Next step: prepare a separate code PR for Next.js foundation and public routes only after reviewing existing workstream/PR overlap; keep it Draft and preserve the static site.
