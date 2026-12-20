@@ -11,7 +11,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
- test('local page links work', async ({ page, baseURL }) => {
+ test('homepage language toggle switches translated hero content', async ({ page }) => {\n  await page.goto('./');\n  await page.getByRole('button', { name: 'हिन्दी' }).click();\n  await expect(page.getByRole('heading', { name: 'जहाँ हर कहानी को मिलता है अपना पाठक।' })).toBeVisible();\n  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');\n });\n\n test('local page links work', async ({ page, baseURL }) => {
   await page.goto('./');
   const links = await page.locator('a[href]').evaluateAll(nodes =>
    nodes.map(a => a.getAttribute('href')).filter(h =>
