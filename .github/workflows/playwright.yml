@@ -71,6 +71,8 @@ jobs:
         run: node scripts/test-agent-performance-summary-contract.mjs
       - name: Verify Executive Office coordination API and dashboard contract
         run: node scripts/test-executive-coordination-api-contract.mjs
+      - name: Verify Department Manager inbox and workspace contract
+        run: node scripts/test-department-manager-inbox-contract.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
