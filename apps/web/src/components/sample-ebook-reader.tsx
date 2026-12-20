@@ -41,15 +41,19 @@ export default function SampleEbookReader() {
 
   useEffect(() => {
     let restoredChapter = 0;
+    let restoredFontSize = 18;
     let restoredBookmarks: number[] = [];
     try {
       const saved = window.localStorage.getItem(READER_STORAGE_KEY);
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
         if (parsed && typeof parsed === "object") {
-          const data = parsed as { chapterIndex?: unknown; bookmarkedChapters?: unknown };
+          const data = parsed as { chapterIndex?: unknown; fontSize?: unknown; bookmarkedChapters?: unknown };
           if (typeof data.chapterIndex === "number" && Number.isInteger(data.chapterIndex)) {
             restoredChapter = Math.max(0, Math.min(chapters.length - 1, data.chapterIndex));
+          }
+          if (typeof data.fontSize === "number" && Number.isInteger(data.fontSize)) {
+            restoredFontSize = Math.max(14, Math.min(28, data.fontSize));
           }
           if (Array.isArray(data.bookmarkedChapters)) {
             restoredBookmarks = data.bookmarkedChapters.filter(
@@ -63,6 +67,7 @@ export default function SampleEbookReader() {
     }
     const frame = window.requestAnimationFrame(() => {
       setChapterIndex(restoredChapter);
+      setFontSize(restoredFontSize);
       setBookmarkedChapters(restoredBookmarks);
       setStorageReady(true);
       hydrationRef.current?.setAttribute("data-hydrated", "true");
@@ -73,11 +78,11 @@ export default function SampleEbookReader() {
   useEffect(() => {
     if (!storageReady) return;
     try {
-      window.localStorage.setItem(READER_STORAGE_KEY, JSON.stringify({ chapterIndex, bookmarkedChapters }));
+      window.localStorage.setItem(READER_STORAGE_KEY, JSON.stringify({ chapterIndex, fontSize, bookmarkedChapters }));
     } catch {
       // Storage may be disabled or full; reading remains available for this session.
     }
-  }, [chapterIndex, bookmarkedChapters, storageReady]);
+  }, [chapterIndex, fontSize, bookmarkedChapters, storageReady]);
 
   const chapter = chapters[chapterIndex];
   const bookmarked = bookmarkedChapters.includes(chapterIndex);
