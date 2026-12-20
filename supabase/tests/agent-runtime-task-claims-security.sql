@@ -84,6 +84,8 @@ with created as (
   returning id
 )
 insert into runtime_claim_approval select id from approval;
+insert into runtime_claim_tasks(task_key,task_id)
+select 'approval',id from public.agent_office_tasks where title='Runtime claim approval-gated task';
 commit;
 
 -- Only the eligible normal task is claimable. The pending critical task is excluded.
@@ -133,8 +135,8 @@ begin
   begin
     perform public.agent_office_ingest_runtime_event(v_hash,
       'a1111111-1111-4111-8111-111111111111','task_started',
-      (select task_id from runtime_claim_tasks where task_key='approval-never-created'),
-      'No lease task','');
+      (select task_id from runtime_claim_tasks where task_key='approval'),
+      'Approval-gated task without a claim lease','');
     raise exception 'Task without a valid lease unexpectedly started';
   exception when insufficient_privilege then null;
   end;
