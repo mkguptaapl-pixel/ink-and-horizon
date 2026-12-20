@@ -49,16 +49,17 @@ async function openAgentOffice(page,{owner=true,managerAccess=true}={}) {
     coordinationSnapshot:{plans_total:1,packages_total:1,departments:[{department_id:'dept-1',code:'technology',name:'Technology Department',manager_agent_id:null,work_packages_proposed:1,work_packages_accepted:0,work_packages_blocked:0}]}
   };
   const actions=[];
+  let managerInbox={
+    accessMode:'department_manager',
+    departments:[departments[1]],
+    workPackages:[{id:'manager-package-1',plan_title:'ORVANIA platform readiness',department_id:'dept-1',title:'Technology readiness review',scope_summary:'Review the technical foundation and identify blockers.',acceptance_criteria:'A reviewed checklist with evidence and open risks.',status:'proposed',priority:'high',response_note:'',created_at:'2026-12-19T11:00:00Z'}],
+    handoffEvents:[{id:'manager-event-1',work_package_id:'manager-package-1',department_id:'dept-1',action:'proposed',note:'Owner issued this work package.',created_at:'2026-12-19T11:00:00Z'}]
+  };
   await page.route('https://agent-office.test/functions/v1/agent-office',async route=>{
     if(route.request().method()==='GET'){
       if(!owner){
         if(!managerAccess){await route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({error:'Department L4 membership is required.'})});return;}
-        await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
-          accessMode:'department_manager',
-          departments:[departments[1]],
-          workPackages:[{id:'manager-package-1',plan_title:'ORVANIA platform readiness',department_id:'dept-1',title:'Technology readiness review',scope_summary:'Review the technical foundation and identify blockers.',acceptance_criteria:'A reviewed checklist with evidence and open risks.',status:'proposed',priority:'high',response_note:'',created_at:'2026-12-19T11:00:00Z'}],
-          handoffEvents:[{id:'manager-event-1',work_package_id:'manager-package-1',department_id:'dept-1',action:'proposed',note:'Owner issued this work package.',created_at:'2026-12-19T11:00:00Z'}]
-        })});return;
+        await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(managerInbox)});return;
       }
       await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(current)});
       return;
@@ -96,6 +97,8 @@ async function openAgentOffice(page,{owner=true,managerAccess=true}={}) {
       responseBody.ok=true;
     }
     if(payload.action==='respond_work_package'&&!owner) {
+      managerInbox.workPackages=managerInbox.workPackages.map(p=>p.id===payload.workPackageId?{...p,status:payload.response,response_note:payload.note}:p);
+      managerInbox.handoffEvents.unshift({id:'manager-event-response',work_package_id:payload.workPackageId,department_id:'dept-1',action:payload.response,note:payload.note,created_at:'2026-12-20T12:15:00Z'});
       responseBody.ok=true;
       responseBody.status=payload.response;
     }
