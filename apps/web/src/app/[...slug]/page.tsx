@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { routeContent, type RouteKey } from "@/lib/routes";
 
@@ -34,6 +35,11 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
           </article>
         ))}
       </section>
+      {slug[0] === "author" && <section className="studio-shortcuts" aria-label="Author production tools">
+        <h2>Start creating your book</h2>
+        <Link className="button button-dark" href="/author/design">Open Book Design Studio ↗</Link>
+        <Link className="button button-dark" href="/author/interior">Open Interior Formatter ↗</Link>
+      </section>}
     </main>
   );
 }
