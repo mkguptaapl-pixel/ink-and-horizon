@@ -60,25 +60,25 @@ end;
 $$;
 
 insert into auth.users(id,raw_user_meta_data) values
- ('66666666-6666-4666-8666-666666666666','{"account_type":"staff","full_name":"Synthetic Coordination Owner"}'),
- ('77777777-7777-4777-8777-777777777777','{"account_type":"staff","full_name":"Synthetic Executive Agent User"}'),
- ('88888888-8888-4888-8888-888888888888','{"account_type":"staff","full_name":"Synthetic Technology Manager"}'),
- ('99999999-9999-4999-8999-999999999999','{"account_type":"staff","full_name":"Synthetic Finance Manager"}');
+ ('a6666666-6666-4666-8666-666666666666','{"account_type":"staff","full_name":"Synthetic Coordination Owner"}'),
+ ('a7777777-7777-4777-8777-777777777777','{"account_type":"staff","full_name":"Synthetic Executive Agent User"}'),
+ ('a8888888-8888-4888-8888-888888888888','{"account_type":"staff","full_name":"Synthetic Technology Manager"}'),
+ ('a9999999-9999-4999-8999-999999999999','{"account_type":"staff","full_name":"Synthetic Finance Manager"}');
 
 insert into public.agent_office_owners(user_id)
-values ('66666666-6666-4666-8666-666666666666');
+values ('a6666666-6666-4666-8666-666666666666');
 
 insert into public.agent_office_memberships(user_id,department_id,permission_level)
-select '88888888-8888-4888-8888-888888888888',id,4
+select 'a8888888-8888-4888-8888-888888888888',id,4
 from public.agent_office_departments where code='technology';
 insert into public.agent_office_memberships(user_id,department_id,permission_level)
-select '99999999-9999-4999-8999-999999999999',id,4
+select 'a9999999-9999-4999-8999-999999999999',id,4
 from public.agent_office_departments where code='finance';
 
 -- The Owner alone grants the explicit Executive coordination capability.
 begin;
 set local role authenticated;
-set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+set local request.jwt.claim.sub='a6666666-6666-4666-8666-666666666666';
 do $
 declare v_plan uuid; v_package uuid; v_department uuid; v_exec uuid;
 begin
@@ -113,7 +113,7 @@ commit;
 -- Executive capability is not inherited from designation or L0-L5.
 begin;
 set local role authenticated;
-set local request.jwt.claim.sub='77777777-7777-4777-8777-777777777777';
+set local request.jwt.claim.sub='a7777777-7777-4777-8777-777777777777';
 do $$
 declare v_plan uuid;
 begin
@@ -133,7 +133,7 @@ rollback;
 -- A manager response must not create or mutate an Agent Office task.
 begin;
 set local role authenticated;
-set local request.jwt.claim.sub='88888888-8888-4888-8888-888888888888';
+set local request.jwt.claim.sub='a8888888-8888-4888-8888-888888888888';
 do $$
 declare v_package uuid; v_before integer; v_after integer;
 begin
@@ -151,7 +151,7 @@ rollback;
 
 begin;
 set local role authenticated;
-set local request.jwt.claim.sub='99999999-9999-4999-8999-999999999999';
+set local request.jwt.claim.sub='a9999999-9999-4999-8999-999999999999';
 do $$
 declare v_package uuid;
 begin
