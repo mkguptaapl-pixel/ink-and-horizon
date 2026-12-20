@@ -75,7 +75,7 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
  test('recognizes Hindi chapter headings in the EPUB table of contents',async({page})=>{
   await openLocalPage(page,'interior-formatter.html');
   await page.locator('#language').selectOption('hi');
-  await page.locator('#manuscript').fill('अध्याय १\\nपहला भाग।\\n\\nअध्याय २\\nदूसरा भाग।');
+  await page.locator('#manuscript').fill('अध्याय १\nपहला भाग।\n\nअध्याय २\nदूसरा भाग।');
   await expect(page.locator('#chapters')).toHaveText('2');
   const download=page.waitForEvent('download');
   await page.getByRole('button',{name:'Export EPUB 3'}).click();
