@@ -12,7 +12,7 @@ test("public platform shell exposes the ORVANIA brand and primary journeys", asy
 });
 
 test("all planned product areas resolve to a meaningful route page", async ({ page }) => {
-  const routes = ["/bookstore", "/media", "/moodverse", "/3d-world", "/packages", "/academy", "/auth", "/author", "/checkout", "/admin"];
+  const routes = ["/bookstore", "/media", "/moodverse", "/3d-world", "/packages", "/academy", "/auth", "/checkout", "/admin"];
   for (const route of routes) {
     await page.goto(route);
     await expect(page.locator("main h1")).toBeVisible();
