@@ -89,6 +89,7 @@ select is(
   'a second reader cannot delete the first reader progress'
 );
 
+set local role authenticated;
 set local "request.jwt.claim.sub" = '10000000-0000-4000-8000-000000000001';
 
 select lives_ok(
