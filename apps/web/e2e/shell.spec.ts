@@ -204,3 +204,29 @@ test("interior studio autosaves a local draft and restores it after reload", asy
   await page.getByRole("button", { name: /Delete local draft/i }).click();
   await expect(page.getByTestId("local-draft-status")).toContainText("Local draft deleted");
 });
+
+test("interior studio exports and restores a complete editable project backup", async ({ page }) => {
+  await page.goto("/author/interior");
+  await page.getByLabel("Book title").fill("Backup Story");
+  await page.getByLabel("Author").fill("Backup Author");
+  await page.getByLabel("Body font size").selectOption("12");
+  await page.getByLabel("Manuscript text").fill("Chapter 1\n\nBackup manuscript content.");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export editable project backup/i }).click();
+  const download = await downloadPromise;
+  const backupText = await readFile(await download.path(), "utf8");
+  const backup = JSON.parse(backupText);
+  expect(backup.format).toBe("orvania-interior-project");
+  expect(backup.title).toBe("Backup Story");
+  expect(backup.settings.size).toBe("12");
+  await page.getByLabel("Book title").fill("Changed title");
+  await page.getByLabel("Import manuscript file").setInputFiles({
+    name: "orvania-project-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(backupText)
+  });
+  await expect(page.getByLabel("Book title")).toHaveValue("Backup Story");
+  await expect(page.getByLabel("Author")).toHaveValue("Backup Author");
+  await expect(page.getByLabel("Body font size")).toHaveValue("12");
+  await expect(page.getByLabel("Manuscript text")).toHaveValue(/Backup manuscript content/);
+});
