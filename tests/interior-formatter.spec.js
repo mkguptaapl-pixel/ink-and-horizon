@@ -191,3 +191,10 @@ test('splits a single oversized paragraph across preview pages without dropping 
   const rendered=await page.locator('#preview .page-content p:not(.by)').allTextContents();
   expect(rendered.join(' ').trim().split(/\s+/)).toEqual(words);
 });
+
+
+test('applies the selected body font size to the manuscript preview',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#size').selectOption('12');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).fontSize)).toBe('16px');
+});
