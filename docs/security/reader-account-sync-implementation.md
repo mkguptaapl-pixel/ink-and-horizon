@@ -48,6 +48,19 @@ This table is reading-state metadata, not proof of purchase and not a content li
 
 The website already has a Supabase password sign-in/sign-out flow and callback route, currently presented as invitation-based author access. Reader self-registration/onboarding and a reader-facing account experience are not implemented. Supabase environment configuration may still be absent from the deployed web app. There are no verified published books, purchase entitlements, or media delivery. Keep reader account-sync UI disabled until those prerequisites exist.
 
+## Author Workspace schema dependency
+
+The current Author Workspace reads `public.author_accounts` and `public.manuscript_projects`, but the repository's original base schema creates only `admin_users`, `authors`, and `books`. The missing tables are defined as a separate review-only candidate in `docs/security/author-workspace-schema.sql`.
+
+The candidate provides:
+- A trusted `auth_user_id → author_id` mapping with active/suspended/revoked status. Mapping rows are provisioned by trusted server/admin operations; browser users receive read-only access to their own mapping.
+- Private manuscript project metadata with author-level row isolation.
+- Draft-only author project creation and edits. Project ownership and publication status are not client-editable.
+- Admin read/manage policies using the private admin helper functions, plus server-maintained `updated_at`.
+- No public manuscript access and no manuscript-file upload/storage feature.
+
+The candidate is not applied to the connected Supabase project. The author dashboard's cloud-backed project functions must remain treated as unavailable until this schema and its RLS policies are approved and applied through a reviewed migration.
+
 ## Security blockers observed in the connected project
 
 The latest Supabase Security Issues response still reports:
@@ -59,8 +72,8 @@ The helper-function remediation SQL is already drafted at `docs/security/supabas
 
 ## Validation status
 
-- The PR includes `.github/workflows/supabase-local-tests.yml`, which initializes an ephemeral local Supabase stack in GitHub Actions, generates timestamped migrations with the Supabase CLI, applies the base schema and candidate, runs pgTAP, and removes the containers.
+- The PR includes `.github/workflows/supabase-local-tests.yml`, which initializes an ephemeral local Supabase stack in GitHub Actions, generates timestamped migrations with the Supabase CLI, applies the base schema and candidate schemas, runs pgTAP, and removes the containers.
 - The initial 10-assertion pgTAP suite passed on commit `de80ad9e84b330c431f2239c9374a4b7fbb4d896` (workflow run 50659979294). The website test workflow also passed on that commit (run 50659979303), including TypeScript, lint, production build, Playwright route tests, and the general website tests.
-- The pgTAP suite has since been expanded to 18 assertions to cover immutable account/book ownership, server-owned activity timestamps, input bounds, and owner deletion. The expanded suite is being revalidated on commit `68f24fd9f7c6bddc49f9535d47645ca33864e0b6`; do not treat those additional assertions as passed until that run completes.
-- `docs/security/reader-progress-account-sync.sql` remains a candidate script, not a permanent migration and not applied to any connected or production database.
+- The reader-progress pgTAP suite has since been expanded to 18 assertions to cover immutable account/book ownership, server-owned activity timestamps, input bounds, and owner deletion. The author workspace suite adds 11 assertions for account mapping isolation, private profile access, project tenant isolation, draft-only project creation and ownership immutability. Both expanded suites are being validated in the latest CI run; do not treat them as passed until that run completes.
+- `docs/security/reader-progress-account-sync.sql` and `docs/security/author-workspace-schema.sql` remain candidate scripts, not permanent migrations and not applied to any connected or production database.
 - The CI workflow generates migration filenames with `supabase migration new`; do not hand-author timestamped migration names.
