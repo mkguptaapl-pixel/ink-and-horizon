@@ -92,7 +92,8 @@ test("interior studio exposes book typography and paragraph layout controls", as
   await page.getByLabel("Paragraph spacing").selectOption("9");
   await page.getByLabel("Page margins").selectOption("0.75");
   await page.getByLabel("Book language").selectOption("hi");
-  await expect(page.getByTestId("interior-preview")).toHaveCSS("line-height", "1.8");
+  await expect(page.getByLabel("Line spacing")).toHaveValue("1.8");
+  await expect(page.getByTestId("interior-preview")).toHaveAttribute("data-line-spacing", "1.8");
   await expect(page.getByTestId("interior-preview")).toHaveAttribute("lang", "hi");
 });
 
@@ -120,7 +121,7 @@ test("sample eBook reader supports chapter navigation, text sizing and bookmarks
   await expect(readerText).toHaveCSS("font-size", "20px");
   await page.getByRole("button", { name: /Bookmark this chapter/i }).click();
   await expect(page.getByRole("button", { name: /Remove bookmark/i })).toBeVisible();
-  await expect(page.getByText(/Preview only/i)).toBeVisible();
+  await expect(page.locator(".ebook-disclaimer")).toContainText("Preview only.");
 });
 
 test("interior studio imports a plain-text manuscript and reports its source", async ({ page }) => {
@@ -141,7 +142,7 @@ test("interior studio structures imported chapters and exports a reader-ready co
   await page.getByLabel("Import manuscript file").setInputFiles({
     name: "two-chapters.md",
     mimeType: "text/markdown",
-    buffer: Buffer.from("# The Archive\\n\\n## Chapter 1: The Letter\\nFirst chapter text.\\n\\n## Chapter 2: The Key\\nSecond chapter text.")
+    buffer: Buffer.from("# The Archive\n\n## Chapter 1: The Letter\nFirst chapter text.\n\n## Chapter 2: The Key\nSecond chapter text.")
   });
   await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 1: The Letter");
   await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 2: The Key");
