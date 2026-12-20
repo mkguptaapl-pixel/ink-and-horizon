@@ -5,7 +5,7 @@ const migration = readFileSync("supabase/migrations/20261219001300_department_ma
 for (const marker of [
   "agent_office_manager_coordination_inbox",
   "permission_level >= 4",
-  "agent_office_is_owner()",
+  "auth.uid()",
   "security definer",
   "set search_path = ''",
   "revoke all on function",
