@@ -111,3 +111,17 @@ test("interior studio imports a plain-text manuscript and reports its source", a
   await expect(page.getByLabel("Manuscript text")).toHaveValue(/A manuscript imported from a local text file\./);
   await expect(page.getByTestId("manuscript-import-status")).toContainText("sample-manuscript.txt");
 });
+
+test("interior studio structures imported chapters and exports a reader-ready content package", async ({ page }) => {
+  await page.goto("/author/interior");
+  await page.getByLabel("Import manuscript file").setInputFiles({
+    name: "two-chapters.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from("# The Archive\\n\\n## Chapter 1: The Letter\\nFirst chapter text.\\n\\n## Chapter 2: The Key\\nSecond chapter text.")
+  });
+  await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 1: The Letter");
+  await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 2: The Key");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export reader content JSON/i }).click();
+  expect((await download).suggestedFilename()).toBe("orvania-reader-content.json");
+});
