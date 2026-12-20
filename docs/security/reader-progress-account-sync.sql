@@ -45,8 +45,25 @@ revoke all on table public.reader_progress from anon, authenticated;
 grant select, delete on table public.reader_progress to authenticated;
 grant insert (user_id, book_id, last_chapter_index, font_size, bookmarked_chapters)
   on table public.reader_progress to authenticated;
-grant update (last_chapter_index, font_size, bookmarked_chapters, last_read_at)
+grant update (last_chapter_index, font_size, bookmarked_chapters)
   on table public.reader_progress to authenticated;
+
+-- Timestamp is server-maintained; clients cannot forge recency for conflict resolution.
+create or replace function public.set_reader_progress_last_read_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.last_read_at := pg_catalog.clock_timestamp();
+  return new;
+end;
+$;
+
+revoke all on function public.set_reader_progress_last_read_at() from public, anon, authenticated;
+create trigger reader_progress_set_last_read_at
+  before update on public.reader_progress
+  for each row execute function public.set_reader_progress_last_read_at();
 
 -- Trusted server-side maintenance only. Never expose a service/secret key to a browser.
 grant all on table public.reader_progress to service_role;
