@@ -112,6 +112,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000100_author_enquiries.sql
       - name: Apply author identity and workspace migration to ephemeral PostgreSQL only
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218000200_author_identity_and_workspace.sql
+      - name: Remove anonymous execution of the author admin helper in ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220050000_harden_public_author_admin_helper.sql
+      - name: Separate public book catalogue from admin helper in ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220060000_harden_public_book_catalogue.sql
       - name: Verify author enquiry table grants and RLS policy definitions
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-security.sql
       - name: Verify author identity trigger, grants and own-workspace RLS
