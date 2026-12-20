@@ -47,6 +47,25 @@ begin
   ) then
     raise exception 'Authenticated staff must retain private author-profile access';
   end if;
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='books'
+      and policyname='Public can read published books' and cmd='SELECT'
+      and roles @> array['anon','authenticated']::name[]
+      and coalesce(qual,'') like '%published%'
+      and coalesce(qual,'') not like '%is_orvania_admin%'
+  ) then
+    raise exception 'Public book catalogue policy must not depend on the admin helper';
+  end if;
+  if not exists (
+    select 1 from pg_catalog.pg_policies
+    where schemaname='public' and tablename='books'
+      and policyname='Admins can read all books' and cmd='SELECT'
+      and roles @> array['authenticated']::name[]
+      and coalesce(qual,'') like '%is_orvania_admin%'
+  ) then
+    raise exception 'Authenticated staff must retain private book access';
+  end if;
   if not has_function_privilege('authenticated','public.is_orvania_account_manager()','EXECUTE') then
     raise exception 'Authenticated role is missing account-manager function execution';
   end if;
