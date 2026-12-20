@@ -67,10 +67,16 @@ begin
     raise exception 'Runtime credential is invalid, expired or revoked' using errcode='42501';
   end if;
 
-  if v_agent.status='busy' or exists(
-    select 1 from public.agent_office_executions e
-    where e.agent_id=v_agent_id and e.status='running'
-  ) then
+  if v_agent.status='busy'
+    or exists(
+      select 1 from public.agent_office_executions e
+      where e.agent_id=v_agent_id and e.status='running'
+    )
+    or exists(
+      select 1 from public.agent_office_tasks t
+      where t.agent_id=v_agent_id and t.status='assigned'
+        and t.runtime_lease_expires_at>pg_catalog.now()
+    ) then
     return null;
   end if;
 
