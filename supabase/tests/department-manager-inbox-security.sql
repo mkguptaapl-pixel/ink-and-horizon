@@ -25,6 +25,19 @@ insert into public.agent_office_memberships(user_id,department_id,permission_lev
 select 'b1111111-1111-4111-8111-111111111111',id,3
 from public.agent_office_departments where code='technology';
 
+do $
+begin
+  if not exists(select 1 from public.agent_office_memberships
+    where user_id='b1111111-1111-4111-8111-111111111111' and permission_level=3 and is_active) then
+    raise exception 'Synthetic Technology L3 membership fixture is missing';
+  end if;
+  if not exists(select 1 from public.agent_office_memberships
+    where user_id='a8888888-8888-4888-8888-888888888888' and permission_level=4 and is_active) then
+    raise exception 'Synthetic Technology L4 membership fixture is missing';
+  end if;
+end;
+$;
+
 -- Owner creates a Finance work package so the Technology inbox must exclude it.
 begin;
 set local role authenticated;
