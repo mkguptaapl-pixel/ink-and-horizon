@@ -225,6 +225,21 @@ begin
   select runtime_lease_expires_at into v_old_expiry
   from public.agent_office_tasks where id=v_task;
 
+  -- A stale or unhealthy runtime must not revive its lease merely by presenting
+  -- a still-valid credential. This is the regression test for renewal health gates.
+  update public.agent_office_agents
+    set runtime_status='stale',
+        last_activity_at=pg_catalog.clock_timestamp()-interval '3 minutes'
+    where id=(select agent_id from runtime_claim_credential);
+  begin
+    perform public.agent_office_renew_runtime_task_lease(v_hash,v_task);
+    raise exception 'A stale runtime unexpectedly renewed its task lease';
+  exception when insufficient_privilege then null;
+  end;
+  update public.agent_office_agents
+    set runtime_status='healthy',last_activity_at=pg_catalog.clock_timestamp()
+    where id=(select agent_id from runtime_claim_credential);
+
   if public.agent_office_renew_runtime_task_lease(v_hash,v_task) is distinct from true then
     raise exception 'Running task lease could not be renewed by its own runtime';
   end if;
