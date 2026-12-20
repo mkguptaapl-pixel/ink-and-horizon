@@ -1,4 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+async function openLocalPage(page, file) {
+  await page.setContent(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+}
 test.describe('ORVANIA Interior Formatter prototype',()=>{
  test('counts chapters and safely renders manuscript text',async({page})=>{
   await page.goto('interior-formatter.html');
