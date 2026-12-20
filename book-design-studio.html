@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Local-first ORVANIA paperback cover design and preliminary wrap calculator.">
+<title>Book Design Studio | ORVANIA PUBLISHING</title>
+<style>
+:root{color-scheme:light;--ink:#172d36;--paper:#f8f6f0;--gold:#b88b4a;--line:#e3ddd1;--muted:#64747a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 Arial,sans-serif}
+header{background:#10232b;color:#f7f4ed;padding:14px max(4vw,18px);display:flex;justify-content:space-between;gap:12px;align-items:center}header a{color:#e4c99e}
+main{width:min(1440px,94%);margin:28px auto 60px}.eyebrow{font-size:10px;letter-spacing:2px;color:#98713e;font-weight:bold;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(30px,4vw,44px);margin:6px 0}h2{font-size:22px;margin:0 0 8px}.muted{color:var(--muted);font-size:12px}
+.notice{background:#fff5e5;border:1px solid #e4c99c;padding:12px 15px;border-radius:8px;margin:18px 0;color:#604c2d;font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);gap:18px;align-items:start}
+.panel,.preview{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.field{margin:12px 0}.field label{display:block;font-size:11px;font-weight:bold;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #cfc8bc;border-radius:6px;background:white;color:var(--ink);font:13px Arial}.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #d9bd8d;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.swatches{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:30px;height:30px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #aaa;cursor:pointer}.swatch[aria-pressed=true]{box-shadow:0 0 0 3px var(--gold)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 13px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer}.btn.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric{background:#f2efe8;border-radius:7px;padding:10px}.metric b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.metric span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.canvas-wrap{overflow:auto;background:#ece8df;border-radius:8px;padding:16px;min-height:400px;display:grid;place-items:center}canvas{max-width:100%;height:auto;background:white;box-shadow:0 8px 24px #182d3620}
+.status{font-size:11px;margin-top:10px;padding:9px;background:#f2efe8;border-radius:6px;min-height:34px}.fine{font-size:10px;color:var(--muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.preview{order:-1}.canvas-wrap{min-height:280px}}
+@media(max-width:520px){main{width:92%;margin-top:18px}.panel,.preview{padding:13px}.metrics{grid-template-columns:1fr 1fr}.metrics .metric:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><strong>ORVANIA PUBLISHING · BOOK DESIGN STUDIO</strong><nav><a href="interior-formatter.html">Interior Formatter</a> · <a href="publishing-services.html">Publishing services</a></nav></header>
+<main>
+<div class="eyebrow">Author production workspace · Preliminary tool</div>
+<h1>Design your paperback wrap.</h1>
+<p class="muted">Create a local cover concept and calculate a preliminary paperback wrap from your trim size and printer-supplied paper specifications.</p>
+<div class="notice" role="note"><strong>Important — design proof, not a print-ready file.</strong> Spine and wrap calculations depend on the exact printer, paper stock, binding, hinge, and template. Confirm every value against your printer's current template before ordering. This tool exports a PNG concept and JSON settings only; it does not create a press-ready PDF, EPUB, ISBN, or barcode.</div>
+<div class="layout">
+<aside>
+<section class="panel">
+<div class="eyebrow">01 · Book details</div><h2>Cover text</h2>
+<div class="field"><label for="title">Book title</label><input id="title" maxlength="100" value="The Geography of Unanswered Letters"></div>
+<div class="field"><label for="subtitle">Subtitle</label><input id="subtitle" maxlength="140" value="A novel of memory, distance and the words we keep"></div>
+<div class="field"><label for="author">Author</label><input id="author" maxlength="80" value="Mayank K. Gupta"></div>
+<div class="field"><label for="back">Back-cover description</label><textarea id="back" rows="4" maxlength="700">Some letters arrive years too late. Some truths wait a lifetime to be read.</textarea></div>
+<div class="field"><label for="art">Front-cover artwork (PNG, JPEG or WEBP; max 8 MiB)</label><input id="art" type="file" accept="image/png,image/jpeg,image/webp"><span class="fine">Artwork stays in this browser session; it is not uploaded.</span></div>
+</section>
+<section class="panel">
+<div class="eyebrow">02 · Print specifications</div><h2>Paperback dimensions</h2>
+<div class="field"><label for="trim">Trim size</label><select id="trim"><option value="5,8">5 × 8 in</option><option value="5.5,8.5" selected>5.5 × 8.5 in</option><option value="6,9">6 × 9 in</option><option value="custom">Custom dimensions</option></select></div>
+<div class="two"><div class="field"><label for="width">Trim width (in)</label><input id="width" type="number" min="3" max="12" step="0.01" value="5.5"></div><div class="field"><label for="height">Trim height (in)</label><input id="height" type="number" min="4" max="15" step="0.01" value="8.5"></div></div>
+<div class="two"><div class="field"><label for="pages">Interior pages</label><input id="pages" type="number" min="24" max="2000" step="2" value="300"></div><div class="field"><label for="caliper">Paper caliper per leaf (in)</label><input id="caliper" type="number" min="0.001" max="0.01" step="0.0001" value="0.0025"></div></div>
+<div class="two"><div class="field"><label for="glue">Binding allowance (in)</label><input id="glue" type="number" min="0" max="0.25" step="0.001" value="0.06"></div><div class="field"><label for="bleed">Bleed each outer edge (in)</label><input id="bleed" type="number" min="0" max="0.5" step="0.01" value="0.125"></div></div>
+<p class="fine">Caliper and binding allowance are printer-specific inputs. The estimate uses (pages ÷ 2 × caliper) + binding allowance. This is not a universal printer formula.</p>
+<div class="metrics" aria-live="polite">
+<div class="metric"><b id="spineOut">0.435 in</b><span>Estimated spine</span></div>
+<div class="metric"><b id="wrapOut">11.935 × 8.75 in</b><span>Wrap size incl. bleed</span></div>
+<div class="metric"><b id="pixelOut">1146 × 840 px</b><span>Preview at 96 PPI</span></div>
+</div>
+</section>
+<section class="panel">
+<div class="eyebrow">03 · Art direction</div><h2>Cover palette</h2>
+<div class="swatches" role="group" aria-label="Cover colour palette">
+<button class="swatch" type="button" data-bg="#173c48" data-fg="#f8f1df" aria-label="Deep teal" aria-pressed="true" style="background:#173c48"></button>
+<button class="swatch" type="button" data-bg="#382c43" data-fg="#f7e9e6" aria-label="Plum" aria-pressed="false" style="background:#382c43"></button>
+<button class="swatch" type="button" data-bg="#344332" data-fg="#f4edda" aria-label="Forest green" aria-pressed="false" style="background:#344332"></button>
+<button class="swatch" type="button" data-bg="#26304b" data-fg="#eaf0f7" aria-label="Midnight blue" aria-pressed="false" style="background:#26304b"></button>
+<button class="swatch" type="button" data-bg="#783e35" data-fg="#fff0d9" aria-label="Terracotta" aria-pressed="false" style="background:#783e35"></button>
+</div>
+<div class="actions"><button class="btn primary" id="png">Export cover concept PNG</button><button class="btn" id="json">Export project JSON</button></div>
+<div class="status" id="status" role="status" aria-live="polite">Ready. All work stays in this browser until you export it.</div>
+</section>
+</aside>
+<section class="preview">
+<div class="eyebrow">Live wrap preview</div><h2>Back · Spine · Front</h2>
+<p class="muted">Dashed red line = bleed boundary. Inner line = trim boundary. Barcode area is a blank placeholder.</p>
+<div class="canvas-wrap"><canvas id="wrap" width="1146" height="840" aria-label="Paperback cover wrap design preview"></canvas></div>
+<p class="fine">Canvas is a visual concept at 96 pixels per inch. The preview may be scaled to fit your screen.</p>
+</section>
+</div>
+</main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id), canvas=$('wrap'), ctx=canvas.getContext('2d');
+let bg='#173c48',fg='#f8f1df',art=null;
+const num=id=>Number($(id).value);
+const valid=(id,min,max)=>Number.isFinite(num(id))&&num(id)>=min&&num(id)<=max;
+function specs(){
+ const w=num('width'),h=num('height'),p=num('pages'),c=num('caliper'),g=num('glue'),b=num('bleed');
+ if(!valid('width',3,12)||!valid('height',4,15)||!valid('pages',24,2000)||p%2!==0||!valid('caliper',.001,.01)||!valid('glue',0,.25)||!valid('bleed',0,.5)) return null;
+ const spine=(p/2*c)+g,wrapW=2*w+spine+2*b,wrapH=h+2*b;
+ if(!Number.isFinite(wrapW)||wrapW<=0||wrapW>30||wrapH>20)return null;
+ return {trimWidthIn:w,trimHeightIn:h,pages:p,paperCaliperPerLeafIn:c,bindingAllowanceIn:g,bleedIn:b,estimatedSpineIn:spine,wrapWidthIn:wrapW,wrapHeightIn:wrapH,previewPpi:96};
+}
+function draw(){
+ const s=specs();
+ if(!s){$('status').textContent='Check dimensions and print inputs. Page count must be an even number between 24 and 2,000.';return;}
+ const scale=96,W=Math.round(s.wrapWidthIn*scale),H=Math.round(s.wrapHeightIn*scale);
+ canvas.width=W;canvas.height=H;
+ const bleed=s.bleedIn*scale,trimW=s.trimWidthIn*scale,trimH=s.trimHeightIn*scale,spine=s.estimatedSpineIn*scale;
+ const backX=bleed,spineX=backX+trimW,frontX=spineX+spine,top=bleed;
+ ctx.fillStyle='#f7f4ed';ctx.fillRect(0,0,W,H);
+ // Back panel
+ ctx.fillStyle=bg;ctx.fillRect(backX,top,trimW,trimH);
+ ctx.fillStyle=fg;ctx.textAlign='left';ctx.font='bold 10px Georgia';ctx.fillText('ABOUT THIS BOOK',backX+24,top+34);
+ ctx.font='italic 18px Georgia';wrapText(ctx,$('back').value,backX+24,top+78,trimW-48,27,7);
+ // Barcode placeholder, deliberately blank
+ ctx.fillStyle='#fff';ctx.fillRect(backX+trimW-112,top+trimH-82,88,52);
+ ctx.strokeStyle='#8c8c8c';ctx.strokeRect(backX+trimW-112,top+trimH-82,88,52);
+ ctx.fillStyle='#555';ctx.font='8px Arial';ctx.fillText('BARCODE AREA',backX+trimW-106,top+trimH-53);
+ // Spine
+ ctx.fillStyle=bg;ctx.fillRect(spineX,top,spine,trimH);ctx.fillStyle=fg;ctx.save();ctx.translate(spineX+spine/2,top+trimH/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.font='bold 12px Georgia';ctx.fillText(($('title').value+' · '+$('author').value).slice(0,90),0,4,Math.max(10,trimH-28));ctx.restore();
+ // Front panel and artwork
+ ctx.fillStyle=bg;ctx.fillRect(frontX,top,trimW,trimH);
+ if(art){try{const ratio=Math.max(trimW/art.width,trimH/art.height),dw=art.width*ratio,dh=art.height*ratio;ctx.save();ctx.beginPath();ctx.rect(frontX,top,trimW,trimH);ctx.clip();ctx.globalAlpha=.7;ctx.drawImage(art,frontX+(trimW-dw)/2,top+(trimH-dh)/2,dw,dh);ctx.restore();}catch(e){}}
+ ctx.fillStyle=fg;ctx.textAlign='center';ctx.font='bold 10px Arial';ctx.fillText('ORVANIA PUBLISHING',frontX+trimW/2,top+trimH*.16);
+ ctx.font='bold '+Math.max(20,Math.min(38,trimW*.095))+'px Georgia';wrapText(ctx,$('title').value,frontX+trimW/2,top+trimH*.42,trimW-40,Math.max(25,trimW*.12),4);
+ ctx.font='italic 13px Georgia';wrapText(ctx,$('subtitle').value,frontX+trimW/2,top+trimH*.68,trimW-44,19,3);
+ ctx.font='bold 12px Arial';ctx.fillText($('author').value,frontX+trimW/2,top+trimH*.88);
+ // Trim boundaries and bleed perimeter
+ ctx.setLineDash([7,5]);ctx.strokeStyle='#bd4439';ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);
+ ctx.setLineDash([]);ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.strokeRect(backX,top,trimW,trimH);ctx.strokeRect(spineX,top,spine,trimH);ctx.strokeRect(frontX,top,trimW,trimH);
+ $('spineOut').textContent=s.estimatedSpineIn.toFixed(3)+' in';
+ $('wrapOut').textContent=s.wrapWidthIn.toFixed(3)+' × '+s.wrapHeightIn.toFixed(3)+' in';
+ $('pixelOut').textContent=W+' × '+H+' px';
+ $('status').textContent='Preview updated. Confirm the exact spine and wrap template with your printer.';
+}
+function wrapText(c,text,x,y,maxWidth,lineHeight,maxLines){
+ const words=String(text||'').split(/\s+/),lines=[];let line='';
+ for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}
+ if(line)lines.push(line);
+ lines.slice(0,maxLines).forEach((v,i)=>c.fillText(v,x,y+i*lineHeight,maxWidth));
+}
+function project(){return {format:'ORVANIA_BOOK_DESIGN_PROJECT',version:1,notice:'Concept only; not a printer-approved template or press-ready file.',book:{title:$('title').value,subtitle:$('subtitle').value,author:$('author').value,backCover:$('back').value},print:specs(),artDirection:{background:bg,foreground:fg,artworkEmbedded:false}};}
+['title','subtitle','author','back','width','height','pages','caliper','glue','bleed'].forEach(id=>$(id).addEventListener('input',draw));
+$('trim').addEventListener('change',()=>{if($('trim').value!=='custom'){const [w,h]=$('trim').value.split(',');$('width').value=w;$('height').value=h;}draw();});
+document.querySelectorAll('.swatch').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed','false'));btn.setAttribute('aria-pressed','true');bg=btn.dataset.bg;fg=btn.dataset.fg;draw();}));
+$('art').addEventListener('change',()=>{const f=$('art').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>8*1024*1024){$('art').value='';$('status').textContent='Please choose a PNG, JPEG or WEBP image no larger than 8 MiB.';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{art=img;draw();};img.onerror=()=>{$('status').textContent='Could not decode this image.';};img.src=reader.result;};reader.readAsDataURL(f);});
+$('png').addEventListener('click',()=>{if(!specs()){draw();return;}const a=document.createElement('a');a.download='orvania-cover-concept.png';a.href=canvas.toDataURL('image/png');a.click();$('status').textContent='PNG concept exported locally. This is not a print-ready PDF.';});
+$('json').addEventListener('click',()=>{const data=project();if(!data.print){draw();return;}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='orvania-book-design-project.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Project settings exported. Artwork is not included in JSON.';});
+draw();
+})();
+</script>
+</body></html>
