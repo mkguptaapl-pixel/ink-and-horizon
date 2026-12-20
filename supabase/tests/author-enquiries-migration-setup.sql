@@ -63,4 +63,5 @@ as $$
 $$;
 
 grant usage on schema storage to anon, authenticated;
-grant select on storage.objects to anon;
+-- Mirror the hosted project's broad table grants; RLS must enforce object-level isolation.
+grant select, insert, update, delete on storage.objects to anon;
