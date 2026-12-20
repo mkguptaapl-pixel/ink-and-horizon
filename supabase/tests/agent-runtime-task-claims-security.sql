@@ -202,7 +202,7 @@ grant select,insert,update on runtime_claim_lease_before to authenticated,servic
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $
+do $$
 declare v_hash text; v_task uuid; v_result jsonb;
 begin
   select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
@@ -226,7 +226,7 @@ begin
   insert into runtime_claim_lease_before(task_id,expires_at)
     select id,runtime_lease_expires_at from public.agent_office_tasks where id=v_task;
 end;
-$;
+$$;
 commit;
 
 -- Only the Owner may change the Agent health fixture used by the stale-runtime regression.
