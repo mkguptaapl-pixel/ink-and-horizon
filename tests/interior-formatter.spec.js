@@ -189,5 +189,5 @@ test('splits a single oversized paragraph across preview pages without dropping 
   await expect(page.locator('#preview')).toContainText('LONGWORD-0001');
   await expect(page.locator('#preview')).toContainText('LONGWORD-1800');
   const rendered=await page.locator('#preview .page-content').allTextContents();
-  expect(rendered.join(' ').split(/\\s+/)).toHaveLength(1801);
+  expect(rendered.join(' ').split(/\s+/)).toHaveLength(1801);
 });
