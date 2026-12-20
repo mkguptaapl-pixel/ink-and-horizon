@@ -107,6 +107,15 @@ with created as (
 insert into runtime_claim_approval select id from approval;
 insert into runtime_claim_tasks(task_key,task_id)
 select 'approval',id from public.agent_office_tasks where title='Runtime claim approval-gated task';
+
+with created as (
+  insert into public.agent_office_tasks(department_id,agent_id,title,description,priority,created_by,assigned_by,approval_required)
+  select a.department_id,a.id,'Runtime claim expired-lease task',
+    'A queued task used to verify initial lease creation and safe reclaim after expiry.', 'normal',auth.uid(),auth.uid(),false
+  from public.agent_office_agents a where a.id=(select agent_id from runtime_claim_agent)
+  returning id
+)
+insert into runtime_claim_tasks(task_key,task_id) select 'expired-lease',id from created;
 commit;
 
 -- Only the eligible normal task is claimable. The pending critical task is excluded.
