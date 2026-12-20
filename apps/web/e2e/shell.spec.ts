@@ -92,7 +92,8 @@ test("interior studio exposes book typography and paragraph layout controls", as
   await page.getByLabel("Paragraph spacing").selectOption("9");
   await page.getByLabel("Page margins").selectOption("0.75");
   await page.getByLabel("Book language").selectOption("hi");
-  await expect(page.getByTestId("interior-preview")).toHaveCSS("line-height", "1.8");
+  await expect(page.getByLabel("Line spacing")).toHaveValue("1.8");
+  await expect(page.getByTestId("interior-preview")).toHaveAttribute("data-line-spacing", "1.8");
   await expect(page.getByTestId("interior-preview")).toHaveAttribute("lang", "hi");
 });
 
@@ -120,7 +121,7 @@ test("sample eBook reader supports chapter navigation, text sizing and bookmarks
   await expect(readerText).toHaveCSS("font-size", "20px");
   await page.getByRole("button", { name: /Bookmark this chapter/i }).click();
   await expect(page.getByRole("button", { name: /Remove bookmark/i })).toBeVisible();
-  await expect(page.getByText(/Preview only/i)).toBeVisible();
+  await expect(page.locator(".ebook-disclaimer")).toContainText("Preview only.");
 });
 
 test("interior studio imports a plain-text manuscript and reports its source", async ({ page }) => {
@@ -141,7 +142,7 @@ test("interior studio structures imported chapters and exports a reader-ready co
   await page.getByLabel("Import manuscript file").setInputFiles({
     name: "two-chapters.md",
     mimeType: "text/markdown",
-    buffer: Buffer.from("# The Archive\\n\\n## Chapter 1: The Letter\\nFirst chapter text.\\n\\n## Chapter 2: The Key\\nSecond chapter text.")
+    buffer: Buffer.from("# The Archive\n\n## Chapter 1: The Letter\nFirst chapter text.\n\n## Chapter 2: The Key\nSecond chapter text.")
   });
   await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 1: The Letter");
   await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 2: The Key");
@@ -324,7 +325,37 @@ test("author workspace never presents local browser data as cloud projects", asy
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     await expect(page.getByRole("heading", { name: /Your author workspace/i })).toBeVisible();
     await expect(page.getByText(/Cloud workspace is not connected/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open Book Design Studio/i })).toHaveAttribute("href", "/author/design");
+    await expect(page.getByRole("link", { name: /Open Interior Formatter/i })).toHaveAttribute("href", "/author/interior");
   } else {
     await expect(page).toHaveURL(/\/auth\?next=/);
+  }
+});
+
+test("bookstore never labels unverified or sample titles as published editions", async ({ page }) => {
+  await page.goto("/bookstore");
+  await expect(page.getByRole("heading", { name: /Find the story that finds you/i })).toBeVisible();
+  await expect(page.getByTestId("catalogue-status")).toContainText("No verified ORVANIA editions are available yet");
+  await expect(page.getByTestId("catalogue-status")).toContainText("Titles will appear only after publication and release checks are complete");
+  await expect(page.getByTestId("published-book-card")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Try the sample reader/i })).toHaveAttribute("href", "/reader/sample-preview");
+  await expect(page.getByText(/sample reader is a demonstration and is not a published book/i)).toBeVisible();
+});
+
+test("primary journeys and visible calls to action point to real application routes", async ({ page, request }) => {
+  const pages = ["/", "/bookstore", "/packages", "/media", "/reader", "/author", "/academy"];
+  const checked = new Set<string>();
+  for (const route of pages) {
+    await page.goto(route);
+    const hrefs = await page.locator('a[href^="/"]').evaluateAll(links =>
+      links.map(link => (link as HTMLAnchorElement).getAttribute("href") || "")
+    );
+    for (const href of hrefs) {
+      if (!href || href.startsWith("#") || checked.has(href)) continue;
+      checked.add(href);
+      const response = await request.get(new URL(href, page.url()).toString(), { maxRedirects: 0 });
+      expect(response.status(), `Internal link ${href} should not be broken`).not.toBe(404);
+      expect(response.status(), `Internal link ${href} should not be a server error`).toBeLessThan(500);
+    }
   }
 });

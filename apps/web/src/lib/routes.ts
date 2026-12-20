@@ -2,9 +2,9 @@ export const routeContent = {
   bookstore: {
     eyebrow: "Discover",
     title: "Find the story that finds you.",
-    description: "Explore a growing catalogue of independent voices, thoughtful fiction and stories across languages and genres.",
+    description: "Discover verified ORVANIA editions. Only books with confirmed publication and release details will appear here.",
     cards: [
-      ["Browse the catalogue", "Explore titles, authors and available formats."],
+      ["Verified editions", "Only books with confirmed publication and release details will be listed."],
       ["Choose your format", "See eBook, print, audiobook and video-book availability when each edition is released."],
       ["Read a sample", "Preview content where a sample has been made available by the publisher."]
     ]

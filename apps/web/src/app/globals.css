@@ -261,3 +261,16 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .author-form-success { color:#356344; font-size:.8rem; line-height:1.6; }
 .optional-label { color:var(--muted); font-weight:400; }
 @media(max-width:650px) { .auth-panel{padding:1.5rem}.author-heading-row{gap:1rem}.author-signout-button{margin-top:1.2rem} }
+
+
+.catalogue-empty-state { max-width: 1120px; margin: 0 auto; padding: 2.5rem; border: 1px solid var(--line); background: #fffefa; }
+.catalogue-empty-copy { max-width: 720px; }
+.catalogue-empty-copy h2 { margin: 1rem 0; color: var(--ink-navy); font: 400 clamp(2rem, 4vw, 3.5rem)/1.08 Georgia, serif; letter-spacing: -.035em; }
+.catalogue-empty-copy > p:last-child { max-width: 650px; color: var(--muted); font: 1rem/1.8 Georgia, serif; }
+.catalogue-status-panel { margin: 2rem 0; padding: 1.5rem; border-left: 3px solid var(--archival-gold); background: #f4f0e9; }
+.catalogue-status-mark { display: block; color: var(--archival-gold); font: 2rem Georgia, serif; }
+.catalogue-status-panel strong { display: block; margin: .5rem 0; color: var(--ink-navy); font: 1.25rem Georgia, serif; }
+.catalogue-status-panel p, .catalogue-sample-note p { margin: .35rem 0 0; color: var(--muted); font: .9rem/1.6 Georgia, serif; }
+.catalogue-sample-note { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.catalogue-sample-note strong { color: var(--ink-navy); font: 1.1rem Georgia, serif; }
+@media(max-width: 600px) { .catalogue-empty-state { padding: 1.25rem; } .catalogue-sample-note { align-items: flex-start; flex-direction: column; } }

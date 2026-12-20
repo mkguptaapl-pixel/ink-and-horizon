@@ -477,7 +477,7 @@ export function InteriorStudio() {
       <section className="studio-preview">
         <p className="eyebrow">LIVE INTERIOR PREVIEW</p>
         <div className="studio-metrics"><div><small>WORDS</small><b>{words.toLocaleString("en-IN")}</b></div><div><small>CHAPTERS</small><b>{chapters}</b></div><div><small>TRIM</small><b>{trim}</b></div></div>
-        <article className="paper-preview" lang={language} data-testid="interior-preview" style={{fontFamily:font,fontSize:Number(size)*4/3+"px",lineHeight:Number(lineSpacing),textAlign:alignment as "left"|"right"|"center"|"justify",padding:`${pageMargin}in`}}><h2>{title}</h2><p className="paper-author" style={{textIndent:0,marginBottom:`${paragraphSpacing}pt`}}>{author}</p>{manuscript.split(/\n\s*\n/).filter(Boolean).map((p,i)=><p key={i} style={{textIndent:`${indent}em`,marginBottom:`${paragraphSpacing}pt`}}>{p}</p>)}</article>
+        <article className="paper-preview" lang={language} data-testid="interior-preview" data-line-spacing={lineSpacing} style={{fontFamily:font,fontSize:Number(size)*4/3+"px",lineHeight:Number(lineSpacing),textAlign:alignment as "left"|"right"|"center"|"justify",padding:`${pageMargin}in`}}><h2>{title}</h2><p className="paper-author" style={{textIndent:0,marginBottom:`${paragraphSpacing}pt`}}>{author}</p>{manuscript.split(/\n\s*\n/).filter(Boolean).map((p,i)=><p key={i} style={{textIndent:`${indent}em`,marginBottom:`${paragraphSpacing}pt`}}>{p}</p>)}</article>
       </section>
     </div>
   </main>;
