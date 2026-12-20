@@ -89,5 +89,5 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
   await page.locator('#trim').selectOption('6,9');
   await page.evaluate(()=>{window.print=()=>{};});
   await page.getByRole('button',{name:'Print / Save as PDF'}).click();
-  await expect(page.locator('#orvania-print-page-size')).toContainText('6in 9in');
+  await expect.poll(()=>page.locator('#orvania-print-page-size').evaluate(el=>el.textContent)).toContain('6in 9in');
  });;
