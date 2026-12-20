@@ -112,8 +112,8 @@ export function InteriorStudio() {
     const isDocx = extension === "docx";
     const isPdf = extension === "pdf";
     const maxBytes = isPdf ? 25 * 1024 * 1024 : isDocx ? 15 * 1024 * 1024 : 5 * 1024 * 1024;
-    if (!["txt", "md", "docx", "pdf"].includes(extension || "") || file.size > maxBytes) {
-      setImportStatus("Unsupported file or size. Choose .txt/.md up to 5 MiB, .docx up to 15 MiB or selectable-text .pdf up to 25 MiB.");
+    if (!["txt", "md", "docx", "pdf", "json"].includes(extension || "") || file.size > maxBytes) {
+      setImportStatus("Unsupported file or size. Choose .txt/.md/.json up to 5 MiB, .docx up to 15 MiB or selectable-text .pdf up to 25 MiB.");
       return;
     }
     try {
@@ -150,7 +150,7 @@ export function InteriorStudio() {
           setImportStatus("No selectable text was found. Scanned/image-only PDFs need OCR, which is not enabled yet.");
           return;
         }
-      } else if (isDocx) {
+      } else if (extension === "json") {\n        const backup = JSON.parse(await file.text());\n        if (backup.format !== "orvania-interior-project" || backup.schemaVersion !== "1.0" || typeof backup.manuscript !== "string") throw new Error("Invalid ORVANIA project backup");\n        const settings = backup.settings || {};\n        if (typeof backup.title === "string") setTitle(backup.title);\n        if (typeof backup.author === "string") setAuthor(backup.author);\n        if (typeof settings.font === "string") setFont(settings.font);\n        if (typeof settings.size === "string") setSize(settings.size);\n        if (typeof settings.trim === "string") setTrim(settings.trim);\n        if (typeof settings.language === "string") setLanguage(settings.language);\n        if (typeof settings.lineSpacing === "string") setLineSpacing(settings.lineSpacing);\n        if (typeof settings.alignment === "string") setAlignment(settings.alignment);\n        if (typeof settings.indent === "string") setIndent(settings.indent);\n        if (typeof settings.paragraphSpacing === "string") setParagraphSpacing(settings.paragraphSpacing);\n        if (typeof settings.pageMargin === "string") setPageMargin(settings.pageMargin);\n        text = backup.manuscript;\n      } else if (isDocx) {
         const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
         const parsed = new DOMParser().parseFromString(result.value, "text/html");
         const blocks: string[] = [];
@@ -235,6 +235,22 @@ export function InteriorStudio() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setImportStatus("EPUB 3 export created. Validate it in your target retailer's previewer before publication.");
   }
+  function exportProjectBackup() {
+    const slug=title.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "orvania-book";
+    const payload={
+      schemaVersion:"1.0",
+      format:"orvania-interior-project",
+      exportedAt:new Date().toISOString(),
+      title,author,manuscript,sourceFilename,
+      settings:{font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin}
+    };
+    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+    const anchor=document.createElement("a");
+    anchor.href=url;
+    anchor.download=`orvania-project-${slug}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
   function exportReaderContent() {
     const payload = {
       schemaVersion: "1.0",
@@ -281,13 +297,13 @@ export function InteriorStudio() {
         <div className="two-fields"><label>Line spacing<select aria-label="Line spacing" value={lineSpacing} onChange={e=>setLineSpacing(e.target.value)}>{["1.2","1.4","1.5","1.65","1.8","2"].map(v=><option key={v} value={v}>{v}</option>)}</select></label><label>Paragraph alignment<select aria-label="Paragraph alignment" value={alignment} onChange={e=>setAlignment(e.target.value)}><option value="justify">Justified</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div>
         <div className="two-fields"><label>First-line indent<select aria-label="First-line indent" value={indent} onChange={e=>setIndent(e.target.value)}><option value="0">None</option><option value="0.8">0.8 em</option><option value="1.3">1.3 em</option><option value="1.5">1.5 em</option></select></label><label>Paragraph spacing<select aria-label="Paragraph spacing" value={paragraphSpacing} onChange={e=>setParagraphSpacing(e.target.value)}><option value="0">None</option><option value="4">4 pt</option><option value="6">6 pt</option><option value="9">9 pt</option><option value="12">12 pt</option></select></label></div>
         <label>Page margins<select aria-label="Page margins" value={pageMargin} onChange={e=>setPageMargin(e.target.value)}><option value="0.5">Compact · 0.5 in</option><option value="0.65">Standard · 0.65 in</option><option value="0.75">Roomy · 0.75 in</option><option value="0.85">Wide · 0.85 in</option><option value="1">Large · 1 in</option></select></label>
-        <label>Import manuscript file<input aria-label="Import manuscript file" type="file" accept=".txt,.md,.docx,.pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" onChange={e=>importManuscript(e.target.files?.[0])}/></label>
+        <label>Import manuscript file<input aria-label="Import manuscript file" type="file" accept=".txt,.md,.docx,.pdf,.json,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,application/json" onChange={e=>importManuscript(e.target.files?.[0])}/></label>
         <p className="fine-print" data-testid="manuscript-import-status" role="status">{importStatus}</p>
         <section className="manuscript-structure" aria-label="Detected chapter structure">
           <h3>Detected chapters · {chapterContent.length}</h3>
           <ol data-testid="chapter-structure">{chapterContent.map((chapter,index)=><li key={index}>{chapter.title}</li>)}</ol>
         </section>
-        <button className="button button-dark studio-export" type="button" onClick={exportEpub}>Export EPUB ↗</button>\n        <button className="button button-dark studio-export" type="button" onClick={exportReaderContent}>Export reader content JSON ↗</button>
+        <button className="button button-dark studio-export" type="button" onClick={exportProjectBackup}>Export editable project backup ↗</button>\n        <button className="button button-dark studio-export" type="button" onClick={exportEpub}>Export EPUB ↗</button>\n        <button className="button button-dark studio-export" type="button" onClick={exportReaderContent}>Export reader content JSON ↗</button>
         <label>Manuscript text<textarea aria-label="Manuscript text" value={manuscript} onChange={e=>setManuscript(e.target.value)} rows={16}/></label>
         <button className="button button-dark studio-export" type="button" onClick={exportHtml}>Export HTML proof ↗</button>
         <p className="fine-print">Local browser-side proof only. This is a reflowable EPUB 3 export for review, not a print-ready PDF or retailer-certified publication file. Hindi text preview depends on fonts available on the device.</p>
