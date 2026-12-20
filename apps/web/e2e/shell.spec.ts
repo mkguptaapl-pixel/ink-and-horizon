@@ -338,3 +338,21 @@ test("bookstore never labels unverified or sample titles as published editions",
   await expect(page.getByRole("link", { name: /Try the sample reader/i })).toHaveAttribute("href", "/reader/sample-preview");
   await expect(page.getByText(/sample reader is a demonstration and is not a published book/i)).toBeVisible();
 });
+
+test("primary journeys and visible calls to action point to real application routes", async ({ page, request }) => {
+  const pages = ["/", "/bookstore", "/packages", "/media", "/reader", "/author", "/academy"];
+  const checked = new Set<string>();
+  for (const route of pages) {
+    await page.goto(route);
+    const hrefs = await page.locator('a[href^="/"]').evaluateAll(links =>
+      links.map(link => (link as HTMLAnchorElement).getAttribute("href") || "")
+    );
+    for (const href of hrefs) {
+      if (!href || href.startsWith("#") || checked.has(href)) continue;
+      checked.add(href);
+      const response = await request.get(new URL(href, page.url()).toString(), { maxRedirects: 0 });
+      expect(response.status(), `Internal link ${href} should not be broken`).not.toBe(404);
+      expect(response.status(), `Internal link ${href} should not be a server error`).toBeLessThan(500);
+    }
+  }
+});
