@@ -253,11 +253,12 @@ export function InteriorStudio() {
     if (!scannedPdfFile) return;
     setOcrStatus("Loading OCR engine and language data…");
     let worker: import("tesseract.js").Worker | null = null;
-    let pdfDocument: Awaited<ReturnType<typeof import("pdfjs-dist").getDocument>> | null = null;
+    let destroyPdf: (() => Promise<void>) | null = null;
     try {
       const pdfjs = await import("pdfjs-dist");
       pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-      pdfDocument = await pdfjs.getDocument({ data: new Uint8Array(await scannedPdfFile.arrayBuffer()), useSystemFonts: true, isEvalSupported: false }).promise;
+      const pdfDocument = await pdfjs.getDocument({ data: new Uint8Array(await scannedPdfFile.arrayBuffer()), useSystemFonts: true, isEvalSupported: false }).promise;
+      destroyPdf = () => pdfDocument.destroy();
       if (pdfDocument.numPages > 20) {
         setOcrStatus("This browser OCR mode is limited to 20 pages per run. Split the PDF and retry.");
         await pdfDocument.destroy();
@@ -292,7 +293,7 @@ export function InteriorStudio() {
       setOcrStatus("OCR could not complete. Check your connection for the optional engine/language download, then retry with a smaller or clearer PDF.");
     } finally {
       if (worker) await worker.terminate();
-      if (pdfDocument) await pdfDocument.destroy();
+      if (destroyPdf) await destroyPdf();
     }
   }
   async function exportEpub() {
