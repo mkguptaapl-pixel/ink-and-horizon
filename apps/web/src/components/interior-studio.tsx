@@ -63,7 +63,11 @@ export function InteriorStudio() {
       const savedVersions=window.localStorage.getItem(versionStorageKey);
       if(savedVersions) {
         const parsed=JSON.parse(savedVersions);
-        if(Array.isArray(parsed)) setVersions(parsed.filter(item=>item && typeof item.id==="string" && item.project && typeof item.project.manuscript==="string").slice(0,10));
+        if(Array.isArray(parsed)) {
+          // Browser storage can only be read after hydration; restore the saved versions here.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setVersions(parsed.filter(item=>item && typeof item.id==="string" && item.project && typeof item.project.manuscript==="string").slice(0,10));
+        }
       }
 
       if(raw) {
@@ -98,7 +102,6 @@ export function InteriorStudio() {
     try {
       const payload={schemaVersion:"1.0",savedAt:new Date().toISOString(),title,author,manuscript,sourceFilename,font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin};
       window.localStorage.setItem(draftStorageKey,JSON.stringify(payload));
-      setDraftStatus("Draft saved locally in this browser. It is not uploaded or backed up online.");
     } catch {
       setDraftStatus("Local save unavailable. Export a copy to keep your work safe.");
     }
@@ -362,7 +365,7 @@ export function InteriorStudio() {
         <label>Trim size<select value={trim} onChange={e=>setTrim(e.target.value)}><option>5 × 8 in</option><option>5.5 × 8.5 in</option><option>6 × 9 in</option></select></label>
         <section className="manuscript-structure" aria-label="Local draft status">
           <h3>Draft backup</h3>
-          <p className="fine-print" role="status" data-testid="local-draft-status">{draftStatus}</p>
+          <p className="fine-print" role="status" data-testid="local-draft-status">{draftStatus || (draftReady ? "Draft saved locally in this browser. It is not uploaded or backed up online." : "Checking this browser for a saved draft…")}</p>
           <button className="button button-light studio-export" type="button" onClick={clearLocalDraft}>Delete local draft</button>
           <button className="button button-dark studio-export" type="button" onClick={saveVersion}>Save version now</button>
           <div className="version-history" data-testid="version-history" aria-label="Saved manuscript versions">
