@@ -35,7 +35,7 @@ for (const marker of [
   "permission_level=4",
   "Finance",
   "Technology",
-  "Cross-department",
+  "Finance confidential package",
 ]) assert.ok(sqlTest.includes(marker), `Department Manager inbox security test missing: ${marker}`);
 
 const e2e = readFileSync("tests/agent-office.spec.js", "utf8");
