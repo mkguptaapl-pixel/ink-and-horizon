@@ -17,11 +17,11 @@ One row per authenticated user and published book:
 - `last_chapter_index`: zero-based, non-negative chapter position.
 - `font_size`: constrained to 14–28.
 - `bookmarked_chapters`: zero-based integer chapter indexes, max 200, non-negative.
-- `last_read_at`: client-maintained activity timestamp.
+- `last_read_at`: database-maintained activity timestamp; a trigger refreshes it on every update.
 - `created_at`: database default timestamp.
 - Primary key: `(user_id, book_id)`.
 
-The primary key makes a user's progress unique per book and supports idempotent upsert. The browser may update reading-state columns only; it cannot reassign `user_id` or `book_id`.
+The primary key makes a user's progress unique per book and supports idempotent upsert. The browser may update reading-state columns only; it cannot reassign `user_id` or `book_id`. The database trigger, not the browser, controls `last_read_at`.
 
 ## Authorization model
 
@@ -38,7 +38,7 @@ The primary key makes a user's progress unique per book and supports idempotent 
 1. Finish Supabase Auth sign-in/sign-out and request-scoped server client/session verification.
 2. Add a typed reader-progress repository that uses the signed-in user's JWT and upserts on `(user_id, book_id)`.
 3. On opening a released book, fetch the account row and restore chapter, font size, and bookmarks.
-4. Persist changes with bounded/debounced writes; resolve concurrent devices by comparing server `last_read_at` and preferring the newest state. Do not silently overwrite a newer server record.
+4. Persist changes with bounded/debounced writes; use server `last_read_at` as a server-generated activity timestamp. Resolve concurrent devices with an explicit version/conflict strategy; do not silently overwrite a newer server record.
 5. On sign-out, clear in-memory account state; never expose one account's progress to the next browser session.
 6. Add multi-user integration tests and run database RLS tests before enabling the feature.
 
