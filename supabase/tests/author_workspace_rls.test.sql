@@ -62,14 +62,14 @@ select is(
 select lives_ok(
   $$insert into public.manuscript_projects (author_id, title, language, status)
     values ('80000000-0000-4000-8000-000000000008',
-            'New Author One Draft', 'English', 'draft')$$,
+            'New Author One Draft', 'English')$$,
   'an active author can create a draft in their own workspace'
 );
 
 select throws_ok(
   $$insert into public.manuscript_projects (author_id, title, language, status)
     values ('90000000-0000-4000-8000-000000000009',
-            'Cross-tenant Draft', 'English', 'draft')$$,
+            'Cross-tenant Draft', 'English')$$,
   '42501',
   null,
   'an author cannot create a project for another author'
@@ -80,7 +80,7 @@ set local "request.jwt.claim.sub" = '70000000-0000-4000-8000-000000000007';
 select throws_ok(
   $$insert into public.manuscript_projects (author_id, title, language, status)
     values ('80000000-0000-4000-8000-000000000008',
-            'Unlinked Draft', 'English', 'draft')$$,
+            'Unlinked Draft', 'English')$$,
   '42501',
   null,
   'a signed-in user without an active author account cannot create projects'
