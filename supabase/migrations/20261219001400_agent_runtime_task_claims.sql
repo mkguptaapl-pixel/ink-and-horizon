@@ -55,6 +55,8 @@ end;
 $fn$;
 revoke all on function public.agent_office_guard_task_write() from public,anon,authenticated;
 
+grant execute on function public.agent_office_is_owner() to service_role;
+
 alter table public.agent_office_tasks
   drop constraint if exists agent_office_tasks_runtime_claim_attempts_check;
 alter table public.agent_office_tasks
