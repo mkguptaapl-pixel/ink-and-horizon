@@ -203,7 +203,8 @@ export function InteriorStudio() {
         if (typeof settings.indent === "string") setIndent(settings.indent);
         if (typeof settings.paragraphSpacing === "string") setParagraphSpacing(settings.paragraphSpacing);
         if (typeof settings.pageMargin === "string") setPageMargin(settings.pageMargin);
-        text = backup.manuscript;\n      } else if (isDocx) {
+        text = backup.manuscript;
+      } else if (isDocx) {
         const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
         const parsed = new DOMParser().parseFromString(result.value, "text/html");
         const blocks: string[] = [];
