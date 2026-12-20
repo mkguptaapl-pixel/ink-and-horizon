@@ -11,6 +11,23 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
+ test('all public pages provide a skip link, main landmark and named navigation', async ({ page }) => {
+  for (const path of ['./','books.html','authors.html','publishing-services.html']) {
+   await page.goto(path);
+   await expect(page.locator('a.skip-link')).toHaveAttribute('href', '#main-content');
+   await expect(page.locator('main#main-content')).toBeAttached();
+   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeAttached();
+  }
+ });
+
+ test('skip link is keyboard reachable and visibly focused', async ({ page }) => {
+  await page.goto('./');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('a.skip-link')).toBeFocused();
+  const outline = await page.locator('a.skip-link').evaluate(el => getComputedStyle(el).outlineStyle);
+  expect(outline).toBe('solid');
+ });
+
  test('muted text color token meets the AA contrast threshold on the paper surface', async ({ page }) => {
   for (const path of ['./','books.html','authors.html','publishing-services.html']) {
    await page.goto(path);

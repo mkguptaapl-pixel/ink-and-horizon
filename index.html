@@ -60,20 +60,23 @@
 @media(max-width:900px){.navlinks{gap:13px}.navlinks a{font-size:11px}.book-grid{grid-template-columns:repeat(2,1fr)}.hero-grid{gap:25px}.split,.publish-grid{gap:35px}.trustgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){.wrap{width:90%}.navrow{min-height:70px}.menu-btn{display:block}.navlinks{display:none;position:absolute;top:70px;left:0;right:0;background:var(--paper);padding:18px 5%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.navlinks.open{display:flex}.navactions .btn{display:none}.hero-grid{grid-template-columns:1fr;padding:58px 0 45px}.hero h1{font-size:47px}.book-stage{min-height:310px}.book-cover{width:205px;height:295px}.cover-title{font-size:29px}.trustgrid{gap:14px}.trustitem{font-size:10px}.section-head{display:block}.section-head p{margin-top:10px}.text-link{display:inline-block;margin-top:17px}.book-grid{gap:12px}.book-card{padding:11px}.mini-cover{height:170px}.mini-cover span{font-size:21px}.book-card h3{font-size:17px}.book-card p{font-size:11px}.format-grid{grid-template-columns:1fr}.split,.publish-grid{grid-template-columns:1fr}.editorial-art{min-height:290px}.art-quote{font-size:27px}.author-grid{grid-template-columns:1fr}.contact-row{display:block}.footer-grid{grid-template-columns:1fr 1fr;gap:25px}.footer-grid>div:first-child{grid-column:1/-1}.copyright{display:block}.copyright span{display:block;margin-top:8px}}
 @media(max-width:390px){.brandname{font-size:14px;letter-spacing:2px}.langbtn{padding:8px}.book-grid{grid-template-columns:1fr 1fr}.mini-cover{height:145px}.mini-cover span{font-size:18px}}
+
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;background:#fff;color:#172b35;padding:10px 14px;border:2px solid #bd965c;text-decoration:none;font-weight:700}.skip-link:focus{top:12px}:focus-visible{outline:3px solid #bd965c;outline-offset:3px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="topline" data-en="INDEPENDENT STORIES · GLOBAL READERS · ONE HOME FOR EVERY FORMAT" data-hi="स्वतंत्र कहानियाँ · वैश्विक पाठक · हर फॉर्मेट का एक मंच">INDEPENDENT STORIES · GLOBAL READERS · ONE HOME FOR EVERY FORMAT</div>
 <header class="header">
  <div class="wrap navrow">
   <a class="brand" href="#home" aria-label="ORVANIA PUBLISHING home"><img class="brandmark" src="assets/orvania-logo.svg" alt="ORVANIA emblem" width="54" height="54"><span><span class="brandname">ORVANIA PUBLISHING</span><br><span class="brandtag" data-en="Where Every Story Begins" data-hi="जहाँ हर कहानी शुरू होती है">Where Every Story Begins</span></span></a>
-  <nav class="navlinks" id="navlinks">
+  <nav class="navlinks" id="navlinks" aria-label="Main navigation">
    <a href="books.html" data-en="Books" data-hi="किताबें">Books</a><a href="#formats" data-en="Formats" data-hi="फॉर्मेट">Formats</a><a href="publishing-services.html" data-en="Publishing services" data-hi="प्रकाशन सेवाएँ">Publishing services</a><a href="#publishing" data-en="Publish with us" data-hi="हमारे साथ प्रकाशित करें">Publish with us</a><a href="authors.html" data-en="Authors" data-hi="लेखक">Authors</a><a href="#contact" data-en="Contact" data-hi="संपर्क">Contact</a><a href="admin.html">Admin portal</a>
   </nav>
   <div class="navactions"><button class="langbtn" id="langBtn" type="button">हिन्दी</button><a class="btn dark" href="books.html" data-en="Explore books" data-hi="किताबें देखें">Explore books</a><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
  </div>
 </header>
-<main>
+<main id="main-content">
 <section class="hero" id="home"><div class="wrap hero-grid">
  <div><div class="eyebrow" data-en="A NEW KIND OF BOOK HOUSE" data-hi="किताबों की एक नई दुनिया">A NEW KIND OF BOOK HOUSE</div>
  <h1 data-en="Where every story finds <em>its reader.</em>" data-hi="जहाँ हर कहानी को मिलता है <em>अपना पाठक।</em>">Where every story finds <em>its reader.</em></h1>
