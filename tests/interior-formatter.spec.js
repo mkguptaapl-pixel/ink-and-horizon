@@ -117,3 +117,17 @@ test('exports the selected language in the HTML proof document',async({page})=>{
   const html=fs.readFileSync(await file.path(),'utf8');
   expect(html).toContain('<html lang="hi">');
 });
+
+
+test('uses Devanagari-capable fallback fonts for Hindi preview and HTML proof',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('hi');
+  await page.locator('#manuscript').fill('अध्याय १\nनमस्ते दुनिया।');
+  await expect(page.locator('#preview .book-page')).toHaveAttribute('style',/Noto Serif Devanagari/);
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  const file=await download;
+  const html=fs.readFileSync(await file.path(),'utf8');
+  expect(html).toContain('Noto Serif Devanagari');
+  expect(html).toContain('Nirmala UI');
+});
