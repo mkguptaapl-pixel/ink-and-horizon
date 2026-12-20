@@ -800,3 +800,12 @@ When finishing a task, append or update a concise row and include:
 - Exact PR #138 head at opening: `081b5bdee485b7b3a0240c5cdbc48a667c85106e`. Workflow #50539011291 was observed in progress; no pass/fail conclusion is recorded yet.
 - Review limitation: the approval digest remains the request's pre-existing `payload_sha256` field; this migration does not introduce an immutable canonical action-envelope schema, reservation/consumption lifecycle, or execution permit. Task cancellation intentionally refuses running work rather than pretending an external action can be cancelled. These are still prerequisites for gateway work.
 - PR #138 is Draft/open/unmerged; PR #137 remains the base dependency. No hosted Supabase, production, secrets, workers, external tools, connector dispatch, gateway, merge or deployment changes. No overall project progress percentage change.
+
+
+## 44. Public-page SEO metadata follow-up — 20 Dec 2026
+- Workstream: Books and Authors page structured data, social-sharing preview metadata, and sitemap freshness signals.
+- Branch: `fix/orvania-public-seo-social-schema` (created from current `main`, after public-site PR #147 was merged).
+- Scope: inspect current live/public-page HTML and existing SEO PR overlap before changing files; add focused Playwright regression coverage first; update only public static metadata/assets/tests and this hub.
+- Boundaries: no DNS, hosting, production database/Supabase, author upload, manuscript, payment or private-data changes; keep the PR Draft and do not merge/deploy.
+- Status: work claimed; baseline audit found Books and Authors pages reachable (HTTP 200) but no page-level JSON-LD or `og:image`; sitemap has four URLs without `<lastmod>`. Existing Draft PR #90 is a stacked SEO workstream that also touches `sitemap.xml`; reconcile its status and file overlap before finalizing this branch.
+- Next: add failing tests, implement only non-conflicting improvements, run exact-head CI, then update this entry with commit and evidence.
