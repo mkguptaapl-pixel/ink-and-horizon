@@ -131,3 +131,16 @@ test('uses Devanagari-capable fallback fonts for Hindi preview and HTML proof',a
   expect(html).toContain('Noto Serif Devanagari');
   expect(html).toContain('Nirmala UI');
 });
+
+ 
+test('adds folio page numbers and mirrored print margins to the HTML proof',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  const file=await download;
+  const html=fs.readFileSync(await file.path(),'utf8');
+  expect(html).toContain('@bottom-center');
+  expect(html).toContain('counter(page)');
+  expect(html).toContain('@page:left');
+  expect(html).toContain('@page:right');
+});
