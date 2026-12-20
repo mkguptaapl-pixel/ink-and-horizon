@@ -53,12 +53,12 @@ create or replace function public.set_reader_progress_last_read_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $reader_progress$
 begin
   new.last_read_at := pg_catalog.clock_timestamp();
   return new;
 end;
-$;
+$reader_progress$;
 
 revoke all on function public.set_reader_progress_last_read_at() from public, anon, authenticated;
 create trigger reader_progress_set_last_read_at
