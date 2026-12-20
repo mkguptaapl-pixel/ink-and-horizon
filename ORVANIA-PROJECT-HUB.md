@@ -844,3 +844,12 @@ When finishing a task, append or update a concise row and include:
 - The live Publishing Services page currently has its OG title/type/description/url, but lacks `og:image`; PR #149 adds the shared image and `summary_large_image` Twitter card metadata. This finding is expected until PR #149 is merged and deployed.
 - Audit limitations: the validator's HTML-validation subcheck was unavailable on all four pages, linked/external CSS was not checked, and some short title/description lengths were informational editorial notes. Do not report a complete HTML/CSS/accessibility pass or a Google indexing/ranking verdict.
 - PR #149 remains Draft and unmerged. Deployment requires explicit owner approval.
+
+## 20 December 2026 — PR #149 merged and deployed
+- PR #149 was marked Ready for Review and squash-merged after explicit owner approval: https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/149
+- Merge commit: `940eddc62596c9b01c456b3fa429e5ff046d0c63`.
+- Exact-merge-commit website test run #50619353644 completed successfully: https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50619353644
+- GitHub Pages build and deployment run #50619352673 completed successfully, including the deploy job: https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50619352673
+- The merged `publishing-services.html` on `main` contains `og:image`, 1200×630 dimensions, image alt text, `twitter:card=summary_large_image`, and matching `twitter:image` metadata.
+- Post-deployment public checks: Publishing Services returned HTTP 200; the shared social-preview PNG endpoint returned HTTP 200 over HTTPS with no redirect or challenge observed. Focused page audit found 0 HTML errors, 0 HTML warnings, and 0 broken links among 1 checked link, with 1 informational meta-description note. Overall audit remained partial because one check could not complete; linked/external CSS was not checked.
+- No production database/Supabase, authentication, author manuscript storage, payments, DNS or hosting configuration was changed by this PR.
