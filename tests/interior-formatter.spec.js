@@ -86,6 +86,20 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
   expect(entries.get('OEBPS/nav.xhtml')).toContain('अध्याय १');
   expect(entries.get('OEBPS/nav.xhtml')).toContain('अध्याय २');
  });
+
+ test('exports English chapter navigation and metadata for EPUBCheck',async({page},testInfo)=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('en');
+  await page.locator('#manuscript').fill('Chapter 1\\nThe opening.\\n\\nChapter 2\\nThe next part.');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export EPUB 3'}).click();
+  const file=await download;
+  await file.saveAs(path.join(__dirname,'..','test-results','orvania-sample-en-'+testInfo.project.name+'.epub'));
+  const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
+  expect(entries.get('OEBPS/package.opf')).toContain('<dc:language>en</dc:language>');
+  expect(entries.get('OEBPS/nav.xhtml')).toContain('Chapter 1');
+  expect(entries.get('OEBPS/nav.xhtml')).toContain('Chapter 2');
+ });
  test('sets print page dimensions from the selected trim size',async({page})=>{
   await openLocalPage(page,'interior-formatter.html');
   await page.locator('#trim').selectOption('6,9');
