@@ -369,7 +369,7 @@ test("publishing brief builder validates required fields and downloads an honest
   await expect(page.getByLabel("Project notes (optional)")).toHaveAttribute("maxlength", "3000");
   await page.getByLabel("Book title").fill("The Unanswered Letter");
   await page.getByLabel("Project notes (optional)").fill("Hindi-English literary fiction; manuscript complete.");
-  await expect(page.getByText("51/3000 characters")).toBeVisible();
+  await expect(page.getByText("52/3000 characters")).toBeVisible();
   await page.getByLabel("Book format").selectOption("ebook-audiobook");
   await page.getByLabel("Editorial review & editing").check();
   await page.getByLabel("Cover design").check();
