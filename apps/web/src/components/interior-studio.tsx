@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import mammoth from "mammoth";
 type ManuscriptChapter = { title: string; content: string };
 
@@ -44,6 +44,8 @@ export function InteriorStudio() {
   const [scannedPdfFile,setScannedPdfFile]=useState<File | null>(null);
   const [ocrLanguage,setOcrLanguage]=useState("eng");
   const [ocrStatus,setOcrStatus]=useState("");
+  const [ocrRunning,setOcrRunning]=useState(false);
+  const ocrCancelRequested=useRef(false);
   const [sourceFilename,setSourceFilename]=useState<string | null>(null);
   const [font,setFont]=useState("Georgia");
   const [size,setSize]=useState("11");
@@ -252,6 +254,8 @@ export function InteriorStudio() {
   }
   async function runPdfOcr() {
     if (!scannedPdfFile) return;
+    ocrCancelRequested.current=false;
+    setOcrRunning(true);
     setOcrStatus("Loading OCR engine and language data…");
     let worker: Awaited<ReturnType<typeof import("tesseract.js").createWorker>> | null = null;
     let destroyPdf: (() => Promise<void>) | null = null;
@@ -282,6 +286,11 @@ export function InteriorStudio() {
         await page.render({ canvasContext: context, viewport }).promise;
         const result = await worker.recognize(canvas);
         if (result.data.text.trim()) pageTexts.push(result.data.text.trim());
+        if (ocrCancelRequested.current) {
+          page.cleanup(); canvas.width = 0; canvas.height = 0;
+          setOcrStatus("OCR cancelled after the current page. The manuscript was not changed.");
+          return;
+        }
         page.cleanup(); canvas.width = 0; canvas.height = 0;
       }
       const extracted = pageTexts.join("\n\n");
@@ -294,6 +303,7 @@ export function InteriorStudio() {
     } finally {
       if (worker) await worker.terminate();
       if (destroyPdf) await destroyPdf();
+      setOcrRunning(false);
     }
   }
   async function exportEpub() {
@@ -446,7 +456,8 @@ export function InteriorStudio() {
           <h3>Scanned PDF · optional OCR</h3>
           <p className="fine-print">OCR runs in this browser; the PDF is not uploaded. The engine and language data download only when you start. First use requires a network connection.</p>
           <label>OCR language<select aria-label="OCR language" value={ocrLanguage} onChange={event=>setOcrLanguage(event.target.value)}><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">Hindi + English</option></select></label>
-          <button className="button button-dark studio-export" type="button" onClick={runPdfOcr}>Run OCR on scanned PDF</button>
+          <button className="button button-dark studio-export" type="button" onClick={runPdfOcr} disabled={ocrRunning}>Run OCR on scanned PDF</button>
+          {ocrRunning && <button className="button studio-export" type="button" onClick={()=>{ocrCancelRequested.current=true;setOcrStatus("Cancellation requested; finishing the current page…");}}>Cancel after current page</button>}
           <p className="fine-print" role="status" data-testid="ocr-status">{ocrStatus}</p>
           <p className="fine-print">Memory-aware mode: one page at a time, reduced render scale and a 20-page limit per run. OCR accuracy depends on scan quality; proofread the result.</p>
         </section>}
