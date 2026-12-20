@@ -188,6 +188,6 @@ test('splits a single oversized paragraph across preview pages without dropping 
   await expect.poll(async()=>sheets.count(),{timeout:5000}).toBeGreaterThan(1);
   await expect(page.locator('#preview')).toContainText('LONGWORD-0001');
   await expect(page.locator('#preview')).toContainText('LONGWORD-1800');
-  const rendered=await page.locator('#preview .page-content').allTextContents();
-  expect(rendered.join(' ').split(/\s+/)).toHaveLength(1801);
+  const rendered=await page.locator('#preview .page-content p:not(.by)').allTextContents();
+  expect(rendered.join(' ').trim().split(/\s+/)).toEqual(words);
 });
