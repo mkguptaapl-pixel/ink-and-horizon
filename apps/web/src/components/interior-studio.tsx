@@ -68,7 +68,7 @@ export function InteriorStudio() {
       }
       setManuscript(text);
       setSourceFilename(file.name);
-      setImportStatus(\`Imported \${file.name} · \${text.trim().split(/\s+/).length.toLocaleString("en-IN")} words\`);
+      setImportStatus("Imported " + file.name + " · " + text.trim().split(/\s+/).length.toLocaleString("en-IN") + " words");
     } catch {
       setImportStatus("Could not read this file. Please try a UTF-8 text or Markdown file.");
     }
