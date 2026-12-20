@@ -252,7 +252,7 @@ export function InteriorStudio() {
   async function runPdfOcr() {
     if (!scannedPdfFile) return;
     setOcrStatus("Loading OCR engine and language data…");
-    let worker: import("tesseract.js").Worker | null = null;
+    let worker: Awaited<ReturnType<typeof import("tesseract.js").createWorker>> | null = null;
     let destroyPdf: (() => Promise<void>) | null = null;
     try {
       const pdfjs = await import("pdfjs-dist");
