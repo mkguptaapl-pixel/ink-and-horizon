@@ -11,6 +11,37 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
+ test('homepage exposes canonical URL and valid publisher structured data', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://orvaniaglobal.com/');
+  const graph = await page.locator('script[type="application/ld+json"]').first().textContent();
+  const data = JSON.parse(graph);
+  expect(data['@context']).toBe('https://schema.org');
+  expect(data['@graph'].some(item => item['@type'] === 'Organization' && item.name === 'ORVANIA PUBLISHING')).toBeTruthy();
+  expect(data['@graph'].some(item => item['@type'] === 'WebSite' && item.publisher?.['@id'] === 'https://orvaniaglobal.com/#organization')).toBeTruthy();
+ });
+
+ test('robots and sitemap are available and reference the same site', async ({ page, baseURL }) => {
+  const robots = await page.request.get(new URL('robots.txt', baseURL).toString());
+  expect(robots.ok(), 'robots.txt HTTP status: ' + robots.status()).toBeTruthy();
+  expect(await robots.text()).toContain('https://orvaniaglobal.com/sitemap.xml');
+  const sitemap = await page.request.get(new URL('sitemap.xml', baseURL).toString());
+  expect(sitemap.ok(), 'sitemap.xml HTTP status: ' + sitemap.status()).toBeTruthy();
+  const xml = await sitemap.text();
+  for (const path of ['books.html','authors.html','publishing-services.html']) {
+   expect(xml).toContain('https://orvaniaglobal.com/' + path);
+  }
+ });
+
+ test('llms.txt describes only published site pages and contact route', async ({ page, baseURL }) => {
+  const response = await page.request.get(new URL('llms.txt', baseURL).toString());
+  expect(response.ok(), 'llms.txt HTTP status: ' + response.status()).toBeTruthy();
+  const content = await response.text();
+  expect(content).toContain('# ORVANIA PUBLISHING');
+  expect(content).toContain('https://orvaniaglobal.com/books.html');
+  expect(content).toContain('https://orvaniaglobal.com/authors.html');
+ });
+
  test('homepage language toggle switches translated hero content', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'हिन्दी' }).click();
