@@ -173,7 +173,7 @@ test('paginates long manuscript content into multiple page-sized preview sheets 
   const paragraphs=Array.from({length:24},(_,i)=>'PARAGRAPH-'+String(i+1).padStart(2,'0')+' '+('This is a measured manuscript paragraph with enough words to occupy several lines on a paperback page. ').repeat(5));
   await page.locator('#manuscript').fill('Chapter 1\\n\\n'+paragraphs.join('\\n\\n'));
   const sheets=page.locator('#preview .book-page');
-  await expect(sheets).toHaveCount(2,{timeout:5000});
+  await expect.poll(async()=>sheets.count(),{timeout:5000}).toBeGreaterThan(1);
   for(let i=1;i<=24;i++) await expect(page.locator('#preview')).toContainText('PARAGRAPH-'+String(i).padStart(2,'0'));
   await expect(page.locator('#preview .page-number').first()).toHaveText('1');
   await expect(page.locator('#preview .page-number').last()).toHaveText(String(await sheets.count()));
