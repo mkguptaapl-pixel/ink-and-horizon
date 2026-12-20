@@ -60,16 +60,16 @@ select is(
 );
 
 select throws_ok(
-  $insert$insert$insert into public.author_accounts (auth_user_id, author_id)
+  $insert into public.author_accounts (auth_user_id, author_id)
     values ('70000000-0000-4000-8000-000000000007',
-            '80000000-0000-4000-8000-000000000008')$insert$insert$,
+            '80000000-0000-4000-8000-000000000008')$insert$,
   '42501',
   null,
   'an author cannot self-provision an author account mapping'
 );
 
 select throws_ok(
-  $update$update public.author_accounts set account_status = 'active'
+  $update public.author_accounts set account_status = 'active'
     where auth_user_id = '50000000-0000-4000-8000-000000000005'$update$,
   '42501',
   null,
@@ -77,7 +77,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $insert$insert into public.manuscript_projects (author_id, title, language, status)
+  $insert into public.manuscript_projects (author_id, title, language, status)
     values ('80000000-0000-4000-8000-000000000008',
             'Self-published Draft', 'English', 'published')$,
   '42501',
@@ -86,14 +86,14 @@ select throws_ok(
 );
 
 select lives_ok(
-  $insert$insert into public.manuscript_projects (author_id, title, language)
+  $insert into public.manuscript_projects (author_id, title, language)
     values ('80000000-0000-4000-8000-000000000008',
             'New Author One Draft', 'English')$,
   'an active author can create a draft in their own workspace'
 );
 
 select throws_ok(
-  $$insert$insert into public.manuscript_projects (author_id, title, language)
+  $$insert into public.manuscript_projects (author_id, title, language)
     values ('90000000-0000-4000-8000-000000000009',
             'Cross-tenant Draft', 'English')$$,
   '42501',
@@ -104,7 +104,7 @@ select throws_ok(
 set local "request.jwt.claim.sub" = '70000000-0000-4000-8000-000000000007';
 
 select throws_ok(
-  $$insert$insert into public.manuscript_projects (author_id, title, language)
+  $$insert into public.manuscript_projects (author_id, title, language)
     values ('80000000-0000-4000-8000-000000000008',
             'Unlinked Draft', 'English')$$,
   '42501',
