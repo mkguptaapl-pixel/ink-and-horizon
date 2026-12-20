@@ -32,7 +32,7 @@ jobs:
       - name: Run website tests
         run: npm run test:e2e
       - name: Setup Java for EPUBCheck
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -43,8 +43,10 @@ jobs:
           unzip -q "$RUNNER_TEMP/epubcheck.zip" -d "$RUNNER_TEMP/epubcheck"
       - name: Validate generated EPUB samples
         run: |
-          java -jar "$RUNNER_TEMP/epubcheck/epubcheck.jar" test-results/orvania-sample-chromium-desktop.epub
-          java -jar "$RUNNER_TEMP/epubcheck/epubcheck.jar" test-results/orvania-sample-chromium-mobile.epub
+          EPUBCHECK_JAR="$(find "$RUNNER_TEMP/epubcheck" -type f -name epubcheck.jar -print -quit)"
+          test -n "$EPUBCHECK_JAR"
+          java -jar "$EPUBCHECK_JAR" test-results/orvania-sample-chromium-desktop.epub
+          java -jar "$EPUBCHECK_JAR" test-results/orvania-sample-chromium-mobile.epub
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v6
