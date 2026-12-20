@@ -49,7 +49,8 @@ export default function ReaderLibraryPage() {
           <span className="reader-empty-mark" aria-hidden="true">O</span>
           <h3>Your library is ready for its first story.</h3>
           <p>Discover an edition and it will be added to your personal shelf.</p>
-          <Link className="button button-dark" href="/bookstore">Explore the bookstore ↗</Link>
+          <Link className="button button-dark" href="/reader/sample-preview">Try the sample reader ↗</Link>
+          <Link className="text-link" href="/bookstore">Explore the bookstore</Link>
         </div>
       </section>
 
