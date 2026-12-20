@@ -278,7 +278,7 @@ export function InteriorStudio() {
         canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) throw new Error("Canvas unavailable");
-        await page.render({ canvas, canvasContext: context, viewport }).promise;
+        await page.render({ canvasContext: context, viewport }).promise;
         const result = await worker.recognize(canvas);
         if (result.data.text.trim()) pageTexts.push(result.data.text.trim());
         page.cleanup(); canvas.width = 0; canvas.height = 0;
