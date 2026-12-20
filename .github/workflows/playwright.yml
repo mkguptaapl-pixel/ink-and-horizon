@@ -59,8 +59,6 @@ jobs:
         run: node scripts/test-runtime-health-contract.mjs
       - name: Verify Department Manager assignment contract
         run: node scripts/test-department-manager-contract.mjs
-      - name: Verify Executive Office coordination security
-        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/executive-coordination-security.sql
       - name: Verify Agent Draft Service contract
         run: node scripts/test-agent-draft-service-contract.mjs
       - name: Verify runtime challenge-response contract
@@ -186,6 +184,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000600_department_manager_assignment.sql
       - name: Verify Department Manager assignment security
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/department-manager-assignment-security.sql
+      - name: Apply Executive Office coordination migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219001200_executive_coordination.sql
+      - name: Verify Executive Office coordination security
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/executive-coordination-security.sql
       - name: Apply Agent Draft Service migration to ephemeral PostgreSQL only
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219000700_agent_draft_review_service.sql
       - name: Verify Agent Draft Service security
