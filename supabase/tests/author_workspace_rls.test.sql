@@ -60,17 +60,14 @@ select is(
 );
 
 select throws_ok(
-  $insert into public.author_accounts (auth_user_id, author_id)
-    values ('70000000-0000-4000-8000-000000000007',
-            '80000000-0000-4000-8000-000000000008')$$,
+  $stmt$1$stmt$,
   '42501',
   null,
   'an author cannot self-provision an author account mapping'
 );
 
 select throws_ok(
-  $update public.author_accounts set account_status = 'active'
-    where auth_user_id = '50000000-0000-4000-8000-000000000005'$$,
+  $stmt$1$stmt$,
   '42501',
   null,
   'an author cannot change their own account status'
@@ -86,9 +83,9 @@ select throws_ok(
 );
 
 select lives_ok(
-  $into public.manuscript_projects (author_id, title, language)
+  $stmt$insert into public.manuscript_projects (author_id, title, language)
     values ('80000000-0000-4000-8000-000000000008',
-            'New Author One Draft', 'English')$,
+            'New Author One Draft', 'English')$stmt$,
   'an active author can create a draft in their own workspace'
 );
 
