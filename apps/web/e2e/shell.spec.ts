@@ -324,6 +324,8 @@ test("author workspace never presents local browser data as cloud projects", asy
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     await expect(page.getByRole("heading", { name: /Your author workspace/i })).toBeVisible();
     await expect(page.getByText(/Cloud workspace is not connected/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open Book Design Studio/i })).toHaveAttribute("href", "/author/design");
+    await expect(page.getByRole("link", { name: /Open Interior Formatter/i })).toHaveAttribute("href", "/author/interior");
   } else {
     await expect(page).toHaveURL(/\/auth\?next=/);
   }
