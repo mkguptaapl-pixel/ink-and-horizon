@@ -149,3 +149,7 @@ The authorization preflight is a server-side policy decision endpoint, not an ex
 - Manager assignment does not grant L5, any membership, tool grant, runtime credential or verification status. An unverified/unconnected profile can be named manager without being represented as an active runtime.
 - SQL tests cover Owner-only assignment, same-department constraints, non-Owner denial, clearing and unchanged permission/verification values.
 - Rollback: drop the assignment RPC, department manager composite FK, manager uniqueness index, `manager_agent_id` column and supporting Agent composite unique index in an isolated environment. No Agent or department rows need to be deleted.
+
+## Management hierarchy and operating model
+
+See [ORVANIA Management Hierarchy](ORVANIA-MANAGEMENT-HIERARCHY.md) for the consolidated Owner, Executive Office, Department Manager, Department Agent and L0–L5 permission model, including reporting responsibilities and acceptance criteria. The document preserves the canonical registry and does not grant permissions or assign managers.
