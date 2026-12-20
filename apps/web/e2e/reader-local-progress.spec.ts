@@ -26,3 +26,11 @@ test("sample reader keeps bookmarks separate for each chapter", async ({ page })
   await expect(page.getByRole("heading", { name: "The Letter Without a Name" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove bookmark" })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("sample reader remembers the reader's text size in this browser", async ({ page }) => {
+  await page.goto("/reader/sample-preview");
+  await page.getByRole("button", { name: "Increase text size" }).click();
+  await expect(page.getByTestId("reader-content")).toHaveCSS("font-size", "20px");
+  await page.reload();
+  await expect(page.getByTestId("reader-content")).toHaveCSS("font-size", "20px");
+});
