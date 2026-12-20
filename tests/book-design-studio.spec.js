@@ -78,6 +78,7 @@ test('suggests manuscript-based titles without replacing the author title until 
  await page.locator('#back').fill('A long journey through memory, letters, family secrets and forgotten promises.');
  await page.locator('#suggestTitles').click();
  await expect(page.locator('#titleSuggestions button')).toHaveCount(5);
+ await expect(page.locator('#titleSuggestions')).toContainText('Memory');
  await expect(page.locator('#title')).toHaveValue('My own title');
  await page.locator('#titleSuggestions button').first().click();
  await expect(page.locator('#title')).not.toHaveValue('My own title');
