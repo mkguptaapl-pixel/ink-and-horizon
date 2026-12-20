@@ -41,6 +41,14 @@ $$;
 alter table storage.objects enable row level security;
 grant usage on schema storage to authenticated;
 grant select, insert, update, delete on table storage.objects to authenticated;
+-- Prevent the legacy catch-all policy from granting access to the new private bucket.
+-- RLS policies are permissive by default, so this policy must exclude BOTH private
+-- manuscript buckets; author-specific policies below then govern author-manuscripts.
+drop policy if exists "ORVANIA block legacy manuscript client access" on storage.objects;
+create policy "ORVANIA block legacy manuscript client access"
+on storage.objects for all to anon, authenticated
+using (bucket_id not in ('orvania-manuscripts','author-manuscripts'))
+with check (bucket_id not in ('orvania-manuscripts','author-manuscripts'));
 -- Keep existing anon grants intact for unrelated public buckets; this bucket has no anon policy.
 
 -- Object keys: <auth.uid()>/<random-id>-<sanitized-filename>.
