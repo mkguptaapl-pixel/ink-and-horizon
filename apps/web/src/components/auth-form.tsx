@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { signInAction } from "@/app/auth/actions";
 
-const initialState = {};
+const initialState: import("@/app/auth/actions").AuthActionState = {};
 
 export function AuthForm({ nextPath }: { nextPath: string }) {
   const [state, action, pending] = useActionState(signInAction, initialState);

@@ -14,7 +14,7 @@ type BookProject = {
   updated_at: string;
 };
 
-const initialState = {};
+const initialState: import("@/app/author/actions").CreateProjectState = {};
 
 export function AuthorWorkspace({
   authorName,

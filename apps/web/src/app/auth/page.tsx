@@ -11,13 +11,14 @@ export const metadata = {
 export default async function AuthPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const parameters = await searchParams;
   const nextPath = parameters.next?.startsWith("/") && !parameters.next.startsWith("//")
     ? parameters.next
     : "/author";
   const configured = hasSupabaseEnvironment();
+  const confirmationError = parameters.error === "confirmation";
 
   if (configured) {
     const supabase = await createServerClient();
@@ -44,6 +45,7 @@ export default async function AuthPage({
         ) : (
           <>
             <h2>Sign in to ORVANIA</h2>
+            {confirmationError && <p className="author-form-error" role="alert">That invitation or confirmation link could not be verified. Request a fresh link from ORVANIA support.</p>}
             <AuthForm nextPath={nextPath} />
           </>
         )}
