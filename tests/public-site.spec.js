@@ -46,12 +46,26 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await expect(page.getByText('In development')).toBeVisible();
  });
 
+ test('books catalogue Hindi toggle switches translated content', async ({ page }) => {
+  await page.goto('books.html');
+  await page.getByRole('button', { name: 'हिन्दी' }).click();
+  await expect(page.getByRole('heading', { name: 'ऐसी कहानियाँ, जिन्हें जानना चाहिए।' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+ });
+
  test('authors page loads and links to publishing services', async ({ page }) => {
   const response = await page.goto('authors.html');
   expect(response, 'Authors page navigation returned no HTTP response').toBeTruthy();
   expect(response.status(), 'Authors page HTTP status: ' + response.status()).toBeLessThan(400);
   await expect(page.getByRole('heading', { name: 'Every voice has a story worth meeting.' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Publishing with ORVANIA' })).toHaveAttribute('href', 'publishing-services.html');
+ });
+
+ test('authors Hindi toggle switches translated content', async ({ page }) => {
+  await page.goto('authors.html');
+  await page.getByRole('button', { name: 'हिन्दी' }).click();
+  await expect(page.getByRole('heading', { name: 'हर आवाज़ की एक कहानी है, जिससे मिलना चाहिए।' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
  });
 
  test('publishing services Hindi toggle switches translated content', async ({ page }) => {
