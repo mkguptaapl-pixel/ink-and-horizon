@@ -832,3 +832,15 @@ When finishing a task, append or update a concise row and include:
 - Exact-head CI run #50619054648 was queued immediately after PR creation; recheck before reporting a result.
 - Static page/test changes only. No production data, Supabase, auth, manuscript storage, payments, DNS or hosting configuration changed.
 - Keep Draft; no merge or deployment without explicit owner approval.
+
+
+### PR #149 validation and live public-page review — 20 Dec 2026
+- Exact-head CI run #50619073207 completed successfully for head `2c1e17102a3f20781ad8810ad322cbc31dace7e1`: https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50619073207
+- The earlier run #50619054648 was cancelled after a follow-up project-hub commit changed the PR head; do not treat that cancelled run as a test failure. The latest exact-head run succeeded.
+- Live public-page checks returned HTTP 200 for homepage, Books, Authors and Publishing Services.
+- Sampled canonical declarations were usable and self-referential; no `noindex` was observed; no duplicate main-content pairs were detected in the four-page sample.
+- Focused webpage audits checked 4 homepage links, 4 Books links, 4 Authors links and 1 Publishing Services link; zero broken/unreachable links were reported in these samples.
+- Social preview PNG endpoint returned HTTP 200 over HTTPS with no observed redirect or challenge.
+- The live Publishing Services page currently has its OG title/type/description/url, but lacks `og:image`; PR #149 adds the shared image and `summary_large_image` Twitter card metadata. This finding is expected until PR #149 is merged and deployed.
+- Audit limitations: the validator's HTML-validation subcheck was unavailable on all four pages, linked/external CSS was not checked, and some short title/description lengths were informational editorial notes. Do not report a complete HTML/CSS/accessibility pass or a Google indexing/ranking verdict.
+- PR #149 remains Draft and unmerged. Deployment requires explicit owner approval.
