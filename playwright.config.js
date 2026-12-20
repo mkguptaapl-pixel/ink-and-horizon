@@ -6,8 +6,8 @@ module.exports = defineConfig({
  retries: process.env.CI ? 1 : 0,
  reporter: [['list'], ['html', { open: 'never' }]],
  webServer: {
-  // Test the checked-out PR branch, not the currently deployed GitHub Pages site.
-  command: 'python3 -m http.server 4173 --bind 127.0.0.1',
+  // Serve the checked-out files using Node.js; Python is not required on Windows.
+  command: 'node scripts/serve-static.js',
   url: 'http://127.0.0.1:4173/',
   reuseExistingServer: !process.env.CI,
   timeout: 30 * 1000
