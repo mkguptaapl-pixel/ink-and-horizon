@@ -14,7 +14,7 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
   await openLocalPage(page,'interior-formatter.html');
   await expect(page.locator('#chapters')).toHaveText('2');
   await expect(page.locator('#words')).not.toHaveText('0');
-  await page.locator('#manuscript').fill('Chapter 1\\n\\nHello <script>alert(1)</script>.\\n\\nChapter 2\\n\\nA second chapter.');
+  await page.locator('#manuscript').fill('Chapter 1\n\nHello <script>alert(1)</script>.\n\nChapter 2\n\nA second chapter.');
   await expect(page.locator('#chapters')).toHaveText('2');
   await expect(page.locator('#preview script')).toHaveCount(0);
   await expect(page.locator('#preview')).toContainText('Hello <script>alert(1)</script>.');
