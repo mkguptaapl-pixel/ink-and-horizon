@@ -26,6 +26,7 @@ async function openLocalPage(page, file) {
   }
   html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>', '');
   html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>', '');
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>', '');
   await page.setContent(html);
 }
 test.describe('ORVANIA Interior Formatter prototype',()=>{
