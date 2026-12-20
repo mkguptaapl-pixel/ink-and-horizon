@@ -9,6 +9,52 @@ alter table public.agent_office_tasks
   add column if not exists runtime_lease_expires_at timestamptz,
   add column if not exists runtime_claim_attempts integer not null default 0;
 
+create or replace function public.agent_office_guard_task_write()
+returns trigger
+language plpgsql security invoker
+set search_path = ''
+as $fn$
+begin
+  if tg_op='INSERT' then
+    if not public.agent_office_is_owner()
+      and coalesce(pg_catalog.current_setting('request.jwt.claim.role',true),'')<>'service_role'
+      and (new.runtime_claimed_at is not null
+        or new.runtime_lease_expires_at is not null
+        or new.runtime_claim_attempts<>0) then
+      raise exception 'Only the Owner or signed runtime service may set runtime task lease fields'
+        using errcode='42501';
+    end if;
+    new.created_by := (select auth.uid());
+    new.created_at := pg_catalog.now();
+    new.updated_at := pg_catalog.now();
+    if new.agent_id is not null then new.assigned_by := (select auth.uid()); end if;
+  else
+    if not public.agent_office_is_owner()
+      and coalesce(pg_catalog.current_setting('request.jwt.claim.role',true),'')<>'service_role'
+      and (new.runtime_claimed_at is distinct from old.runtime_claimed_at
+        or new.runtime_lease_expires_at is distinct from old.runtime_lease_expires_at
+        or new.runtime_claim_attempts is distinct from old.runtime_claim_attempts) then
+      raise exception 'Only the Owner or signed runtime service may change runtime task lease fields'
+        using errcode='42501';
+    end if;
+    if new.department_id is distinct from old.department_id
+       or new.created_by is distinct from old.created_by
+       or new.created_at is distinct from old.created_at then
+      raise exception 'Task creator and department identity are immutable'
+        using errcode='42501';
+    end if;
+    if new.agent_id is distinct from old.agent_id then
+      new.assigned_by := (select auth.uid());
+    else
+      new.assigned_by := old.assigned_by;
+    end if;
+    new.updated_at := pg_catalog.now();
+  end if;
+  return new;
+end;
+$fn$;
+revoke all on function public.agent_office_guard_task_write() from public,anon,authenticated;
+
 alter table public.agent_office_tasks
   drop constraint if exists agent_office_tasks_runtime_claim_attempts_check;
 alter table public.agent_office_tasks
