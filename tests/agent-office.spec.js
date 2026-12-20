@@ -14,7 +14,7 @@ const agent = {
   runtime_status:'not_connected',permission_level:0,last_activity_at:null
 };
 
-async function openAgentOffice(page,{owner=true}={}) {
+async function openAgentOffice(page,{owner=true,managerAccess=true}={}) {
   await page.addInitScript(value=>{window.__ORVANIA_OWNER__=value;},owner);
   await page.route('**/supabase-config.js',route=>route.fulfill({
     status:200,contentType:'application/javascript',
@@ -51,6 +51,15 @@ async function openAgentOffice(page,{owner=true}={}) {
   const actions=[];
   await page.route('https://agent-office.test/functions/v1/agent-office',async route=>{
     if(route.request().method()==='GET'){
+      if(!owner){
+        if(!managerAccess){await route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({error:'Department L4 membership is required.'})});return;}
+        await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+          accessMode:'department_manager',
+          departments:[departments[1]],
+          workPackages:[{id:'manager-package-1',plan_title:'ORVANIA platform readiness',department_id:'dept-1',title:'Technology readiness review',scope_summary:'Review the technical foundation and identify blockers.',acceptance_criteria:'A reviewed checklist with evidence and open risks.',status:'proposed',priority:'high',response_note:'',created_at:'2026-12-19T11:00:00Z'}],
+          handoffEvents:[{id:'manager-event-1',work_package_id:'manager-package-1',department_id:'dept-1',action:'proposed',note:'Owner issued this work package.',created_at:'2026-12-19T11:00:00Z'}]
+        })});return;
+      }
       await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(current)});
       return;
     }
@@ -86,6 +95,10 @@ async function openAgentOffice(page,{owner=true}={}) {
       current.handoffEvents.push({id:'handoff-response',work_package_id:payload.workPackageId,department_id:'dept-1',action:payload.response,note:payload.note,created_at:'2026-12-20T12:10:00Z'});
       responseBody.ok=true;
     }
+    if(payload.action==='respond_work_package'&&!owner) {
+      responseBody.ok=true;
+      responseBody.status=payload.response;
+    }
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(responseBody)});
   });
   await page.goto('agent-office.html');
@@ -103,11 +116,40 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
   });
 
   test('non-owner Auth user is denied before directory data is loaded',async({page})=>{
-    await openAgentOffice(page,{owner:false});
+    await openAgentOffice(page,{owner:false,managerAccess:false});
     await page.locator('#email').fill('staff@example.test');
     await page.locator('#password').fill('synthetic-password');
     await page.getByRole('button',{name:'Sign in securely'}).click();
     await expect(page.locator('#accessDenied')).toBeVisible();
+    await expect(page.locator('#dashboard')).toBeHidden();
+  });
+
+
+  test('L4 department member sees only their department work packages and can respond',async({page})=>{
+    const {actions}=await openAgentOffice(page,{owner:false,managerAccess:true});
+    page.on('dialog',dialog=>dialog.accept('Synthetic manager confirmation'));
+    await page.locator('#email').fill('technology.manager@example.test');
+    await page.locator('#password').fill('synthetic-password');
+    await page.getByRole('button',{name:'Sign in securely'}).click();
+    await expect(page.locator('#managerDashboard')).toBeVisible();
+    await expect(page.locator('#dashboard')).toBeHidden();
+    await expect(page.locator('#managerDepartmentList')).toContainText('Technology Department');
+    await expect(page.locator('#managerWorkPackageList')).toContainText('Technology readiness review');
+    await expect(page.locator('#managerWorkPackageList')).not.toContainText('Finance confidential package');
+    await expect(page.locator('#managerWorkPackageList')).not.toContainText('Company-wide objective');
+    await expect(page.locator('#agentGrid')).toBeHidden();
+    await page.locator('[data-manager-package="manager-package-1"][data-manager-response="accepted"]').click();
+    await expect(page.locator('#managerWorkPackageList')).toContainText('accepted');
+    expect(actions.some(a=>a.action==='respond_work_package'&&a.workPackageId==='manager-package-1'&&a.response==='accepted')).toBe(true);
+  });
+
+  test('L3 member is denied the Department Manager workspace',async({page})=>{
+    await openAgentOffice(page,{owner:false,managerAccess:false});
+    await page.locator('#email').fill('technology.member@example.test');
+    await page.locator('#password').fill('synthetic-password');
+    await page.getByRole('button',{name:'Sign in securely'}).click();
+    await expect(page.locator('#accessDenied')).toBeVisible();
+    await expect(page.locator('#managerDashboard')).toBeHidden();
     await expect(page.locator('#dashboard')).toBeHidden();
   });
 
