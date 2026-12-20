@@ -143,6 +143,19 @@ test('generates a standards-compliant UUID identifier for EPUB metadata',async({
   expect(identifier).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
 });
 
+test('creates a valid UUID when crypto.randomUUID is unavailable',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.evaluate(()=>{
+    Object.defineProperty(window.crypto,'randomUUID',{configurable:true,value:undefined});
+  });
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export EPUB 3'}).click();
+  const file=await download;
+  const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
+  const identifier=entries.get('OEBPS/package.opf').match(/<dc:identifier id="bookid">urn:uuid:([^<]+)<\\/dc:identifier>/)?.[1];
+  expect(identifier).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+});
+
 test('adds folio page numbers and mirrored print margins to the HTML proof',async({page})=>{
   await openLocalPage(page,'interior-formatter.html');
   const download=page.waitForEvent('download');
