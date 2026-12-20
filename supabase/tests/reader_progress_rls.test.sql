@@ -93,7 +93,7 @@ set local role authenticated;
 set local "request.jwt.claim.sub" = '10000000-0000-4000-8000-000000000001';
 
 select lives_ok(
-  $public.reader_progress
+  $update public.reader_progress
     set last_chapter_index = 1, font_size = 22, bookmarked_chapters = array[1]
     where book_id = '30000000-0000-4000-8000-000000000003'$$,
   'a reader can update their own saved reading state'
@@ -108,7 +108,7 @@ select is(
 );
 
 select throws_ok(
-  $public.reader_progress
+  $update public.reader_progress
     set user_id = '20000000-0000-4000-8000-000000000002'
     where book_id = '30000000-0000-4000-8000-000000000003'$$,
   '42501',
@@ -117,7 +117,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $public.reader_progress
+  $update public.reader_progress
     set book_id = '40000000-0000-4000-8000-000000000004'
     where book_id = '30000000-0000-4000-8000-000000000003'$$,
   '42501',
@@ -126,7 +126,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $public.reader_progress
+  $update public.reader_progress
     set last_read_at = '2000-01-01T00:00:00Z'
     where book_id = '30000000-0000-4000-8000-000000000003'$$,
   '42501',
@@ -135,7 +135,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $public.reader_progress set font_size = 99
+  $update public.reader_progress set font_size = 99
     where book_id = '30000000-0000-4000-8000-000000000003'$$,
   '23514',
   null,
@@ -143,7 +143,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $public.reader_progress set last_chapter_index = -1
+  $update public.reader_progress set last_chapter_index = -1
     where book_id = '30000000-0000-4000-8000-000000000003'$$,
   '23514',
   null,
@@ -151,7 +151,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $public.reader_progress set bookmarked_chapters = array[-1]
+  $update public.reader_progress set bookmarked_chapters = array[-1]
     where book_id = '30000000-0000-4000-8000-000000000003'$$,
   '23514',
   null,
