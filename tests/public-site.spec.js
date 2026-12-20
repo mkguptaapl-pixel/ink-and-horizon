@@ -168,3 +168,32 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 });
+
+
+test.describe('ORVANIA page-level discovery metadata', () => {
+ test('homepage, books and authors expose a working large social preview image', async ({ page, baseURL }) => {
+  for (const path of ['./','books.html','authors.html']) {
+   await page.goto(path);
+   const imageUrl = await page.locator('meta[property="og:image"]').getAttribute('content');
+   expect(imageUrl, 'Missing Open Graph image on ' + path).toBe('https://orvaniaglobal.com/assets/orvania-social-preview.png');
+   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', imageUrl);
+   const imageResponse = await page.request.get(new URL('assets/orvania-social-preview.png', baseURL).toString());
+   expect(imageResponse.ok(), 'Social preview image HTTP status: ' + imageResponse.status()).toBeTruthy();
+   expect(imageResponse.headers()['content-type']).toContain('image/png');
+  }
+ });
+
+ test('books and authors pages publish page-specific schema linked to the publisher', async ({ page }) => {
+  for (const [path, expectedType] of [['books.html', 'CollectionPage'], ['authors.html', 'ProfilePage']]) {
+   await page.goto(path);
+   const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+   expect(scripts.length, 'Missing JSON-LD on ' + path).toBeGreaterThan(0);
+   const graph = JSON.parse(scripts[0]);
+   expect(graph['@context']).toBe('https://schema.org');
+   expect(graph['@type']).toBe(expectedType);
+   expect(graph.publisher?.['@id']).toBe('https://orvaniaglobal.com/#organization');
+   expect(graph.isPartOf?.['@id']).toBe('https://orvaniaglobal.com/#website');
+  }
+ });
+});
