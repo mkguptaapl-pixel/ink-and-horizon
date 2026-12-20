@@ -208,44 +208,63 @@ export function InteriorStudio() {
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
     }[character] || character));
     const slug = title.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "orvania-book";
-    const identifier = \`urn:uuid:\${crypto.randomUUID()}\`;
+    const identifier = "urn:uuid:" + crypto.randomUUID();
     const modified = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
     const languageCode = language === "hi" ? "hi" : "en";
     const chaptersForBook = chapterContent.length ? chapterContent : [{ title: title || "Manuscript", content: manuscript }];
     const chapterFiles = chaptersForBook.map((chapter, index) => {
-      const fileName = \`chapter-\${index + 1}.xhtml\`;
+      const fileName = "chapter-" + (index + 1) + ".xhtml";
       const paragraphs = chapter.content.split(/\n\s*\n/).filter(Boolean).map(paragraph =>
-        \`<p>\${xml(paragraph).replace(/\n/g, "<br />")}</p>\`
+        "<p>" + xml(paragraph).replace(/\n/g, "<br />") + "</p>"
       ).join("\n");
-      zip.file(\`EPUB/text/\${fileName}\`,
-        \`<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="\${languageCode}" xml:lang="\${languageCode}"><head><title>\${xml(chapter.title)}</title><link rel="stylesheet" type="text/css" href="../styles/book.css" /></head><body><section epub:type="chapter" xmlns:epub="http://www.idpf.org/2007/ops"><h1>\${xml(chapter.title)}</h1>\${paragraphs}</section></body></html>\`
-      );
-      return { id: \`chapter-\${index + 1}\`, href: \`text/\${fileName}\`, title: chapter.title };
+      const chapterXhtml = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n' +
+        '<html xmlns="http://www.w3.org/1999/xhtml" lang="' + languageCode + '" xml:lang="' + languageCode + '">' +
+        '<head><title>' + xml(chapter.title) + '</title><link rel="stylesheet" type="text/css" href="../styles/book.css" /></head>' +
+        '<body><section epub:type="chapter" xmlns:epub="http://www.idpf.org/2007/ops"><h1>' +
+        xml(chapter.title) + '</h1>' + paragraphs + '</section></body></html>';
+      zip.file("EPUB/text/" + fileName, chapterXhtml);
+      return { id: "chapter-" + (index + 1), href: "text/" + fileName, title: chapter.title };
     });
     zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
     zip.file("META-INF/container.xml",
-      \`<?xml version="1.0" encoding="UTF-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="EPUB/package.opf" media-type="application/oebps-package+xml" /></rootfiles></container>\`
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>' +
+      '<rootfile full-path="EPUB/package.opf" media-type="application/oebps-package+xml" />' +
+      '</rootfiles></container>'
     );
     zip.file("EPUB/styles/book.css",
       "body{font-family:serif;line-height:1.6;margin:5%;}h1{text-align:center;margin:2em 0 1.5em;}p{text-indent:1.2em;margin:0 0 0.8em;}"
     );
+    const navItems = chapterFiles.map(chapter =>
+      '<li><a href="' + chapter.href + '">' + xml(chapter.title) + '</a></li>'
+    ).join("");
     zip.file("EPUB/nav.xhtml",
-      \`<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="\${languageCode}" xml:lang="\${languageCode}"><head><title>Contents</title><link rel="stylesheet" type="text/css" href="styles/book.css" /></head><body><nav epub:type="toc" id="toc"><h1>Contents</h1><ol>\${chapterFiles.map(chapter => \`<li><a href="\${chapter.href}">\${xml(chapter.title)}</a></li>\`).join("")}</ol></nav></body></html>\`
+      '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n' +
+      '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' +
+      languageCode + '" xml:lang="' + languageCode + '"><head><title>Contents</title>' +
+      '<link rel="stylesheet" type="text/css" href="styles/book.css" /></head><body>' +
+      '<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>' + navItems + '</ol></nav></body></html>'
     );
     const manifest = [
       '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav" />',
       '<item id="style" href="styles/book.css" media-type="text/css" />',
-      ...chapterFiles.map(chapter => \`<item id="\${chapter.id}" href="\${chapter.href}" media-type="application/xhtml+xml" />\`)
+      ...chapterFiles.map(chapter => '<item id="' + chapter.id + '" href="' + chapter.href + '" media-type="application/xhtml+xml" />')
     ].join("");
-    const spine = chapterFiles.map(chapter => \`<itemref idref="\${chapter.id}" />\`).join("");
+    const spine = chapterFiles.map(chapter => '<itemref idref="' + chapter.id + '" />').join("");
     zip.file("EPUB/package.opf",
-      \`<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="\${languageCode}"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="book-id">\${identifier}</dc:identifier><dc:title>\${xml(title)}</dc:title><dc:creator>\${xml(author || "Unknown author")}</dc:creator><dc:language>\${languageCode}</dc:language><meta property="dcterms:modified">\${modified}</meta></metadata><manifest>\${manifest}</manifest><spine>\${spine}</spine></package>\`
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="' +
+      languageCode + '"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">' +
+      '<dc:identifier id="book-id">' + identifier + '</dc:identifier><dc:title>' + xml(title) +
+      '</dc:title><dc:creator>' + xml(author || "Unknown author") + '</dc:creator><dc:language>' +
+      languageCode + '</dc:language><meta property="dcterms:modified">' + modified +
+      '</meta></metadata><manifest>' + manifest + '</manifest><spine>' + spine + '</spine></package>'
     );
     const blob = await zip.generateAsync({ type: "blob", mimeType: "application/epub+zip", compression: "DEFLATE" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = \`\${slug}.epub\`;
+    anchor.download = slug + ".epub";
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setImportStatus("EPUB 3 export created. Validate it in your target retailer's previewer before publication.");
