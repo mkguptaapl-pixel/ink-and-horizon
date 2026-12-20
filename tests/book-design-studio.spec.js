@@ -91,7 +91,7 @@ test('warns when cover copy exceeds the available back-cover text area',async({p
  await openLocalPage(page,'book-design-studio.html');
  await page.locator('#back').fill('OVERFLOWWORD '.repeat(180));
  await expect(page.locator('#coverFitWarning')).toBeVisible();
- await expect(page.locator('#coverFitWarning')).toContainText(/may be clipped|does not fit/i);
+ await expect(page.locator('#coverFitWarning')).toContainText(/exceeds|cut off|truncated/i);
  await expect(page.getByRole('button',{name:'Download cover PDF'})).toBeDisabled();
 });
 
