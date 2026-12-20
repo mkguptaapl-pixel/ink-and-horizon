@@ -853,3 +853,10 @@ When finishing a task, append or update a concise row and include:
 - The merged `publishing-services.html` on `main` contains `og:image`, 1200×630 dimensions, image alt text, `twitter:card=summary_large_image`, and matching `twitter:image` metadata.
 - Post-deployment public checks: Publishing Services returned HTTP 200; the shared social-preview PNG endpoint returned HTTP 200 over HTTPS with no redirect or challenge observed. Focused page audit found 0 HTML errors, 0 HTML warnings, and 0 broken links among 1 checked link, with 1 informational meta-description note. Overall audit remained partial because one check could not complete; linked/external CSS was not checked.
 - No production database/Supabase, authentication, author manuscript storage, payments, DNS or hosting configuration was changed by this PR.
+
+
+## 20 December 2026 — Book Design Studio / Interior Formatter mainline integration
+- Owner reported local full E2E suite passed **60/60 (1.1 minutes)** after Playwright was changed to serve the checked-out working tree on localhost. This is user-reported local evidence; no matching GitHub Actions run was available for the original divergent PR head.
+- Original PR #146 branch is 51 commits ahead and 4 behind main, reports non-mergeable, and contains a stale Publishing Services page that predates the deployed PR #149 social-preview metadata. Do not merge or rebase that divergent branch.
+- Created clean integration branch `feat/book-design-studio-mainline-integration` from current `main`, selectively porting only the two local-first design/formatter pages, EPUB exporter, Playwright tests/configuration and EPUBCheck workflow. Publishing Services navigation is being added on top of current main so PR #149 Open Graph/Twitter metadata is retained. No changes to database, authentication, manuscript uploads, payments, DNS or hosting configuration.
+- The new clean branch must receive a fresh local 60-test run and exact-head GitHub Actions result before review. Keep the integration PR Draft; no merge or deployment without explicit owner approval.
