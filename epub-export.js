@@ -18,7 +18,7 @@ window.exportOrvaniaEpub=function(){
  const $=id=>document.getElementById(id),title=$("title").value.trim(),author=$("author").value.trim(),lang=$("language").value,raw=$("manuscript").value;
  if(!title||!author||!raw.trim()){$("status").textContent="Enter a title, author and manuscript text before exporting EPUB.";return;}
  const chapters=[];let current={title:"",paragraphs:[]};
- raw.split(/\r?\n/).forEach(line=>{const s=line.trim();if(/^chapter\s+\S+/i.test(s)){if(current.title||current.paragraphs.length)chapters.push(current);current={title:s,paragraphs:[]};}else if(s)current.paragraphs.push(s);});
+ raw.split(/\r?\n/).forEach(line=>{const s=line.trim();if(/^(?:chapter\s+\S+|अध्याय\s+[\p{L}\d०-९]+)/iu.test(s)){if(current.title||current.paragraphs.length)chapters.push(current);current={title:s,paragraphs:[]};}else if(s)current.paragraphs.push(s);});
  if(current.title||current.paragraphs.length)chapters.push(current);
  if(!chapters.length)chapters.push({title:"",paragraphs:[raw]});
  const uid="urn:uuid:"+((crypto.randomUUID&&crypto.randomUUID())||Date.now().toString(16)),manifest=chapters.map((c,i)=>'<item id="c'+(i+1)+'" href="chapter-'+(i+1)+'.xhtml" media-type="application/xhtml+xml"/>').join(""),spine=chapters.map((c,i)=>'<itemref idref="c'+(i+1)+'"/>').join(""),toc=chapters.map((c,i)=>'<li><a href="chapter-'+(i+1)+'.xhtml">'+esc(c.title||("Section "+(i+1)))+'</a></li>').join("");
