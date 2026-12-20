@@ -63,3 +63,15 @@ test("cover studio supports subtitle, back-cover copy and local artwork preview"
   await expect(page.getByTestId("cover-artwork-preview")).toBeVisible();
 });
 
+test("interior studio exposes book typography and paragraph layout controls", async ({ page }) => {
+  await page.goto("/author/interior");
+  await page.getByLabel("Line spacing").selectOption("1.8");
+  await page.getByLabel("Paragraph alignment").selectOption("left");
+  await page.getByLabel("First-line indent").selectOption("0.8");
+  await page.getByLabel("Paragraph spacing").selectOption("9");
+  await page.getByLabel("Page margins").selectOption("0.75");
+  await page.getByLabel("Book language").selectOption("hi");
+  await expect(page.getByTestId("interior-preview")).toHaveCSS("line-height", "1.8");
+  await expect(page.getByTestId("interior-preview")).toHaveAttribute("lang", "hi");
+});
+
