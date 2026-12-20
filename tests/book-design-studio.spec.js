@@ -2,7 +2,10 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 async function openLocalPage(page, file) {
-  await page.setContent(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+  let html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>', '');
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>', '');
+  await page.setContent(html);
 }
 
 test.describe('ORVANIA Book Design Studio MVP', () => {
@@ -47,4 +50,23 @@ test.describe('ORVANIA Book Design Studio MVP', () => {
     await openLocalPage(page, 'book-design-studio.html');
     await expect(page.getByRole('link', { name: 'Interior Formatter' })).toHaveAttribute('href', 'interior-formatter.html');
   });
+});
+
+test('imports Word text and first embedded image into cover studio',async({page})=>{
+ await openLocalPage(page,'book-design-studio.html');
+ await page.evaluate(()=>{window.mammoth={images:{inline:fn=>fn},extractRawText:async()=>({value:'The Imported Novel\nby A. Author\nA back-cover description from Word.'}),convertToHtml:async()=>({value:'<p>Cover</p>'})};});
+ await page.locator('#coverDocument').setInputFiles({name:'cover-source.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from('mock-docx')});
+ await expect(page.locator('#title')).toHaveValue('The Imported Novel');
+ await expect(page.locator('#author')).toHaveValue('A. Author');
+ await expect(page.locator('#back')).toHaveValue('A back-cover description from Word.');
+ await expect(page.locator('#status')).toContainText('Imported cover-source.docx');
+});
+test('imports PDF text and renders its first page as cover artwork',async({page})=>{
+ await openLocalPage(page,'book-design-studio.html');
+ await page.evaluate(()=>{window.pdfjsLib={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'The PDF Novel',transform:[1,0,0,1,0,700]},{str:'by P. Writer',transform:[1,0,0,1,0,680]},{str:'A PDF back-cover description.',transform:[1,0,0,1,0,660]}]}),getViewport:()=>({width:120,height:180}),render:()=>({promise:Promise.resolve()})})})})};});
+ await page.locator('#coverDocument').setInputFiles({name:'cover-source.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-mock')});
+ await expect(page.locator('#title')).toHaveValue('The PDF Novel');
+ await expect(page.locator('#author')).toHaveValue('P. Writer');
+ await expect(page.locator('#back')).toHaveValue('A PDF back-cover description.');
+ await expect(page.locator('#status')).toContainText('artwork was added');
 });
