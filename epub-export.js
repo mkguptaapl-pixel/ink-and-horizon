@@ -1,6 +1,16 @@
 (function(){
 "use strict";
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));}
+function makeUuid(){
+ if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
+ const bytes=new Uint8Array(16);
+ if(window.crypto&&typeof window.crypto.getRandomValues==="function")window.crypto.getRandomValues(bytes);
+ else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+ bytes[6]=(bytes[6]&0x0f)|0x40;
+ bytes[8]=(bytes[8]&0x3f)|0x80;
+ const hex=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+ return hex.slice(0,8)+"-"+hex.slice(8,12)+"-"+hex.slice(12,16)+"-"+hex.slice(16,20)+"-"+hex.slice(20);
+}
 function crc32(bytes){let crc=-1;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^-1)>>>0;}
 function zip(files){
  const enc=new TextEncoder(),local=[],central=[];let offset=0;
@@ -21,7 +31,7 @@ window.exportOrvaniaEpub=function(){
  raw.split(/\r?\n/).forEach(line=>{const s=line.trim();if(/^(?:chapter\s+\S+|अध्याय\s+[\p{L}\d०-९]+)/iu.test(s)){if(current.title||current.paragraphs.length)chapters.push(current);current={title:s,paragraphs:[]};}else if(s)current.paragraphs.push(s);});
  if(current.title||current.paragraphs.length)chapters.push(current);
  if(!chapters.length)chapters.push({title:"",paragraphs:[raw]});
- const uid="urn:uuid:"+((crypto.randomUUID&&crypto.randomUUID())||Date.now().toString(16)),manifest=chapters.map((c,i)=>'<item id="c'+(i+1)+'" href="chapter-'+(i+1)+'.xhtml" media-type="application/xhtml+xml"/>').join(""),spine=chapters.map((c,i)=>'<itemref idref="c'+(i+1)+'"/>').join(""),toc=chapters.map((c,i)=>'<li><a href="chapter-'+(i+1)+'.xhtml">'+esc(c.title||("Section "+(i+1)))+'</a></li>').join("");
+ const uid="urn:uuid:"+makeUuid(),manifest=chapters.map((c,i)=>'<item id="c'+(i+1)+'" href="chapter-'+(i+1)+'.xhtml" media-type="application/xhtml+xml"/>').join(""),spine=chapters.map((c,i)=>'<itemref idref="c'+(i+1)+'"/>').join(""),toc=chapters.map((c,i)=>'<li><a href="chapter-'+(i+1)+'.xhtml">'+esc(c.title||("Section "+(i+1)))+'</a></li>').join("");
  const chapterFiles=chapters.map((c,i)=>({name:"OEBPS/chapter-"+(i+1)+".xhtml",data:'<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" lang="'+lang+'" xml:lang="'+lang+'"><head><title>'+esc(c.title||title)+'</title><link rel="stylesheet" type="text/css" href="styles.css"/></head><body>'+(c.title?'<h1>'+esc(c.title)+'</h1>':"")+c.paragraphs.map(p=>"<p>"+esc(p)+"</p>").join("")+"</body></html>"}));
  const modified=new Date().toISOString().replace(/\.\d{3}Z$/,"Z");
  const files=[
