@@ -328,3 +328,13 @@ test("author workspace never presents local browser data as cloud projects", asy
     await expect(page).toHaveURL(/\/auth\?next=/);
   }
 });
+
+test("bookstore never labels unverified or sample titles as published editions", async ({ page }) => {
+  await page.goto("/bookstore");
+  await expect(page.getByRole("heading", { name: /Find the story that finds you/i })).toBeVisible();
+  await expect(page.getByTestId("catalogue-status")).toContainText("No verified ORVANIA editions are available yet");
+  await expect(page.getByTestId("catalogue-status")).toContainText("Titles will appear only after publication and release checks are complete");
+  await expect(page.getByTestId("published-book-card")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Try the sample reader/i })).toHaveAttribute("href", "/reader/sample-preview");
+  await expect(page.getByText(/sample reader is a demonstration and is not a published book/i)).toBeVisible();
+});
