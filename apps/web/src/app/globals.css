@@ -141,3 +141,7 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .paper-preview p { text-align:justify; text-indent:1.2em; white-space:pre-wrap; }
 @media(max-width:850px) { .studio-page{padding:3.5rem 6vw}.studio-layout{grid-template-columns:1fr}.studio-preview{order:-1}.cover-stage{min-height:350px}.paper-preview{min-height:480px} }
 @media(max-width:480px) { .studio-page{padding:2.5rem 4vw}.studio-panel,.studio-preview{padding:1rem}.studio-metrics{grid-template-columns:1fr 1fr}.studio-metrics>div:last-child{grid-column:1/-1}.two-fields{grid-template-columns:1fr} }
+
+.studio-shortcuts { max-width:1280px; margin:2rem auto 0; padding:2rem; border:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
+.studio-shortcuts h2 { width:100%; margin:0; color:var(--ink-navy); font:1.7rem Georgia,serif; }
+.studio-shortcuts .button { font-size:.68rem; }
