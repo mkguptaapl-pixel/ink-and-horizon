@@ -243,8 +243,8 @@ begin
   end if;
 
   update public.agent_office_tasks t
-  set runtime_lease_expires_at=pg_catalog.now()+interval '5 minutes',
-      updated_at=pg_catalog.now()
+  set runtime_lease_expires_at=pg_catalog.clock_timestamp()+interval '5 minutes',
+      updated_at=pg_catalog.clock_timestamp()
   where t.id=p_task_id and t.agent_id=v_agent_id and t.status='running'
     and t.runtime_lease_expires_at>pg_catalog.clock_timestamp()
     and exists(
