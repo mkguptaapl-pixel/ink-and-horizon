@@ -7,6 +7,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 const EVENT_TYPES = new Set(["heartbeat", "task_started", "task_succeeded", "task_failed"]);
 
 type RuntimePayload = {
+  action?: unknown;
   eventId?: unknown;
   eventType?: unknown;
   taskId?: unknown;
@@ -90,20 +91,29 @@ Deno.serve(async (request: Request) => {
     });
   }
 
+  const action = typeof payload.action === "string" ? payload.action : "";
   const eventId = typeof payload.eventId === "string" ? payload.eventId : "";
   const eventType = typeof payload.eventType === "string" ? payload.eventType : "";
   const taskId = payload.taskId == null ? null : typeof payload.taskId === "string" ? payload.taskId : "";
   const summary = typeof payload.summary === "string" ? payload.summary.trim() : "";
   const errorCode = typeof payload.errorCode === "string" ? payload.errorCode.trim() : "";
-  if (!UUID_PATTERN.test(eventId) || !EVENT_TYPES.has(eventType)
-    || (taskId !== null && !UUID_PATTERN.test(taskId))
-    || (eventType === "heartbeat" && taskId !== null)
-    || (eventType !== "heartbeat" && taskId === null)
+  const taskControlAction = action === "claim_task" || action === "renew_task_lease";
+  const invalidTaskControl = action === "claim_task"
+    ? taskId !== null || eventId !== "" || eventType !== "" || summary !== "" || errorCode !== ""
+    : action === "renew_task_lease"
+    ? taskId === null || !UUID_PATTERN.test(taskId) || eventId !== "" || eventType !== "" || summary !== "" || errorCode !== ""
+    : false;
+  if (action !== "" && !taskControlAction
+    || (taskControlAction && invalidTaskControl)
+    || (!taskControlAction && (!UUID_PATTERN.test(eventId) || !EVENT_TYPES.has(eventType)
+      || (taskId !== null && !UUID_PATTERN.test(taskId))
+      || (eventType === "heartbeat" && taskId !== null)
+      || (eventType !== "heartbeat" && taskId === null)))
     || summary.length > 500
     || errorCode.length > 80
     || (errorCode !== "" && !/^[A-Z0-9_.-]{1,80}$/.test(errorCode))
     || (errorCode !== "" && eventType !== "task_failed")) {
-    return json(400, { error: "The runtime event fields are invalid." });
+    return json(400, { error: "The runtime event or task-control fields are invalid." });
   }
 
   let proof: Awaited<ReturnType<typeof verifyRuntimeRequest>>;
@@ -136,6 +146,35 @@ Deno.serve(async (request: Request) => {
       return json(500, { error: "The runtime request could not be authenticated." });
     }
     if (nonceAccepted !== true) return json(409, { error: "This signed runtime request has already been used." });
+
+    if (action === "claim_task") {
+      const { data, error } = await client.rpc("agent_office_claim_runtime_task", {
+        p_token_hash: proof.tokenHash,
+      });
+      if (error) {
+        const code = error.code ?? "";
+        if (code === "42501") return json(403, { error: "The runtime Agent is not authorized to claim tasks." });
+        if (code === "22023") return json(400, { error: "The runtime task claim request is invalid." });
+        console.warn("Agent Runtime task claim failed.", code || "unknown");
+        return json(500, { error: "A runtime task could not be claimed." });
+      }
+      return json(200, { accepted: true, task: data ?? null });
+    }
+
+    if (action === "renew_task_lease") {
+      const { data, error } = await client.rpc("agent_office_renew_runtime_task_lease", {
+        p_token_hash: proof.tokenHash,
+        p_task_id: taskId,
+      });
+      if (error) {
+        const code = error.code ?? "";
+        if (code === "42501") return json(403, { error: "The runtime Agent is not authorized to renew this task lease." });
+        if (code === "22023") return json(400, { error: "The runtime task lease request is invalid." });
+        console.warn("Agent Runtime task lease renewal failed.", code || "unknown");
+        return json(500, { error: "The runtime task lease could not be renewed." });
+      }
+      return json(data === true ? 200 : 409, { accepted: data === true });
+    }
 
     const { data, error } = await client.rpc("agent_office_ingest_runtime_event", {
       p_token_hash: proof.tokenHash,
