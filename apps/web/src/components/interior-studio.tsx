@@ -53,10 +53,19 @@ export function InteriorStudio() {
   const [pageMargin,setPageMargin]=useState("0.65");
   const [draftReady,setDraftReady]=useState(false);
   const [draftStatus,setDraftStatus]=useState("Checking this browser for a saved draft…");
+  const [versions,setVersions]=useState<Array<{id:string;label:string;savedAt:string;project:Record<string,unknown>}>>([]);
+  const versionStorageKey="orvania:interior-versions:v1";
+
   const draftStorageKey="orvania:interior-draft:v1";
   useEffect(() => {
     try {
       const raw=window.localStorage.getItem(draftStorageKey);
+      const savedVersions=window.localStorage.getItem(versionStorageKey);
+      if(savedVersions) {
+        const parsed=JSON.parse(savedVersions);
+        if(Array.isArray(parsed)) setVersions(parsed.filter(item=>item && typeof item.id==="string" && item.project && typeof item.project.manuscript==="string").slice(0,10));
+      }
+
       if(raw) {
         const saved=JSON.parse(raw) as Record<string, unknown>;
         if(saved.schemaVersion==="1.0") {
@@ -94,6 +103,37 @@ export function InteriorStudio() {
       setDraftStatus("Local save unavailable. Export a copy to keep your work safe.");
     }
   },[draftReady,title,author,manuscript,sourceFilename,font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin]);
+
+  function saveVersion() {
+    try {
+      const project={title,author,manuscript,sourceFilename,font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin};
+      const next=[{id:Date.now().toString(),label:"Version 1",savedAt:new Date().toISOString(),project},...versions]
+        .slice(0,10)
+        .map((version,index)=>({...version,label:"Version "+(index+1)}));
+      window.localStorage.setItem(versionStorageKey,JSON.stringify(next));
+      setVersions(next);
+      setDraftStatus("Version saved locally in this browser. Keep an exported backup for safekeeping.");
+    } catch {
+      setDraftStatus("Could not save a version. Browser storage may be full or unavailable.");
+    }
+  }
+  function restoreVersion(version: {project:Record<string,unknown>}) {
+    const saved=version.project;
+    if(typeof saved.title==="string") setTitle(saved.title);
+    if(typeof saved.author==="string") setAuthor(saved.author);
+    if(typeof saved.manuscript==="string") setManuscript(saved.manuscript);
+    if(typeof saved.sourceFilename==="string" || saved.sourceFilename===null) setSourceFilename(saved.sourceFilename as string | null);
+    if(typeof saved.font==="string") setFont(saved.font);
+    if(typeof saved.size==="string") setSize(saved.size);
+    if(typeof saved.trim==="string") setTrim(saved.trim);
+    if(typeof saved.language==="string") setLanguage(saved.language);
+    if(typeof saved.lineSpacing==="string") setLineSpacing(saved.lineSpacing);
+    if(typeof saved.alignment==="string") setAlignment(saved.alignment);
+    if(typeof saved.indent==="string") setIndent(saved.indent);
+    if(typeof saved.paragraphSpacing==="string") setParagraphSpacing(saved.paragraphSpacing);
+    if(typeof saved.pageMargin==="string") setPageMargin(saved.pageMargin);
+    setDraftStatus("Restored a saved version. The current draft will autosave locally.");
+  }
   function clearLocalDraft() {
     try {
       window.localStorage.removeItem(draftStorageKey);
@@ -325,6 +365,17 @@ export function InteriorStudio() {
           <h3>Draft backup</h3>
           <p className="fine-print" role="status" data-testid="local-draft-status">{draftStatus}</p>
           <button className="button button-light studio-export" type="button" onClick={clearLocalDraft}>Delete local draft</button>
+          <button className="button button-dark studio-export" type="button" onClick={saveVersion}>Save version now</button>
+          <div className="version-history" data-testid="version-history" aria-label="Saved manuscript versions">
+            <h4>Version history · {versions.length}</h4>
+            {versions.length ? versions.map(version => (
+              <div className="version-history-item" key={version.id}>
+                <span>{version.label} · {new Date(version.savedAt).toLocaleString("en-IN")}</span>
+                <button className="button button-light" type="button" aria-label={"Restore "+version.label} onClick={()=>restoreVersion(version)}>Restore</button>
+              </div>
+            )) : <p className="fine-print">No manual versions saved yet.</p>}
+          </div>
+
         </section>
         <h2>Typography & layout</h2>
         <div className="two-fields"><label>Body font<select value={font} onChange={e=>setFont(e.target.value)}><option>Georgia</option><option>Times New Roman</option><option>Garamond</option><option>Palatino Linotype</option><option>Arial</option></select></label><label>Body font size<select aria-label="Body font size" value={size} onChange={e=>setSize(e.target.value)}>{["9","9.5","10","10.5","11","11.5","12","12.5","13","14"].map(v=><option key={v} value={v}>{v} pt</option>)}</select></label></div>
