@@ -152,7 +152,7 @@ test('creates a valid UUID when crypto.randomUUID is unavailable',async({page})=
   await page.getByRole('button',{name:'Export EPUB 3'}).click();
   const file=await download;
   const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
-  const identifier=entries.get('OEBPS/package.opf').match(/<dc:identifier id="bookid">urn:uuid:([^<]+)<\\/dc:identifier>/)?.[1];
+  const identifier=entries.get('OEBPS/package.opf').match(/<dc:identifier id="bookid">urn:uuid:([^<]+)<\/dc:identifier>/)?.[1];
   expect(identifier).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
 });
 
