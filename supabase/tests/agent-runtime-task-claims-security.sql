@@ -234,7 +234,7 @@ begin;
 set local role authenticated;
 set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 update public.agent_office_agents
-  set runtime_status='stale',
+  set runtime_status='healthy',
       last_activity_at=pg_catalog.clock_timestamp()-interval '3 minutes'
   where id=(select agent_id from runtime_claim_credential);
 commit;
