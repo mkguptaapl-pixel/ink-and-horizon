@@ -150,7 +150,22 @@ export function InteriorStudio() {
           setImportStatus("No selectable text was found. Scanned/image-only PDFs need OCR, which is not enabled yet.");
           return;
         }
-      } else if (extension === "json") {\n        const backup = JSON.parse(await file.text());\n        if (backup.format !== "orvania-interior-project" || backup.schemaVersion !== "1.0" || typeof backup.manuscript !== "string") throw new Error("Invalid ORVANIA project backup");\n        const settings = backup.settings || {};\n        if (typeof backup.title === "string") setTitle(backup.title);\n        if (typeof backup.author === "string") setAuthor(backup.author);\n        if (typeof settings.font === "string") setFont(settings.font);\n        if (typeof settings.size === "string") setSize(settings.size);\n        if (typeof settings.trim === "string") setTrim(settings.trim);\n        if (typeof settings.language === "string") setLanguage(settings.language);\n        if (typeof settings.lineSpacing === "string") setLineSpacing(settings.lineSpacing);\n        if (typeof settings.alignment === "string") setAlignment(settings.alignment);\n        if (typeof settings.indent === "string") setIndent(settings.indent);\n        if (typeof settings.paragraphSpacing === "string") setParagraphSpacing(settings.paragraphSpacing);\n        if (typeof settings.pageMargin === "string") setPageMargin(settings.pageMargin);\n        text = backup.manuscript;\n      } else if (isDocx) {
+      } else if (extension === "json") {
+        const backup = JSON.parse(await file.text());
+        if (backup.format !== "orvania-interior-project" || backup.schemaVersion !== "1.0" || typeof backup.manuscript !== "string") throw new Error("Invalid ORVANIA project backup");
+        const settings = backup.settings || {};
+        if (typeof backup.title === "string") setTitle(backup.title);
+        if (typeof backup.author === "string") setAuthor(backup.author);
+        if (typeof settings.font === "string") setFont(settings.font);
+        if (typeof settings.size === "string") setSize(settings.size);
+        if (typeof settings.trim === "string") setTrim(settings.trim);
+        if (typeof settings.language === "string") setLanguage(settings.language);
+        if (typeof settings.lineSpacing === "string") setLineSpacing(settings.lineSpacing);
+        if (typeof settings.alignment === "string") setAlignment(settings.alignment);
+        if (typeof settings.indent === "string") setIndent(settings.indent);
+        if (typeof settings.paragraphSpacing === "string") setParagraphSpacing(settings.paragraphSpacing);
+        if (typeof settings.pageMargin === "string") setPageMargin(settings.pageMargin);
+        text = backup.manuscript;\n      } else if (isDocx) {
         const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
         const parsed = new DOMParser().parseFromString(result.value, "text/html");
         const blocks: string[] = [];
@@ -303,7 +318,9 @@ export function InteriorStudio() {
           <h3>Detected chapters · {chapterContent.length}</h3>
           <ol data-testid="chapter-structure">{chapterContent.map((chapter,index)=><li key={index}>{chapter.title}</li>)}</ol>
         </section>
-        <button className="button button-dark studio-export" type="button" onClick={exportProjectBackup}>Export editable project backup ↗</button>\n        <button className="button button-dark studio-export" type="button" onClick={exportEpub}>Export EPUB ↗</button>\n        <button className="button button-dark studio-export" type="button" onClick={exportReaderContent}>Export reader content JSON ↗</button>
+        <button className="button button-dark studio-export" type="button" onClick={exportProjectBackup}>Export editable project backup ↗</button>
+        <button className="button button-dark studio-export" type="button" onClick={exportEpub}>Export EPUB ↗</button>
+        <button className="button button-dark studio-export" type="button" onClick={exportReaderContent}>Export reader content JSON ↗</button>
         <label>Manuscript text<textarea aria-label="Manuscript text" value={manuscript} onChange={e=>setManuscript(e.target.value)} rows={16}/></label>
         <button className="button button-dark studio-export" type="button" onClick={exportHtml}>Export HTML proof ↗</button>
         <p className="fine-print">Local browser-side proof only. This is a reflowable EPUB 3 export for review, not a print-ready PDF or retailer-certified publication file. Hindi text preview depends on fonts available on the device.</p>
