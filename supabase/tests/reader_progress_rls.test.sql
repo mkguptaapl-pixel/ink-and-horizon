@@ -1,0 +1,96 @@
+-- ORVANIA reader progress RLS tests.
+-- Run with: supabase test db
+-- Requires the reader_progress schema candidate to be installed in an isolated local DB.
+begin;
+
+create extension if not exists pgtap with schema extensions;
+select plan(9);
+
+insert into auth.users (id, email)
+values
+  ('10000000-0000-4000-8000-000000000001', 'reader-one@orvania.test'),
+  ('20000000-0000-4000-8000-000000000002', 'reader-two@orvania.test');
+
+insert into public.books (id, title, status)
+values
+  ('30000000-0000-4000-8000-000000000003', 'Released test title', 'published'),
+  ('40000000-0000-4000-8000-000000000004', 'Draft test title', 'draft');
+
+set local role anon;
+select throws_ok(
+  $$select * from public.reader_progress$$,
+  '42501',
+  'anonymous visitors cannot read private reader progress'
+);
+
+set local role authenticated;
+set local "request.jwt.claim.sub" = '10000000-0000-4000-8000-000000000001';
+
+select lives_ok(
+  $$insert into public.reader_progress (user_id, book_id, last_chapter_index, font_size, bookmarked_chapters)
+    values ('10000000-0000-4000-8000-000000000001',
+            '30000000-0000-4000-8000-000000000003', 2, 20, array[0, 2])$$,
+  'a reader can create progress for their own published book'
+);
+
+select is(
+  (select count(*)::bigint from public.reader_progress),
+  1::bigint,
+  'a reader can see their own progress'
+);
+
+select throws_ok(
+  $$insert into public.reader_progress (user_id, book_id)
+    values ('20000000-0000-4000-8000-000000000002',
+            '30000000-0000-4000-8000-000000000003')$$,
+  '42501',
+  'a reader cannot create progress for another account'
+);
+
+select throws_ok(
+  $$insert into public.reader_progress (user_id, book_id)
+    values ('10000000-0000-4000-8000-000000000001',
+            '40000000-0000-4000-8000-000000000004')$$,
+  '42501',
+  'a reader cannot create progress for an unpublished draft'
+);
+
+set local "request.jwt.claim.sub" = '20000000-0000-4000-8000-000000000002';
+
+select is(
+  (select count(*)::bigint from public.reader_progress),
+  0::bigint,
+  'a second reader cannot see the first reader progress'
+);
+
+select is(
+  (with changed as (
+    update public.reader_progress set last_chapter_index = 99
+    where user_id = '10000000-0000-4000-8000-000000000001'
+    returning 1
+  ) select count(*)::bigint from changed),
+  0::bigint,
+  'a second reader cannot update the first reader progress'
+);
+
+select is(
+  (with removed as (
+    delete from public.reader_progress
+    where user_id = '10000000-0000-4000-8000-000000000001'
+    returning 1
+  ) select count(*)::bigint from removed),
+  0::bigint,
+  'a second reader cannot delete the first reader progress'
+);
+
+set local "request.jwt.claim.sub" = '10000000-0000-4000-8000-000000000001';
+
+select lives_ok(
+  $$update public.reader_progress
+    set last_chapter_index = 1, font_size = 22, bookmarked_chapters = array[1]
+    where book_id = '30000000-0000-4000-8000-000000000003'$$,
+  'a reader can update their own saved reading state'
+);
+
+select * from finish();
+rollback;
