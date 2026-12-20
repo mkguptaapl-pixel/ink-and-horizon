@@ -113,6 +113,11 @@ begin
       and runtime_claim_attempts=1) then
     raise exception 'Runtime task lease or first claim attempt was not persisted';
   end if;
+  if not exists(select 1 from public.agent_office_audit_events
+    where actor_agent_id=(select agent_id from runtime_claim_credential)
+      and action='runtime.task_claimed' and target_id=v_task::text) then
+    raise exception 'Runtime task claim audit event is missing';
+  end if;
   v_second:=public.agent_office_claim_runtime_task(v_hash);
   if v_second is not null then
     raise exception 'A second task was claimed while the first task lease was active';
