@@ -37,4 +37,9 @@ test.describe('ORVANIA Book Design Studio MVP', () => {
     await page.goto('publishing-services.html');
     await expect(page.getByRole('link', { name: 'Book Design Studio' })).toHaveAttribute('href', 'book-design-studio.html');
   });
+
+  test('Book Design Studio links to the interior formatter', async ({ page }) => {
+    await page.goto('book-design-studio.html');
+    await expect(page.getByRole('link', { name: 'Interior Formatter' })).toHaveAttribute('href', 'interior-formatter.html');
+  });
 });
