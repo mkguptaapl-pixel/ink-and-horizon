@@ -81,7 +81,7 @@ export function PublishingBriefBuilder() {
       <div className="publishing-brief-intro">
         <p className="eyebrow">PLAN YOUR PROJECT</p>
         <h2 id="publishing-brief-heading">Prepare your publishing <em>brief.</em></h2>
-        <p>Share the essentials of your book project and create a structured brief to keep or send through ORVANIA's confirmed contact channel.</p>
+        <p>Share the essentials of your book project and create a structured brief to keep or send through ORVANIA&apos;s confirmed contact channel.</p>
         <p className="publishing-brief-notice">This preview creates a file on your device only. It does not submit an enquiry, send email or upload your manuscript.</p>
       </div>
       <form className="publishing-brief-form" onSubmit={event => { event.preventDefault(); downloadBrief(); }}>
