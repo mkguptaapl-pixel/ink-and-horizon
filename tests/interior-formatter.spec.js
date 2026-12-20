@@ -250,10 +250,10 @@ test('supports right-aligned paragraphs and selectable print margins in preview 
   const file=await download;
   const html=fs.readFileSync(await file.path(),'utf8');
   expect(html).toContain('text-align:right');
-  expect(html).toContain('margin:.85in');
+  expect(html).toContain('margin:0.85in');
   await page.evaluate(()=>{window.print=()=>{};});
   await page.getByRole('button',{name:'Print / Save as PDF'}).click();
-  await expect.poll(()=>page.locator('#orvania-print-page-size').evaluate(el=>el.textContent)).toContain('margin:.85in');
+  await expect.poll(()=>page.locator('#orvania-print-page-size').evaluate(el=>el.textContent)).toContain('margin:0.85in');
 });
 
 
@@ -261,7 +261,7 @@ test('warns when preview content still overflows a selected book page',async({pa
   await openLocalPage(page,'interior-formatter.html');
   await page.locator('#manuscript').fill('Chapter 1\n\n'+('UNBREAKABLECONTENT'.repeat(400)));
   await expect(page.locator('#fitWarning')).toBeVisible();
-  await expect(page.locator('#fitWarning')).toContainText(/may be clipped|overflow/i);
+  await expect(page.locator('#fitWarning')).toContainText(/exceeds|clipped/i);
   await expect(page.getByRole('button',{name:'Download interior PDF'})).toBeDisabled();
 });
 
