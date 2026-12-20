@@ -243,3 +243,35 @@ test("interior studio keeps named local manuscript versions and restores a selec
   await page.getByRole("button", { name: /Restore Version 1/i }).click();
   await expect(page.getByLabel("Manuscript text")).toHaveValue(/Original manuscript version/);
 });
+
+
+test("interior studio detects scanned PDFs and offers optional Hindi and English OCR", async ({ page }) => {
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << >> /Contents 4 0 R >>",
+    (() => { const stream = "BT ET"; return "<< /Length " + Buffer.byteLength(stream, "binary") + " >>\\nstream\\n" + stream + "\\nendstream"; })()
+  ];
+  let pdf = "%PDF-1.4\\n";
+  const offsets = [0];
+  objects.forEach((object, index) => {
+    offsets.push(Buffer.byteLength(pdf, "binary"));
+    pdf += (index + 1) + " 0 obj\\n" + object + "\\nendobj\\n";
+  });
+  const xrefOffset = Buffer.byteLength(pdf, "binary");
+  pdf += "xref\\n0 " + (objects.length + 1) + "\\n0000000000 65535 f \\n";
+  offsets.slice(1).forEach(offset => { pdf += String(offset).padStart(10, "0") + " 00000 n \\n"; });
+  pdf += "trailer\\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\\nstartxref\\n" + xrefOffset + "\\n%%EOF";
+  await page.goto("/author/interior");
+  await page.getByLabel("Import manuscript file").setInputFiles({
+    name: "scanned-pages.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(pdf, "binary")
+  });
+  await expect(page.getByTestId("ocr-panel")).toBeVisible();
+  await expect(page.getByLabel("OCR language")).toHaveValue("eng");
+  await page.getByLabel("OCR language").selectOption("eng+hin");
+  await expect(page.getByRole("button", { name: /Run OCR on scanned PDF/i })).toBeVisible();
+  await expect(page.getByTestId("ocr-status")).toContainText("Scanned PDF detected");
+  await expect(page.getByText(/PDF is not uploaded/i)).toBeVisible();
+});
