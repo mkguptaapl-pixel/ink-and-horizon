@@ -130,7 +130,7 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='a8888888-8888-4888-8888-888888888888';
-do $
+do $lease_guard$
 declare v_task uuid;
 begin
   select task_id into v_task from runtime_claim_tasks where task_key='normal';
@@ -149,7 +149,7 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$lease_guard$;
 rollback;
 
 -- Starting a task without a claim lease is denied; a valid claim can start it exactly once.
