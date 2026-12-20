@@ -57,6 +57,7 @@ export function InteriorStudio() {
   const [paragraphSpacing,setParagraphSpacing]=useState("6");
   const [pageMargin,setPageMargin]=useState("0.65");
   const [draftReady,setDraftReady]=useState(false);
+  const hydrationRef=useRef<HTMLElement>(null);
   const [draftStatus,setDraftStatus]=useState("Checking this browser for a saved draft…");
   const [versions,setVersions]=useState<Array<{id:string;label:string;savedAt:string;project:Record<string,unknown>}>>([]);
   const versionStorageKey="orvania:interior-versions:v1";
@@ -100,6 +101,7 @@ export function InteriorStudio() {
       setDraftStatus("Could not read the local draft. Browser storage may be unavailable.");
     } finally {
       setDraftReady(true);
+      hydrationRef.current?.setAttribute("data-hydrated", "true");
     }
   }, []);
   useEffect(() => {
@@ -420,7 +422,7 @@ export function InteriorStudio() {
     const html="<!doctype html><html lang='"+language+"'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+safe(title)+"</title><style>"+css+"</style></head><body><h1>"+safe(title)+"</h1><p>"+safe(author)+"</p>"+body+"</body></html>";
     const url=URL.createObjectURL(new Blob([html],{type:"text/html"}));const a=document.createElement("a");a.href=url;a.download="orvania-interior-proof.html";a.click();URL.revokeObjectURL(url);
   }
-  return <main id="main-content" className="studio-page">
+  return <main ref={hydrationRef} id="main-content" className="studio-page" data-hydrated="false">
     <div className="studio-heading"><p className="eyebrow">AUTHOR STUDIO · INTERIOR DESIGN</p><h1>Format your manuscript <em>interior.</em></h1><p>Adjust typography, page trim and manuscript text with a live reading preview.</p></div>
     <div className="studio-layout interior-layout">
       <section className="studio-panel">

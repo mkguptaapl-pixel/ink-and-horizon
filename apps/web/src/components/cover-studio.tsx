@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export function CoverStudio() {
   const [title, setTitle] = useState("Your Book Title");
@@ -14,9 +14,11 @@ export function CoverStudio() {
   const [trim, setTrim] = useState("5.5 × 8.5 in");
   const [palette, setPalette] = useState("navy");
   const [artworkName, setArtworkName] = useState("");
+  const hydrationRef = useRef<HTMLElement>(null);
   const spine = useMemo(() => pages % 2 === 0 && pages >= 24 && pages <= 2000 && caliper >= 0.001 && caliper <= 0.01 && binding >= 0 && binding <= 0.25 ? pages / 2 * caliper + binding : null, [pages, caliper, binding]);
   const colors = { navy: "#081828", plum: "#382c43", forest: "#344332", crimson: "#783e35" };
   useEffect(() => () => { if (artworkUrl) URL.revokeObjectURL(artworkUrl); }, [artworkUrl]);
+  useEffect(() => { hydrationRef.current?.setAttribute("data-hydrated", "true"); }, []);
   function importArtwork(file?: File) {
     if (!file) return;
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
@@ -31,7 +33,7 @@ export function CoverStudio() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "orvania-cover-settings.json"; anchor.click(); URL.revokeObjectURL(url);
   }
-  return <main id="main-content" className="studio-page">
+  return <main ref={hydrationRef} id="main-content" className="studio-page" data-hydrated="false">
     <div className="studio-heading"><p className="eyebrow">AUTHOR STUDIO · BOOK DESIGN</p><h1>Design your book <em>cover.</em></h1><p>Set up your cover concept and estimate the paperback spine using the paper specification supplied by your printer.</p></div>
     <div className="studio-layout">
       <section className="studio-panel">

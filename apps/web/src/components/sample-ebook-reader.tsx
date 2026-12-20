@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const chapters = [
@@ -34,6 +34,8 @@ export default function SampleEbookReader() {
   const [chapterIndex, setChapterIndex] = useState(0);
   const [fontSize, setFontSize] = useState(18);
   const [bookmarked, setBookmarked] = useState(false);
+  const hydrationRef = useRef<HTMLElement>(null);
+  useEffect(() => { hydrationRef.current?.setAttribute("data-hydrated", "true"); }, []);
   const chapter = chapters[chapterIndex];
 
   function changeChapter(next: number) {
@@ -42,7 +44,7 @@ export default function SampleEbookReader() {
   }
 
   return (
-    <main className="ebook-reader">
+    <main ref={hydrationRef} className="ebook-reader" data-hydrated="false">
       <header className="ebook-toolbar">
         <Link href="/reader" className="reader-back-link">← Your library</Link>
         <span className="reader-preview-label">SAMPLE EDITION · PREVIEW ONLY</span>

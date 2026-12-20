@@ -2,6 +2,21 @@ import { expect, test } from "@playwright/test";
 import JSZip from "jszip";
 import { readFile } from "node:fs/promises";
 
+async function waitForClientHydration(page: import("@playwright/test").Page) {
+  const runtimeErrors: string[] = [];
+  page.on("pageerror", error => runtimeErrors.push(`pageerror: ${error.message}`));
+  page.on("console", message => {
+    if (message.type() === "error") runtimeErrors.push(`console: ${message.text()}`);
+  });
+
+  try {
+    await expect(page.locator("main")).toHaveAttribute("data-hydrated", "true", { timeout: 10_000 });
+  } catch (error) {
+    const details = runtimeErrors.length ? runtimeErrors.join("\\n") : "No browser runtime errors were captured.";
+    throw new Error(`Client hydration did not complete. Browser diagnostics:\\n${details}\\nOriginal failure: ${String(error)}`);
+  }
+}
+
 test("public platform shell exposes the ORVANIA brand and primary journeys", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/ORVANIA/);
@@ -31,6 +46,7 @@ test("mobile layout keeps navigation and content within the viewport", async ({ 
 
 test("author design studio calculates a paperback spine and exports project settings", async ({ page }) => {
   await page.goto("/author/design");
+  await waitForClientHydration(page);
   await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { name: /Design your book cover/i })).toBeVisible();
   await expect(page.getByTestId("spine-width")).toHaveText("0.435 in");
@@ -43,6 +59,7 @@ test("author design studio calculates a paperback spine and exports project sett
 
 test("interior studio updates live typography preview and exports a local HTML proof", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { name: /Format your manuscript interior/i })).toBeVisible();
   await page.getByLabel("Manuscript text").fill("Chapter 1\nA beginning in a quiet town.");
@@ -56,6 +73,7 @@ test("interior studio updates live typography preview and exports a local HTML p
 
 test("cover studio supports subtitle, back-cover copy and local artwork preview", async ({ page }) => {
   await page.goto("/author/design");
+  await waitForClientHydration(page);
   await page.getByLabel("Cover subtitle").fill("A story of memory");
   await page.getByLabel("Back-cover description").fill("Some letters change everything.");
   await expect(page.getByTestId("cover-subtitle-preview")).toHaveText("A story of memory");
@@ -67,6 +85,7 @@ test("cover studio supports subtitle, back-cover copy and local artwork preview"
 
 test("interior studio exposes book typography and paragraph layout controls", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Line spacing").selectOption("1.8");
   await page.getByLabel("Paragraph alignment").selectOption("left");
   await page.getByLabel("First-line indent").selectOption("0.8");
@@ -90,6 +109,7 @@ test("reader library explains protected eBook, audiobook and video access withou
 
 test("sample eBook reader supports chapter navigation, text sizing and bookmarks", async ({ page }) => {
   await page.goto("/reader/sample-preview");
+  await waitForClientHydration(page);
   await expect(page.getByRole("heading", { name: /The Quiet Archive/i })).toBeVisible();
   await expect(page.getByText("Chapter 1 of 3")).toBeVisible();
   await page.getByRole("button", { name: /Next chapter/i }).click();
@@ -105,6 +125,7 @@ test("sample eBook reader supports chapter navigation, text sizing and bookmarks
 
 test("interior studio imports a plain-text manuscript and reports its source", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Import manuscript file").setInputFiles({
     name: "sample-manuscript.txt",
     mimeType: "text/plain",
@@ -116,6 +137,7 @@ test("interior studio imports a plain-text manuscript and reports its source", a
 
 test("interior studio structures imported chapters and exports a reader-ready content package", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Import manuscript file").setInputFiles({
     name: "two-chapters.md",
     mimeType: "text/markdown",
@@ -130,6 +152,7 @@ test("interior studio structures imported chapters and exports a reader-ready co
 
 test("interior studio imports DOCX text and preserves chapter headings", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   const docx = Buffer.from("UEsDBBQAAAAIANxulF15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgA3G6UXZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIANxulF3BnJ0zEQEAAE0CAAARAAAAd29yZC9kb2N1bWVudC54bWy1kk1rwzAMhv+K8H1128MYockOHWWHsZUtg101W00M/sLWmvXfz0mgu5Syy8BIGL08ei15c//tLBwpZRN8LVaLpQDyKmjju1q8t7ubOwGZ0Wu0wVMtTpTFfbMZKh3UlyPPUAA+V0MteuZYSZlVTw7zIkTypXYIySGXa+rkEJKOKSjKufCdlevl8lY6NF6MyM+gT2OOU9inKb3xyRIM1RFtLVrDloRsNvIsmAI3bU/w8LL9gJYyj2WeRGmWXqc+Eo7vXV0Eb3uMTAlWFexMygxPpuuvdDj7MRkiJuwSxh4UOoJDCg5wtnkwlhb/4XNdwTMN8BpQ57+5LIfL9DKp4DWomXPZW9HwPs3t523J35/Q/ABQSwECFAMUAAAACADcbpRdeW4z1+gAAACtAQAAEwAAAAAAAAAAAAAAgAEAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLAQIUAxQAAAAIANxulF2b/TfqrQAAACkBAAALAAAAAAAAAAAAAACAARkBAABfcmVscy8ucmVsc1BLAQIUAxQAAAAIANxulF3BnJ0zEQEAAE0CAAARAAAAAAAAAAAAAACAAe8BAAB3b3JkL2RvY3VtZW50LnhtbFBLBQYAAAAAAwADALkAAAAvAwAAAAA=", "base64");
   await page.getByLabel("Import manuscript file").setInputFiles({
     name: "sample.docx",
@@ -160,6 +183,7 @@ test("interior studio extracts selectable text and chapter headings from a PDF",
   offsets.slice(1).forEach(offset => { pdf += String(offset).padStart(10, "0") + " 00000 n \n"; });
   pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Import manuscript file").setInputFiles({
     name: "selectable-manuscript.pdf",
     mimeType: "application/pdf",
@@ -172,6 +196,7 @@ test("interior studio extracts selectable text and chapter headings from a PDF",
 
 test("interior studio exports a valid EPUB 3 package with navigation and chapter content", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Book title").fill("The EPUB Test");
   await page.getByLabel("Author").fill("ORVANIA Test Author");
   await page.getByLabel("Manuscript text").fill("## Chapter 1: The Beginning\nA first chapter for the reader.\n\n## Chapter 2: The Journey\nA second chapter for the reader.");
@@ -193,11 +218,13 @@ test("interior studio exports a valid EPUB 3 package with navigation and chapter
 
 test("interior studio autosaves a local draft and restores it after reload", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Book title").fill("My Saved Manuscript");
   await page.getByLabel("Author").fill("A Test Author");
   await page.getByLabel("Manuscript text").fill("Chapter 1\n\nThis draft stays in this browser.");
-  await expect(page.getByTestId("local-draft-status")).toContainText("Draft saved locally");
+  await expect.poll(async () => page.evaluate(() => window.localStorage.getItem("orvania:interior-draft:v1"))).toContain("My Saved Manuscript");
   await page.reload();
+  await waitForClientHydration(page);
   await expect(page.getByLabel("Book title")).toHaveValue("My Saved Manuscript");
   await expect(page.getByLabel("Author")).toHaveValue("A Test Author");
   await expect(page.getByLabel("Manuscript text")).toHaveValue(/This draft stays in this browser/);
@@ -207,6 +234,7 @@ test("interior studio autosaves a local draft and restores it after reload", asy
 
 test("interior studio exports and restores a complete editable project backup", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Book title").fill("Backup Story");
   await page.getByLabel("Author").fill("Backup Author");
   await page.getByLabel("Body font size").selectOption("12");
@@ -233,6 +261,7 @@ test("interior studio exports and restores a complete editable project backup", 
 
 test("interior studio keeps named local manuscript versions and restores a selected version", async ({ page }) => {
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Book title").fill("Versioned Story");
   await page.getByLabel("Manuscript text").fill("Chapter 1\n\nOriginal manuscript version.");
   await page.getByRole("button", { name: /Save version now/i }).click();
@@ -263,6 +292,7 @@ test("interior studio detects scanned PDFs and offers optional Hindi and English
   offsets.slice(1).forEach(offset => { pdf += String(offset).padStart(10, "0") + " 00000 n \n"; });
   pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
   await page.goto("/author/interior");
+  await waitForClientHydration(page);
   await page.getByLabel("Import manuscript file").setInputFiles({
     name: "scanned-pages.pdf",
     mimeType: "application/pdf",
