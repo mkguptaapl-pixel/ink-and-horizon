@@ -14,6 +14,26 @@ begin
     raise exception 'Manuscript MIME allowlist must exactly match the approved document-only set';
   end if;
   if not (select relrowsecurity from pg_class where oid='storage.objects'::regclass) then raise exception 'Storage object RLS is disabled'; end if;
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and policyname='ORVANIA block legacy manuscript client access'
+      and permissive='RESTRICTIVE'
+      and roles @> array['anon','authenticated']::name[]
+      and qual like '%bucket_id <> ''orvania-manuscripts''%'
+      and with_check like '%bucket_id <> ''orvania-manuscripts''%'
+  ) then
+    raise exception 'Legacy manuscript isolation must remain a restrictive guard and must not block the new private bucket';
+  end if;
+  if exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and 'anon' = any(roles) and cmd in ('ALL','SELECT','INSERT','UPDATE','DELETE')
+      and (qual like '%author-manuscripts%' or with_check like '%author-manuscripts%')
+      and policyname <> 'ORVANIA block legacy manuscript client access'
+  ) then
+    raise exception 'Anonymous access policy found for the private author-manuscripts bucket';
+  end if;
   if not has_table_privilege('anon','storage.objects','SELECT') then
     raise exception 'Fixture should model anonymous SELECT for unrelated public buckets';
   end if;
