@@ -107,7 +107,7 @@ begin
     raise exception 'Initial work package handoff event is missing';
   end if;
 end;
-$;
+$$;
 commit;
 
 -- Executive capability is not inherited from designation or L0-L5.
