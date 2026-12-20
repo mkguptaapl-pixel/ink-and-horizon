@@ -16,7 +16,8 @@
   "dependencies": {
     "next": "16.5.2",
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "mammoth": "^1.9.1"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",
