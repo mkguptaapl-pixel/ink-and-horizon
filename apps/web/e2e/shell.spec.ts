@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import JSZip from "jszip";
+import { readFile } from "node:fs/promises";
 
 test("public platform shell exposes the ORVANIA brand and primary journeys", async ({ page }) => {
   await page.goto("/");
@@ -166,4 +168,25 @@ test("interior studio extracts selectable text and chapter headings from a PDF",
   await expect(page.getByLabel("Manuscript text")).toHaveValue(/Selectable PDF manuscript paragraph/);
   await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 1: First Light");
   await expect(page.getByTestId("manuscript-import-status")).toContainText("selectable-manuscript.pdf");
+});
+
+test("interior studio exports a valid EPUB 3 package with navigation and chapter content", async ({ page }) => {
+  await page.goto("/author/interior");
+  await page.getByLabel("Book title").fill("The EPUB Test");
+  await page.getByLabel("Author").fill("ORVANIA Test Author");
+  await page.getByLabel("Manuscript text").fill("## Chapter 1: The Beginning\\nA first chapter for the reader.\\n\\n## Chapter 2: The Journey\\nA second chapter for the reader.");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export EPUB/i }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("the-epub-test.epub");
+  const zip = await JSZip.loadAsync(await readFile(await download.path()));
+  expect(await zip.file("mimetype")?.async("string")).toBe("application/epub+zip");
+  const packageXml = await zip.file("EPUB/package.opf")?.async("string");
+  expect(packageXml).toContain("The EPUB Test");
+  expect(packageXml).toContain("application/xhtml+xml");
+  const navigation = await zip.file("EPUB/nav.xhtml")?.async("string");
+  expect(navigation).toContain("Chapter 1: The Beginning");
+  expect(navigation).toContain("Chapter 2: The Journey");
+  const chapter = await zip.file("EPUB/text/chapter-1.xhtml")?.async("string");
+  expect(chapter).toContain("A first chapter for the reader.");
 });
