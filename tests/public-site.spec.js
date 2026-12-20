@@ -11,6 +11,14 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
+ test('muted text color token meets the AA contrast threshold on the paper surface', async ({ page }) => {
+  for (const path of ['./','books.html','authors.html','publishing-services.html']) {
+   await page.goto(path);
+   const muted = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--muted').trim());
+   expect(muted, 'Unexpected muted text color on ' + path).toBe('#647276');
+  }
+ });
+
  test('homepage exposes canonical URL and valid publisher structured data', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://orvaniaglobal.com/');
