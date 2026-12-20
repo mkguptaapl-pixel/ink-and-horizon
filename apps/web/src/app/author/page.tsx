@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthorWorkspace } from "@/components/author-workspace";
 import { hasSupabaseEnvironment } from "@/lib/supabase/env";
@@ -19,6 +20,12 @@ export default async function AuthorPage() {
           <h1>Your author<br /><em>workspace.</em></h1>
           <p>Private book projects will appear here after the ORVANIA account service is configured.</p>
           <p className="local-storage-notice" role="note">Cloud workspace is not connected in this environment. No browser-only project list is presented as cloud storage.</p>
+          <div className="studio-shortcuts" aria-label="Local author production tools">
+            <h2>Continue with local book tools</h2>
+            <p>These tools run in your browser. Projects are not uploaded to an ORVANIA cloud workspace.</p>
+            <Link className="button button-dark" href="/author/design">Open Book Design Studio ↗</Link>
+            <Link className="button button-dark" href="/author/interior">Open Interior Formatter ↗</Link>
+          </div>
         </section>
       </main>
     );
