@@ -103,6 +103,8 @@ export function InteriorStudio() {
       const payload={schemaVersion:"1.0",savedAt:new Date().toISOString(),title,author,manuscript,sourceFilename,font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin};
       window.localStorage.setItem(draftStorageKey,JSON.stringify(payload));
     } catch {
+      // Surface a browser-storage failure from this external-system synchronization effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDraftStatus("Local save unavailable. Export a copy to keep your work safe.");
     }
   },[draftReady,title,author,manuscript,sourceFilename,font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin]);
