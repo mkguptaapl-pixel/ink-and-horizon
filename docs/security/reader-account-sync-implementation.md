@@ -59,7 +59,8 @@ The helper-function remediation SQL is already drafted at `docs/security/supabas
 
 ## Validation status
 
-- `supabase/tests/reader_progress_rls.test.sql` is the pgTAP test candidate.
-- The test file has not been executed: there is no migration history and no local Supabase test stack currently wired into this PR.
-- `docs/security/reader-progress-account-sync.sql` is a reviewed candidate script, not a generated migration and not applied to any database.
-- Do not generate a timestamped migration name by hand. Use the Supabase CLI `supabase migration new` after the repository's local Supabase setup is initialized, then run `supabase test db` against an isolated local database.
+- The PR includes `.github/workflows/supabase-local-tests.yml`, which initializes an ephemeral local Supabase stack in GitHub Actions, generates timestamped migrations with the Supabase CLI, applies the base schema and candidate, runs pgTAP, and removes the containers.
+- The initial 10-assertion pgTAP suite passed on commit `de80ad9e84b330c431f2239c9374a4b7fbb4d896` (workflow run 50659979294). The website test workflow also passed on that commit (run 50659979303), including TypeScript, lint, production build, Playwright route tests, and the general website tests.
+- The pgTAP suite has since been expanded to 18 assertions to cover immutable account/book ownership, server-owned activity timestamps, input bounds, and owner deletion. The expanded suite is being revalidated on commit `68f24fd9f7c6bddc49f9535d47645ca33864e0b6`; do not treat those additional assertions as passed until that run completes.
+- `docs/security/reader-progress-account-sync.sql` remains a candidate script, not a permanent migration and not applied to any connected or production database.
+- The CI workflow generates migration filenames with `supabase migration new`; do not hand-author timestamped migration names.
