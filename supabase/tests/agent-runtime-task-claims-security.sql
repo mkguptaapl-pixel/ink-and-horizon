@@ -196,16 +196,18 @@ $lease_guard$;
 rollback;
 
 -- Starting a task without a claim lease is denied; a valid claim can start it exactly once.
+create temporary table runtime_claim_lease_before(task_id uuid primary key,expires_at timestamptz);
+grant select,insert,update on runtime_claim_lease_before to authenticated,service_role;
+
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $$
-declare v_hash text; v_task uuid; v_result jsonb; v_old_expiry timestamptz; v_new_expiry timestamptz;
+do $
+declare v_hash text; v_task uuid; v_result jsonb;
 begin
   select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
     into v_hash from runtime_claim_credential;
   v_task:=(select task_id from runtime_claim_tasks where task_key='normal');
-
   begin
     perform public.agent_office_ingest_runtime_event(v_hash,
       'a1111111-1111-4111-8111-111111111111','task_started',
@@ -214,7 +216,6 @@ begin
     raise exception 'Task without a valid lease unexpectedly started';
   exception when insufficient_privilege then null;
   end;
-
   v_result:=public.agent_office_ingest_runtime_event(v_hash,
     'a2222222-2222-4222-8222-222222222222','task_started',v_task,
     'Synthetic claimed task started','');
@@ -222,33 +223,68 @@ begin
      or not exists(select 1 from public.agent_office_tasks where id=v_task and status='running') then
     raise exception 'A valid claimed task did not start';
   end if;
-  select runtime_lease_expires_at into v_old_expiry
-  from public.agent_office_tasks where id=v_task;
+  insert into runtime_claim_lease_before(task_id,expires_at)
+    select id,runtime_lease_expires_at from public.agent_office_tasks where id=v_task;
+end;
+$;
+commit;
 
-  -- A stale or unhealthy runtime must not revive its lease merely by presenting
-  -- a still-valid credential. This is the regression test for renewal health gates.
-  update public.agent_office_agents
-    set runtime_status='stale',
-        last_activity_at=pg_catalog.clock_timestamp()-interval '3 minutes'
-    where id=(select agent_id from runtime_claim_credential);
+-- Only the Owner may change the Agent health fixture used by the stale-runtime regression.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update public.agent_office_agents
+  set runtime_status='stale',
+      last_activity_at=pg_catalog.clock_timestamp()-interval '3 minutes'
+  where id=(select agent_id from runtime_claim_credential);
+commit;
+
+-- A stale runtime with a still-valid credential must not renew its active lease.
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $stale_renewal$
+declare v_hash text; v_task uuid;
+begin
+  select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
+    into v_hash from runtime_claim_credential;
+  v_task:=(select task_id from runtime_claim_tasks where task_key='normal');
   begin
     perform public.agent_office_renew_runtime_task_lease(v_hash,v_task);
     raise exception 'A stale runtime unexpectedly renewed its task lease';
   exception when insufficient_privilege then null;
   end;
-  update public.agent_office_agents
-    set runtime_status='healthy',last_activity_at=pg_catalog.clock_timestamp()
-    where id=(select agent_id from runtime_claim_credential);
+end;
+$stale_renewal$;
+commit;
 
+-- Owner restores the healthy heartbeat fixture before proving normal renewal.
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
+update public.agent_office_agents
+  set runtime_status='healthy',last_activity_at=pg_catalog.clock_timestamp()
+  where id=(select agent_id from runtime_claim_credential);
+commit;
+
+begin;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $valid_renewal$
+declare v_hash text; v_task uuid; v_old_expiry timestamptz; v_new_expiry timestamptz;
+begin
+  select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
+    into v_hash from runtime_claim_credential;
+  v_task:=(select task_id from runtime_claim_tasks where task_key='normal');
+  select expires_at into v_old_expiry from runtime_claim_lease_before where task_id=v_task;
   if public.agent_office_renew_runtime_task_lease(v_hash,v_task) is distinct from true then
-    raise exception 'Running task lease could not be renewed by its own runtime';
+    raise exception 'Running task lease could not be renewed by its own healthy runtime';
   end if;
   select runtime_lease_expires_at into v_new_expiry
-  from public.agent_office_tasks where id=v_task;
+    from public.agent_office_tasks where id=v_task;
   if v_new_expiry<=v_old_expiry then
     raise exception 'Lease renewal did not extend the task lease';
   end if;
-
   perform public.agent_office_ingest_runtime_event(v_hash,
     'a3333333-3333-4333-8333-333333333333','task_succeeded',v_task,
     'Synthetic claimed task completed','');
@@ -257,7 +293,7 @@ begin
     raise exception 'Task completion did not clear its runtime lease';
   end if;
 end;
-$$;
+$valid_renewal$;
 commit;
 
 -- Owner approves the gated task; only then can the runtime claim it.
