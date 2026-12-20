@@ -4,7 +4,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(18);
 
 insert into auth.users (id, email)
 values
@@ -105,6 +105,69 @@ select is(
    where book_id = '30000000-0000-4000-8000-000000000003'),
   true,
   'the server refreshes last_read_at when progress changes'
+);
+
+select throws_ok(
+  $update public.reader_progress
+    set user_id = '20000000-0000-4000-8000-000000000002'
+    where book_id = '30000000-0000-4000-8000-000000000003'$,
+  '42501',
+  null,
+  'a reader cannot transfer progress to another account'
+);
+
+select throws_ok(
+  $update public.reader_progress
+    set book_id = '40000000-0000-4000-8000-000000000004'
+    where book_id = '30000000-0000-4000-8000-000000000003'$,
+  '42501',
+  null,
+  'a reader cannot move progress to another book'
+);
+
+select throws_ok(
+  $update public.reader_progress
+    set last_read_at = '2000-01-01T00:00:00Z'
+    where book_id = '30000000-0000-4000-8000-000000000003'$,
+  '42501',
+  null,
+  'a reader cannot forge the server activity timestamp'
+);
+
+select throws_ok(
+  $update public.reader_progress set font_size = 99
+    where book_id = '30000000-0000-4000-8000-000000000003'$,
+  '23514',
+  null,
+  'font size is constrained to the supported range'
+);
+
+select throws_ok(
+  $update public.reader_progress set last_chapter_index = -1
+    where book_id = '30000000-0000-4000-8000-000000000003'$,
+  '23514',
+  null,
+  'chapter indexes cannot be negative'
+);
+
+select throws_ok(
+  $update public.reader_progress set bookmarked_chapters = array[-1]
+    where book_id = '30000000-0000-4000-8000-000000000003'$,
+  '23514',
+  null,
+  'bookmarked chapter indexes cannot be negative'
+);
+
+select lives_ok(
+  $delete from public.reader_progress
+    where book_id = '30000000-0000-4000-8000-000000000003'$,
+  'a reader can delete their own progress'
+);
+
+select is(
+  (select count(*)::bigint from public.reader_progress),
+  0::bigint,
+  'a reader deletion removes only their own saved progress'
 );
 
 select * from finish();
