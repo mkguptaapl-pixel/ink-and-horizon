@@ -3,7 +3,18 @@ import JSZip from "jszip";
 import { readFile } from "node:fs/promises";
 
 async function waitForClientHydration(page: import("@playwright/test").Page) {
-  await expect(page.locator("main")).toHaveAttribute("data-hydrated", "true");
+  const runtimeErrors: string[] = [];
+  page.on("pageerror", error => runtimeErrors.push(`pageerror: ${error.message}`));
+  page.on("console", message => {
+    if (message.type() === "error") runtimeErrors.push(`console: ${message.text()}`);
+  });
+
+  try {
+    await expect(page.locator("main")).toHaveAttribute("data-hydrated", "true", { timeout: 10_000 });
+  } catch (error) {
+    const details = runtimeErrors.length ? runtimeErrors.join("\\n") : "No browser runtime errors were captured.";
+    throw new Error(`Client hydration did not complete. Browser diagnostics:\\n${details}\\nOriginal failure: ${String(error)}`);
+  }
 }
 
 test("public platform shell exposes the ORVANIA brand and primary journeys", async ({ page }) => {
