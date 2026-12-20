@@ -176,3 +176,36 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .reader-caveat { grid-column:1/-1; color:#777168; font-size:.72rem; line-height:1.7; }
 @media(max-width:850px) { .reader-page{padding:3.5rem 6vw 5rem}.reader-library-panel,.reader-protection{grid-template-columns:1fr}.reader-formats{grid-template-columns:1fr}.reader-format-card{min-height:auto}.reader-caveat{grid-column:auto} }
 @media(max-width:480px) { .reader-page{padding:2.5rem 4vw 4rem}.reader-library-panel{padding:1.2rem}.reader-empty{padding:1.3rem}.reader-hero-meta{gap:.8rem 1.2rem} }
+
+.ebook-reader { min-height:75vh; padding:1.5rem 8vw 5rem; }
+.ebook-toolbar { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1rem 0; border-bottom:1px solid var(--line); }
+.reader-back-link { color:var(--ink-navy); font-size:.78rem; }
+.reader-preview-label { color:#8a8176; font-size:.58rem; letter-spacing:.15em; }
+.ebook-heading { max-width:760px; margin:4rem auto 2.5rem; text-align:center; }
+.ebook-heading h1 { color:var(--ink-navy); font:400 clamp(3.2rem,6vw,5.8rem)/.98 Georgia,serif; letter-spacing:-.055em; margin:1.2rem 0 .8rem; }
+.ebook-heading h1 em { color:var(--crimson); }
+.ebook-heading > p:not(.eyebrow):not(.ebook-progress-label) { color:var(--muted); font:1rem/1.7 Georgia,serif; }
+.ebook-progress { height:3px; max-width:480px; margin:2rem auto .6rem; background:#e6dfd4; }
+.ebook-progress span { display:block; height:100%; background:var(--archival-gold); transition:width .2s ease; }
+.ebook-progress-label { color:#8a8176; font-size:.62rem; letter-spacing:.1em; }
+.ebook-layout { max-width:1120px; margin:3rem auto; display:grid; grid-template-columns:230px minmax(0,760px); gap:3rem; align-items:start; }
+.ebook-contents { position:sticky; top:1rem; padding:1.3rem; background:#f0ece5; }
+.ebook-contents .eyebrow { margin:0 0 1rem; }
+.chapter-link { display:flex; gap:.7rem; width:100%; text-align:left; padding:.85rem .3rem; border:0; border-top:1px solid var(--line); background:transparent; color:#68645f; font:.78rem/1.4 Georgia,serif; cursor:pointer; }
+.chapter-link span { color:var(--archival-gold); font-size:.65rem; }
+.chapter-link.active { color:var(--crimson); }
+.ebook-page { background:#fffefa; border:1px solid var(--line); box-shadow:0 8px 30px #172d360d; }
+.ebook-controls { display:flex; align-items:center; gap:.7rem; padding:1rem 1.4rem; border-bottom:1px solid var(--line); color:#81796e; font-size:.65rem; }
+.ebook-controls button { min-width:36px; min-height:34px; border:1px solid var(--line); background:white; color:var(--ink-navy); cursor:pointer; }
+.ebook-controls .bookmark-control { padding:0 .8rem; width:auto; }
+.control-spacer { flex:1; }
+.ebook-body { max-width:650px; min-height:470px; margin:0 auto; padding:3.5rem clamp(1.5rem,6vw,5rem); color:#302d29; font:18px/1.9 Georgia,serif; }
+.ebook-body .chapter-kicker { color:var(--archival-gold); font: .58rem Arial,sans-serif; letter-spacing:.18em; }
+.ebook-body h2 { margin:1rem 0 2rem; color:var(--ink-navy); font:2rem/1.2 Georgia,serif; }
+.ebook-body > p:not(.chapter-kicker) { margin:0 0 1.5em; }
+.ebook-chapter-nav { display:flex; justify-content:space-between; gap:1rem; padding:1.2rem 1.5rem; border-top:1px solid var(--line); }
+.ebook-chapter-nav button { padding:.8rem 1rem; border:1px solid var(--line); background:white; color:var(--ink-navy); cursor:pointer; font-size:.72rem; }
+.ebook-chapter-nav button:disabled { opacity:.35; cursor:not-allowed; }
+.ebook-disclaimer { max-width:900px; margin:2rem auto; color:#777168; font-size:.7rem; line-height:1.7; text-align:center; }
+@media(max-width:800px) { .ebook-reader{padding:1rem 5vw 4rem}.ebook-layout{grid-template-columns:1fr;gap:1.2rem}.ebook-contents{position:static}.ebook-contents .chapter-link{display:inline-flex;width:auto;max-width:100%;margin-right:.4rem;border:1px solid var(--line);padding:.65rem}.ebook-body{min-height:400px}.ebook-heading{margin:3rem auto 2rem} }
+@media(max-width:480px) { .ebook-reader{padding:1rem 4vw 3rem}.reader-preview-label{font-size:.48rem}.ebook-controls{padding:.8rem;gap:.45rem}.ebook-body{padding:2.2rem 1.2rem}.ebook-body h2{font-size:1.6rem}.ebook-chapter-nav{padding:.8rem;flex-wrap:wrap}.ebook-chapter-nav button{flex:1} }
