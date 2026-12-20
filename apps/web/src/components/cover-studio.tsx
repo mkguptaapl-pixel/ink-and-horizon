@@ -18,7 +18,7 @@ export function CoverStudio() {
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "orvania-cover-settings.json"; anchor.click(); URL.revokeObjectURL(url);
   }
   return <main id="main-content" className="studio-page">
-    <div className="studio-heading"><p className="eyebrow">AUTHOR STUDIO · BOOK DESIGN</p><h1>Design your book <em>cover.</em></h1><p>Set up your cover concept and estimate the paperback spine using your printer's paper specification.</p></div>
+    <div className="studio-heading"><p className="eyebrow">AUTHOR STUDIO · BOOK DESIGN</p><h1>Design your book <em>cover.</em></h1><p>Set up your cover concept and estimate the paperback spine using the paper specification supplied by your printer.</p></div>
     <div className="studio-layout">
       <section className="studio-panel">
         <h2>Book details</h2>
