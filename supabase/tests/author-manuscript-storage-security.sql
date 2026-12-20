@@ -37,12 +37,23 @@ begin
   if not has_table_privilege('anon','storage.objects','SELECT') then
     raise exception 'Fixture should model anonymous SELECT for unrelated public buckets';
   end if;
-  if has_table_privilege('anon','storage.objects','INSERT') or has_table_privilege('anon','storage.objects','UPDATE')
-     or has_table_privilege('anon','storage.objects','DELETE') then
-    raise exception 'Anonymous users must not write manuscript objects';
+  -- Supabase may grant broad SQL privileges on storage.objects; RLS must still
+  -- deny anonymous writes. Verify policy posture rather than raw table grants.
+  if exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and 'anon'=any(roles)
+      and permissive='PERMISSIVE'
+      and cmd in ('ALL','INSERT','UPDATE','DELETE')
+  ) then
+    raise exception 'Anonymous write policy found on Storage objects';
   end if;
-  if not has_table_privilege('authenticated','storage.objects','SELECT') or not has_table_privilege('authenticated','storage.objects','INSERT')
-     or not has_table_privilege('authenticated','storage.objects','DELETE') then raise exception 'Authenticated storage privileges must be governed by RLS'; end if;
+  if not has_table_privilege('authenticated','storage.objects','SELECT')
+     or not has_table_privilege('authenticated','storage.objects','INSERT')
+     or not has_table_privilege('authenticated','storage.objects','UPDATE')
+     or not has_table_privilege('authenticated','storage.objects','DELETE') then
+    raise exception 'Authenticated storage privileges must be governed by RLS';
+  end if;
   if (select count(*) from pg_policies where schemaname='storage' and tablename='objects'
       and policyname in ('Authors read own private manuscripts','Authors upload own private manuscripts','Authors update own private manuscripts','Authors delete own private manuscripts')) <> 4 then
     raise exception 'Expected all four owner-scoped manuscript policies';
@@ -124,12 +135,18 @@ commit;
 
 begin;
 set local role anon;
-do $$ declare v_count integer; begin
+do $ declare v_count integer; begin
  select count(*) into v_count from storage.objects where bucket_id='author-manuscripts';
  if v_count<>0 then raise exception 'Anonymous visitor can read private manuscripts'; end if;
  select count(*) into v_count from storage.objects where bucket_id='public-assets';
  if v_count<>1 then raise exception 'Unrelated public-bucket access must remain available'; end if;
-end; $$;
+ begin
+  insert into storage.objects(bucket_id,name,owner_id,metadata)
+  values ('author-manuscripts','anonymous/unauthorized.pdf',null,'{"mimetype":"application/pdf","size":64}'::jsonb);
+  raise exception 'Anonymous visitor unexpectedly uploaded to private manuscript bucket';
+ exception when insufficient_privilege then null;
+ end;
+end; $;
 commit;
 
 select 'PASS' as result, 'Bucket is private, limited to 25 MiB and allowlisted document types; active authors can access only their own path; suspended and anonymous users cannot read files.' as verification;
