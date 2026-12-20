@@ -257,36 +257,39 @@ commit;
 
 -- An expired pre-start lease may be reclaimed once; concurrent live leases are never duplicated.
 begin;
-set local role authenticated;
-set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
-with created as (
-  insert into public.agent_office_tasks(department_id,agent_id,title,description,priority,created_by,assigned_by,approval_required)
-  select a.department_id,a.id,'Runtime claim expired lease task',
-    'A task used to verify expired lease recovery.', 'low',auth.uid(),auth.uid(),false
-  from public.agent_office_agents a where a.id=(select agent_id from runtime_claim_agent)
-  returning id
-)
-insert into runtime_claim_tasks(task_key,task_id) select 'expired-lease',id from created;
-commit;
-
-begin;
-set local request.jwt.claim.role='service_role';
--- Simulate the trusted database-side expiry boundary without granting the
--- runtime service direct UPDATE access to lease metadata.
-update public.agent_office_tasks
-  set runtime_lease_expires_at=pg_catalog.now()-interval '1 second'
-  where id=(select task_id from runtime_claim_tasks where task_key='expired-lease');
 set local role service_role;
-do $
-declare v_hash text; v_first jsonb; v_second jsonb; v_task uuid;
+set local request.jwt.claim.role='service_role';
+do $first_claim$
+declare v_hash text; v_first jsonb; v_task uuid;
 begin
   select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
     into v_hash from runtime_claim_credential;
   v_first:=public.agent_office_claim_runtime_task(v_hash);
   v_task:=(v_first->>'task_id')::uuid;
-  if v_first is null or v_task<>(select task_id from runtime_claim_tasks where task_key='expired-lease') then
-    raise exception 'The new task was not claimed';
+  if v_first is null or v_task<>(select task_id from runtime_claim_tasks where task_key='expired-lease')
+     or not exists(select 1 from public.agent_office_tasks
+       where id=v_task and runtime_claim_attempts=1
+         and runtime_lease_expires_at>pg_catalog.now()) then
+    raise exception 'The new task was not claimed with its initial lease';
   end if;
+end;
+$first_claim$;
+commit;
+
+begin;
+set local request.jwt.claim.role='service_role';
+-- Simulate trusted database-side lease expiry without granting the runtime
+-- service direct UPDATE access to lease metadata.
+update public.agent_office_tasks
+  set runtime_lease_expires_at=pg_catalog.now()-interval '1 second'
+  where id=(select task_id from runtime_claim_tasks where task_key='expired-lease');
+set local role service_role;
+do $reclaim$
+declare v_hash text; v_second jsonb; v_task uuid;
+begin
+  select pg_catalog.encode(public.digest(pg_catalog.convert_to(token,'UTF8'),'sha256'),'hex')
+    into v_hash from runtime_claim_credential;
+  v_task:=(select task_id from runtime_claim_tasks where task_key='expired-lease');
   v_second:=public.agent_office_claim_runtime_task(v_hash);
   if v_second is null or (v_second->>'task_id')::uuid<>v_task
      or not exists(select 1 from public.agent_office_tasks
@@ -295,7 +298,7 @@ begin
     raise exception 'Expired unstarted task lease was not safely reclaimed';
   end if;
 end;
-$$;
+$reclaim$;
 commit;
 
 -- Invalid credentials and browser roles cannot claim or renew runtime tasks.
