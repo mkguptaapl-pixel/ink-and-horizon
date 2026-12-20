@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import mammoth from "mammoth";
 type ManuscriptChapter = { title: string; content: string };
 
 function parseManuscriptChapters(source: string): ManuscriptChapter[] {
@@ -56,21 +57,45 @@ export function InteriorStudio() {
   async function importManuscript(file?: File) {
     if (!file) return;
     const extension = file.name.toLowerCase().split(".").pop();
-    if (!["txt", "md"].includes(extension || "") || file.size > 5 * 1024 * 1024) {
-      setImportStatus("Unsupported file. Choose a .txt or .md file up to 5 MiB. DOCX/PDF import is not enabled in this preview.");
+    const isDocx = extension === "docx";
+    const maxBytes = isDocx ? 15 * 1024 * 1024 : 5 * 1024 * 1024;
+    if (!["txt", "md", "docx"].includes(extension || "") || file.size > maxBytes) {
+      setImportStatus("Unsupported file or size. Choose .txt/.md up to 5 MiB or .docx up to 15 MiB. PDF import is not enabled yet.");
       return;
     }
     try {
-      const text = await file.text();
+      let text = "";
+      if (isDocx) {
+        const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+        const parsed = new DOMParser().parseFromString(result.value, "text/html");
+        const blocks: string[] = [];
+        for (const node of Array.from(parsed.body.children)) {
+          const value = node.textContent?.trim();
+          if (!value) continue;
+          if (/^H[1-6]$/.test(node.tagName)) blocks.push("## " + value);
+          else if (node.tagName === "UL" || node.tagName === "OL") {
+            for (const item of Array.from(node.querySelectorAll("li"))) {
+              const itemText = item.textContent?.trim();
+              if (itemText) blocks.push("- " + itemText);
+            }
+          } else blocks.push(value);
+        }
+        text = blocks.join("\n\n");
+        if (result.messages.length) {
+          setImportStatus("DOCX imported with " + result.messages.length + " conversion notice(s). Review formatting and chapter headings.");
+        }
+      } else {
+        text = await file.text();
+      }
       if (!text.trim()) {
-        setImportStatus("The selected file is empty. Choose a manuscript containing text.");
+        setImportStatus("The selected file contains no readable text. Check the file and try again.");
         return;
       }
       setManuscript(text);
       setSourceFilename(file.name);
       setImportStatus("Imported " + file.name + " · " + text.trim().split(/\s+/).length.toLocaleString("en-IN") + " words");
     } catch {
-      setImportStatus("Could not read this file. Please try a UTF-8 text or Markdown file.");
+      setImportStatus("Could not read this file. Confirm it is a valid, unencrypted DOCX or UTF-8 text/Markdown file.");
     }
   }
   function exportReaderContent() {
@@ -114,7 +139,7 @@ export function InteriorStudio() {
         <div className="two-fields"><label>Line spacing<select aria-label="Line spacing" value={lineSpacing} onChange={e=>setLineSpacing(e.target.value)}>{["1.2","1.4","1.5","1.65","1.8","2"].map(v=><option key={v} value={v}>{v}</option>)}</select></label><label>Paragraph alignment<select aria-label="Paragraph alignment" value={alignment} onChange={e=>setAlignment(e.target.value)}><option value="justify">Justified</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div>
         <div className="two-fields"><label>First-line indent<select aria-label="First-line indent" value={indent} onChange={e=>setIndent(e.target.value)}><option value="0">None</option><option value="0.8">0.8 em</option><option value="1.3">1.3 em</option><option value="1.5">1.5 em</option></select></label><label>Paragraph spacing<select aria-label="Paragraph spacing" value={paragraphSpacing} onChange={e=>setParagraphSpacing(e.target.value)}><option value="0">None</option><option value="4">4 pt</option><option value="6">6 pt</option><option value="9">9 pt</option><option value="12">12 pt</option></select></label></div>
         <label>Page margins<select aria-label="Page margins" value={pageMargin} onChange={e=>setPageMargin(e.target.value)}><option value="0.5">Compact · 0.5 in</option><option value="0.65">Standard · 0.65 in</option><option value="0.75">Roomy · 0.75 in</option><option value="0.85">Wide · 0.85 in</option><option value="1">Large · 1 in</option></select></label>
-        <label>Import manuscript file<input aria-label="Import manuscript file" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={e=>importManuscript(e.target.files?.[0])}/></label>
+        <label>Import manuscript file<input aria-label="Import manuscript file" type="file" accept=".txt,.md,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={e=>importManuscript(e.target.files?.[0])}/></label>
         <p className="fine-print" data-testid="manuscript-import-status" role="status">{importStatus}</p>
         <section className="manuscript-structure" aria-label="Detected chapter structure">
           <h3>Detected chapters · {chapterContent.length}</h3>
