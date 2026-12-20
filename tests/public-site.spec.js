@@ -56,7 +56,7 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   for (const path of ['books.html','authors.html','publishing-services.html']) {
    expect(xml).toContain('https://orvaniaglobal.com/' + path);
   }
-  const entries = [...xml.matchAll(/<url>([\\s\\S]*?)<\\/url>/g)].map(match => match[1]);
+  const entries = xml.split('<url>').slice(1).map(entry => entry.split('</url>')[0]);
   expect(entries).toHaveLength(4);
   for (const entry of entries) expect(entry).toContain('<lastmod>2026-12-20</lastmod>');
  });
