@@ -1,6 +1,23 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
+function readStoredZipEntries(buffer) {
+  const entries = new Map();
+  let offset = 0;
+  while (offset + 4 <= buffer.length && buffer.readUInt32LE(offset) === 0x04034b50) {
+    const method = buffer.readUInt16LE(offset + 8);
+    const compressedSize = buffer.readUInt32LE(offset + 18);
+    const nameLength = buffer.readUInt16LE(offset + 26);
+    const extraLength = buffer.readUInt16LE(offset + 28);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLength + extraLength;
+    const name = buffer.subarray(nameStart, nameStart + nameLength).toString('utf8');
+    if (method !== 0) throw new Error('Unexpected ZIP compression method');
+    entries.set(name, buffer.subarray(dataStart, dataStart + compressedSize).toString('utf8'));
+    offset = dataStart + compressedSize;
+  }
+  return entries;
+}
 async function openLocalPage(page, file) {
   let html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   if (file === 'interior-formatter.html') {
@@ -54,4 +71,23 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
   await page.getByRole('button',{name:'Print / Save as PDF'}).click();
   expect(await page.evaluate(()=>window.__orvaniaPrintCalled)).toBe(true);
  });
-});
+})
+ test('recognizes Hindi chapter headings in the EPUB table of contents',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('hi');
+  await page.locator('#manuscript').fill('अध्याय १\\nपहला भाग।\\n\\nअध्याय २\\nदूसरा भाग।');
+  await expect(page.locator('#chapters')).toHaveText('2');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export EPUB 3'}).click();
+  const file=await download;
+  const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
+  expect(entries.get('OEBPS/nav.xhtml')).toContain('अध्याय १');
+  expect(entries.get('OEBPS/nav.xhtml')).toContain('अध्याय २');
+ });
+ test('sets print page dimensions from the selected trim size',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#trim').selectOption('6,9');
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.getByRole('button',{name:'Print / Save as PDF'}).click();
+  await expect(page.locator('#orvania-print-page-size')).toContainText('6in 9in');
+ });;
