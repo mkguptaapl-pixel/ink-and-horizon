@@ -46,10 +46,12 @@ set local request.jwt.claim.sub='66666666-6666-4666-8666-666666666666';
 insert into runtime_claim_agent(agent_id)
 select a.id
 from public.agent_office_agents a
-where not exists (
-  select 1 from public.agent_office_list_runtime_credentials() c
-  where c.agent_id=a.id and c.revoked_at is null
-)
+join public.agent_office_departments d on d.id=a.department_id
+where d.code='technology'
+  and not exists (
+    select 1 from public.agent_office_list_runtime_credentials() c
+    where c.agent_id=a.id and c.revoked_at is null
+  )
 order by a.agent_key
 limit 1;
 
@@ -149,15 +151,19 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claim.role='authenticated';
-set local request.jwt.claim.sub='a8888888-8888-4888-8888-888888888888';
+set local request.jwt.claim.sub='88888888-8888-4888-8888-888888888888';
 do $lease_guard$
-declare v_task uuid;
+declare v_task uuid; v_rows integer;
 begin
   select task_id into v_task from runtime_claim_tasks where task_key='normal';
   begin
     update public.agent_office_tasks
       set runtime_lease_expires_at=pg_catalog.now()+interval '1 hour'
       where id=v_task;
+    get diagnostics v_rows = row_count;
+    if v_rows=0 then
+      raise exception 'L4 fixture could not access its own department task';
+    end if;
     raise exception 'L4 department member unexpectedly extended a runtime lease';
   exception when insufficient_privilege then null;
   end;
@@ -165,6 +171,10 @@ begin
     update public.agent_office_tasks
       set runtime_claim_attempts=runtime_claim_attempts+100
       where id=v_task;
+    get diagnostics v_rows = row_count;
+    if v_rows=0 then
+      raise exception 'L4 fixture could not access its own department task';
+    end if;
     raise exception 'L4 department member unexpectedly changed runtime claim attempts';
   exception when insufficient_privilege then null;
   end;
