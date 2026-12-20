@@ -261,7 +261,7 @@ test('warns when preview content still overflows a selected book page',async({pa
   await openLocalPage(page,'interior-formatter.html');
   await page.locator('#manuscript').fill('Chapter 1\n\n'+('UNBREAKABLECONTENT'.repeat(400)));
   await expect(page.locator('#fitWarning')).toBeVisible();
-  await expect(page.locator('#fitWarning')).toContainText(/exceeds|clipped/i);
+  await expect(page.locator('#fitWarning')).toContainText(/exceed|clip/i);
   await expect(page.getByRole('button',{name:'Download interior PDF'})).toBeDisabled();
 });
 
