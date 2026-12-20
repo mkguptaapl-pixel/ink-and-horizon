@@ -756,7 +756,6 @@ When finishing a task, append or update a concise row and include:
 - Exact-head workflow [#50537098951](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50537098951) is now running for head `e481c1cc698073f5333a08b0c222eada7d699a63` (PR #137). First poll: main test, disposable ClamAV, and PostgreSQL migration/security jobs were in progress; no pass/fail conclusion yet.
 - The new PostgreSQL job will apply the Agent-first governance migration and run the extended Agent Runtime security SQL tests. Await all three job conclusions before claiming validation.
 
-
 ## 97. PR #137 CI failure diagnosis and fixture correction — 20 Dec 2026
 - Workflow #50537098951 first failed because the pre-existing L5 fixture attempted direct INSERT into `agent_office_tool_grants` after PR #137 intentionally revoked authenticated direct grant DML. Corrected the fixture to seed via the new guarded RPC.
 - Workflow #50537807113 then reached the new L5 regression block but failed its persisted-state assertion. Diagnosis: the test captured/read the grant ID while still under the authenticated Owner role; table RLS returned no visible grant row, so the temporary fixture ID was empty. This was a test-fixture visibility issue, not evidence that direct UPDATE succeeded.
@@ -853,3 +852,18 @@ When finishing a task, append or update a concise row and include:
 - The merged `publishing-services.html` on `main` contains `og:image`, 1200×630 dimensions, image alt text, `twitter:card=summary_large_image`, and matching `twitter:image` metadata.
 - Post-deployment public checks: Publishing Services returned HTTP 200; the shared social-preview PNG endpoint returned HTTP 200 over HTTPS with no redirect or challenge observed. Focused page audit found 0 HTML errors, 0 HTML warnings, and 0 broken links among 1 checked link, with 1 informational meta-description note. Overall audit remained partial because one check could not complete; linked/external CSS was not checked.
 - No production database/Supabase, authentication, author manuscript storage, payments, DNS or hosting configuration was changed by this PR.
+
+
+## 20 December 2026 — Book Design Studio / Interior Formatter mainline integration
+- Owner reported local full E2E suite passed **60/60 (1.1 minutes)** after Playwright was changed to serve the checked-out working tree on localhost. This is user-reported local evidence; no matching GitHub Actions run was available for the original divergent PR head.
+- Original PR #146 branch is 51 commits ahead and 4 behind main, reports non-mergeable, and contains a stale Publishing Services page that predates the deployed PR #149 social-preview metadata. Do not merge or rebase that divergent branch.
+- Created clean integration branch `feat/book-design-studio-mainline-integration` from current `main`, selectively porting only the two local-first design/formatter pages, EPUB exporter, Playwright tests/configuration and EPUBCheck workflow. Publishing Services navigation is being added on top of current main so PR #149 Open Graph/Twitter metadata is retained. No changes to database, authentication, manuscript uploads, payments, DNS or hosting configuration.
+- The new clean branch must receive a fresh local 60-test run and exact-head GitHub Actions result before review. Keep the integration PR Draft; no merge or deployment without explicit owner approval.
+
+- Opened clean Draft replacement PR [#150](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/150), head `8813e8df1b49c45523b8c6db90388f43c34d087c`, based directly on current `main`; GitHub reports mergeable true and zero commits behind. It carries 7 files / 454 additions / 1 deletion and preserves the deployed PR #149 social-preview metadata. Exact-head CI has not yet appeared. PR #146 is superseded for integration purposes; it remains open/unmerged and must not be merged.
+
+### PR #150 — Windows Node.js test-server compatibility — 20 Dec 2026
+- Owner's clean-branch test run stopped before Playwright tests because Python was not available on Windows (webServer exit code 9009); npm.cmd ci completed with 0 vulnerabilities.
+- Replaced the Python web server dependency with scripts/serve-static.js, a small Node.js built-in HTTP server restricted to 127.0.0.1, serving the checked-out working tree with basic path traversal protection and GET/HEAD handling. Updated playwright.config.js to launch it with node; no new npm dependencies.
+- Latest branch head before this hub note: a476bb5a254c2dcd312a3cc1ee380f20c7e395df. Exact-head PR workflow #50621120326 is queued; no test conclusion yet. Owner must rerun npm.cmd run test:e2e locally on the latest head.
+- PR #150 remains Draft/open/unmerged and GitHub reports mergeable true. No production/database/auth/storage/payment/DNS/hosting changes. No merge or deployment.
