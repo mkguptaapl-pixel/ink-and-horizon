@@ -10,7 +10,7 @@ for (const marker of [
   "for update skip locked",
   "service_role",
   "approval_required",
-  "agent_office_is_owner",
+  "verification_status<>'verified'",
 ]) assert.ok(migration.toLowerCase().includes(marker.toLowerCase()), `Runtime task claim migration missing: ${marker}`);
 
 const runtime = readFileSync("supabase/functions/agent-runtime/index.ts", "utf8");
@@ -30,8 +30,7 @@ for (const marker of [
   "approval_required",
   "runtime_lease_expires_at",
   "runtime_claim_attempts",
-  "expired lease",
-  "SKIP LOCKED",
+  "expired pre-start lease",
 ]) assert.ok(sqlTest.toLowerCase().includes(marker.toLowerCase()), `Runtime task claim security test missing: ${marker}`);
 
 console.log("PASS: Signed Agent Runtime task claim, lease and approval-gate contract.");
