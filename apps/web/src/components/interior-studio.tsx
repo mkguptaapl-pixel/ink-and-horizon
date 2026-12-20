@@ -6,6 +6,7 @@ export function InteriorStudio() {
   const [title,setTitle]=useState("Your Book Title");
   const [author,setAuthor]=useState("");
   const [manuscript,setManuscript]=useState("Chapter 1\n\nBegin with your manuscript text. Your preview updates as you write.");
+  const [importStatus,setImportStatus]=useState("No manuscript file imported.");
   const [font,setFont]=useState("Georgia");
   const [size,setSize]=useState("11");
   const [trim,setTrim]=useState("5.5 × 8.5 in");
@@ -17,6 +18,25 @@ export function InteriorStudio() {
   const [pageMargin,setPageMargin]=useState("0.65");
   const words=useMemo(()=>manuscript.trim()?manuscript.trim().split(/\s+/).length:0,[manuscript]);
   const chapters=useMemo(()=> (manuscript.match(/^(chapter\s+\d+|अध्याय\s*\d+)/gim)||[]).length,[manuscript]);
+  async function importManuscript(file?: File) {
+    if (!file) return;
+    const extension = file.name.toLowerCase().split(".").pop();
+    if (!["txt", "md"].includes(extension || "") || file.size > 5 * 1024 * 1024) {
+      setImportStatus("Unsupported file. Choose a .txt or .md file up to 5 MiB. DOCX/PDF import is not enabled in this preview.");
+      return;
+    }
+    try {
+      const text = await file.text();
+      if (!text.trim()) {
+        setImportStatus("The selected file is empty. Choose a manuscript containing text.");
+        return;
+      }
+      setManuscript(text);
+      setImportStatus(`Imported ${file.name} · ${text.trim().split(/\\s+/).length.toLocaleString("en-IN")} words`);
+    } catch {
+      setImportStatus("Could not read this file. Please try a UTF-8 text or Markdown file.");
+    }
+  }
   function exportHtml(){
     const safe=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]||c));
     const body=manuscript.split(/\n\s*\n/).map(block=>"<p>"+safe(block).replace(/\n/g,"<br>")+"</p>").join("\n");
@@ -38,6 +58,8 @@ export function InteriorStudio() {
         <div className="two-fields"><label>Line spacing<select aria-label="Line spacing" value={lineSpacing} onChange={e=>setLineSpacing(e.target.value)}>{["1.2","1.4","1.5","1.65","1.8","2"].map(v=><option key={v} value={v}>{v}</option>)}</select></label><label>Paragraph alignment<select aria-label="Paragraph alignment" value={alignment} onChange={e=>setAlignment(e.target.value)}><option value="justify">Justified</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div>
         <div className="two-fields"><label>First-line indent<select aria-label="First-line indent" value={indent} onChange={e=>setIndent(e.target.value)}><option value="0">None</option><option value="0.8">0.8 em</option><option value="1.3">1.3 em</option><option value="1.5">1.5 em</option></select></label><label>Paragraph spacing<select aria-label="Paragraph spacing" value={paragraphSpacing} onChange={e=>setParagraphSpacing(e.target.value)}><option value="0">None</option><option value="4">4 pt</option><option value="6">6 pt</option><option value="9">9 pt</option><option value="12">12 pt</option></select></label></div>
         <label>Page margins<select aria-label="Page margins" value={pageMargin} onChange={e=>setPageMargin(e.target.value)}><option value="0.5">Compact · 0.5 in</option><option value="0.65">Standard · 0.65 in</option><option value="0.75">Roomy · 0.75 in</option><option value="0.85">Wide · 0.85 in</option><option value="1">Large · 1 in</option></select></label>
+        <label>Import manuscript file<input aria-label="Import manuscript file" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={e=>importManuscript(e.target.files?.[0])}/></label>
+        <p className="fine-print" data-testid="manuscript-import-status" role="status">{importStatus}</p>
         <label>Manuscript text<textarea aria-label="Manuscript text" value={manuscript} onChange={e=>setManuscript(e.target.value)} rows={16}/></label>
         <button className="button button-dark studio-export" type="button" onClick={exportHtml}>Export HTML proof ↗</button>
         <p className="fine-print">Local browser-side proof only. This is not a press-ready PDF or retailer-validated EPUB. Hindi text preview depends on fonts available on the device.</p>
