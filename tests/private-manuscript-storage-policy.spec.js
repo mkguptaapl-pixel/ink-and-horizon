@@ -19,4 +19,13 @@ test.describe('ORVANIA private manuscript storage policy', () => {
     expect(sql).toMatch(/Authors read own private manuscripts[\s\S]*?to authenticated/i);
     expect(sql).toMatch(/Authors upload own private manuscripts[\s\S]*?to authenticated/i);
   });
+
+  test('bucket configuration is preflighted without direct writes to Supabase Storage metadata', () => {
+    const sql = fs.readFileSync(migrationPath, 'utf8');
+    expect(sql).toMatch(/Create the private author-manuscripts bucket in Supabase Storage before applying/i);
+    expect(sql).not.toMatch(/insert\s+into\s+storage\.buckets/i);
+    expect(sql).not.toMatch(/update\s+storage\.buckets/i);
+    expect(sql).not.toMatch(/delete\s+from\s+storage\.buckets/i);
+    expect(sql).not.toMatch(/alter\s+table\s+storage\.objects/i);
+  });
 });
