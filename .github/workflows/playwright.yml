@@ -59,6 +59,8 @@ jobs:
         run: node scripts/test-runtime-health-contract.mjs
       - name: Verify Department Manager assignment contract
         run: node scripts/test-department-manager-contract.mjs
+      - name: Verify Executive Office coordination security
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/executive-coordination-security.sql
       - name: Verify Agent Draft Service contract
         run: node scripts/test-agent-draft-service-contract.mjs
       - name: Verify runtime challenge-response contract
