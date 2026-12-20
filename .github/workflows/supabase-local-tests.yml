@@ -1,0 +1,70 @@
+name: ORVANIA Supabase Local RLS Tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "supabase/**"
+      - "supabase-schema.sql"
+      - "docs/security/**"
+      - ".github/workflows/supabase-local-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orvania-supabase-local-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reader-progress-rls:
+    name: Reader progress RLS (ephemeral local database)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install Supabase CLI
+        run: npm install --global supabase@latest
+
+      - name: Initialize isolated local Supabase project
+        run: supabase init
+
+      - name: Start local database only
+        run: >-
+          supabase start
+          -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Generate ephemeral base-schema migration
+        shell: bash
+        run: |
+          supabase migration new orvania_base_schema
+          BASE_MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_orvania_base_schema.sql' -print -quit)"
+          test -n "$BASE_MIGRATION"
+          cp supabase-schema.sql "$BASE_MIGRATION"
+
+      - name: Generate ephemeral reader-progress candidate migration
+        shell: bash
+        run: |
+          supabase migration new reader_progress_candidate
+          READER_MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_reader_progress_candidate.sql' -print -quit)"
+          test -n "$READER_MIGRATION"
+          cp docs/security/reader-progress-account-sync.sql "$READER_MIGRATION"
+
+      - name: Apply migrations to the disposable local database
+        run: supabase db reset --no-seed
+
+      - name: Run pgTAP RLS tests locally
+        run: supabase test db supabase/tests/reader_progress_rls.test.sql
+
+      - name: Stop and remove local Supabase containers
+        if: always()
+        run: supabase stop --no-backup
