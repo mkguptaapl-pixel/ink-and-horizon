@@ -144,7 +144,7 @@ commit;
 begin;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $
+do $claim$
 declare v_hash text; v_task uuid; v_claim jsonb;
 begin
   if to_regprocedure('public.agent_office_claim_runtime_task(text)') is not null then
@@ -157,7 +157,7 @@ begin
     end if;
   end if;
 end;
-$;
+$claim$;
 commit;
 
 -- A verified runtime can start and finish only its own leased task; event replay is idempotent.
