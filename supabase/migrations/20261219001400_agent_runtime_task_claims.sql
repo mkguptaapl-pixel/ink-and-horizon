@@ -119,6 +119,17 @@ begin
     set last_used_at=pg_catalog.now()
     where id=v_credential_id;
 
+  insert into public.agent_office_audit_events(
+    department_id,actor_agent_id,action,target_type,target_id,outcome,summary,metadata
+  ) values (
+    v_task.department_id,v_agent.id,'runtime.task_claimed','task',v_task.id::text,'success',
+    'Verified runtime atomically claimed an assigned task under a short execution lease.',
+    pg_catalog.jsonb_build_object(
+      'lease_expires_at',v_task.runtime_lease_expires_at,
+      'claim_attempt',v_task.runtime_claim_attempts
+    )
+  );
+
   return pg_catalog.jsonb_build_object(
     'task_id',v_task.id,
     'department_id',v_task.department_id,
