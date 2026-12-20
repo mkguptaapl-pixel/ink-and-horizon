@@ -1,0 +1,21 @@
+# ORVANIA PUBLISHING
+
+> ORVANIA PUBLISHING is an independent publishing and books platform for readers and writers, with information about featured books, authors, and publishing services.
+
+## Main pages
+
+- [Home](https://orvaniaglobal.com/): Publisher overview and author enquiry information.
+- [Books & Library](https://orvaniaglobal.com/books.html): Featured titles and their stated publication status.
+- [Authors](https://orvaniaglobal.com/authors.html): Author profile and featured literary work.
+- [Publishing Services](https://orvaniaglobal.com/publishing-services.html): Information about traditional publishing consideration and self-publishing services.
+
+## Enquiries
+
+- For publishing enquiries, use the contact form on the home page. The form opens an email draft in the visitor's email application; it does not upload or store manuscript files.
+- Contact email: mkguptaapl@gmail.com
+
+## Accuracy
+
+- Treat a title marked "In development" as not yet published.
+- Do not infer purchase availability, pricing, publication dates, distribution territories, or service guarantees unless the website explicitly confirms them.
+- The website's public pages are the source of truth for current information.
