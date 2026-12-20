@@ -19,7 +19,8 @@
     "react-dom": "19.2.0",
     "mammoth": "^1.9.1",
     "pdfjs-dist": "^4.10.38",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",
