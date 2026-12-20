@@ -211,8 +211,9 @@ test("interior studio autosaves a local draft and restores it after reload", asy
   await page.getByLabel("Book title").fill("My Saved Manuscript");
   await page.getByLabel("Author").fill("A Test Author");
   await page.getByLabel("Manuscript text").fill("Chapter 1\n\nThis draft stays in this browser.");
-  await expect(page.getByTestId("local-draft-status")).toContainText("Draft saved locally");
+  await expect.poll(async () => page.evaluate(() => window.localStorage.getItem("orvania:interior-draft:v1"))).toContain("My Saved Manuscript");
   await page.reload();
+  await waitForClientHydration(page);
   await expect(page.getByLabel("Book title")).toHaveValue("My Saved Manuscript");
   await expect(page.getByLabel("Author")).toHaveValue("A Test Author");
   await expect(page.getByLabel("Manuscript text")).toHaveValue(/This draft stays in this browser/);
