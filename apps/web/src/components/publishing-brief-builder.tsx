@@ -84,17 +84,17 @@ export function PublishingBriefBuilder() {
         <p>Share the essentials of your book project and create a structured brief to keep or send through ORVANIA&apos;s confirmed contact channel.</p>
         <p className="publishing-brief-notice">This preview creates a file on your device only. It does not submit an enquiry, send email or upload your manuscript.</p>
       </div>
-      <form className="publishing-brief-form" onSubmit={event => { event.preventDefault(); downloadBrief(); }}>
-        <label htmlFor="publishing-book-title">Book title</label>
-        <input id="publishing-book-title" aria-label="Book title" value={title} maxLength={180} onChange={event => { setTitle(event.target.value); setStatus(""); }} placeholder="Working title" />
-        <label htmlFor="publishing-author-name">Author name</label>
-        <input id="publishing-author-name" aria-label="Author name" value={author} maxLength={140} onChange={event => { setAuthor(event.target.value); setStatus(""); }} placeholder="Your author name" />
+      <form className="publishing-brief-form" noValidate onSubmit={event => { event.preventDefault(); downloadBrief(); }}>
+        <label htmlFor="publishing-book-title">Book title <span aria-hidden="true">*</span></label>
+        <input id="publishing-book-title" value={title} required maxLength={180} autoComplete="off" onChange={event => { setTitle(event.target.value); setStatus(""); }} placeholder="Working title" />
+        <label htmlFor="publishing-author-name">Author name <span aria-hidden="true">*</span></label>
+        <input id="publishing-author-name" value={author} required maxLength={140} autoComplete="name" onChange={event => { setAuthor(event.target.value); setStatus(""); }} placeholder="Your author name" />
         <label htmlFor="publishing-book-format">Book format</label>
-        <select id="publishing-book-format" aria-label="Book format" value={format} onChange={event => setFormat(event.target.value)}>
+        <select id="publishing-book-format" value={format} onChange={event => { setFormat(event.target.value); setStatus(""); }}>
           {formatOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
         <fieldset>
-          <legend>Services needed</legend>
+          <legend>Services needed <span aria-hidden="true">*</span></legend>
           <div className="publishing-service-grid">
             {serviceOptions.map(option => (
               <label className="publishing-service-option" key={option.value}>
@@ -105,7 +105,7 @@ export function PublishingBriefBuilder() {
           </div>
         </fieldset>
         <label htmlFor="publishing-timeline">Preferred timeline</label>
-        <select id="publishing-timeline" value={timeline} onChange={event => setTimeline(event.target.value)}>
+        <select id="publishing-timeline" value={timeline} onChange={event => { setTimeline(event.target.value); setStatus(""); }}>
           <option value="flexible">Flexible / need guidance</option>
           <option value="within-1-month">Within 1 month</option>
           <option value="1-to-3-months">1–3 months</option>
@@ -113,7 +113,8 @@ export function PublishingBriefBuilder() {
           <option value="more-than-6-months">More than 6 months</option>
         </select>
         <label htmlFor="publishing-project-notes">Project notes <span className="optional-label">(optional)</span></label>
-        <textarea id="publishing-project-notes" value={notes} maxLength={3000} rows={5} onChange={event => setNotes(event.target.value)} placeholder="Genre, manuscript status, word count, language or questions…" />
+        <textarea id="publishing-project-notes" value={notes} maxLength={3000} rows={5} aria-describedby="publishing-notes-count" onChange={event => { setNotes(event.target.value); setStatus(""); }} placeholder="Genre, manuscript status, word count, language or questions…" />
+        <p id="publishing-notes-count" className="publishing-brief-footnote">{notes.length}/3000 characters</p>
         <button className="button button-dark publishing-brief-submit" type="submit">Download publishing brief ↗</button>
         <p className="publishing-brief-status" role="status" aria-live="polite" data-testid="brief-validation">{status}</p>
         <p className="publishing-brief-footnote">No fees, publication promises or service commitments are created by this brief.</p>

@@ -364,7 +364,12 @@ test("primary journeys and visible calls to action point to real application rou
 test("publishing brief builder validates required fields and downloads an honest local brief", async ({ page }) => {
   await page.goto("/packages");
   await expect(page.getByRole("heading", { name: /Prepare your publishing brief/i })).toBeVisible();
+  await expect(page.getByLabel("Book title")).toHaveAttribute("required", "");
+  await expect(page.getByLabel("Author name")).toHaveAttribute("required", "");
+  await expect(page.getByLabel("Project notes (optional)")).toHaveAttribute("maxlength", "3000");
   await page.getByLabel("Book title").fill("The Unanswered Letter");
+  await page.getByLabel("Project notes (optional)").fill("Hindi-English literary fiction; manuscript complete.");
+  await expect(page.getByText("52/3000 characters")).toBeVisible();
   await page.getByLabel("Book format").selectOption("ebook-audiobook");
   await page.getByLabel("Editorial review & editing").check();
   await page.getByLabel("Cover design").check();
@@ -380,5 +385,7 @@ test("publishing brief builder validates required fields and downloads an honest
   expect(brief.project.title).toBe("The Unanswered Letter");
   expect(brief.project.author).toBe("A Test Author");
   expect(brief.project.services).toEqual(["editing", "cover-design"]);
+  expect(brief.project.notes).toBe("Hindi-English literary fiction; manuscript complete.");
+  expect(brief.submissionStatus).toBe("not-submitted");
   await expect(page.getByText(/Brief downloaded to your device. It has not been submitted/i)).toBeVisible();
 });
