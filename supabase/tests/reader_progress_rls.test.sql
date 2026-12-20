@@ -20,6 +20,7 @@ set local role anon;
 select throws_ok(
   $$select * from public.reader_progress$$,
   '42501',
+  null,
   'anonymous visitors cannot read private reader progress'
 );
 
@@ -44,6 +45,7 @@ select throws_ok(
     values ('20000000-0000-4000-8000-000000000002',
             '30000000-0000-4000-8000-000000000003')$$,
   '42501',
+  null,
   'a reader cannot create progress for another account'
 );
 
@@ -52,6 +54,7 @@ select throws_ok(
     values ('10000000-0000-4000-8000-000000000001',
             '40000000-0000-4000-8000-000000000004')$$,
   '42501',
+  null,
   'a reader cannot create progress for an unpublished draft'
 );
 
@@ -63,23 +66,26 @@ select is(
   'a second reader cannot see the first reader progress'
 );
 
+update public.reader_progress
+set last_chapter_index = 99
+where user_id = '10000000-0000-4000-8000-000000000001';
+
+delete from public.reader_progress
+where user_id = '10000000-0000-4000-8000-000000000001';
+
+reset role;
+
 select is(
-  (with changed as (
-    update public.reader_progress set last_chapter_index = 99
-    where user_id = '10000000-0000-4000-8000-000000000001'
-    returning 1
-  ) select count(*)::bigint from changed),
-  0::bigint,
+  (select last_chapter_index from public.reader_progress
+   where user_id = '10000000-0000-4000-8000-000000000001'),
+  2,
   'a second reader cannot update the first reader progress'
 );
 
 select is(
-  (with removed as (
-    delete from public.reader_progress
-    where user_id = '10000000-0000-4000-8000-000000000001'
-    returning 1
-  ) select count(*)::bigint from removed),
-  0::bigint,
+  (select count(*)::bigint from public.reader_progress
+   where user_id = '10000000-0000-4000-8000-000000000001'),
+  1::bigint,
   'a second reader cannot delete the first reader progress'
 );
 
