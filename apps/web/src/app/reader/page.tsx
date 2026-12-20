@@ -5,28 +5,31 @@ const formats = [
     id: "ebook",
     title: "eBooks",
     eyebrow: "READ",
-    description: "A calm, adjustable reading space for supported digital editions, with chapter navigation, bookmarks and reading progress.",
-    formats: "EPUB · reflowable text · accessible editions",
+    description: "A demonstration reader is available so you can preview the reading layout and chapter controls.",
+    formats: "Sample preview only · no released eBook editions",
+    status: "Sample preview available",
   },
   {
     id: "audio",
     title: "Audiobooks",
     eyebrow: "LISTEN",
-    description: "Chapter-based listening with playback controls, narration choices, sleep timer and synced listening progress.",
-    formats: "Chapter audio · narration · transcripts",
+    description: "Audiobook editions are planned, with chapter-based listening and accessible transcripts as future capabilities.",
+    formats: "Audio playback and narration are not connected",
+    status: "Not yet available",
   },
   {
     id: "video",
     title: "Video books",
     eyebrow: "WATCH",
-    description: "Cinematic story editions, illustrated books and motion comics with captions and accessible playback.",
-    formats: "16:9 · 9:16 · captions · subtitles",
+    description: "Video-book editions are planned for illustrated stories and motion comics with captions and accessible playback.",
+    formats: "Video rendering and streaming are not connected",
+    status: "Not yet available",
   },
 ];
 
 export const metadata = {
   title: "Your ORVANIA Library",
-  description: "Read, listen to and watch your ORVANIA editions in one protected reader.",
+  description: "A reader portal for ORVANIA editions, with current availability clearly identified."
 };
 
 export default function ReaderLibraryPage() {
@@ -35,7 +38,7 @@ export default function ReaderLibraryPage() {
       <section className="reader-hero">
         <p className="eyebrow"><span /> YOUR PRIVATE READING SPACE</p>
         <h1>Your ORVANIA <em>library.</em></h1>
-        <p>One home for the stories you read, hear and watch. Your purchased editions will open inside the ORVANIA experience.</p>
+        <p>One home for the stories you will read, hear and watch. Released editions will appear here when catalogue and account access are connected.</p>
         <div className="reader-hero-meta"><span>READ AT YOUR PACE</span><span>LISTEN ANYWHERE</span><span>WATCH YOUR WAY</span></div>
       </section>
 
@@ -43,12 +46,12 @@ export default function ReaderLibraryPage() {
         <div>
           <p className="eyebrow"><span /> READER DASHBOARD</p>
           <h2 id="library-heading">Your shelf, <em>your stories.</em></h2>
-          <p className="reader-muted">Your purchased and entitled books will appear here after you sign in.</p>
+          <p className="reader-muted">No verified editions are currently available. Sign-in, purchases and entitlement syncing are not connected in this preview.</p>
         </div>
         <div className="reader-empty">
           <span className="reader-empty-mark" aria-hidden="true">O</span>
           <h3>Your library is ready for its first story.</h3>
-          <p>Discover an edition and it will be added to your personal shelf.</p>
+          <p>Your personal shelf will populate after verified editions, account sign-in and purchase entitlements are integrated.</p>
           <Link className="button button-dark" href="/reader/sample-preview">Try the sample reader ↗</Link>
           <Link className="text-link" href="/bookstore">Explore the bookstore</Link>
         </div>
@@ -59,6 +62,7 @@ export default function ReaderLibraryPage() {
           <article className="reader-format-card" key={format.id}>
             <span className="card-number">0{index + 1}</span>
             <p className="reader-format-eyebrow">{format.eyebrow}</p>
+            <span className={format.id === "ebook" ? "reader-format-status reader-format-status-preview" : "reader-format-status"}>{format.status}</span>
             <h2>{format.title}</h2>
             <p>{format.description}</p>
             <small>{format.formats}</small>
