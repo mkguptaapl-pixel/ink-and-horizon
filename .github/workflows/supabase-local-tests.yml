@@ -54,6 +54,9 @@ jobs:
       - name: Generate ephemeral reader-progress candidate migration
         shell: bash
         run: |
+          # Supabase migration versions have one-second precision; avoid a duplicate
+          # version when two generated migrations are created in the same second.
+          sleep 2
           supabase migration new reader_progress_candidate
           READER_MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_reader_progress_candidate.sql' -print -quit)"
           test -n "$READER_MIGRATION"
