@@ -148,6 +148,7 @@ commit;
 -- Even an L4 department member cannot forge or extend runtime lease metadata directly.
 begin;
 set local role authenticated;
+set local request.jwt.claim.role='authenticated';
 set local request.jwt.claim.sub='a8888888-8888-4888-8888-888888888888';
 do $lease_guard$
 declare v_task uuid;
