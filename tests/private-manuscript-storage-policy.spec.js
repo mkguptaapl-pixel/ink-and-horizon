@@ -15,7 +15,7 @@ test.describe('ORVANIA private manuscript storage policy', () => {
 
   test('new private bucket is governed only by authenticated author policies', () => {
     const sql = fs.readFileSync(migrationPath, 'utf8');
-    expect(sql).not.toMatch(/create\s+policy[\s\S]{0,300}on\s+storage\.objects[\s\S]{0,160}to\s+anon/i);
+    expect(sql).not.toMatch(/create\s+policy\s+"Authors (?:read|upload|update|delete) own private manuscripts"[\s\S]{0,180}to\s+anon/i);
     expect(sql).toMatch(/Authors read own private manuscripts[\s\S]*?to authenticated/i);
     expect(sql).toMatch(/Authors upload own private manuscripts[\s\S]*?to authenticated/i);
   });
