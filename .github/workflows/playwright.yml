@@ -31,6 +31,20 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run website tests
         run: npm run test:e2e
+      - name: Setup Java for EPUBCheck
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Download official EPUBCheck
+        run: |
+          curl --fail --location --retry 3 https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip --output "$RUNNER_TEMP/epubcheck.zip"
+          mkdir -p "$RUNNER_TEMP/epubcheck"
+          unzip -q "$RUNNER_TEMP/epubcheck.zip" -d "$RUNNER_TEMP/epubcheck"
+      - name: Validate generated EPUB samples
+        run: |
+          java -jar "$RUNNER_TEMP/epubcheck/epubcheck.jar" test-results/orvania-sample-chromium-desktop.epub
+          java -jar "$RUNNER_TEMP/epubcheck/epubcheck.jar" test-results/orvania-sample-chromium-mobile.epub
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v6
