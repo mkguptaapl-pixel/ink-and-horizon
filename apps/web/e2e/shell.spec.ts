@@ -363,7 +363,8 @@ test("publishing brief builder validates required fields and downloads an honest
   await expect(page.getByRole("heading", { name: /Prepare your publishing brief/i })).toBeVisible();
   await page.getByLabel("Book title").fill("The Unanswered Letter");
   await page.getByLabel("Book format").selectOption("ebook-audiobook");
-  await page.getByLabel("Services needed").selectOption(["editing", "cover-design"]);
+  await page.getByLabel("Editorial review & editing").check();
+  await page.getByLabel("Cover design").check();
   await page.getByRole("button", { name: /Download publishing brief/i }).click();
   await expect(page.getByTestId("brief-validation")).toContainText("Add your author name");
   await page.getByLabel("Author name").fill("A Test Author");
@@ -376,5 +377,5 @@ test("publishing brief builder validates required fields and downloads an honest
   expect(brief.project.title).toBe("The Unanswered Letter");
   expect(brief.project.author).toBe("A Test Author");
   expect(brief.project.services).toEqual(["editing", "cover-design"]);
-  await expect(page.getByText(/This brief has been downloaded only/i)).toBeVisible();
+  await expect(page.getByText(/Brief downloaded to your device. It has not been submitted/i)).toBeVisible();
 });
