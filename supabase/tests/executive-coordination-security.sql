@@ -79,7 +79,7 @@ from public.agent_office_departments where code='finance';
 begin;
 set local role authenticated;
 set local request.jwt.claim.sub='a6666666-6666-4666-8666-666666666666';
-do $
+do $$
 declare v_plan uuid; v_package uuid; v_department uuid; v_exec uuid;
 begin
   select id into v_exec from public.agent_office_agents where agent_key='ORV-EXEC-001';
