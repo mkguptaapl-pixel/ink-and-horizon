@@ -31,7 +31,7 @@ h1,h2,h3{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(30px,4vw,4
 <div class="eyebrow">Author production workspace · Preliminary tool</div>
 <h1>Design your paperback wrap.</h1>
 <p class="muted">Create a local cover concept and calculate a preliminary paperback wrap from your trim size and printer-supplied paper specifications.</p>
-<div class="notice" role="note"><strong>Important — design proof, not a print-ready file.</strong> Spine and wrap calculations depend on the exact printer, paper stock, binding, hinge, and template. Confirm every value against your printer's current template before ordering. This tool exports a PNG concept and JSON settings only; it does not create a press-ready PDF, EPUB, ISBN, or barcode.</div>
+<div class="notice" role="note"><strong>Important — design proof, not a print-ready file.</strong> Spine and wrap calculations depend on the exact printer, paper stock, binding, hinge, and template. Confirm every value against your printer's current template before ordering. This tool exports a PNG cover concept, a dimensioned PDF proof, and JSON project settings. The PDF is a 96-PPI preview, not a press-ready file. It does not create an EPUB, ISBN, or barcode.</div>
 <div class="layout">
 <aside>
 <section class="panel">
@@ -40,7 +40,7 @@ h1,h2,h3{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(30px,4vw,4
 <div class="field"><label for="subtitle">Subtitle</label><input id="subtitle" maxlength="140" value="A novel of memory, distance and the words we keep"></div>
 <div class="field"><label for="author">Author</label><input id="author" maxlength="80" value="Mayank K. Gupta"></div>
 <div class="field"><label for="back">Back-cover description</label><textarea id="back" rows="4" maxlength="700">Some letters arrive years too late. Some truths wait a lifetime to be read.</textarea></div>
-<div class="field"><button class="btn" type="button" id="suggestTitles">Suggest book titles from interior</button><p class="fine">Optional ideas based on recurring manuscript words and themes. You always choose the final title.</p><div id="titleSuggestions" class="actions" aria-live="polite"></div></div>
+<div class="field"><button class="btn" type="button" id="suggestTitles">Suggest book titles from interior</button><p class="fine">Optional title ideas generated from recurring words in the imported text. You choose the final title.</p><div id="titleSuggestions" class="actions" aria-live="polite"></div></div>
 <div class="field"><label for="art">Front-cover artwork (PNG, JPEG or WEBP; max 8 MiB)</label><input id="art" type="file" accept="image/png,image/jpeg,image/webp"><span class="fine">Artwork stays in this browser session; it is not uploaded.</span></div><div class="field"><label for="coverDocument">Import existing cover or book file (PDF / Word .docx, max 25 MiB)</label><input id="coverDocument" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><span class="fine">Text fields are suggested from the document. PDF first page or first embedded Word image becomes artwork; review all extracted details. Scanned PDFs need OCR.</span></div>
 </section>
 <section class="panel">
