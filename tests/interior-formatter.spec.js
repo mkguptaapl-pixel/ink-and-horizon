@@ -72,7 +72,7 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
   expect(await page.evaluate(()=>window.__orvaniaPrintCalled)).toBe(true);
  });
 })
- test('recognizes Hindi chapter headings in the EPUB table of contents',async({page})=>{
+ test('recognizes Hindi chapter headings in the EPUB table of contents',async({page},testInfo)=>{
   await openLocalPage(page,'interior-formatter.html');
   await page.locator('#language').selectOption('hi');
   await page.locator('#manuscript').fill('अध्याय १\nपहला भाग।\n\nअध्याय २\nदूसरा भाग।');
@@ -80,6 +80,8 @@ test.describe('ORVANIA Interior Formatter prototype',()=>{
   const download=page.waitForEvent('download');
   await page.getByRole('button',{name:'Export EPUB 3'}).click();
   const file=await download;
+  fs.mkdirSync(path.join(__dirname,'..','test-results'),{recursive:true});
+  await file.saveAs(path.join(__dirname,'..','test-results','orvania-sample-'+testInfo.project.name+'.epub'));
   const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
   expect(entries.get('OEBPS/nav.xhtml')).toContain('अध्याय १');
   expect(entries.get('OEBPS/nav.xhtml')).toContain('अध्याय २');
