@@ -60,7 +60,7 @@ select is(
 );
 
 select throws_ok(
-  $into public.author_accounts (auth_user_id, author_id)
+  $insert into public.author_accounts (auth_user_id, author_id)
     values ('70000000-0000-4000-8000-000000000007',
             '80000000-0000-4000-8000-000000000008')$$,
   '42501',
@@ -69,7 +69,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $public.author_accounts set account_status = 'active'
+  $update public.author_accounts set account_status = 'active'
     where auth_user_id = '50000000-0000-4000-8000-000000000005'$$,
   '42501',
   null,
@@ -77,7 +77,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $into public.manuscript_projects (author_id, title, language, status)
+  $insert into public.manuscript_projects (author_id, title, language, status)
     values ('80000000-0000-4000-8000-000000000008',
             'Self-published Draft', 'English', 'published')$,
   '42501',
