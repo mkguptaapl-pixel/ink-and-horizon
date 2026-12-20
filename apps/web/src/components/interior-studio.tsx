@@ -4,25 +4,25 @@ import { useMemo, useState } from "react";
 type ManuscriptChapter = { title: string; content: string };
 
 function parseManuscriptChapters(source: string): ManuscriptChapter[] {
-  const lines = source.replace(/\\r\\n?/g, "\\n").split("\\n");
+  const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const chapters: ManuscriptChapter[] = [];
   let currentTitle = "";
   let currentLines: string[] = [];
   let sawChapter = false;
   const flush = () => {
-    const content = currentLines.join("\\n").trim();
+    const content = currentLines.join("\n").trim();
     if (currentTitle && content) chapters.push({ title: currentTitle, content });
   };
   for (const line of lines) {
-    const markdown = line.match(/^#{2,3}\\s+(.+?)\\s*#*$/);
-    const plain = line.match(/^((?:chapter|अध्याय)\\s+[^.]{1,100})$/i);
+    const markdown = line.match(/^#{2,3}\s+(.+?)\s*#*$/);
+    const plain = line.match(/^((?:chapter|अध्याय)\s+[^.]{1,100})$/i);
     const heading = markdown?.[1] || plain?.[1];
     if (heading) {
       flush();
       currentTitle = heading.trim();
       currentLines = [];
       sawChapter = true;
-    } else if (!sawChapter && /^#\\s+/.test(line)) {
+    } else if (!sawChapter && /^#\s+/.test(line)) {
       continue;
     } else {
       currentLines.push(line);
