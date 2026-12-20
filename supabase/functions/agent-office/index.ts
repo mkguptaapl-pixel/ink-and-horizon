@@ -141,7 +141,25 @@ Deno.serve(async (request: Request) => {
     return response(origin, origins, 401, { error: "Your session is invalid or expired." });
   }
 
+  const { data: ownerAccess, error: ownerAccessError } = await client.rpc("agent_office_is_owner");
+  if (ownerAccessError) return databaseFailure(origin, origins, ownerAccessError);
+  const isOwner = ownerAccess === true;
+
   if (request.method === "GET") {
+    if (!isOwner) {
+      const { data: managerInbox, error: managerInboxError } = await client.rpc("agent_office_manager_coordination_inbox");
+      if (managerInboxError) return databaseFailure(origin, origins, managerInboxError);
+      const inbox = managerInbox && typeof managerInbox === "object"
+        ? managerInbox as Record<string, unknown>
+        : {};
+      return response(origin, origins, 200, {
+        userId: authData.user.id,
+        accessMode: "department_manager",
+        departments: Array.isArray(inbox.departments) ? inbox.departments : [],
+        workPackages: Array.isArray(inbox.workPackages) ? inbox.workPackages : [],
+        handoffEvents: Array.isArray(inbox.handoffEvents) ? inbox.handoffEvents : [],
+      });
+    }
     const queries = await Promise.all([
       client.from("agent_office_departments").select("*").order("name"),
       client.from("agent_office_agents").select("*").order("display_name"),
@@ -212,6 +230,9 @@ Deno.serve(async (request: Request) => {
 
   const action = textValue(payload.action, 60);
   if (!action) return response(origin, origins, 400, { error: "An Agent Office action is required." });
+  if (!isOwner && action !== "respond_work_package") {
+    return response(origin, origins, 403, { error: "Department Manager accounts may only respond to their own department work packages." });
+  }
 
   try {
     switch (action) {

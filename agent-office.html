@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10232b">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Owner-only AI workforce governance and Agent Office for ORVANIA PUBLISHING.">
+<meta name="description" content="Owner and department-scoped governance workspace for ORVANIA PUBLISHING.">
 <title>Agent Office | ORVANIA PUBLISHING</title>
 <link rel="icon" type="image/svg+xml" href="assets/orvania-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,14 +20,28 @@
  <nav class="toplinks"><a href="virtual-agent-office.html">Virtual Office</a><a href="command-center.html">Command Center</a><a href="admin.html">Admin Portal</a><a href="index.html">Website</a><button class="btn secondary hidden" id="signOutBtn" type="button">Sign out</button></nav>
 </header>
 <main class="wrap">
- <section class="hero"><div><div class="eyebrow">Owner-only governance workspace</div><h1>ORVANIA Agent Office</h1><p>Manage the registered AI workforce, departments, tasks, permissions, approvals and activity history. All actions are checked again by Supabase Auth and database Row Level Security.</p></div></section>
+ <section class="hero"><div><div class="eyebrow">Role-based governance workspace</div><h1>ORVANIA Agent Office</h1><p>Manage the registered AI workforce, departments, tasks, permissions, approvals and activity history. All actions are checked again by Supabase Auth and database Row Level Security.</p></div></section>
  <div id="disabledNotice" class="notice">Agent Office is currently disabled. No authentication or API requests will be made. Enable it only after the isolated test project has the reviewed migrations and Edge Function deployed.</div>
  <div id="configNotice" class="notice error hidden">Supabase browser-safe configuration is missing. Configure only the project URL and anon/publishable key; never add a service-role key.</div>
  <section id="loginPanel" class="login hidden">
-  <h2>Owner sign in</h2><p class="muted">Sign in with the ORVANIA Auth account that has an explicit Agent Office Owner grant. Admin or editor role alone is not sufficient.</p>
+  <h2>Secure workforce sign in</h2><p class="muted">Owner accounts receive the full governance workspace. Department leads need active L4 membership for their own department. Admin or editor role alone is not sufficient.</p>
   <form id="loginForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" maxlength="254" required></div><div class="field" style="margin-top:12px"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required></div><button class="btn" type="submit" id="loginBtn">Sign in securely</button></form><div id="loginMessage" aria-live="polite"></div>
  </section>
- <section id="accessDenied" class="panel hidden"><h2>Owner authority required</h2><p class="muted">This account does not have the non-delegable Agent Office Owner grant. No workforce data was loaded.</p><button class="btn secondary" id="deniedSignOut" type="button">Sign out</button></section>
+ <section id="accessDenied" class="panel hidden"><h2>Department access required</h2><p class="muted">This account has neither the non-delegable Owner grant nor an active L4 department membership. No workforce or department data was loaded.</p><button class="btn secondary" id="deniedSignOut" type="button">Sign out</button></section>
+ <section id="managerDashboard" class="hidden">
+  <div class="toolbar"><span class="pill green">L4 department access verified</span><span class="muted" id="managerUserLabel"></span><button class="btn secondary" id="managerRefreshBtn" type="button">Refresh inbox</button></div>
+  <div class="notice">Department Manager workspace. You can review and respond only to work packages in departments where you hold active L4 membership. You cannot create company plans, assign Agents, issue credentials or execute tasks. Accepting a work package records a handoff response only.</div>
+  <section class="panel">
+   <h2>Department Manager workspace</h2>
+   <p class="muted">Your active L4 departments and their Owner-issued work packages. Company-wide objectives and other departments' records are not included.</p>
+   <div id="managerDepartmentList" class="departments"><div class="empty">Loading your department access…</div></div>
+   <h3>My department work packages</h3>
+   <div id="managerWorkPackageList" class="records"><div class="empty">Loading your work packages…</div></div>
+   <h3>Handoff history</h3>
+   <div id="managerHandoffEventList" class="records"><div class="empty">No handoff history available.</div></div>
+   <div id="managerNotice" class="notice hidden" aria-live="polite"></div>
+  </section>
+ </section>
  <section id="dashboard" class="hidden">
   <div class="toolbar"><span class="pill green" id="ownerStatus">Owner authenticated</span><span class="muted" id="ownerEmail"></span><button class="btn secondary" id="refreshBtn" type="button">Refresh</button></div>
   <div id="runtimeNotice" class="notice">Governance records are not proof of live workers. Tool grants remain non-executable until a trusted execution gateway is implemented.</div>
@@ -126,7 +140,7 @@
 const $=id=>document.getElementById(id);
 const supa=window.ORVANIA_SUPABASE_CONFIG||{};
 const office=window.ORVANIA_AGENT_OFFICE_CONFIG||{enabled:false};
-let client=null,session=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[],runtimeHealth:[],drafts:[],performance:[],incidents:[],coordinationCapabilities:[],coordinationPlans:[],workPackages:[],handoffEvents:[],coordinationSnapshot:null};
+let client=null,session=null,managerData=null,data={departments:[],agents:[],skills:[],toolGrants:[],tasks:[],executions:[],approvals:[],auditEvents:[],runtimeCredentials:[],runtimeEvents:[],runtimeHealth:[],drafts:[],performance:[],incidents:[],coordinationCapabilities:[],coordinationPlans:[],workPackages:[],handoffEvents:[],coordinationSnapshot:null};
 const statuses=['active','idle','busy','pending_approval','suspended','disabled','failed'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function notice(id,text,type){$(id).textContent=text;$(id).className='notice '+(type||'');}
@@ -144,11 +158,49 @@ async function api(method,payload){
 }
 async function loadDirectory(){
  const result=await api('GET');
+ if(result.accessMode==='department_manager'){
+  managerData=result;
+  show('dashboard',false);show('managerDashboard',true);
+  renderManagerWorkspace(result);
+  return;
+ }
+ managerData=null;
+ show('managerDashboard',false);show('dashboard',true);
  data=result;
  renderAll();
 }
 function departmentName(id){return data.departments.find(d=>d.id===id)?.name||'Unknown department';}
 function skillsFor(agent){return data.skills.filter(s=>s.agent_id===agent.id).map(s=>s.skill_id);}
+function renderManagerWorkspace(inbox){
+ const departments=Array.isArray(inbox.departments)?inbox.departments:[];
+ const packages=Array.isArray(inbox.workPackages)?inbox.workPackages:[];
+ const events=Array.isArray(inbox.handoffEvents)?inbox.handoffEvents:[];
+ $('managerUserLabel').textContent=session?.user?.email||session?.user?.id||'Authenticated department member';
+ $('managerDepartmentList').innerHTML=departments.map(d=>'<div class="dept"><strong>'+esc(d.name)+'</strong><small>Department-scoped L4 access</small></div>').join('')
+  ||'<div class="empty">No active L4 department memberships were returned.</div>';
+ $('managerWorkPackageList').innerHTML=packages.map(p=>{
+  const actions=(p.status==='proposed'||p.status==='needs_information')
+   ?'<div class="record-actions"><button class="btn" data-manager-package="'+esc(p.id)+'" data-manager-response="accepted">Accept</button><button class="btn danger" data-manager-package="'+esc(p.id)+'" data-manager-response="declined">Decline</button><button class="btn secondary" data-manager-package="'+esc(p.id)+'" data-manager-response="needs_information">Request information</button></div>':'';
+  return '<div class="record"><div><strong>'+esc(p.title)+' · '+esc(p.status)+'</strong><small>'+esc(departments.find(d=>d.id===p.department_id)?.name||'Your department')+' · '+esc(p.priority)+' priority · Plan: '+esc(p.plan_title||'Owner-issued plan')+'<br>Scope: '+esc(p.scope_summary)+'<br>Acceptance criteria: '+esc(p.acceptance_criteria)+'<br>Response: '+esc(p.response_note||'Awaiting department response')+'<br>Issued: '+esc(p.created_at)+'</small></div>'+actions+'</div>';
+ }).join('')||'<div class="empty">No work packages are assigned to your L4 departments.</div>';
+ const packageNames=new Map(packages.map(p=>[p.id,p.title]));
+ $('managerHandoffEventList').innerHTML=events.slice(0,100).map(event=>'<div class="record"><div><strong>'+esc(event.action)+' · '+esc(packageNames.get(event.work_package_id)||'Department handoff')+'</strong><small>'+esc(departments.find(d=>d.id===event.department_id)?.name||'Your department')+' · '+esc(event.note||'No note')+'<br>'+esc(event.created_at)+'</small></div></div>').join('')
+  ||'<div class="empty">No handoff history recorded.</div>';
+ $('managerWorkPackageList').querySelectorAll('[data-manager-package]').forEach(el=>el.addEventListener('click',async()=>{
+  const decision=el.dataset.managerResponse;
+  let note=prompt(decision==='needs_information'?'What information is required?':'Optional response note:');
+  if(note===null)return;
+  note=note.trim();
+  if(decision==='needs_information'&&!note){notice('managerNotice','Please explain what information is required.','error');show('managerNotice',true);return;}
+  if(!confirm('Record "'+decision.replace(/_/g,' ')+'" for this department work package? This does not create or execute an Agent task.'))return;
+  el.disabled=true;
+  try{
+   await api('POST',{action:'respond_work_package',workPackageId:el.dataset.managerPackage,response:decision,note});
+   notice('managerNotice','Department response recorded. No Agent task was created or executed.','success');show('managerNotice',true);
+   await loadDirectory();
+  }catch(err){notice('managerNotice',err.message,'error');show('managerNotice',true);el.disabled=false;}
+ }));
+}
 function renderDepartments(){
  $('departmentGrid').innerHTML=data.departments.map(d=>{
   const count=data.agents.filter(a=>a.department_id===d.id).length;
@@ -341,16 +393,26 @@ function renderAll(){
 }
 async function ownerSession(nextSession){
  session=nextSession;
- if(!session){show('dashboard',false);show('loginPanel',true);show('signOutBtn',false);return;}
+ if(!session){show('dashboard',false);show('managerDashboard',false);show('accessDenied',false);show('loginPanel',true);show('signOutBtn',false);return;}
  const {data:owner,error}=await client.rpc('agent_office_is_owner');
- if(error||owner!==true){
-  await client.auth.signOut();session=null;show('dashboard',false);show('loginPanel',false);show('accessDenied',true);show('signOutBtn',false);return;
+ if(error){
+  session=null;show('dashboard',false);show('managerDashboard',false);show('loginPanel',false);show('accessDenied',true);show('signOutBtn',false);return;
  }
- show('loginPanel',false);show('accessDenied',false);show('dashboard',true);show('signOutBtn',true);
- $('ownerEmail').textContent=session.user.email||session.user.id;
- try{await loadDirectory();}catch(e){notice('runtimeNotice',e.message,'error');}
+ show('loginPanel',false);show('accessDenied',false);show('dashboard',false);show('managerDashboard',false);show('signOutBtn',true);
+ if(owner===true){
+  show('dashboard',true);
+  $('ownerEmail').textContent=session.user.email||session.user.id;
+  try{await loadDirectory();}catch(e){notice('runtimeNotice',e.message,'error');}
+  return;
+ }
+ try{
+  await loadDirectory();
+  if(!managerData){show('managerDashboard',false);show('accessDenied',true);}
+ }catch(e){
+  show('managerDashboard',false);show('accessDenied',true);
+ }
 }
-async function signOut(){await client.auth.signOut();session=null;show('dashboard',false);show('accessDenied',false);show('loginPanel',true);show('signOutBtn',false);}
+async function signOut(){await client.auth.signOut();session=null;managerData=null;show('dashboard',false);show('managerDashboard',false);show('accessDenied',false);show('loginPanel',true);show('signOutBtn',false);}
 function bindEvents(){
  $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();$('loginBtn').disabled=true;
@@ -361,6 +423,12 @@ function bindEvents(){
  });
  $('signOutBtn').addEventListener('click',signOut);$('deniedSignOut').addEventListener('click',signOut);
  $('refreshBtn').addEventListener('click',async()=>{try{await loadDirectory();notice('runtimeNotice','Agent Office data refreshed.','success');}catch(e){notice('runtimeNotice',e.message,'error');}});
+ $('managerRefreshBtn').addEventListener('click',async()=>{
+  const button=$('managerRefreshBtn');button.disabled=true;
+  try{await loadDirectory();notice('managerNotice','Department inbox refreshed.','success');show('managerNotice',true);}
+  catch(e){notice('managerNotice',e.message,'error');show('managerNotice',true);}
+  finally{button.disabled=false;}
+ });
  $('scanStaleRuntimes').addEventListener('click',async()=>{
   $('scanStaleRuntimes').disabled=true;
   try{
