@@ -254,3 +254,24 @@ test('supports right-aligned paragraphs and selectable print margins in preview 
   await page.getByRole('button',{name:'Print / Save as PDF'}).click();
   await expect.poll(()=>page.locator('#orvania-print-page-size').evaluate(el=>el.textContent)).toContain('margin:.85in');
 });
+
+
+test('warns when preview content still overflows a selected book page',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#manuscript').fill('Chapter 1\n\n'+('UNBREAKABLECONTENT'.repeat(400)));
+  await expect(page.locator('#fitWarning')).toBeVisible();
+  await expect(page.locator('#fitWarning')).toContainText(/may be clipped|overflow/i);
+  await expect(page.getByRole('button',{name:'Download interior PDF'})).toBeDisabled();
+});
+
+test('downloads an interior PDF using the selected trim size',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.evaluate(()=>{
+    window.html2pdf=()=>({set(opts){window.__pdfOpts=opts;return this;},from(node){window.__pdfText=node.textContent;return this;},save(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['%PDF-test'],{type:'application/pdf'}));a.download='orvania-interior.pdf';a.click();}});
+  });
+  await page.locator('#trim').selectOption('6,9');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download interior PDF'}).click();
+  expect((await download).suggestedFilename()).toBe('orvania-interior.pdf');
+  await expect.poll(()=>page.evaluate(()=>window.__pdfOpts.jsPDF.format)).toEqual([6,9]);
+});
