@@ -24,6 +24,8 @@ async function openLocalPage(page, file) {
     const exporter = fs.readFileSync(path.join(__dirname, '..', 'epub-export.js'), 'utf8');
     html = html.replace('<script src="epub-export.js"></script>', '<script>' + exporter + '</script>');
   }
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>', '');
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>', '');
   await page.setContent(html);
 }
 test.describe('ORVANIA Interior Formatter prototype',()=>{
@@ -197,4 +199,20 @@ test('applies the selected body font size to the manuscript preview',async({page
   await openLocalPage(page,'interior-formatter.html');
   await page.locator('#size').selectOption('12');
   await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).fontSize)).toBe('16px');
+});
+
+test('imports DOCX manuscript text directly into the editor',async({page})=>{
+ await openLocalPage(page,'interior-formatter.html');
+ await page.evaluate(()=>{window.mammoth={extractRawText:async()=>({value:'Chapter 1\nImported from Word.\n\nChapter 2\nSecond chapter.'})};});
+ await page.locator('#manuscriptFile').setInputFiles({name:'sample.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from('mock-docx')});
+ await expect(page.locator('#manuscript')).toContainText('Imported from Word.');
+ await expect(page.locator('#chapters')).toHaveText('2');
+ await expect(page.locator('#status')).toContainText('Imported sample.docx');
+});
+test('imports selectable PDF text directly into the editor',async({page})=>{
+ await openLocalPage(page,'interior-formatter.html');
+ await page.evaluate(()=>{window.pdfjsLib={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'Chapter 1'},{str:'Imported from PDF.'}]})})})})};});
+ await page.locator('#manuscriptFile').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-mock')});
+ await expect(page.locator('#manuscript')).toContainText('Imported from PDF.');
+ await expect(page.locator('#chapters')).toHaveText('1');
 });
