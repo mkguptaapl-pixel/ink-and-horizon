@@ -97,6 +97,7 @@ begin
     'Prepare the isolated technical implementation and report blockers.',
     'A department-owned task exists only after the manager explicitly accepts and creates it.'
   );
+  perform pg_catalog.set_config('test.technology_package_id',v_package::text,false);
   if not exists(select 1 from public.agent_office_work_packages
     where id=v_package and status='proposed' and department_id=v_department) then
     raise exception 'Owner-created work package was not recorded as proposed';
@@ -154,10 +155,7 @@ set local request.jwt.claim.sub='99999999-9999-4999-8999-999999999999';
 do $$
 declare v_package uuid;
 begin
-  select id into v_package from public.agent_office_work_packages
-    where department_id=(select id from public.agent_office_departments where code='technology')
-    limit 1;
-  if v_package is null then raise exception 'Synthetic cross-department work package fixture is missing'; end if;
+  v_package := current_setting('test.technology_package_id')::uuid;
   begin
     perform public.agent_office_respond_work_package(v_package,'accepted','Cross-department attempt');
     raise exception 'Finance manager responded to a Technology work package';
