@@ -85,3 +85,18 @@ test("reader library explains protected eBook, audiobook and video access withou
   await expect(page.getByText(/planned for supported devices/i)).toBeVisible();
   await expect(page.getByRole("link", { name: /download book file/i })).toHaveCount(0);
 });
+
+test("sample eBook reader supports chapter navigation, text sizing and bookmarks", async ({ page }) => {
+  await page.goto("/reader/sample-preview");
+  await expect(page.getByRole("heading", { name: /The Quiet Archive/i })).toBeVisible();
+  await expect(page.getByText("Chapter 1 of 3")).toBeVisible();
+  await page.getByRole("button", { name: /Next chapter/i }).click();
+  await expect(page.getByText("Chapter 2 of 3")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /The Map Room/i })).toBeVisible();
+  const readerText = page.getByTestId("reader-content");
+  await page.getByRole("button", { name: /Increase text size/i }).click();
+  await expect(readerText).toHaveCSS("font-size", "20px");
+  await page.getByRole("button", { name: /Bookmark this chapter/i }).click();
+  await expect(page.getByRole("button", { name: /Remove bookmark/i })).toBeVisible();
+  await expect(page.getByText(/Preview only/i)).toBeVisible();
+});
