@@ -1,44 +1,58 @@
-# ORVANIA Publishing Platform — Next.js foundation
+# ORVANIA Publishing Platform — Next.js application
 
-This isolated application is the first implementation slice of the ORVANIA master product brief. It does not replace the existing root-level static website.
+This application is the account-based platform implementation. It is developed separately from the existing root-level static website until production deployment is explicitly approved.
 
 ## Local development
 
-```bash
+Requires Node.js 22 or later.
+
+1. Copy \`.env.example\` to \`.env.local\`.
+2. Add the URL and publishable key for the **ORVANIA-IP-TEST** Supabase project. Never use a service-role or secret key in browser-exposed variables.
+3. Ensure the test project has an active author account mapping for the email account you use.
+4. Run:
+
+\`\`\`bash
 cd apps/web
 npm install
 npm run dev
-```
+\`\`\`
 
 Open http://localhost:3000.
 
 ## Verification
 
-```bash
+\`\`\`bash
 npm run typecheck
 npm run lint
 npm run build
 npx playwright install chromium
 npm run test:e2e
-```
+\`\`\`
 
-## Routes in this foundation
+## Implemented routes
 
-- `/` — public editorial homepage
-- `/bookstore` — discovery
-- `/media` — audio and video books
-- `/moodverse` — mood-led discovery
-- `/3d-world` — immersive experience preview
-- `/packages` — publishing services
-- `/academy` — author learning
-- `/auth` — account entry point (not connected)
-- `/author` — author workspace preview
-- `/reader` — reader library preview
-- `/checkout` — commerce preview (payments disabled)
-- `/admin` — operations preview
+- \`/\` — public editorial homepage
+- \`/bookstore\` — discovery preview
+- \`/media\` — audio and video book preview
+- \`/moodverse\` — mood-led discovery preview
+- \`/packages\` — publishing services preview
+- \`/academy\` — author learning preview
+- \`/auth\` — invitation-based email/password sign in
+- \`/author\` — authenticated author workspace and cloud-backed manuscript project metadata
+- \`/author/design\` — local cover design studio
+- \`/author/interior\` — local manuscript formatting studio
+- \`/reader\` — reader library preview
+- \`/checkout\` — commerce preview (payments disabled)
+- \`/admin\` — operations preview
 
-## Important boundaries
+## Account and data boundaries
 
-This is a navigable, responsive frontend foundation only. Authentication, private manuscript upload, AI generation, audio/video rendering, reader entitlements, checkout, payments, production data and admin authorization are not connected. Those capabilities must not be represented as active until their backend, security and end-to-end tests exist.
+- Authentication uses Supabase SSR cookie sessions. Server-side identity checks use verified claims; database reads and writes run as the signed-in user and are constrained by Supabase RLS.
+- Author access is invitation-based. A valid sign-in alone does not grant author workspace access; an active \`author_accounts\` mapping is required.
+- Author project records are stored in \`public.manuscript_projects\`. The author ownership policy is enforced by Supabase RLS.
+- Manuscript file upload, malware scanning, cloud-linked design editing, reader entitlements, protected media, checkout, payments and admin authorization are not enabled by this change.
+- The app shows an explicit setup notice when Supabase environment variables are absent. It never reports browser-local storage as cloud persistence.
 
-The app is not deployed. Do not point the production domain or change DNS from this branch. The existing GitHub Pages workflow and root static website remain untouched.
+## Deployment boundary
+
+The Next.js app is not deployed. Do not point the production domain or change DNS from this branch. The existing GitHub Pages workflow and root static website remain untouched. No production Supabase schema or data has been changed by this implementation.

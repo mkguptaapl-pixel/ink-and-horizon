@@ -12,7 +12,7 @@ test("public platform shell exposes the ORVANIA brand and primary journeys", asy
 });
 
 test("all planned product areas resolve to a meaningful route page", async ({ page }) => {
-  const routes = ["/bookstore", "/media", "/moodverse", "/3d-world", "/packages", "/academy", "/auth", "/checkout", "/admin"];
+  const routes = ["/bookstore", "/media", "/moodverse", "/3d-world", "/packages", "/academy", "/checkout", "/admin"];
   for (const route of routes) {
     await page.goto(route);
     await expect(page.locator("main h1")).toBeVisible();
@@ -277,18 +277,24 @@ test("interior studio detects scanned PDFs and offers optional Hindi and English
 });
 
 
-test("author workspace creates and restores a browser-local book project", async ({ page }) => {
+test("account route clearly identifies configuration state and invite-only sign in", async ({ page }) => {
+  await page.goto("/auth");
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    await expect(page.getByTestId("supabase-unconfigured")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Connect ORVANIA authentication/i })).toBeVisible();
+  } else {
+    await expect(page.getByRole("heading", { name: /Sign in to ORVANIA/i })).toBeVisible();
+    await expect(page.getByLabel("Email address")).toHaveAttribute("type", "email");
+    await expect(page.getByLabel("Password")).toHaveAttribute("type", "password");
+  }
+});
+
+test("author workspace never presents local browser data as cloud projects", async ({ page }) => {
   await page.goto("/author");
-  await expect(page.getByRole("heading", { name: /Your author workspace/i })).toBeVisible();
-  await expect(page.getByText(/saved only in this browser/i)).toBeVisible();
-  await page.getByLabel("New project title").fill("The Geography of Unanswered Letters");
-  await page.getByLabel("Author name").fill("ORVANIA Test Author");
-  await page.getByRole("button", { name: /Create book project/i }).click();
-  const project = page.getByRole("article").filter({ hasText: "The Geography of Unanswered Letters" });
-  await expect(project).toBeVisible();
-  await expect(project).toContainText("Draft");
-  await page.reload();
-  await expect(page.getByRole("article").filter({ hasText: "The Geography of Unanswered Letters" })).toBeVisible();
-  await page.getByRole("button", { name: /Delete local project/i }).click();
-  await expect(page.getByText(/No projects yet/i)).toBeVisible();
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    await expect(page.getByRole("heading", { name: /Your author workspace/i })).toBeVisible();
+    await expect(page.getByText(/Cloud workspace is not connected/i)).toBeVisible();
+  } else {
+    await expect(page).toHaveURL(/\/auth\?next=/);
+  }
 });

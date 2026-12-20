@@ -241,3 +241,23 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .author-project-actions a,.author-delete-button { color:var(--crimson); font-size:.75rem; border:0; border-bottom:1px solid #c8a8a4; padding:0 0 .35rem; background:transparent; cursor:pointer; }
 .author-delete-button { color:#74665f; border-color:#c8beb2; }
 @media(max-width:850px) { .author-workspace{padding:3.5rem 6vw 5rem}.author-project-create{grid-template-columns:1fr;gap:1.5rem;padding:1.5rem}.author-project-grid{grid-template-columns:1fr} }
+
+
+/* Authenticated author workspace and sign-in */
+.author-heading-row { display:flex; align-items:flex-start; justify-content:space-between; gap:2rem; }
+.author-signout-button { border:0; border-bottom:1px solid var(--archival-gold); padding:.55rem 0; background:transparent; color:var(--ink-navy); font-size:.75rem; cursor:pointer; }
+.author-account-email { margin-top:-.35rem; color:var(--muted); font-size:.78rem !important; font-family:Arial,sans-serif !important; }
+.auth-panel { max-width:650px; margin:0 auto; padding:2.4rem; border:1px solid var(--line); background:#fffefa; }
+.auth-panel h1,.auth-panel h2 { color:var(--ink-navy); font:400 clamp(1.8rem,3vw,2.6rem)/1.1 Georgia,serif; }
+.auth-panel p { color:var(--muted); font: .95rem/1.75 Georgia,serif; }
+.auth-page .author-workspace-heading { max-width:650px; margin-bottom:2rem; }
+.auth-page .author-workspace-heading h1 { font-size:clamp(3.2rem,5.5vw,5rem); }
+.orvania-auth-form { display:grid; gap:.65rem; margin-top:1.5rem; }
+.orvania-auth-form label,.author-project-create label { margin-top:.35rem; color:#504b45; font-size:.75rem; font-weight:600; }
+.orvania-auth-form input,.author-project-create input,.author-project-create select { width:100%; min-height:46px; padding:.8rem .9rem; border:1px solid #d4cdc1; border-radius:0; background:#fffefa; color:var(--charcoal); font: .9rem Arial,sans-serif; }
+.orvania-auth-form input:focus-visible,.author-project-create input:focus-visible,.author-project-create select:focus-visible { outline:2px solid var(--crimson); outline-offset:2px; }
+.orvania-auth-form button:disabled,.author-project-create button:disabled { opacity:.65; cursor:wait; }
+.orvania-auth-footnote { margin-top:1rem; color:var(--muted); font: .78rem/1.65 Arial,sans-serif; }
+.author-form-success { color:#356344; font-size:.8rem; line-height:1.6; }
+.optional-label { color:var(--muted); font-weight:400; }
+@media(max-width:650px) { .auth-panel{padding:1.5rem}.author-heading-row{gap:1rem}.author-signout-button{margin-top:1.2rem} }

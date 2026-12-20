@@ -39,24 +39,6 @@ export const routeContent = {
     description: "Guides and learning resources for writing, preparing, publishing and reaching readers.",
     cards: [["Prepare your manuscript", "Practical guidance before a book enters production."], ["Understand publishing", "Learn about formats, metadata, proofs and distribution."], ["Build your readership", "Explore sustainable ways to connect with readers."]]
   },
-  auth: {
-    eyebrow: "Your ORVANIA account",
-    title: "Your publishing journey, in one place.",
-    description: "Account registration and secure sign-in will be enabled after the authentication service and security checks are connected.",
-    cards: [["Author access", "A future secure workspace for book projects and approvals."], ["Reader access", "A future personal library for licensed editions."], ["Account safety", "Authentication is not active in this preview."]]
-  },
-  author: {
-    eyebrow: "Author workspace",
-    title: "Bring every part of your book together.",
-    description: "A project-centred workspace for manuscripts, design, production, approvals and publishing progress.",
-    cards: [["My projects", "Organise each book and its editions."], ["Manuscripts", "Prepare files, revisions and editorial feedback."], ["Design & production", "Move from cover and interior concepts to approved proofs."]]
-  },
-  reader: {
-    eyebrow: "Reader library",
-    title: "Your next favourite story starts here.",
-    description: "A future reading room for eBooks, audiobooks and video books that you are licensed to access.",
-    cards: [["My library", "A personal shelf for eligible editions."], ["Continue your story", "Reading, listening and viewing progress across devices."], ["Saved for later", "Bookmarks and reading lists in one place."]]
-  },
   checkout: {
     eyebrow: "Orders & access",
     title: "Clear orders. Secure access.",
