@@ -11,6 +11,8 @@ for (const marker of [
   "service_role",
   "approval_required",
   "verification_status<>'verified'",
+  "agent_office_guard_task_write",
+  "Only the Owner or signed runtime service may change runtime task lease fields",
 ]) assert.ok(migration.toLowerCase().includes(marker.toLowerCase()), `Runtime task claim migration missing: ${marker}`);
 
 const runtime = readFileSync("supabase/functions/agent-runtime/index.ts", "utf8");
