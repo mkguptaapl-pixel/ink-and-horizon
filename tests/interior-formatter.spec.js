@@ -216,3 +216,22 @@ test('imports selectable PDF text directly into the editor',async({page})=>{
  await expect(page.locator('#manuscript')).toHaveValue(/Imported from PDF\./);
  await expect(page.locator('#chapters')).toHaveText('1');
 });
+
+test('offers typography controls for body and chapter headings',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await expect(page.locator('#font option')).toContainText(['Garamond','Palatino Linotype','Baskerville']);
+  await expect(page.locator('#size option')).toContainText(['9 pt','14 pt']);
+  await expect(page.locator('#lineSpacing')).toBeVisible();
+  await expect(page.locator('#alignment')).toBeVisible();
+  await expect(page.locator('#indent')).toBeVisible();
+  await expect(page.locator('#paragraphSpacing')).toBeVisible();
+  await expect(page.locator('#chapterFont')).toBeVisible();
+  await expect(page.locator('#chapterSize')).toBeVisible();
+  await page.locator('#font').selectOption('Garamond');
+  await page.locator('#size').selectOption('12');
+  await page.locator('#lineSpacing').selectOption('1.8');
+  await page.locator('#alignment').selectOption('left');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Garamond');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).lineHeight)).toBe('28.8px');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).textAlign)).toBe('left');
+});
