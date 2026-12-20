@@ -107,9 +107,7 @@ export function InteriorStudio() {
   function saveVersion() {
     try {
       const project={title,author,manuscript,sourceFilename,font,size,trim,language,lineSpacing,alignment,indent,paragraphSpacing,pageMargin};
-      const next=[{id:Date.now().toString(),label:"Version 1",savedAt:new Date().toISOString(),project},...versions]
-        .slice(0,10)
-        .map((version,index)=>({...version,label:"Version "+(index+1)}));
+      const next=[...versions,{id:Date.now().toString(),label:"Version "+(versions.length ? Number(versions[versions.length-1].label.replace("Version ",""))+1 : 1),savedAt:new Date().toISOString(),project}].slice(-10);
       window.localStorage.setItem(versionStorageKey,JSON.stringify(next));
       setVersions(next);
       setDraftStatus("Version saved locally in this browser. Keep an exported backup for safekeeping.");
