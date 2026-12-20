@@ -212,5 +212,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219001200_executive_coordination.sql
       - name: Verify Executive Office coordination security
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/executive-coordination-security.sql
+      - name: Apply L4 Department Manager inbox migration to ephemeral PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261219001300_department_manager_inbox.sql
+      - name: Verify Department Manager inbox isolation and L4 access
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/department-manager-inbox-security.sql
       - name: Verify rate-limit RPC execution and limit behaviour
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/author-enquiries-migration-runtime.sql
