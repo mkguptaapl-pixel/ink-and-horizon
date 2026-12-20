@@ -60,6 +60,7 @@ grant execute on function public.agent_office_is_owner() to service_role;
 -- The trusted server-side runtime gateway reads task and audit state after
 -- invoking the security-definer claim/lease RPCs. Browser roles receive no grant.
 grant select on public.agent_office_tasks,public.agent_office_audit_events to service_role;
+grant update (runtime_lease_expires_at) on public.agent_office_tasks to service_role;
 
 alter table public.agent_office_tasks
   drop constraint if exists agent_office_tasks_runtime_claim_attempts_check;
