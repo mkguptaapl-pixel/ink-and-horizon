@@ -125,3 +125,16 @@ test("interior studio structures imported chapters and exports a reader-ready co
   await page.getByRole("button", { name: /Export reader content JSON/i }).click();
   expect((await download).suggestedFilename()).toBe("orvania-reader-content.json");
 });
+
+test("interior studio imports DOCX text and preserves chapter headings", async ({ page }) => {
+  await page.goto("/author/interior");
+  const docx = Buffer.from("UEsDBBQAAAAIANxulF15bjPX6AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH1QyU7DMBD9FWuuKHHggBCK0wPLETiUDxjZk8SqN3nc0v49Tlt6QIXjzFv1+tXeO7GjzDYGBbdtB4KCjsaGScHn+rV5AMEFg0EXAyk4EMNq6NeHRCyqNrCCuZT0KCXrmTxyGxOFiowxeyz1zJNMqDc4kbzrunupYygUSlMWDxj6Zxpx64p42df3qUcmxyCeTsQlSwGm5KzGUnG5C+ZXSnNOaKvyyOHZJr6pBJBXExbk74Cz7r0Ok60h8YG5vKGvLPkVs5Em6q2vyvZ/mys94zhaTRf94pZy1MRcF/euvSAebfjpL49zD99QSwMEFAAAAAgA3G6UXZv9N+qtAAAAKQEAAAsAAABfcmVscy8ucmVsc43POw7CMAwG4KtE3mlaBoRQ0y4IqSsqB7ASN61oHkrCo7cnAwNFDIy2f3+W6/ZpZnanECdnBVRFCYysdGqyWsClP232wGJCq3B2lgQsFKFt6jPNmPJKHCcfWTZsFDCm5A+cRzmSwVg4TzZPBhcMplwGzT3KK2ri27Lc8fBpwNpknRIQOlUB6xdP/9huGCZJRydvhmz6ceIrkWUMmpKAhwuKq3e7yCzwpuarF5sXUEsDBBQAAAAIANxulF3BnJ0zEQEAAE0CAAARAAAAd29yZC9kb2N1bWVudC54bWy1kk1rwzAMhv+K8H1128MYockOHWWHsZUtg101W00M/sLWmvXfz0mgu5Syy8BIGL08ei15c//tLBwpZRN8LVaLpQDyKmjju1q8t7ubOwGZ0Wu0wVMtTpTFfbMZKh3UlyPPUAA+V0MteuZYSZlVTw7zIkTypXYIySGXa+rkEJKOKSjKufCdlevl8lY6NF6MyM+gT2OOU9inKb3xyRIM1RFtLVrDloRsNvIsmAI3bU/w8LL9gJYyj2WeRGmWXqc+Eo7vXV0Eb3uMTAlWFexMygxPpuuvdDj7MRkiJuwSxh4UOoJDCg5wtnkwlhb/4XNdwTMN8BpQ57+5LIfL9DKp4DWomXPZW9HwPs3t523J35/Q/ABQSwECFAMUAAAACADcbpRdeW4z1+gAAACtAQAAEwAAAAAAAAAAAAAAgAEAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLAQIUAxQAAAAIANxulF2b/TfqrQAAACkBAAALAAAAAAAAAAAAAACAARkBAABfcmVscy8ucmVsc1BLAQIUAxQAAAAIANxulF3BnJ0zEQEAAE0CAAARAAAAAAAAAAAAAACAAe8BAAB3b3JkL2RvY3VtZW50LnhtbFBLBQYAAAAAAwADALkAAAAvAwAAAAA=", "base64");
+  await page.getByLabel("Import manuscript file").setInputFiles({
+    name: "sample.docx",
+    mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    buffer: docx
+  });
+  await expect(page.getByLabel("Manuscript text")).toHaveValue(/This paragraph came from a DOCX file/);
+  await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 1: First Light");
+  await expect(page.getByTestId("chapter-structure")).toContainText("Chapter 2: New Roads");
+});
