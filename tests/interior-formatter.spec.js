@@ -24,6 +24,9 @@ async function openLocalPage(page, file) {
     const exporter = fs.readFileSync(path.join(__dirname, '..', 'epub-export.js'), 'utf8');
     html = html.replace('<script src="epub-export.js"></script>', '<script>' + exporter + '</script>');
   }
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>', '');
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>', '');
+  html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>', '');
   await page.setContent(html);
 }
 test.describe('ORVANIA Interior Formatter prototype',()=>{
@@ -197,4 +200,79 @@ test('applies the selected body font size to the manuscript preview',async({page
   await openLocalPage(page,'interior-formatter.html');
   await page.locator('#size').selectOption('12');
   await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).fontSize)).toBe('16px');
+});
+
+test('imports DOCX manuscript text directly into the editor',async({page})=>{
+ await openLocalPage(page,'interior-formatter.html');
+ await page.evaluate(()=>{window.mammoth={extractRawText:async()=>({value:'Chapter 1\nImported from Word.\n\nChapter 2\nSecond chapter.'})};});
+ await page.locator('#manuscriptFile').setInputFiles({name:'sample.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from('mock-docx')});
+ await expect(page.locator('#manuscript')).toHaveValue(/Imported from Word\./);
+ await expect(page.locator('#chapters')).toHaveText('2');
+ await expect(page.locator('#status')).toContainText('Imported sample.docx');
+});
+test('imports selectable PDF text directly into the editor',async({page})=>{
+ await openLocalPage(page,'interior-formatter.html');
+ await page.evaluate(()=>{window.pdfjsLib={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'Chapter 1',transform:[1,0,0,1,0,700]},{str:'Imported from PDF.',transform:[1,0,0,1,0,680]}]})})})})};});
+ await page.locator('#manuscriptFile').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-mock')});
+ await expect(page.locator('#manuscript')).toHaveValue(/Imported from PDF\./);
+ await expect(page.locator('#chapters')).toHaveText('1');
+});
+
+test('offers typography controls for body and chapter headings',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await expect(page.locator('#font option')).toContainText(['Garamond','Palatino Linotype','Baskerville']);
+  await expect(page.locator('#size option')).toContainText(['9 pt','14 pt']);
+  await expect(page.locator('#lineSpacing')).toBeVisible();
+  await expect(page.locator('#alignment')).toBeVisible();
+  await expect(page.locator('#indent')).toBeVisible();
+  await expect(page.locator('#paragraphSpacing')).toBeVisible();
+  await expect(page.locator('#chapterFont')).toBeVisible();
+  await expect(page.locator('#chapterSize')).toBeVisible();
+  await page.locator('#font').selectOption('Garamond');
+  await page.locator('#size').selectOption('12');
+  await page.locator('#lineSpacing').selectOption('1.8');
+  await page.locator('#alignment').selectOption('left');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Garamond');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).lineHeight)).toBe('28.8px');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).textAlign)).toBe('left');
+});
+
+
+test('supports right-aligned paragraphs and selectable print margins in preview and exports',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await expect(page.locator('#alignment option[value="right"]')).toHaveCount(1);
+  await expect(page.locator('#pageMargin')).toBeVisible();
+  await page.locator('#alignment').selectOption('right');
+  await page.locator('#pageMargin').selectOption('0.85');
+  await expect.poll(()=>page.locator('#preview .page-content p:not(.by)').first().evaluate(el=>getComputedStyle(el).textAlign)).toBe('right');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  const file=await download;
+  const html=fs.readFileSync(await file.path(),'utf8');
+  expect(html).toContain('text-align:right');
+  expect(html).toContain('margin:0.85in');
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.getByRole('button',{name:'Print / Save as PDF'}).click();
+  await expect.poll(()=>page.locator('#orvania-print-page-size').evaluate(el=>el.textContent)).toContain('margin:0.85in');
+});
+
+
+test('warns when preview content still overflows a selected book page',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#manuscript').fill('Chapter 1\n\n'+('UNBREAKABLECONTENT'.repeat(400)));
+  await expect(page.locator('#fitWarning')).toBeVisible();
+  await expect(page.locator('#fitWarning')).toContainText(/exceed|clip/i);
+  await expect(page.getByRole('button',{name:'Download interior PDF'})).toBeDisabled();
+});
+
+test('downloads an interior PDF using the selected trim size',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.evaluate(()=>{
+    window.html2pdf=()=>({set(opts){window.__pdfOpts=opts;return this;},from(node){window.__pdfText=node.textContent;return this;},save(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['%PDF-test'],{type:'application/pdf'}));a.download='orvania-interior.pdf';a.click();}});
+  });
+  await page.locator('#trim').selectOption('6,9');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download interior PDF'}).click();
+  expect((await download).suggestedFilename()).toBe('orvania-interior.pdf');
+  await expect.poll(()=>page.evaluate(()=>window.__pdfOpts.jsPDF.format)).toEqual([6,9]);
 });

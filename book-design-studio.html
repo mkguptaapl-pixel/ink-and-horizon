@@ -40,7 +40,8 @@ h1,h2,h3{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(30px,4vw,4
 <div class="field"><label for="subtitle">Subtitle</label><input id="subtitle" maxlength="140" value="A novel of memory, distance and the words we keep"></div>
 <div class="field"><label for="author">Author</label><input id="author" maxlength="80" value="Mayank K. Gupta"></div>
 <div class="field"><label for="back">Back-cover description</label><textarea id="back" rows="4" maxlength="700">Some letters arrive years too late. Some truths wait a lifetime to be read.</textarea></div>
-<div class="field"><label for="art">Front-cover artwork (PNG, JPEG or WEBP; max 8 MiB)</label><input id="art" type="file" accept="image/png,image/jpeg,image/webp"><span class="fine">Artwork stays in this browser session; it is not uploaded.</span></div>
+<div class="field"><button class="btn" type="button" id="suggestTitles">Suggest book titles from interior</button><p class="fine">Optional ideas based on recurring manuscript words and themes. You always choose the final title.</p><div id="titleSuggestions" class="actions" aria-live="polite"></div></div>
+<div class="field"><label for="art">Front-cover artwork (PNG, JPEG or WEBP; max 8 MiB)</label><input id="art" type="file" accept="image/png,image/jpeg,image/webp"><span class="fine">Artwork stays in this browser session; it is not uploaded.</span></div><div class="field"><label for="coverDocument">Import existing cover or book file (PDF / Word .docx, max 25 MiB)</label><input id="coverDocument" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><span class="fine">Text fields are suggested from the document. PDF first page or first embedded Word image becomes artwork; review all extracted details. Scanned PDFs need OCR.</span></div>
 </section>
 <section class="panel">
 <div class="eyebrow">02 · Print specifications</div><h2>Paperback dimensions</h2>
@@ -64,7 +65,7 @@ h1,h2,h3{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(30px,4vw,4
 <button class="swatch" type="button" data-bg="#26304b" data-fg="#eaf0f7" aria-label="Midnight blue" aria-pressed="false" style="background:#26304b"></button>
 <button class="swatch" type="button" data-bg="#783e35" data-fg="#fff0d9" aria-label="Terracotta" aria-pressed="false" style="background:#783e35"></button>
 </div>
-<div class="actions"><button class="btn primary" id="png">Export cover concept PNG</button><button class="btn" id="json">Export project JSON</button></div>
+<div class="actions"><button class="btn primary" id="png">Export cover concept PNG</button><button class="btn" id="downloadCoverPdf">Download cover PDF</button><button class="btn" id="json">Export project JSON</button></div>
 <div class="status" id="status" role="status" aria-live="polite">Ready. All work stays in this browser until you export it.</div>
 </section>
 </aside>
@@ -72,14 +73,14 @@ h1,h2,h3{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(30px,4vw,4
 <div class="eyebrow">Live wrap preview</div><h2>Back · Spine · Front</h2>
 <p class="muted">Dashed red line = bleed boundary. Inner line = trim boundary. Barcode area is a blank placeholder.</p>
 <div class="canvas-wrap"><canvas id="wrap" width="1146" height="840" aria-label="Paperback cover wrap design preview"></canvas></div>
-<p class="fine">Canvas is a visual concept at 96 pixels per inch. The preview may be scaled to fit your screen.</p>
+<p class="fine">Canvas is a visual concept at 96 pixels per inch. The preview may be scaled to fit your screen.</p><div id="coverFitWarning" class="notice" role="alert" aria-live="assertive" hidden></div>
 </section>
 </div>
 </main>
-<script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script>
 (()=> {
 const $=id=>document.getElementById(id), canvas=$('wrap'), ctx=canvas.getContext('2d');
-let bg='#173c48',fg='#f8f1df',art=null;
+let bg='#173c48',fg='#f8f1df',art=null,manuscriptSource='';
 const num=id=>Number($(id).value);
 const valid=(id,min,max)=>Number.isFinite(num(id))&&num(id)>=min&&num(id)<=max;
 function specs(){
@@ -100,41 +101,57 @@ function draw(){
  // Back panel
  ctx.fillStyle=bg;ctx.fillRect(backX,top,trimW,trimH);
  ctx.fillStyle=fg;ctx.textAlign='left';ctx.font='bold 10px Georgia';ctx.fillText('ABOUT THIS BOOK',backX+24,top+34);
- ctx.font='italic 18px Georgia';wrapText(ctx,$('back').value,backX+24,top+78,trimW-48,27,7);
+ ctx.font='italic 18px Georgia';const backLayout=wrapText(ctx,$('back').value,backX+24,top+78,trimW-48,27,7);const fitWarnings=[];if(backLayout.clipped)fitWarnings.push('Back-cover description exceeds the available text area and will be cut off. Shorten the copy or change the cover dimensions.');
  // Barcode placeholder, deliberately blank
  ctx.fillStyle='#fff';ctx.fillRect(backX+trimW-112,top+trimH-82,88,52);
  ctx.strokeStyle='#8c8c8c';ctx.strokeRect(backX+trimW-112,top+trimH-82,88,52);
  ctx.fillStyle='#555';ctx.font='8px Arial';ctx.fillText('BARCODE AREA',backX+trimW-106,top+trimH-53);
  // Spine
- ctx.fillStyle=bg;ctx.fillRect(spineX,top,spine,trimH);ctx.fillStyle=fg;ctx.save();ctx.translate(spineX+spine/2,top+trimH/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.font='bold 12px Georgia';ctx.fillText(($('title').value+' · '+$('author').value).slice(0,90),0,4,Math.max(10,trimH-28));ctx.restore();
+ ctx.fillStyle=bg;ctx.fillRect(spineX,top,spine,trimH);ctx.fillStyle=fg;ctx.save();ctx.translate(spineX+spine/2,top+trimH/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.font='bold 12px Georgia';const spineCopy=$('title').value+' · '+$('author').value;if(spineCopy.length>90)fitWarnings.push('Spine text is too long and would be truncated. Shorten the title or author name.');ctx.fillText(spineCopy.slice(0,90),0,4,Math.max(10,trimH-28));ctx.restore();
  // Front panel and artwork
  ctx.fillStyle=bg;ctx.fillRect(frontX,top,trimW,trimH);
  if(art){try{const ratio=Math.max(trimW/art.width,trimH/art.height),dw=art.width*ratio,dh=art.height*ratio;ctx.save();ctx.beginPath();ctx.rect(frontX,top,trimW,trimH);ctx.clip();ctx.globalAlpha=.7;ctx.drawImage(art,frontX+(trimW-dw)/2,top+(trimH-dh)/2,dw,dh);ctx.restore();}catch(e){}}
  ctx.fillStyle=fg;ctx.textAlign='center';ctx.font='bold 10px Arial';ctx.fillText('ORVANIA PUBLISHING',frontX+trimW/2,top+trimH*.16);
- ctx.font='bold '+Math.max(20,Math.min(38,trimW*.095))+'px Georgia';wrapText(ctx,$('title').value,frontX+trimW/2,top+trimH*.42,trimW-40,Math.max(25,trimW*.12),4);
- ctx.font='italic 13px Georgia';wrapText(ctx,$('subtitle').value,frontX+trimW/2,top+trimH*.68,trimW-44,19,3);
- ctx.font='bold 12px Arial';ctx.fillText($('author').value,frontX+trimW/2,top+trimH*.88);
+ ctx.font='bold '+Math.max(20,Math.min(38,trimW*.095))+'px Georgia';const titleLayout=wrapText(ctx,$('title').value,frontX+trimW/2,top+trimH*.42,trimW-40,Math.max(25,trimW*.12),4);if(titleLayout.clipped)fitWarnings.push('Front-cover title is too long for the selected trim size.');
+ ctx.font='italic 13px Georgia';const subtitleLayout=wrapText(ctx,$('subtitle').value,frontX+trimW/2,top+trimH*.68,trimW-44,19,3);if(subtitleLayout.clipped)fitWarnings.push('Subtitle is too long for the selected trim size.');
+ ctx.font='bold 12px Arial';if(ctx.measureText($('author').value).width>trimW-40)fitWarnings.push('Author name is wider than the available front-cover text area.');ctx.fillText($('author').value,frontX+trimW/2,top+trimH*.88,trimW-40);
  // Trim boundaries and bleed perimeter
  ctx.setLineDash([7,5]);ctx.strokeStyle='#bd4439';ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);
  ctx.setLineDash([]);ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.strokeRect(backX,top,trimW,trimH);ctx.strokeRect(spineX,top,spine,trimH);ctx.strokeRect(frontX,top,trimW,trimH);
  $('spineOut').textContent=s.estimatedSpineIn.toFixed(3)+' in';
  $('wrapOut').textContent=s.wrapWidthIn.toFixed(3)+' × '+s.wrapHeightIn.toFixed(3)+' in';
  $('pixelOut').textContent=W+' × '+H+' px';
- $('status').textContent='Preview updated. Confirm the exact spine and wrap template with your printer.';
+ const warning=$('coverFitWarning');warning.hidden=fitWarnings.length===0;warning.textContent=fitWarnings.length?'Warning: '+fitWarnings.join(' '):'No obvious text clipping detected in the cover preview. Check the PDF against your printer template before production.';$('downloadCoverPdf').disabled=fitWarnings.length>0;$('status').textContent=fitWarnings.length?'Cover layout warning: possible hidden or truncated text. PDF download is paused until corrected.':'Preview updated. Confirm the exact spine and wrap template with your printer.';
 }
+function suggestBookTitles(source){
+ const stop=new Set('the and for with from that this have your into when where what who their they them was were are but not you our its his her she him has had can will would could should about after before over under between through letters letter story stories book novel chapter author by a an of to in on at as is it be or'.split(' '));
+ const words=(String(source||'').toLowerCase().match(/[\p{L}]{4,}/gu)||[]).filter(w=>!stop.has(w));
+ const counts=new Map();words.forEach(w=>counts.set(w,(counts.get(w)||0)+1));
+ const top=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8).map(x=>x[0]);
+ const pretty=w=>w.charAt(0).toUpperCase()+w.slice(1);
+ const a=pretty(top[0]||'Untold'),b=pretty(top[1]||'Journeys'),d=pretty(top[2]||'Memories');
+ return [...new Set([a+' and '+b,'The '+a+' Within','A Map of '+a,'Between '+a+' and '+b,a+' of '+d])].slice(0,5);
+}
+$('suggestTitles').addEventListener('click',()=>{
+ const source=[manuscriptSource,$('back').value,$('subtitle').value].join(' ');
+ const suggestions=suggestBookTitles(source),box=$('titleSuggestions');box.replaceChildren();
+ suggestions.forEach(value=>{const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=value;button.addEventListener('click',()=>{$('title').value=value;draw();$('status').textContent='Title suggestion selected. You can edit it or keep your own title.';});box.appendChild(button);});
+ $('status').textContent='Five optional title ideas generated from recurring manuscript words. Your current title has not been changed.';
+});
 function wrapText(c,text,x,y,maxWidth,lineHeight,maxLines){
  const words=String(text||'').split(/\s+/),lines=[];let line='';
  for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}
  if(line)lines.push(line);
  lines.slice(0,maxLines).forEach((v,i)=>c.fillText(v,x,y+i*lineHeight,maxWidth));
+ return {lines,clipped:lines.length>maxLines};
 }
 function project(){return {format:'ORVANIA_BOOK_DESIGN_PROJECT',version:1,notice:'Concept only; not a printer-approved template or press-ready file.',book:{title:$('title').value,subtitle:$('subtitle').value,author:$('author').value,backCover:$('back').value},print:specs(),artDirection:{background:bg,foreground:fg,artworkEmbedded:false}};}
 ['title','subtitle','author','back','width','height','pages','caliper','glue','bleed'].forEach(id=>$(id).addEventListener('input',draw));
 $('trim').addEventListener('change',()=>{if($('trim').value!=='custom'){const [w,h]=$('trim').value.split(',');$('width').value=w;$('height').value=h;}draw();});
 document.querySelectorAll('.swatch').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed','false'));btn.setAttribute('aria-pressed','true');bg=btn.dataset.bg;fg=btn.dataset.fg;draw();}));
-$('art').addEventListener('change',()=>{const f=$('art').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>8*1024*1024){$('art').value='';$('status').textContent='Please choose a PNG, JPEG or WEBP image no larger than 8 MiB.';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{art=img;draw();};img.onerror=()=>{$('status').textContent='Could not decode this image.';};img.src=reader.result;};reader.readAsDataURL(f);});
+$('art').addEventListener('change',()=>{const f=$('art').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>8*1024*1024){$('art').value='';$('status').textContent='Please choose a PNG, JPEG or WEBP image no larger than 8 MiB.';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{art=img;draw();};img.onerror=()=>{$('status').textContent='Could not decode this image.';};img.src=reader.result;};reader.readAsDataURL(f);});$('coverDocument').addEventListener('change',async()=>{const file=$('coverDocument').files[0];if(!file)return;const ext=file.name.toLowerCase().split('.').pop();if(!['pdf','docx'].includes(ext)||file.size>25*1024*1024){$('coverDocument').value='';$('status').textContent='Choose a PDF or DOCX file no larger than 25 MiB.';return;}try{$('status').textContent='Extracting cover details locally…';const buffer=await file.arrayBuffer();let text='',artData='';if(ext==='docx'){if(!window.mammoth)throw new Error('Word reader library did not load. Check your internet connection and reload.');const raw=await window.mammoth.extractRawText({arrayBuffer:buffer});text=raw.value||'';const htmlResult=await window.mammoth.convertToHtml({arrayBuffer:buffer},{convertImage:window.mammoth.images.inline(image=>image.read('base64').then(data=>'data:'+image.contentType+';base64,'+data))});const doc=new DOMParser().parseFromString(htmlResult.value,'text/html');artData=doc.querySelector('img')?.getAttribute('src')||'';}else{if(!window.pdfjsLib)throw new Error('PDF reader library did not load. Check your internet connection and reload.');window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(buffer)}).promise;const pages=[];for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();let lastY=null,line='';const lines=[];for(const item of content.items){const y=item.transform?.[5]??0;if(lastY!==null&&Math.abs(y-lastY)>3){if(line.trim())lines.push(line.trim());line='';}line+=(line?' ':'')+item.str;lastY=y;}if(line.trim())lines.push(line.trim());pages.push(lines.join('\n'));}text=pages.join('\n\n');const first=await pdf.getPage(1),viewport=first.getViewport({scale:1.5}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await first.render({canvasContext:canvas.getContext('2d'),viewport}).promise;artData=canvas.toDataURL('image/png');}manuscriptSource=text;const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const authorLine=lines.find(x=>/^(?:by\s+|author\s*:\s*)/i.test(x));const titleLine=lines.find(x=>!/^((?:by\s+|author\s*:)|title\s*:)/i.test(x));if(titleLine)$('title').value=titleLine.replace(/^title\s*:\s*/i,'').slice(0,100);if(authorLine)$('author').value=authorLine.replace(/^(?:by\s+|author\s*:\s*)/i,'').slice(0,80);const desc=lines.filter(x=>x!==titleLine&&x!==authorLine&&!/^subtitle\s*:/i.test(x));if(desc.length)$('back').value=desc.join(' ').slice(0,700);const importedStatus='Imported '+file.name+'. Review title, author and back-cover copy; '+(artData?'artwork was added to the front-cover preview.':'no embedded artwork was found.')+' Extracted details are suggestions, not verified metadata.';if(artData){const img=new Image();img.onload=()=>{art=img;draw();$('status').textContent=importedStatus;};img.onerror=()=>{$('status').textContent='Text imported, but the document artwork could not be decoded.';};img.src=artData;}else{draw();$('status').textContent=importedStatus;}}catch(error){$('status').textContent=error.message||'Could not read this file.';}});
 $('png').addEventListener('click',()=>{if(!specs()){draw();return;}const a=document.createElement('a');a.download='orvania-cover-concept.png';a.href=canvas.toDataURL('image/png');a.click();$('status').textContent='PNG concept exported locally. This is not a print-ready PDF.';});
-$('json').addEventListener('click',()=>{const data=project();if(!data.print){draw();return;}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='orvania-book-design-project.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Project settings exported. Artwork is not included in JSON.';});
+$('downloadCoverPdf').addEventListener('click',()=>{const spec=specs();if(!spec||$('downloadCoverPdf').disabled){draw();return;}const Pdf=window.jspdf?.jsPDF;if(!Pdf){$('status').textContent='PDF library did not load. Check your internet connection and reload.';return;}try{const pdf=new Pdf({orientation:'landscape',unit:'in',format:[spec.wrapWidthIn,spec.wrapHeightIn],compress:true});pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,spec.wrapWidthIn,spec.wrapHeightIn);pdf.save('orvania-cover-wrap.pdf');$('status').textContent='Full-wrap cover PDF downloaded at the calculated physical dimensions. Artwork resolution is limited to the 96-PPI canvas concept; request printer preflight before production.';}catch(error){$('status').textContent='Cover PDF export failed: '+(error.message||'please try again.');}});$('json').addEventListener('click',()=>{const data=project();if(!data.print){draw();return;}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='orvania-book-design-project.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Project settings exported. Artwork is not included in JSON.';});
 draw();
 })();
 </script>
