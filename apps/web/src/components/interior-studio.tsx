@@ -1,12 +1,46 @@
 "use client";
 
 import { useMemo, useState } from "react";
+type ManuscriptChapter = { title: string; content: string };
+
+function parseManuscriptChapters(source: string): ManuscriptChapter[] {
+  const lines = source.replace(/\\r\\n?/g, "\\n").split("\\n");
+  const chapters: ManuscriptChapter[] = [];
+  let currentTitle = "";
+  let currentLines: string[] = [];
+  let sawChapter = false;
+  const flush = () => {
+    const content = currentLines.join("\\n").trim();
+    if (currentTitle && content) chapters.push({ title: currentTitle, content });
+  };
+  for (const line of lines) {
+    const markdown = line.match(/^#{2,3}\\s+(.+?)\\s*#*$/);
+    const plain = line.match(/^((?:chapter|अध्याय)\\s+[^.]{1,100})$/i);
+    const heading = markdown?.[1] || plain?.[1];
+    if (heading) {
+      flush();
+      currentTitle = heading.trim();
+      currentLines = [];
+      sawChapter = true;
+    } else if (!sawChapter && /^#\\s+/.test(line)) {
+      continue;
+    } else {
+      currentLines.push(line);
+    }
+  }
+  flush();
+  if (chapters.length) return chapters;
+  const content = source.trim();
+  return content ? [{ title: "Full manuscript", content }] : [];
+}
+
 
 export function InteriorStudio() {
   const [title,setTitle]=useState("Your Book Title");
   const [author,setAuthor]=useState("");
   const [manuscript,setManuscript]=useState("Chapter 1\n\nBegin with your manuscript text. Your preview updates as you write.");
   const [importStatus,setImportStatus]=useState("No manuscript file imported.");
+  const [sourceFilename,setSourceFilename]=useState<string | null>(null);
   const [font,setFont]=useState("Georgia");
   const [size,setSize]=useState("11");
   const [trim,setTrim]=useState("5.5 × 8.5 in");
@@ -17,7 +51,8 @@ export function InteriorStudio() {
   const [paragraphSpacing,setParagraphSpacing]=useState("6");
   const [pageMargin,setPageMargin]=useState("0.65");
   const words=useMemo(()=>manuscript.trim()?manuscript.trim().split(/\s+/).length:0,[manuscript]);
-  const chapters=useMemo(()=> (manuscript.match(/^(chapter\s+\d+|अध्याय\s*\d+)/gim)||[]).length,[manuscript]);
+  const chapterContent=useMemo(()=>parseManuscriptChapters(manuscript),[manuscript]);
+  const chapters=chapterContent.length;
   async function importManuscript(file?: File) {
     if (!file) return;
     const extension = file.name.toLowerCase().split(".").pop();
@@ -32,10 +67,31 @@ export function InteriorStudio() {
         return;
       }
       setManuscript(text);
+      setSourceFilename(file.name);
       setImportStatus(`Imported ${file.name} · ${text.trim().split(/\\s+/).length.toLocaleString("en-IN")} words`);
     } catch {
       setImportStatus("Could not read this file. Please try a UTF-8 text or Markdown file.");
     }
+  }
+  function exportReaderContent() {
+    const payload = {
+      schemaVersion: "1.0",
+      format: "orvania-reader-content",
+      metadata: { title, author, language, trimSize: trim, sourceFilename },
+      chapters: chapterContent.map((chapter, index) => ({
+        id: `chapter-${index + 1}`,
+        order: index + 1,
+        title: chapter.title,
+        content: chapter.content
+      })),
+      limitations: ["This is a structured content interchange file, not an EPUB or encrypted reader package.", "Original manuscript files are not uploaded or exposed to readers."]
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "orvania-reader-content.json";
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
   function exportHtml(){
     const safe=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]||c));
@@ -60,6 +116,11 @@ export function InteriorStudio() {
         <label>Page margins<select aria-label="Page margins" value={pageMargin} onChange={e=>setPageMargin(e.target.value)}><option value="0.5">Compact · 0.5 in</option><option value="0.65">Standard · 0.65 in</option><option value="0.75">Roomy · 0.75 in</option><option value="0.85">Wide · 0.85 in</option><option value="1">Large · 1 in</option></select></label>
         <label>Import manuscript file<input aria-label="Import manuscript file" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={e=>importManuscript(e.target.files?.[0])}/></label>
         <p className="fine-print" data-testid="manuscript-import-status" role="status">{importStatus}</p>
+        <section className="manuscript-structure" aria-label="Detected chapter structure">
+          <h3>Detected chapters · {chapterContent.length}</h3>
+          <ol data-testid="chapter-structure">{chapterContent.map((chapter,index)=><li key={index}>{chapter.title}</li>)}</ol>
+        </section>
+        <button className="button button-dark studio-export" type="button" onClick={exportReaderContent}>Export reader content JSON ↗</button>
         <label>Manuscript text<textarea aria-label="Manuscript text" value={manuscript} onChange={e=>setManuscript(e.target.value)} rows={16}/></label>
         <button className="button button-dark studio-export" type="button" onClick={exportHtml}>Export HTML proof ↗</button>
         <p className="fine-print">Local browser-side proof only. This is not a press-ready PDF or retailer-validated EPUB. Hindi text preview depends on fonts available on the device.</p>
