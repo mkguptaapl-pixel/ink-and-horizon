@@ -4,7 +4,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 insert into auth.users (id, email)
 values
@@ -86,10 +86,18 @@ select is(
 set local "request.jwt.claim.sub" = '10000000-0000-4000-8000-000000000001';
 
 select lives_ok(
-  $$update public.reader_progress
+  $update public.reader_progress
     set last_chapter_index = 1, font_size = 22, bookmarked_chapters = array[1]
-    where book_id = '30000000-0000-4000-8000-000000000003'$$,
+    where book_id = '30000000-0000-4000-8000-000000000003'$,
   'a reader can update their own saved reading state'
+);
+
+select is(
+  (select last_read_at > created_at
+   from public.reader_progress
+   where book_id = '30000000-0000-4000-8000-000000000003'),
+  true,
+  'the server refreshes last_read_at when progress changes'
 );
 
 select * from finish();
