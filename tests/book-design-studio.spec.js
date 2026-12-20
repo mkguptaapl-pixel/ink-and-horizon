@@ -7,7 +7,7 @@ async function openLocalPage(page, file) {
 
 test.describe('ORVANIA Book Design Studio MVP', () => {
   test('calculates paperback spine and full wrap dimensions from explicit inputs', async ({ page }) => {
-    await page.goto('book-design-studio.html');
+    await openLocalPage(page, 'book-design-studio.html');
     await expect(page.locator('#spineOut')).toHaveText('0.435 in');
     await expect(page.locator('#wrapOut')).toHaveText('11.685 × 8.750 in');
     await page.locator('#pages').fill('400');
@@ -15,13 +15,13 @@ test.describe('ORVANIA Book Design Studio MVP', () => {
   });
 
   test('rejects odd page counts rather than silently calculating a spine', async ({ page }) => {
-    await page.goto('book-design-studio.html');
+    await openLocalPage(page, 'book-design-studio.html');
     await page.locator('#pages').fill('301');
     await expect(page.locator('#status')).toContainText('Page count must be an even number');
   });
 
   test('switches trim presets and keeps canvas preview accessible', async ({ page }) => {
-    await page.goto('book-design-studio.html');
+    await openLocalPage(page, 'book-design-studio.html');
     await page.locator('#trim').selectOption('6,9');
     await expect(page.locator('#width')).toHaveValue('6');
     await expect(page.locator('#height')).toHaveValue('9');
@@ -29,7 +29,7 @@ test.describe('ORVANIA Book Design Studio MVP', () => {
   });
 
   test('exports a local PNG concept and project settings', async ({ page }) => {
-    await page.goto('book-design-studio.html');
+    await openLocalPage(page, 'book-design-studio.html');
     const png = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export cover concept PNG' }).click();
     expect((await png).suggestedFilename()).toBe('orvania-cover-concept.png');
@@ -39,12 +39,12 @@ test.describe('ORVANIA Book Design Studio MVP', () => {
   });
 
   test('publishing services exposes the new design workspace', async ({ page }) => {
-    await page.goto('publishing-services.html');
+    await openLocalPage(page, 'publishing-services.html');
     await expect(page.getByRole('link', { name: 'Book Design Studio' })).toHaveAttribute('href', 'book-design-studio.html');
   });
 
   test('Book Design Studio links to the interior formatter', async ({ page }) => {
-    await page.goto('book-design-studio.html');
+    await openLocalPage(page, 'book-design-studio.html');
     await expect(page.getByRole('link', { name: 'Interior Formatter' })).toHaveAttribute('href', 'interior-formatter.html');
   });
 });
