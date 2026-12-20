@@ -275,3 +275,20 @@ test("interior studio detects scanned PDFs and offers optional Hindi and English
   await expect(page.getByTestId("ocr-status")).toContainText("Scanned PDF detected");
   await expect(page.getByText(/PDF is not uploaded/i)).toBeVisible();
 });
+
+
+test("author workspace creates and restores a browser-local book project", async ({ page }) => {
+  await page.goto("/author");
+  await expect(page.getByRole("heading", { name: /Your author workspace/i })).toBeVisible();
+  await expect(page.getByText(/saved only in this browser/i)).toBeVisible();
+  await page.getByLabel("New project title").fill("The Geography of Unanswered Letters");
+  await page.getByLabel("Author name").fill("ORVANIA Test Author");
+  await page.getByRole("button", { name: /Create book project/i }).click();
+  const project = page.getByRole("article").filter({ hasText: "The Geography of Unanswered Letters" });
+  await expect(project).toBeVisible();
+  await expect(project).toContainText("Draft");
+  await page.reload();
+  await expect(page.getByRole("article").filter({ hasText: "The Geography of Unanswered Letters" })).toBeVisible();
+  await page.getByRole("button", { name: /Delete local project/i }).click();
+  await expect(page.getByText(/No projects yet/i)).toBeVisible();
+});
