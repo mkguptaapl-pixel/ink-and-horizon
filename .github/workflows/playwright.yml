@@ -69,6 +69,8 @@ jobs:
         run: node scripts/test-stale-runtime-incident-scan-contract.mjs
       - name: Verify Agent performance summary contract
         run: node scripts/test-agent-performance-summary-contract.mjs
+      - name: Verify Executive Office coordination API and dashboard contract
+        run: node scripts/test-executive-coordination-api-contract.mjs
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Run website tests
