@@ -70,3 +70,16 @@ test('imports PDF text and renders its first page as cover artwork',async({page}
  await expect(page.locator('#back')).toHaveValue('A PDF back-cover description.');
  await expect(page.locator('#status')).toContainText('artwork was added');
 });
+
+test('suggests manuscript-based titles without replacing the author title until selected',async({page})=>{
+ await openLocalPage(page,'book-design-studio.html');
+ await page.locator('#title').fill('My own title');
+ await page.locator('#coverDocument').evaluate(el=>{el.remove();});
+ await page.locator('#back').fill('A long journey through memory, letters, family secrets and forgotten promises.');
+ await page.locator('#suggestTitles').click();
+ await expect(page.locator('#titleSuggestions button')).toHaveCount(5);
+ await expect(page.locator('#title')).toHaveValue('My own title');
+ await page.locator('#titleSuggestions button').first().click();
+ await expect(page.locator('#title')).not.toHaveValue('My own title');
+ await expect(page.locator('#status')).toContainText('selected');
+});
