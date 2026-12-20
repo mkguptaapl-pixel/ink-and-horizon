@@ -50,12 +50,12 @@ set status='idle',
     last_activity_at=pg_catalog.now(),
     last_verified_at=pg_catalog.now(),
     verification_evidence_ref='synthetic-runtime-task-claim-security-test'
-where agent_key='ORV-TECH-004';
+where agent_key='ORV-TECH-005';
 
 insert into runtime_claim_credential(credential_id,token,agent_id)
-select credential_id,token,(select id from public.agent_office_agents where agent_key='ORV-TECH-004')
+select credential_id,token,(select id from public.agent_office_agents where agent_key='ORV-TECH-005')
 from public.agent_office_issue_runtime_credential(
-  (select id from public.agent_office_agents where agent_key='ORV-TECH-004'),
+  (select id from public.agent_office_agents where agent_key='ORV-TECH-005'),
   pg_catalog.now()+interval '1 day'
 );
 
@@ -63,7 +63,7 @@ with created as (
   insert into public.agent_office_tasks(department_id,agent_id,title,description,priority,created_by,assigned_by,approval_required)
   select a.department_id,a.id,'Runtime claim normal task',
     'A normal task eligible for the verified runtime claim.', 'normal',auth.uid(),auth.uid(),false
-  from public.agent_office_agents a where a.agent_key='ORV-TECH-004'
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-005'
   returning id
 )
 insert into runtime_claim_tasks(task_key,task_id) select 'normal',id from created;
@@ -72,7 +72,7 @@ with created as (
   insert into public.agent_office_tasks(department_id,agent_id,title,description,priority,created_by,assigned_by,approval_required)
   select a.department_id,a.id,'Runtime claim approval-gated task',
     'A critical task requiring an explicit Owner approval.', 'critical',auth.uid(),auth.uid(),true
-  from public.agent_office_agents a where a.agent_key='ORV-TECH-004'
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-005'
   returning id,agent_id,department_id
 ), approval as (
   insert into public.agent_office_approval_requests(
@@ -243,7 +243,7 @@ with created as (
   insert into public.agent_office_tasks(department_id,agent_id,title,description,priority,created_by,assigned_by,approval_required)
   select a.department_id,a.id,'Runtime claim expired lease task',
     'A task used to verify expired lease recovery.', 'low',auth.uid(),auth.uid(),false
-  from public.agent_office_agents a where a.agent_key='ORV-TECH-004'
+  from public.agent_office_agents a where a.agent_key='ORV-TECH-005'
   returning id
 )
 insert into runtime_claim_tasks(task_key,task_id) select 'expired-lease',id from created;
