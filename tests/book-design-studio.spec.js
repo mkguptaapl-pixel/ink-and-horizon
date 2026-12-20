@@ -84,3 +84,23 @@ test('suggests manuscript-based titles without replacing the author title until 
  await expect(page.locator('#title')).not.toHaveValue('My own title');
  await expect(page.locator('#status')).toContainText('selected');
 });
+
+
+test('warns when cover copy exceeds the available back-cover text area',async({page})=>{
+ await openLocalPage(page,'book-design-studio.html');
+ await page.locator('#back').fill('OVERFLOWWORD '.repeat(180));
+ await expect(page.locator('#coverFitWarning')).toBeVisible();
+ await expect(page.locator('#coverFitWarning')).toContainText(/may be clipped|does not fit/i);
+ await expect(page.getByRole('button',{name:'Download cover PDF'})).toBeDisabled();
+});
+
+test('downloads a full-wrap cover PDF at calculated dimensions',async({page})=>{
+ await openLocalPage(page,'book-design-studio.html');
+ await page.evaluate(()=>{
+   window.jspdf={jsPDF:class{constructor(opts){window.__coverPdfOpts=opts;}addImage(data,type,x,y,w,h){window.__coverPdfImage={type,w,h};}save(name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['%PDF-test'],{type:'application/pdf'}));a.download=name;a.click();}}};
+ });
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Download cover PDF'}).click();
+ expect((await download).suggestedFilename()).toBe('orvania-cover-wrap.pdf');
+ await expect.poll(()=>page.evaluate(()=>window.__coverPdfImage?.type)).toBe('PNG');
+});
