@@ -5,8 +5,8 @@ test("public platform shell exposes the ORVANIA brand and primary journeys", asy
   await expect(page).toHaveTitle(/ORVANIA/);
   await expect(page.getByRole("heading", { name: /Stories beyond pages/i })).toBeVisible();
   await expect(page.getByRole("navigation", { name: /Primary/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Discover books/i })).toHaveAttribute("href", "/bookstore");
-  await expect(page.getByRole("link", { name: /For authors/i })).toHaveAttribute("href", "/author");
+  await expect(page.getByRole("link", { name: "Discover books", exact: true })).toHaveAttribute("href", "/bookstore");
+  await expect(page.getByRole("link", { name: "For authors", exact: true })).toHaveAttribute("href", "/author");
 });
 
 test("all planned product areas resolve to a meaningful route page", async ({ page }) => {
@@ -14,7 +14,7 @@ test("all planned product areas resolve to a meaningful route page", async ({ pa
   for (const route of routes) {
     await page.goto(route);
     await expect(page.locator("main h1")).toBeVisible();
-    await expect(page.locator("main")).toContainText(/ORVANIA|publishing|reader|author|book/i);
+    await expect(page.locator("main .preview-note")).toHaveText("PLATFORM FOUNDATION · PREVIEW");
   }
 });
 
