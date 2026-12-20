@@ -47,6 +47,8 @@ jobs:
           test -n "$EPUBCHECK_JAR"
           java -jar "$EPUBCHECK_JAR" test-results/orvania-sample-chromium-desktop.epub
           java -jar "$EPUBCHECK_JAR" test-results/orvania-sample-chromium-mobile.epub
+          java -jar "$EPUBCHECK_JAR" test-results/orvania-sample-en-chromium-desktop.epub
+          java -jar "$EPUBCHECK_JAR" test-results/orvania-sample-en-chromium-mobile.epub
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v6
