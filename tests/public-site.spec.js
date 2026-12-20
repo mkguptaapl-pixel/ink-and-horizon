@@ -36,6 +36,21 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await expect(page.locator('body')).toBeVisible();
  });
 
+ test('mobile navigation exposes state and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const menu = page.locator('#menuBtn');
+  const links = page.locator('#navlinks');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(links).toHaveClass(/open/);
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toHaveAttribute('aria-label', 'Open menu');
+  await expect(links).not.toHaveClass(/open/);
+ });
+
  test('signed-out visitor sees admin login, not dashboard', async ({ page }) => {
   const response = await page.goto('admin.html');
   expect(response, 'Admin page navigation returned no HTTP response').toBeTruthy();
