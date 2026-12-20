@@ -174,7 +174,7 @@ test("interior studio exports a valid EPUB 3 package with navigation and chapter
   await page.goto("/author/interior");
   await page.getByLabel("Book title").fill("The EPUB Test");
   await page.getByLabel("Author").fill("ORVANIA Test Author");
-  await page.getByLabel("Manuscript text").fill("## Chapter 1: The Beginning\\nA first chapter for the reader.\\n\\n## Chapter 2: The Journey\\nA second chapter for the reader.");
+  await page.getByLabel("Manuscript text").fill("## Chapter 1: The Beginning\nA first chapter for the reader.\n\n## Chapter 2: The Journey\nA second chapter for the reader.");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: /Export EPUB/i }).click();
   const download = await downloadPromise;
