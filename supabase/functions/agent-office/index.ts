@@ -153,6 +153,7 @@ Deno.serve(async (request: Request) => {
       client.from("agent_office_audit_events").select("*").order("created_at", { ascending: false }).limit(500),
       client.rpc("agent_office_list_runtime_credentials"),
       client.from("agent_office_runtime_events").select("*").order("received_at", { ascending: false }).limit(100),
+      client.from("agent_office_runtime_health").select("*").order("display_name", { ascending: true }),
     ]);
     const failed = queries.find((item) => item.error);
     if (failed?.error) return databaseFailure(origin, origins, failed.error);
@@ -168,6 +169,7 @@ Deno.serve(async (request: Request) => {
       auditEvents: queries[7].data ?? [],
       runtimeCredentials: queries[8].data ?? [],
       runtimeEvents: queries[9].data ?? [],
+      runtimeHealth: queries[10].data ?? [],
     });
   }
 
