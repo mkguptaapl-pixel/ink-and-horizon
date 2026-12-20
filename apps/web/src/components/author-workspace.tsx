@@ -84,6 +84,7 @@ export function AuthorWorkspace({
                 <div className="author-project-actions">
                   <Link href="/author/design">Cover studio ↗</Link>
                   <Link href="/author/interior">Interior studio ↗</Link>
+                  <Link href="/author/media">Media production ↗</Link>
                 </div>
               </article>
             ))}
