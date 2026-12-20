@@ -205,14 +205,14 @@ test('imports DOCX manuscript text directly into the editor',async({page})=>{
  await openLocalPage(page,'interior-formatter.html');
  await page.evaluate(()=>{window.mammoth={extractRawText:async()=>({value:'Chapter 1\nImported from Word.\n\nChapter 2\nSecond chapter.'})};});
  await page.locator('#manuscriptFile').setInputFiles({name:'sample.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from('mock-docx')});
- await expect(page.locator('#manuscript')).toContainText('Imported from Word.');
+ await expect(page.locator('#manuscript')).toHaveValue(/Imported from Word\\./);
  await expect(page.locator('#chapters')).toHaveText('2');
  await expect(page.locator('#status')).toContainText('Imported sample.docx');
 });
 test('imports selectable PDF text directly into the editor',async({page})=>{
  await openLocalPage(page,'interior-formatter.html');
- await page.evaluate(()=>{window.pdfjsLib={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'Chapter 1'},{str:'Imported from PDF.'}]})})})})};});
+ await page.evaluate(()=>{window.pdfjsLib={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'Chapter 1',transform:[1,0,0,1,0,700]},{str:'Imported from PDF.',transform:[1,0,0,1,0,680]}]})})})})};});
  await page.locator('#manuscriptFile').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-mock')});
- await expect(page.locator('#manuscript')).toContainText('Imported from PDF.');
+ await expect(page.locator('#manuscript')).toHaveValue(/Imported from PDF\\./);
  await expect(page.locator('#chapters')).toHaveText('1');
 });
