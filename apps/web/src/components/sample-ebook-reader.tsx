@@ -40,6 +40,8 @@ export default function SampleEbookReader() {
   const hydrationRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    let restoredChapter = 0;
+    let restoredBookmarks: number[] = [];
     try {
       const saved = window.localStorage.getItem(READER_STORAGE_KEY);
       if (saved) {
@@ -47,21 +49,25 @@ export default function SampleEbookReader() {
         if (parsed && typeof parsed === "object") {
           const data = parsed as { chapterIndex?: unknown; bookmarkedChapters?: unknown };
           if (typeof data.chapterIndex === "number" && Number.isInteger(data.chapterIndex)) {
-            setChapterIndex(Math.max(0, Math.min(chapters.length - 1, data.chapterIndex)));
+            restoredChapter = Math.max(0, Math.min(chapters.length - 1, data.chapterIndex));
           }
           if (Array.isArray(data.bookmarkedChapters)) {
-            setBookmarkedChapters(data.bookmarkedChapters.filter(
+            restoredBookmarks = data.bookmarkedChapters.filter(
               (value): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < chapters.length
-            ));
+            );
           }
         }
       }
     } catch {
       // Ignore unavailable or malformed browser storage; the reader remains usable.
-    } finally {
+    }
+    const frame = window.requestAnimationFrame(() => {
+      setChapterIndex(restoredChapter);
+      setBookmarkedChapters(restoredBookmarks);
       setStorageReady(true);
       hydrationRef.current?.setAttribute("data-hydrated", "true");
-    }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
