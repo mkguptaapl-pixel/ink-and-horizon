@@ -194,7 +194,8 @@ export function InteriorStudio() {
           if (pageText.trim()) pageTexts.push(pageText);
         }
         text = pageTexts.join("\n\n");
-        if (!text.trim()) {
+        const selectableTextIsInsufficient = document.numPages > 1 && text.trim().length < document.numPages * 15;
+        if (!text.trim() || selectableTextIsInsufficient) {
           setScannedPdfFile(file);
           setOcrStatus("Scanned PDF detected. Choose OCR language and start when ready.");
           setImportStatus("No selectable text found. The original PDF remains in this browser; OCR is optional.");
