@@ -1,0 +1,65 @@
+# ORVANIA Reader Account Sync — implementation brief
+
+## Current boundary
+
+The sample reader remains browser-local. Do not sync the `sample-preview` demonstration or create a fake purchase, licence, or published-book record.
+
+The connected Supabase project currently has `authors`, `books`, and `admin_users`; all three have RLS enabled. The `books` table currently has no rows and supports only `draft` / `published` status. The migration history is empty. No schema has been changed for this feature.
+
+## Proposed data model
+
+Candidate SQL: `docs/security/reader-progress-account-sync.sql`.
+
+One row per authenticated user and published book:
+
+- `user_id`: immutable owner, FK to `auth.users`, cascade on account deletion.
+- `book_id`: FK to `public.books`; the insert/update policy requires the book to be published.
+- `last_chapter_index`: zero-based, non-negative chapter position.
+- `font_size`: constrained to 14–28.
+- `bookmarked_chapters`: zero-based integer chapter indexes, max 200, non-negative.
+- `last_read_at`: client-maintained activity timestamp.
+- `created_at`: database default timestamp.
+- Primary key: `(user_id, book_id)`.
+
+The primary key makes a user's progress unique per book and supports idempotent upsert. The browser may update reading-state columns only; it cannot reassign `user_id` or `book_id`.
+
+## Authorization model
+
+- Every row is private to its `auth.uid()` owner.
+- SELECT, INSERT, UPDATE and DELETE have separate RLS policies.
+- INSERT/UPDATE additionally require a published book.
+- UPDATE has both `USING` and `WITH CHECK`; SELECT policy is present because PostgreSQL requires it for UPDATE.
+- No grants to `anon`; authenticated receives only required table/column grants.
+- Service-role access is for trusted server-side maintenance only; never ship its key to a browser.
+- No `user_metadata` authorization, public `SECURITY DEFINER` helper, or owner-changing update.
+
+## Application integration sequence
+
+1. Finish Supabase Auth sign-in/sign-out and request-scoped server client/session verification.
+2. Add a typed reader-progress repository that uses the signed-in user's JWT and upserts on `(user_id, book_id)`.
+3. On opening a released book, fetch the account row and restore chapter, font size, and bookmarks.
+4. Persist changes with bounded/debounced writes; resolve concurrent devices by comparing server `last_read_at` and preferring the newest state. Do not silently overwrite a newer server record.
+5. On sign-out, clear in-memory account state; never expose one account's progress to the next browser session.
+6. Add multi-user integration tests and run database RLS tests before enabling the feature.
+
+## Explicitly out of scope
+
+This table is reading-state metadata, not proof of purchase and not a content licence. Before paid eBooks/audio/video are served, implement a separate entitlement/licence model and enforce it at every content-delivery boundary. Browser storage and RLS do not replace DRM, signed media URLs, or server-side licence checks.
+
+The current website does not have verified published books, a working reader account sign-in flow, purchase entitlements, or media delivery. Keep the account-sync UI disabled until those prerequisites exist.
+
+## Security blockers observed in the connected project
+
+The latest Supabase Security Issues response still reports:
+- `public.is_orvania_admin()` callable by `anon` and `authenticated` as SECURITY DEFINER.
+- `public.is_orvania_owner()` callable by `authenticated` as SECURITY DEFINER.
+- Leaked Password Protection disabled.
+
+The helper-function remediation SQL is already drafted at `docs/security/supabase-admin-helper-remediation.sql` in the earlier foundation work, but has not been applied. Review and test that remediation in an isolated development database first. Enable leaked-password protection through Auth configuration before production sign-up is opened.
+
+## Validation status
+
+- `supabase/tests/reader_progress_rls.test.sql` is the pgTAP test candidate.
+- The test file has not been executed: there is no migration history and no local Supabase test stack currently wired into this PR.
+- `docs/security/reader-progress-account-sync.sql` is a reviewed candidate script, not a generated migration and not applied to any database.
+- Do not generate a timestamped migration name by hand. Use the Supabase CLI `supabase migration new` after the repository's local Supabase setup is initialized, then run `supabase test db` against an isolated local database.
