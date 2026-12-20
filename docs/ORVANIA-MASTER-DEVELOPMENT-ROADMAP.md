@@ -80,6 +80,9 @@ The differentiator is an integrated, transparent author business workspace plus 
 - Public searchable catalogue with accurate format, language, price and availability.
 - Book transparency card: genre, length, language, reading level and content notes where supplied/verified.
 - Reader account and purchased digital library only after lawful digital fulfilment/licensing is implemented.
+- Protected website-only reader for eBooks, audiobooks and video books; readers may keep encrypted offline copies in ORVANIA's website/PWA storage, but must not receive reusable plaintext EPUB/PDF/MP3/M4B/MP4 files.
+- Enforce per-reader entitlements, device registration, expiring offline licences, revocation and online-only fallback where browser/device DRM is unsupported.
+- See [Protected Digital Library & Website-Only Reader requirements](./ORVANIA-DIGITAL-READER-DRM-REQUIREMENTS.md).
 - Reviews with clear moderation and verified-purchase indicators where purchase evidence exists.
 - Reading clubs, author Q&A and recommendations as later modules.
 - Accessibility metadata and EPUB/accessibility testing as a specialist service.
@@ -202,14 +205,19 @@ Acceptance:
 - Print-ready files pass preflight or are clearly marked as needing correction.
 - Final approval is recorded.
 
-### Phase 6 — Reader marketplace and digital library
-**Goal:** Create a useful reader destination.
+### Phase 6 — Reader marketplace and protected digital library
+**Goal:** Create a useful reader destination with website-only access to protected digital editions.
 
 Tasks:
 - Searchable catalogue and filters.
 - Accurate book transparency cards.
 - Secure purchase/fulfilment integration.
 - Reader library and lawful access management.
+- Implement the protected ORVANIA web/PWA reader for eBook, audiobook and video-book editions.
+- Keep offline content encrypted in origin-managed storage; do not expose normal source files or public master URLs.
+- Add entitlement/licence service, device limits, offline lease renewal, revocation and audit logging.
+- Gate offline audio/video by real browser/device DRM capability; use online-only playback where secure offline DRM is unavailable.
+- Test that protected content cannot be opened as a normal file in external reader/media apps.
 - Review integrity and moderation.
 - Accessibility metadata and accessible reading support.
 
