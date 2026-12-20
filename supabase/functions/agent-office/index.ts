@@ -158,6 +158,11 @@ Deno.serve(async (request: Request) => {
       client.from("agent_office_incidents").select("*").order("last_seen_at", { ascending: false }).limit(200),
       client.from("agent_office_incident_events").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("agent_office_performance_summary").select("*").order("display_name", { ascending: true }),
+      client.from("agent_office_coordination_capabilities").select("*"),
+      client.from("agent_office_coordination_plans").select("*").order("created_at", { ascending: false }).limit(100),
+      client.from("agent_office_work_packages").select("*").order("created_at", { ascending: false }).limit(500),
+      client.from("agent_office_handoff_events").select("*").order("created_at", { ascending: false }).limit(500),
+      client.rpc("agent_office_coordination_snapshot"),
     ]);
     const failed = queries.find((item) => item.error);
     if (failed?.error) return databaseFailure(origin, origins, failed.error);
@@ -178,6 +183,11 @@ Deno.serve(async (request: Request) => {
       incidents: queries[12].data ?? [],
       incidentEvents: queries[13].data ?? [],
       performance: queries[14].data ?? [],
+      coordinationCapabilities: queries[15].data ?? [],
+      coordinationPlans: queries[16].data ?? [],
+      workPackages: queries[17].data ?? [],
+      handoffEvents: queries[18].data ?? [],
+      coordinationSnapshot: queries[19].data ?? null,
     });
   }
 
@@ -422,6 +432,51 @@ Deno.serve(async (request: Request) => {
         });
         if (error) return databaseFailure(origin, origins, error);
         return response(origin, origins, data === true ? 200 : 409, { ok: data === true });
+      }
+      case "create_coordination_plan": {
+        const title = textValue(payload.title, 180);
+        const objective = textValue(payload.objective, 2000);
+        const priority = payload.priority == null ? "normal" : textValue(payload.priority, 16);
+        if (!title || title.length < 3 || !objective || objective.length < 3
+          || !priority || !["low", "normal", "high", "critical"].includes(priority)) {
+          return response(origin, origins, 400, { error: "Coordination plan fields are invalid." });
+        }
+        const { data, error } = await client.rpc("agent_office_create_coordination_plan", {
+          p_title: title, p_objective: objective, p_priority: priority,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data ? 201 : 409, { ok: Boolean(data), planId: data ?? null });
+      }
+      case "create_work_package": {
+        const planId = uuid(payload.planId);
+        const departmentId = uuid(payload.departmentId);
+        const title = textValue(payload.title, 180);
+        const scopeSummary = textValue(payload.scopeSummary, 2000);
+        const acceptanceCriteria = textValue(payload.acceptanceCriteria, 2000);
+        if (!planId || !departmentId || !title || title.length < 3
+          || !scopeSummary || scopeSummary.length < 3
+          || !acceptanceCriteria || acceptanceCriteria.length < 3) {
+          return response(origin, origins, 400, { error: "Department work package fields are invalid." });
+        }
+        const { data, error } = await client.rpc("agent_office_create_work_package", {
+          p_plan_id: planId, p_department_id: departmentId, p_title: title,
+          p_scope_summary: scopeSummary, p_acceptance_criteria: acceptanceCriteria,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data ? 201 : 409, { ok: Boolean(data), workPackageId: data ?? null });
+      }
+      case "respond_work_package": {
+        const workPackageId = uuid(payload.workPackageId);
+        const decision = textValue(payload.response, 32);
+        const note = typeof payload.note === "string" ? payload.note.slice(0, 1000) : "";
+        if (!workPackageId || !decision || !["accepted", "declined", "needs_information"].includes(decision)) {
+          return response(origin, origins, 400, { error: "Department work package response fields are invalid." });
+        }
+        const { data, error } = await client.rpc("agent_office_respond_work_package", {
+          p_work_package_id: workPackageId, p_response: decision, p_note: note,
+        });
+        if (error) return databaseFailure(origin, origins, error);
+        return response(origin, origins, data === true ? 200 : 404, { ok: data === true });
       }
       case "review_draft": {
         const draftId = uuid(payload.draftId);
