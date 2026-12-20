@@ -183,7 +183,7 @@ test('paginates long manuscript content into multiple page-sized preview sheets 
 test('splits a single oversized paragraph across preview pages without dropping its words',async({page})=>{
   await openLocalPage(page,'interior-formatter.html');
   const words=Array.from({length:1800},(_,i)=>'LONGWORD-'+String(i+1).padStart(4,'0'));
-  await page.locator('#manuscript').fill('Chapter 1\\n\\n'+words.join(' '));
+  await page.locator('#manuscript').fill('Chapter 1\n\n'+words.join(' '));
   const sheets=page.locator('#preview .book-page');
   await expect.poll(async()=>sheets.count(),{timeout:5000}).toBeGreaterThan(1);
   await expect(page.locator('#preview')).toContainText('LONGWORD-0001');
