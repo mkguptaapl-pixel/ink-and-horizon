@@ -1,0 +1,193 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+function readStoredZipEntries(buffer) {
+  const entries = new Map();
+  let offset = 0;
+  while (offset + 4 <= buffer.length && buffer.readUInt32LE(offset) === 0x04034b50) {
+    const method = buffer.readUInt16LE(offset + 8);
+    const compressedSize = buffer.readUInt32LE(offset + 18);
+    const nameLength = buffer.readUInt16LE(offset + 26);
+    const extraLength = buffer.readUInt16LE(offset + 28);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLength + extraLength;
+    const name = buffer.subarray(nameStart, nameStart + nameLength).toString('utf8');
+    if (method !== 0) throw new Error('Unexpected ZIP compression method');
+    entries.set(name, buffer.subarray(dataStart, dataStart + compressedSize).toString('utf8'));
+    offset = dataStart + compressedSize;
+  }
+  return entries;
+}
+async function openLocalPage(page, file) {
+  let html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  if (file === 'interior-formatter.html') {
+    const exporter = fs.readFileSync(path.join(__dirname, '..', 'epub-export.js'), 'utf8');
+    html = html.replace('<script src="epub-export.js"></script>', '<script>' + exporter + '</script>');
+  }
+  await page.setContent(html);
+}
+test.describe('ORVANIA Interior Formatter prototype',()=>{
+ test('counts chapters and safely renders manuscript text',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await expect(page.locator('#chapters')).toHaveText('2');
+  await expect(page.locator('#words')).not.toHaveText('0');
+  await page.locator('#manuscript').fill('Chapter 1\n\nHello <script>alert(1)</script>.\n\nChapter 2\n\nA second chapter.');
+  await expect(page.locator('#chapters')).toHaveText('2');
+  await expect(page.locator('#preview script')).toHaveCount(0);
+  await expect(page.locator('#preview')).toContainText('Hello <script>alert(1)</script>.');
+ });
+ test('updates rough page estimate for long manuscript',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#manuscript').fill('A '.repeat(12000));
+  await expect(page.locator('#words')).toHaveText('12,000');
+  await expect(page.locator('#pages')).not.toHaveText('1');
+ });
+ test('exports local HTML proof',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  expect((await download).suggestedFilename()).toBe('orvania-interior-proof.html');
+ });
+ test('exports an EPUB zip with mimetype first and Hindi language metadata',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('hi');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export EPUB 3'}).click();
+  const file=await download;
+  expect(file.suggestedFilename()).toBe('orvania-book.epub');
+  const bytes=fs.readFileSync(await file.path());
+  expect(bytes.readUInt32LE(0)).toBe(0x04034b50);
+  const nameLength=bytes.readUInt16LE(26),dataLength=bytes.readUInt32LE(18);
+  expect(bytes.subarray(30,30+nameLength).toString('utf8')).toBe('mimetype');
+  expect(bytes.subarray(30+nameLength,30+nameLength+dataLength).toString('utf8')).toBe('application/epub+zip');
+ });
+ test('offers a browser print-to-PDF workflow and print layout rules',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await expect(page.getByRole('button',{name:'Print / Save as PDF'})).toBeVisible();
+  const source=fs.readFileSync(path.join(__dirname,'..','interior-formatter.html'),'utf8');
+  expect(source).toContain('@media print');
+  expect(source).toContain('@page');
+  await page.evaluate(()=>{window.print=()=>{window.__orvaniaPrintCalled=true;};});
+  await page.getByRole('button',{name:'Print / Save as PDF'}).click();
+  expect(await page.evaluate(()=>window.__orvaniaPrintCalled)).toBe(true);
+ });
+})
+ test('recognizes Hindi chapter headings in the EPUB table of contents',async({page},testInfo)=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('hi');
+  await page.locator('#manuscript').fill('अध्याय १\nपहला भाग।\n\nअध्याय २\nदूसरा भाग।');
+  await expect(page.locator('#chapters')).toHaveText('2');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export EPUB 3'}).click();
+  const file=await download;
+  fs.mkdirSync(path.join(__dirname,'..','test-results'),{recursive:true});
+  await file.saveAs(path.join(__dirname,'..','test-results','orvania-sample-'+testInfo.project.name+'.epub'));
+  const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
+  expect(entries.get('OEBPS/nav.xhtml')).toContain('अध्याय १');
+  expect(entries.get('OEBPS/nav.xhtml')).toContain('अध्याय २');
+ });
+
+ test('exports English chapter navigation and metadata for EPUBCheck',async({page},testInfo)=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('en');
+  await page.locator('#manuscript').fill('Chapter 1\\nThe opening.\\n\\nChapter 2\\nThe next part.');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export EPUB 3'}).click();
+  const file=await download;
+  await file.saveAs(path.join(__dirname,'..','test-results','orvania-sample-en-'+testInfo.project.name+'.epub'));
+  const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
+  expect(entries.get('OEBPS/package.opf')).toContain('<dc:language>en</dc:language>');
+  expect(entries.get('OEBPS/nav.xhtml')).toContain('Chapter 1');
+  expect(entries.get('OEBPS/nav.xhtml')).toContain('Chapter 2');
+ });
+ test('sets print page dimensions from the selected trim size',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#trim').selectOption('6,9');
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.getByRole('button',{name:'Print / Save as PDF'}).click();
+  await expect.poll(()=>page.locator('#orvania-print-page-size').evaluate(el=>el.textContent)).toContain('6in 9in');
+ });;
+
+test('exports the selected language in the HTML proof document',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('hi');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  const file=await download;
+  const html=fs.readFileSync(await file.path(),'utf8');
+  expect(html).toContain('<html lang="hi">');
+});
+
+
+test('uses Devanagari-capable fallback fonts for Hindi preview and HTML proof',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.locator('#language').selectOption('hi');
+  await page.locator('#manuscript').fill('अध्याय १\nनमस्ते दुनिया।');
+  await expect(page.locator('#preview .book-page')).toHaveAttribute('style',/Noto Serif Devanagari/);
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  const file=await download;
+  const html=fs.readFileSync(await file.path(),'utf8');
+  expect(html).toContain('Noto Serif Devanagari');
+  expect(html).toContain('Nirmala UI');
+});
+
+ 
+test('generates a standards-compliant UUID identifier for EPUB metadata',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export EPUB 3'}).click();
+  const file=await download;
+  const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
+  const identifier=entries.get('OEBPS/package.opf').match(/<dc:identifier id="bookid">urn:uuid:([^<]+)<\/dc:identifier>/)?.[1];
+  expect(identifier).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+});
+
+test('creates a valid UUID when crypto.randomUUID is unavailable',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  await page.evaluate(()=>{
+    Object.defineProperty(window.crypto,'randomUUID',{configurable:true,value:undefined});
+  });
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export EPUB 3'}).click();
+  const file=await download;
+  const entries=readStoredZipEntries(fs.readFileSync(await file.path()));
+  const identifier=entries.get('OEBPS/package.opf').match(/<dc:identifier id="bookid">urn:uuid:([^<]+)<\/dc:identifier>/)?.[1];
+  expect(identifier).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+});
+
+test('adds folio page numbers and mirrored print margins to the HTML proof',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export formatted HTML proof'}).click();
+  const file=await download;
+  const html=fs.readFileSync(await file.path(),'utf8');
+  expect(html).toContain('@bottom-center');
+  expect(html).toContain('counter(page)');
+  expect(html).toContain('@page:left');
+  expect(html).toContain('@page:right');
+});
+
+test('paginates long manuscript content into multiple page-sized preview sheets without losing paragraphs',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  const paragraphs=Array.from({length:24},(_,i)=>'PARAGRAPH-'+String(i+1).padStart(2,'0')+' '+('This is a measured manuscript paragraph with enough words to occupy several lines on a paperback page. ').repeat(5));
+  await page.locator('#manuscript').fill('Chapter 1\n\n'+paragraphs.join('\n\n'));
+  const sheets=page.locator('#preview .book-page');
+  await expect.poll(async()=>sheets.count(),{timeout:5000}).toBeGreaterThan(1);
+  for(let i=1;i<=24;i++) await expect(page.locator('#preview')).toContainText('PARAGRAPH-'+String(i).padStart(2,'0'));
+  await expect(page.locator('#preview .page-number').first()).toHaveText('1');
+  await expect(page.locator('#preview .page-number').last()).toHaveText(String(await sheets.count()));
+});
+
+
+test('splits a single oversized paragraph across preview pages without dropping its words',async({page})=>{
+  await openLocalPage(page,'interior-formatter.html');
+  const words=Array.from({length:1800},(_,i)=>'LONGWORD-'+String(i+1).padStart(4,'0'));
+  await page.locator('#manuscript').fill('Chapter 1\n\n'+words.join(' '));
+  const sheets=page.locator('#preview .book-page');
+  await expect.poll(async()=>sheets.count(),{timeout:5000}).toBeGreaterThan(1);
+  await expect(page.locator('#preview')).toContainText('LONGWORD-0001');
+  await expect(page.locator('#preview')).toContainText('LONGWORD-1800');
+  const rendered=await page.locator('#preview .page-content p:not(.by)').allTextContents();
+  expect(rendered.join(' ').trim().split(/\s+/)).toEqual(words);
+});
