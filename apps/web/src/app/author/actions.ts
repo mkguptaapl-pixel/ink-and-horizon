@@ -62,6 +62,7 @@ export async function acceptQuoteAction(
   formData: FormData,
 ): Promise<AcceptQuoteState> {
   const quoteId = String(formData.get("quote_id") ?? "").trim();
+  if (formData.get("accept_terms") !== "yes") return { error: "Please confirm that you accept the quotation terms before continuing." };
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(quoteId)) {
     return { error: "Invalid quotation reference." };
   }
