@@ -111,7 +111,7 @@ export async function markQuoteSentAction(
   }
 
   revalidatePath("/admin/enquiries");
-  revalidatePath("/admin/enquiries/" + quoteId);
+  revalidatePath("/admin/enquiries");
   revalidatePath("/author");
   return { success: "Quotation marked as sent. The author can now see it in their workspace." };
 }
