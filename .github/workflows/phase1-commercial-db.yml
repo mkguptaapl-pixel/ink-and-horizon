@@ -50,6 +50,8 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221000200_admin_quote_draft_rpc.sql
       - name: Apply author quote acceptance function
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221000300_author_quote_acceptance.sql
+      - name: Apply admin mark-quote-sent function
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221000400_admin_mark_quote_sent.sql
       - name: Assert browser privileges and RLS structure
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/phase1_commercial_workflow_security.sql
       - name: Exercise quote, order, invoice, payment and ownership rules
