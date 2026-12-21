@@ -526,3 +526,26 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .office-task-filter select { min-height:38px; padding:.45rem .65rem; border:1px solid #d4cdc1; background:#fffefa; color:var(--charcoal); font:.75rem Arial,sans-serif; }
 .office-task-filter > span { color:var(--muted); font:.68rem Arial,sans-serif; }
 @media(max-width:760px) { .office-team-workload { grid-template-columns:repeat(2,minmax(0,1fr)); }.office-task-filter { align-items:flex-start; flex-direction:column; } }
+
+
+.office-task-approval-state { color:#725b32 !important; font:.68rem Arial,sans-serif !important; }
+.office-task-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
+.office-task-action { min-height:34px; padding:.45rem .7rem; border:1px solid #243d36; background:#243d36; color:#fff; font:.68rem Arial,sans-serif; cursor:pointer; }
+.office-task-action-secondary { border-color:#b9a98c; background:#fffefa; color:#594b35; }
+.office-approval-panel,.office-activity-panel { margin-top:1.4rem; padding:1.1rem; border:1px solid var(--line); background:#fffefa; }
+.office-approval-panel .office-section-heading,.office-activity-panel .office-section-heading { margin-bottom:.8rem; }
+.office-approval-panel h3,.office-activity-panel h3 { margin:0; color:var(--ink-navy); font:1.35rem Georgia,serif; }
+.office-approval-item { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem 0; border-top:1px solid var(--line); }
+.office-approval-item > div:first-child { display:flex; flex-direction:column; gap:.3rem; }
+.office-approval-item strong { color:var(--ink-navy); font:.88rem Georgia,serif; }
+.office-approval-item span { color:var(--muted); font:.68rem Arial,sans-serif; }
+.office-activity-list { display:flex; flex-direction:column; gap:0; margin:0; padding:0; list-style:none; }
+.office-activity-list li { display:flex; justify-content:space-between; gap:1rem; padding:.65rem 0; border-top:1px solid var(--line); color:var(--charcoal); font:.72rem/1.5 Arial,sans-serif; }
+.office-activity-list li strong { color:var(--ink-navy); }
+.office-activity-list time { flex-shrink:0; color:var(--muted); font-size:.65rem; }
+.office-activity-panel .office-task-disclaimer { margin:.9rem 0 0; }
+@media(max-width:760px) {
+  .office-approval-item { align-items:flex-start; flex-direction:column; }
+  .office-activity-list li { flex-direction:column; gap:.2rem; }
+  .office-task-card { align-items:flex-start; flex-wrap:wrap; }
+}
