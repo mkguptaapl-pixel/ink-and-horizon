@@ -116,7 +116,7 @@ test("Agent Office restores tasks from a validated local backup", async ({ page 
   await expect(page.getByText(/Backup restored/)).toBeVisible();
 });
 
-test("Every Agent Office workbench destination resolves to a real page", async ({ page, request }) => {
+test("Every Agent Office workbench destination resolves to a real page", async ({ page }) => {
   await page.goto("/office");
   const links = page.locator(".office-work-list a");
   const destinations = await links.evaluateAll((anchors) =>
