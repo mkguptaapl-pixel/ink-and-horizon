@@ -333,3 +333,17 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 
 .admin-quote-scope { margin: .5rem 0 1rem; padding-left: 1.25rem; color: var(--charcoal); font: .9rem/1.8 Georgia,serif; }
 .admin-quote-scope li { padding-left: .25rem; }
+
+.author-quote-card { background: #fffefa; border: 1px solid var(--line); padding: clamp(1.2rem, 3vw, 2rem); }
+.author-quote-card h3 { color: var(--ink-navy); font: 1.45rem Georgia,serif; margin: 1rem 0; }
+.author-quote-card h4 { color: var(--ink-navy); font: 1rem Georgia,serif; margin: 1.2rem 0 .5rem; }
+.author-quote-amounts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1rem 0; }
+.author-quote-amounts dt { color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; }
+.author-quote-amounts dd { margin: .35rem 0 0; color: var(--ink-navy); font-weight: 600; overflow-wrap: anywhere; }
+.author-quote-card ul { padding-left: 1.2rem; color: var(--charcoal); font: .88rem/1.8 Georgia,serif; }
+.author-quote-terms { color: var(--charcoal); font: .88rem/1.75 Georgia,serif; white-space: pre-wrap; }
+.author-quote-expiry { color: var(--muted); font-size: .75rem; }
+.author-quote-accept-form { display: grid; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.author-quote-accept-form label { display: flex; align-items: flex-start; gap: .65rem; color: var(--charcoal); font-size: .8rem; line-height: 1.6; }
+.author-quote-accept-form input[type="checkbox"] { margin-top: .25rem; flex: 0 0 auto; }
+@media(max-width:620px) { .author-quote-amounts { grid-template-columns: 1fr; } }
