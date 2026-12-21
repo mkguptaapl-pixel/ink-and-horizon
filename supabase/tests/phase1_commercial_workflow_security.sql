@@ -86,6 +86,11 @@ begin
     raise exception 'Authenticated role must not provision or change author mappings';
   end if;
 
+  if has_function_privilege('anon', 'public.author_accept_publishing_quote(uuid)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.author_accept_publishing_quote(uuid)', 'EXECUTE') then
+    raise exception 'Only authenticated users may invoke the author quote acceptance RPC';
+  end if;
+
   if has_function_privilege('anon', 'public.is_orvania_account_manager()', 'EXECUTE') then
     raise exception 'Anonymous role can execute the account-manager helper';
   end if;
