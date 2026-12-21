@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Run ORVANIA self-test unit tests
+        run: npm run test:self-test
       - name: Install dependencies
         run: npm install
       - name: Install Playwright browser
