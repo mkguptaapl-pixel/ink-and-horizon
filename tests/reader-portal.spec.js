@@ -46,3 +46,8 @@ test("Reader Portal is usable on a mobile viewport", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /A quieter place to read/i })).toBeVisible();
   await expect(page.getByRole("region", { name: "Local reading desk" })).toBeVisible();
 });
+
+test("Homepage exposes the Reader Portal navigation link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Reader portal" })).toHaveAttribute("href", "reader-portal.html");
+});
