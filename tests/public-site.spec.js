@@ -356,3 +356,13 @@ test('publishing workflow saves bilingual information and current stage locally 
  await expect(restored.getByLabel('Book Title (Hindi)', { exact: true })).toHaveValue('नमक के खेत के पत्र');
  await expect(restored.getByLabel('Book Title (English)', { exact: true })).toHaveValue('The Salt Pan Letters');
 });
+
+
+test('publishing metadata prevents saving more than five keywords', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByRole('button', { name: /Blurb and Metadata/i }).click();
+ await diy.getByLabel('Keywords (up to 5, comma separated)', { exact: true }).fill('one, two, three, four, five, six');
+ await diy.getByRole('button', { name: 'Save stage' }).click();
+ await expect(diy.getByRole('status')).toContainText('no more than five keywords');
+});
