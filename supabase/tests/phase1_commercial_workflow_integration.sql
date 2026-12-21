@@ -73,7 +73,7 @@ begin
        '{"quote_id":"30000000-0000-4000-8000-000000000012","quote_number":"ORV-Q-0002","currency":"INR","subtotal_paise":19999,"tax_paise":3600,"total_paise":23599,"scope":[{"item":"Audiobook production"}],"terms":"Synthetic test terms"}');
     raise exception 'Expected mismatched order amount to be rejected';
   exception when others then
-    if sqlerrm = 'Expected mismatched order amount to be rejected' then raise; end if;
+    if sqlstate <> 'P0001' or position('Order amount, currency and author must match the accepted quote' in sqlerrm) = 0 then raise; end if;
   end;
 
   begin
@@ -84,7 +84,7 @@ begin
        'ORV-I-BAD1', 9999, 1800, '{"name":"Synthetic Author A"}');
     raise exception 'Expected mismatched invoice amount to be rejected';
   exception when others then
-    if sqlerrm = 'Expected mismatched invoice amount to be rejected' then raise; end if;
+    if sqlstate <> 'P0001' or position('Invoice amounts and currency must match the order' in sqlerrm) = 0 then raise; end if;
   end;
 
   begin
@@ -96,7 +96,7 @@ begin
        'order_test_orvania_bad_amount', 11799);
     raise exception 'Expected mismatched payment amount to be rejected';
   exception when others then
-    if sqlerrm = 'Expected mismatched payment amount to be rejected' then raise; end if;
+    if sqlstate <> 'P0001' or position('Payment amount and currency must match the issued invoice' in sqlerrm) = 0 then raise; end if;
   end;
 
   begin
@@ -105,7 +105,7 @@ begin
     where id = '30000000-0000-4000-8000-000000000011';
     raise exception 'Expected accepted quote snapshot to be immutable';
   exception when others then
-    if sqlerrm = 'Expected accepted quote snapshot to be immutable' then raise; end if;
+    if sqlstate <> 'P0001' or position('A sent quote snapshot is immutable' in sqlerrm) = 0 then raise; end if;
   end;
 
   begin
@@ -114,7 +114,7 @@ begin
     where id = '40000000-0000-4000-8000-000000000011';
     raise exception 'Expected invalid order status transition to be rejected';
   exception when others then
-    if sqlerrm = 'Expected invalid order status transition to be rejected' then raise; end if;
+    if sqlstate <> 'P0001' or position('Invalid status transition on publishing_orders' in sqlerrm) = 0 then raise; end if;
   end;
 end;
 $$;
