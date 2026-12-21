@@ -4,6 +4,12 @@ function hex(bytes: Uint8Array): string {
   return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
 }
 
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const owned = new Uint8Array(bytes.byteLength);
+  owned.set(bytes);
+  return owned.buffer;
+}
+
 function equalHex(expected: string, supplied: string): boolean {
   if (!/^[a-f0-9]{64}$/i.test(expected) || !/^[a-f0-9]{64}$/i.test(supplied)) return false;
   let mismatch = 0;
@@ -13,11 +19,11 @@ function equalHex(expected: string, supplied: string): boolean {
 
 async function hmacSha256(secret: string, bytes: Uint8Array): Promise<string> {
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return hex(new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes)));
+  return hex(new Uint8Array(await crypto.subtle.sign("HMAC", key, toArrayBuffer(bytes))));
 }
 
 async function sha256(bytes: Uint8Array): Promise<string> {
-  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", toArrayBuffer(bytes))));
 }
 
 async function readLimited(request: Request, maxBytes: number): Promise<Uint8Array> {
