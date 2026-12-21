@@ -504,3 +504,27 @@ test("Agent Office rejects imported task IDs and evidence beyond safe field limi
   await expect(page.getByRole("article", { name: /Keep queue when imported task limits are exceeded/ })).toBeVisible();
   await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
 });
+
+
+test("Agent Office shows per-status task totals and can clear all active filters", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Queued publishing task");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.getByLabel("Task title").fill("Active quality task");
+  await page.getByLabel("Assign team").selectOption("Quality & Release");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const activeTask = page.getByRole("article", { name: /Active quality task/ });
+  await activeTask.getByLabel("Task status").selectOption("In progress");
+  await expect(page.getByRole("region", { name: "Task status totals" })).toContainText("Queued");
+  await expect(page.getByRole("region", { name: "Task status totals" })).toContainText("1");
+  await page.getByLabel("Filter tasks by team").selectOption("Quality & Release");
+  await page.getByLabel("Filter tasks by status").selectOption("In progress");
+  await page.getByLabel("Search tasks").fill("Active quality");
+  await expect(activeTask).toBeVisible();
+  await page.getByRole("button", { name: "Clear task filters" }).click();
+  await expect(page.getByLabel("Filter tasks by team")).toHaveValue("All teams");
+  await expect(page.getByLabel("Filter tasks by status")).toHaveValue("All statuses");
+  await expect(page.getByLabel("Search tasks")).toHaveValue("");
+  await expect(page.getByRole("article", { name: /Queued publishing task/ })).toBeVisible();
+  await expect(activeTask).toBeVisible();
+});
