@@ -257,9 +257,11 @@ begin
 end;
 $$;
 
-revoke all on function public.author_prepare_razorpay_payment(uuid,text) from public, anon;\nrevoke all on function public.author_confirm_razorpay_checkout(uuid,text) from public, anon;
+revoke all on function public.author_prepare_razorpay_payment(uuid,text) from public, anon;
+revoke all on function public.author_confirm_razorpay_checkout(uuid,text) from public, anon;
 revoke all on function public.process_razorpay_payment_webhook(text,text,text,text,text,bigint,text) from public, anon, authenticated;
-grant execute on function public.author_prepare_razorpay_payment(uuid,text) to authenticated;\ngrant execute on function public.author_confirm_razorpay_checkout(uuid,text) to authenticated;
+grant execute on function public.author_prepare_razorpay_payment(uuid,text) to authenticated;
+grant execute on function public.author_confirm_razorpay_checkout(uuid,text) to authenticated;
 grant execute on function public.process_razorpay_payment_webhook(text,text,text,text,text,bigint,text) to service_role;
 
 commit;
