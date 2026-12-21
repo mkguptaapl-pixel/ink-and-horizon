@@ -57,7 +57,7 @@ export default async function AuthorPage() {
     );
   }
 
-  const [{ data: profile }, { data: rows, error: projectsError }, { data: quoteRows, error: quotesError }] = await Promise.all([
+  const [{ data: profile }, { data: rows, error: projectsError }, { data: quoteRows, error: quotesError }, { data: invoiceRows, error: invoicesError }] = await Promise.all([
     supabase.from("authors").select("name").eq("id", account.author_id).maybeSingle(),
     supabase.from("manuscript_projects")
       .select("id,title,language,genre,status,updated_at")
