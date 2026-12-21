@@ -112,7 +112,9 @@ test("Agent Office restores tasks from a validated local backup", async ({ page 
       activity: []
     }))
   });
-  await expect(page.getByRole("article", { name: /Restored release verification/ })).toBeVisible();
+  const restoredTask = page.getByRole("article", { name: /Restored release verification/ });
+  await expect(restoredTask).toBeVisible();
+  await expect(restoredTask.getByText("Execution: Not prepared", { exact: true })).toBeVisible();
   await expect(page.getByText(/Backup restored/)).toBeVisible();
 });
 
