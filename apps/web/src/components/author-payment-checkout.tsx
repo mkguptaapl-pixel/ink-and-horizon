@@ -27,7 +27,8 @@ export function AuthorPaymentCheckout({ invoiceId, invoiceNumber }: { invoiceId:
   const [error, setError] = useState("");
 
   async function startCheckout() {
-    if (!scriptReady || !window.Razorpay) {
+    const RazorpayConstructor = window.Razorpay;
+    if (!scriptReady || !RazorpayConstructor) {
       setError("Secure checkout is still loading. Please wait a moment and try again.");
       return;
     }
@@ -42,7 +43,7 @@ export function AuthorPaymentCheckout({ invoiceId, invoiceNumber }: { invoiceId:
       });
       const session = await createResponse.json() as CheckoutSession | { error?: string };
       if (!createResponse.ok || !("key_id" in session)) throw new Error("error" in session ? session.error : "Sandbox checkout could not be started.");
-      const checkout = new window.Razorpay({
+      const checkout = new RazorpayConstructor({
         key: session.key_id,
         amount: session.amount,
         currency: session.currency,
