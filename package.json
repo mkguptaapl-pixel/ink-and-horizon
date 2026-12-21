@@ -5,7 +5,8 @@
   "scripts": {
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "self-test": "node scripts/orvania-self-test.mjs"
+    "self-test": "node scripts/orvania-self-test.mjs",
+    "test:self-test": "node --test scripts/orvania-self-test.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0"
