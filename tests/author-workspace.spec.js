@@ -49,7 +49,7 @@ test("Author Workspace exports its checklist as a local JSON backup", async ({ p
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export checklist backup" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/orvania-author-checklist-backup.*\\.json/);
+  expect(download.suggestedFilename()).toMatch(/orvania-author-checklist-backup.*\.json/);
   const backupPath = await download.path();
   expect(backupPath).toBeTruthy();
   const backup = JSON.parse(await (await import("node:fs/promises")).readFile(backupPath, "utf8"));
