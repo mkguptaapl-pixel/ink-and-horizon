@@ -20,6 +20,30 @@ async function sha256(bytes: Uint8Array): Promise<string> {
   return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
 }
 
+async function readLimited(request: Request, maxBytes: number): Promise<Uint8Array> {
+  const reader = request.body?.getReader();
+  if (!reader) return new Uint8Array();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error("payload too large");
+    }
+    chunks.push(value);
+  }
+  const result = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    result.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return result;
+}
+
 Deno.serve(async (request) => {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const mode = Deno.env.get("RAZORPAY_MODE");
@@ -32,10 +56,11 @@ Deno.serve(async (request) => {
 
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (declaredLength > 65536) return Response.json({ error: "Payload too large" }, { status: 413 });
-  const rawBody = new Uint8Array(await request.arrayBuffer());
-  if (rawBody.byteLength === 0 || rawBody.byteLength > 65536) {
-    return Response.json({ error: "Invalid payload size" }, { status: 413 });
+  let rawBody: Uint8Array;
+  try { rawBody = await readLimited(request, 65536); } catch {
+    return Response.json({ error: "Payload too large" }, { status: 413 });
   }
+  if (rawBody.byteLength === 0) return Response.json({ error: "Invalid payload size" }, { status: 413 });
 
   const signature = request.headers.get("x-razorpay-signature") ?? "";
   const eventId = request.headers.get("x-razorpay-event-id") ?? "";
