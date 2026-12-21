@@ -63,7 +63,7 @@ export default function ReaderLibraryPage() {
         <div>
           <p className="eyebrow"><span /> CONTENT ACCESS</p>
           <h2 id="protection-heading">Your editions stay <em>inside ORVANIA.</em></h2>
-          <p>Our planned protected-reader system is designed to avoid ordinary EPUB, PDF, MP3 or MP4 downloads. Access will be checked against your account and a content licence.</p>
+          <p>Our planned protected-reader system is designed to avoid ordinary EPUB, PDF or MP3 downloads. Access will be checked against your account and a content licence.</p>
         </div>
         <ul>
           <li><strong>Online access</strong><span>Read and listen through the ORVANIA website when the edition is available to your account.</span></li>
