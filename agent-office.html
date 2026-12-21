@@ -66,6 +66,9 @@
    <div id="opsDepartmentGrid" class="departments"><div class="empty">Loading department operations…</div></div>
    <h3>Operational exceptions</h3>
    <div id="opsRiskList" class="records"><div class="empty">Loading operational exceptions…</div></div>
+   <h3>Agent workload distribution</h3>
+   <p class="muted">Open tasks currently assigned to each Agent, grouped by recorded priority. This is task workload only; runtime availability and capacity limits are not inferred.</p>
+   <div id="agentWorkloadList" class="records"><div class="empty">Loading Agent workload…</div></div>
   </section>
   <section class="panel"><h2>Departments</h2><div id="departmentGrid" class="departments"><div class="empty">Loading departments…</div></div></section>
   <section class="panel"><h2>Agent Permission Levels</h2>
@@ -440,6 +443,21 @@ function renderOperationsOverview(){
  ].filter(item=>item[0]>0);
  $('opsRiskList').innerHTML=risks.map(([count,label,detail])=>'<div class="record"><div><strong>'+count+' '+label+(count===1?'':'s')+'</strong><small>'+detail+'</small></div><span class="pill amber">Review</span></div>').join('')
   ||'<div class="empty">No current operational exceptions in the loaded snapshot.</div>';
+ const assignedOpenTasks=tasks.filter(t=>Boolean(t.agent_id)&&openTask(t));
+ const workload=agents.map(agent=>{
+  const assigned=assignedOpenTasks.filter(t=>t.agent_id===agent.id);
+  const priorities=assigned.reduce((counts,task)=>{
+   const priority=String(task.priority||'unspecified').toLowerCase();
+   counts[priority]=(counts[priority]||0)+1;
+   return counts;
+  },{});
+  const priorityText=Object.entries(priorities).sort((a,b)=>a[0].localeCompare(b[0]))
+   .map(([priority,count])=>priority.charAt(0).toUpperCase()+priority.slice(1)+' priority: '+count).join(' · ');
+  return '<div class="record"><div><strong>'+esc(agent.display_name||agent.agent_key||agent.id)+'</strong><small>'+assigned.length+' open tasks'+(priorityText?' · '+esc(priorityText):' · No assigned open tasks')+'<br>No configured capacity limits</small></div><span class="pill">'+assigned.length+' tasks</span></div>';
+ });
+ $('agentWorkloadList').innerHTML=workload.join('')
+  ||'<div class="empty">No Agent profiles are available in the loaded snapshot.</div>';
+ $('agentWorkloadList').insertAdjacentHTML('beforeend','<div class="record"><div><strong>'+unassigned+' unassigned task'+(unassigned===1?'':'s')+'</strong><small>Open tasks without an Agent assignment.</small></div></div>');
 }
 function renderAll(){
  renderOperationsOverview();renderDepartments();renderAgentSelects();renderCoordination();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderPerformance();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
