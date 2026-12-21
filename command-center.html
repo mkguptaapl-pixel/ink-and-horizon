@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10232b">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Read-only operational overview of ORVANIA PUBLISHING modules, AI agent profiles, GitHub pull requests and CI activity.">
+<title>Command Center | ORVANIA PUBLISHING</title>
+<link rel="icon" type="image/svg+xml" href="assets/orvania-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#10232b;--navy2:#193641;--gold:#b88b4a;--gold-text:#846333;--paper:#f8f6f0;--card:#fffefa;--line:#e5ddcf;--muted:#5d6c72;--green:#26734e;--red:#a33d35;--amber:#8a642d;--shadow:0 12px 36px #10232b0b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font:14px 'DM Sans',Arial,sans-serif}a{color:inherit}.top{background:var(--navy);color:white;padding:17px max(4%,calc((100% - 1380px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand img{width:42px;height:42px}.brand strong{font:600 18px 'Playfair Display',Georgia,serif;letter-spacing:2px}.brand small{display:block;color:#d9bd8d;font-size:10px;letter-spacing:2px;text-transform:uppercase}.topnav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.topnav a{font-size:12px;color:#f2e7d5;text-decoration:none}.topnav a:hover{text-decoration:underline}.wrap{width:min(1380px,92%);margin:32px auto 70px}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}.eyebrow{color:var(--gold-text);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.hero h1{font:600 clamp(32px,4vw,46px) 'Playfair Display',Georgia,serif;margin:7px 0}.hero p{color:var(--muted);margin:0;max-width:700px;line-height:1.65}.hero-actions{display:flex;gap:9px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:8px;background:var(--navy);color:white;text-decoration:none;font-weight:700;font-size:12px;border:1px solid var(--navy)}.btn.secondary{background:transparent;color:var(--navy);border-color:#cfc7b8}.notice{padding:13px 16px;border:1px solid #e4d4b4;background:#f4efe4;color:#5e4b2e;border-radius:10px;margin:18px 0;line-height:1.55}.notice strong{color:#3c3020}.notice.error{background:#fbeceb;border-color:#efc9c5;color:#8e302a}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0 25px}.metric,.panel,.module,.agent,.pr-card,.branch{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.metric{padding:18px}.metric span{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font:600 29px 'Playfair Display',Georgia,serif;margin:6px 0 2px}.metric small{color:var(--muted);font-size:10px}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.85fr);gap:17px;align-items:start}.panel{padding:20px;margin-bottom:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}.panel h2{font:600 22px 'Playfair Display',Georgia,serif;margin:0}.panel-head p{color:var(--muted);font-size:11px;margin:5px 0 0}.panel-head a{font-size:11px;color:var(--gold-text);font-weight:700;text-decoration:none}.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.module{padding:14px;box-shadow:none;text-decoration:none;transition:transform .15s,border-color .15s}.module:hover{transform:translateY(-2px);border-color:var(--gold)}.module .glyph{font-size:19px}.module strong{display:block;font-size:12px;margin:9px 0 4px}.module small{color:var(--muted);font-size:10px;line-height:1.5;display:block}.list{display:grid;gap:9px}.pr-card,.agent,.branch{padding:13px;box-shadow:none}.pr-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pr-card strong{font-size:12px;line-height:1.45}.pr-card p,.agent p,.branch p{font-size:10px;color:var(--muted);margin:6px 0 0;line-height:1.5;overflow-wrap:anywhere}.pill{display:inline-flex;align-items:center;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:700;background:#efede7;color:#4f5c60;white-space:nowrap}.pill.green{background:#eaf5ee;color:var(--green)}.pill.red{background:#fbeceb;color:var(--red)}.pill.amber{background:#f6f0e5;color:var(--amber)}.agent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.agent strong{font-size:11px;overflow-wrap:anywhere}.skill-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.skill-tags span{font-size:9px;color:#56656b;background:#f0eee8;border-radius:5px;padding:4px 6px}.branch-grid{display:grid;gap:8px}.branch strong{font-size:11px;overflow-wrap:anywhere}.empty{color:var(--muted);font-size:12px;padding:15px;text-align:center;border:1px dashed var(--line);border-radius:9px}.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.toolbar select,.toolbar input{border:1px solid #d8d1c5;background:white;border-radius:7px;padding:8px 10px;color:var(--navy);font:inherit;font-size:11px}.footer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;color:var(--muted);font-size:10px;line-height:1.6}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wrap{width:94%;margin-top:23px}.top{padding:14px 4%}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:24px}.modules{grid-template-columns:1fr 1fr;gap:8px}.module{padding:11px}.agent-grid{grid-template-columns:1fr}.panel{padding:15px}.hero-actions{width:100%}.btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><img src="assets/orvania-logo.svg" alt=""><span><strong>ORVANIA PUBLISHING</strong><small>Where Every Story Begins</small></span></a>
+  <nav class="topnav" aria-label="Main navigation"><a href="index.html">Public Website</a><a href="admin.html">Admin Portal</a><a href="ORVANIA-PROJECT-HUB.md">Project Hub</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div><div class="eyebrow">Operations · Engineering · Publishing</div><h1>Command Center</h1><p>One read-only overview for publishing modules, reusable AI agent profiles, GitHub pull requests, branches and continuous-integration activity.</p></div>
+    <div class="hero-actions"><a class="btn" href="https://github.com/mkguptaapl-pixel/ink-and-horizon">Open GitHub Repository</a><a class="btn secondary" href="https://github.com/mkguptaapl-pixel/ink-and-horizon/pulls">View All Pull Requests</a></div>
+  </section>
+  <div class="notice" role="note"><strong>Read-only preview.</strong> This page reads public repository metadata and the public agent-skill registry. It does not connect ChatGPT conversations, expose private data, change code, run agents, merge pull requests, or deploy the website. A noindex tag is not an access-control mechanism.</div>
+  <div id="loadError" class="notice error" role="alert" hidden>GitHub data could not be loaded. No live project status is available. Check your connection or open the repository directly.</div>
+  <section class="metrics" aria-label="Project metrics">
+    <article class="metric"><span>Open pull requests</span><strong id="metricPrs">—</strong><small>Live public GitHub count</small></article>
+    <article class="metric"><span>Draft pull requests</span><strong id="metricDrafts">—</strong><small>Kept in review, not merged</small></article>
+    <article class="metric"><span>Repository branches</span><strong id="metricBranches">—</strong><small>Visible Git branches</small></article>
+    <article class="metric"><span>Latest CI status</span><strong id="metricCi">—</strong><small id="metricCiDetail">Waiting for GitHub</small></article>
+  </section>
+  <div class="layout">
+    <div>
+      <section class="panel" aria-labelledby="tasksTitle">
+        <div class="panel-head"><div><h2 id="tasksTitle">Project Roadmap &amp; Active Tasks</h2><p>Current priorities from the shared project hub.</p></div><a href="ORVANIA-PROJECT-HUB.md">Open project hub ↗</a></div>
+        <div id="taskList" class="list" aria-live="polite"><div class="empty">Loading current priorities…</div></div>
+      </section>
+      <section class="panel" aria-labelledby="modulesTitle">
+        <div class="panel-head"><div><h2 id="modulesTitle">Publishing Operations</h2><p>Direct links to the current website workspaces.</p></div><span class="pill">Module directory</span></div>
+        <div class="modules">
+          <a class="module" href="publishing-services.html"><span class="glyph">✦</span><strong>Publishing Services</strong><small>Packages, editorial and author journey</small></a>
+          <a class="module" href="author-dashboard.html"><span class="glyph">◫</span><strong>Author Workspace</strong><small>Account and project dashboard · access gated</small></a>
+          <a class="module" href="ai-editorial-review-studio.html"><span class="glyph">✎</span><strong>Editorial Studio</strong><small>Manuscript review workflows</small></a>
+          <a class="module" href="cover-design-studio.html"><span class="glyph">▧</span><strong>Cover Studio</strong><small>Book cover planning</small></a>
+          <a class="module" href="production-studio.html"><span class="glyph">▤</span><strong>Production Studio</strong><small>Print and digital production</small></a>
+          <a class="module" href="3d-book-preview-studio.html"><span class="glyph">▱</span><strong>3D Book Preview</strong><small>Book mockups and previews</small></a>
+          <a class="module" href="audio-production-studio.html"><span class="glyph">♫</span><strong>Audio Studio</strong><small>Audiobook and audio-series planning</small></a>
+          <a class="module" href="book-trailer-video-studio.html"><span class="glyph">▶</span><strong>Video Studio</strong><small>Book trailer and video workflows</small></a>
+          <a class="module" href="marketing-distribution-growth-studio.html"><span class="glyph">↗</span><strong>Marketing & Distribution</strong><small>Promotion and distribution planning</small></a>
+          <a class="module" href="rights-translation-localization-studio.html"><span class="glyph">文</span><strong>Rights & Translation</strong><small>Licensing and localization</small></a>
+          <a class="module" href="reader-bookshop-library.html"><span class="glyph">▣</span><strong>Reader Bookshop</strong><small>Book discovery and reader library</small></a>
+          <a class="module" href="mx-reader.html"><span class="glyph">◉</span><strong>MX Reader Experience</strong><small>Local EPUB/PDF reading, bookmarks and progress · prototype</small></a>
+          <a class="module" href="sales-royalty-analytics-studio.html"><span class="glyph">◷</span><strong>Sales & Royalties</strong><small>Analytics and royalty workspace</small></a>
+          <a class="module" href="print-inventory-fulfilment-studio.html"><span class="glyph">▦</span><strong>Inventory & Fulfilment</strong><small>Print stock and fulfilment</small></a>
+          <a class="module" href="author-finance-workspace.html"><span class="glyph">₹</span><strong>Finance Workspace</strong><small>Finance architecture and estimates</small></a>
+          <a class="module" href="help-support-center.html"><span class="glyph">?</span><strong>Help & Support</strong><small>Help centre and support drafts</small></a>
+          <a class="module" href="author-project-contract-workflow.html"><span class="glyph">☷</span><strong>Project Workflow</strong><small>Project scope and milestone planning</small></a>
+        </div>
+        <div class="notice" style="margin-bottom:0;margin-top:14px"><strong>Futuristic 3D website roadmap:</strong> interactive 360° book previews, responsive 3D covers, immersive editorial scenes and a virtual reader bookshelf. Every 3D view will have a fast 2D fallback, keyboard/touch controls and reduced-motion support; core navigation will never depend on WebGL.</div>
+      </section>
+      <section class="panel" aria-labelledby="prsTitle">
+        <div class="panel-head"><div><h2 id="prsTitle">GitHub Pull Requests</h2><p id="prSummary">Loading open pull requests…</p></div><div class="toolbar"><label class="sr-only" for="prFilter">Filter pull requests</label><select id="prFilter"><option value="all">All PRs</option><option value="draft">Draft only</option><option value="not-mergeable">Not mergeable</option><option value="conflict-free">Conflict-free (not merge-ready)</option></select></div></div>
+        <div id="prList" class="list" aria-live="polite"><div class="empty">Loading GitHub pull requests…</div></div>
+      </section>
+    </div>
+    <aside>
+      <section class="panel" aria-labelledby="agentsTitle">
+        <div class="panel-head"><div><h2 id="agentsTitle">AI Agent Registry</h2><p>Reusable profiles and mapped skills — not live background agents.</p></div></div>
+        <div id="agentCount" class="pill">Loading profiles…</div>
+        <div id="agentList" class="agent-grid" style="margin-top:12px"><div class="empty">Loading agent registry…</div></div>
+      </section>
+      <section class="panel" aria-labelledby="ciTitle">
+        <div class="panel-head"><div><h2 id="ciTitle">CI Activity</h2><p>Recent GitHub Actions workflow runs.</p></div><a href="https://github.com/mkguptaapl-pixel/ink-and-horizon/actions">All runs ↗</a></div>
+        <div id="ciList" class="list"><div class="empty">Loading workflow activity…</div></div>
+      </section>
+      <section class="panel" aria-labelledby="branchTitle">
+        <div class="panel-head"><div><h2 id="branchTitle">Active Branches</h2><p>Latest visible repository branches.</p></div><a href="https://github.com/mkguptaapl-pixel/ink-and-horizon/branches">All branches ↗</a></div>
+        <div id="branchList" class="branch-grid"><div class="empty">Loading branches…</div></div>
+      </section>
+    </aside>
+  </div>
+  <footer class="footer">Data source: GitHub public REST API and the repository's agent-skill registry. API availability and anonymous rate limits may affect freshness. This page is a read-only project overview; GitHub remains the source of truth for code, PR reviews and CI. Last refreshed: <time id="lastUpdated">Not yet loaded</time>.</footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const owner = 'mkguptaapl-pixel';
+  const repository = 'ink-and-horizon';
+  const api = 'https://api.github.com/repos/' + owner + '/' + repository;
+  const registryUrl = 'https://raw.githubusercontent.com/' + owner + '/' + repository + '/feat/orvania-command-center-dashboard/config/orvania-agent-skill-registry.json';
+  const hubUrl = 'https://raw.githubusercontent.com/' + owner + '/' + repository + '/feat/orvania-command-center-dashboard/ORVANIA-PROJECT-HUB.md';
+  const $ = id => document.getElementById(id);
+  let pullRequests = [];
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  }
+  function pill(text, tone) { return '<span class="pill ' + tone + '">' + escapeHtml(text) + '</span>'; }
+  function date(value) {
+    if (!value) return 'Date unavailable';
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? 'Date unavailable' : parsed.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  async function getJson(url) {
+    const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!response.ok) throw new Error('GitHub request failed (' + response.status + ')');
+    return response.json();
+  }
+  async function getText(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Project hub request failed (' + response.status + ')');
+    return response.text();
+  }
+  function renderTasks(markdown) {
+    const section = markdown.match(/^## Command Center Task Feed\s*([\s\S]*?)(?=^## |$)/m);
+    const rows = section ? [...section[1].matchAll(/^- \[([a-z-]+)\] (.+)$/gm)] : [];
+    const labels = { 'in-progress': ['In progress', 'amber'], blocked: ['Blocked', 'red'], pending: ['Next', ''], complete: ['Complete', 'green'] };
+    $('taskList').innerHTML = rows.length ? rows.map(([, status, task]) => {
+      const [label, tone] = labels[status] || ['Planned', ''];
+      return '<article class="pr-card"><div class="pr-top"><strong>' + escapeHtml(task) + '</strong>' + pill(label, tone) + '</div></article>';
+    }).join('') : '<div class="empty">No active tasks are published in the project hub.</div>';
+  }
+  function renderPullRequests() {
+    const filter = $('prFilter').value;
+    const filtered = pullRequests.filter(pr => {
+      if (filter === 'draft') return pr.draft;
+      if (filter === 'not-mergeable') return pr.mergeable === false;
+      if (filter === 'conflict-free') return pr.mergeable === true;
+      return true;
+    });
+    $('prSummary').textContent = pullRequests.length + ' open pull requests · ' + filtered.length + ' shown';
+    $('prList').innerHTML = filtered.length ? filtered.map(pr => {
+      const merge = pr.mergeable === true ? pill('No merge conflicts', 'green') : pr.mergeable === false ? pill('Merge conflicts detected', 'red') : pill('Conflict status pending', 'amber');
+      const readiness = pr.draft ? pill('Draft · not merge-ready', 'amber') : pill('Readiness unverified', 'amber');
+      return '<article class="pr-card"><div class="pr-top"><strong><a href="' + escapeHtml(pr.html_url) + '" target="_blank" rel="noopener noreferrer">#' + pr.number + ' · ' + escapeHtml(pr.title) + '</a></strong>' + (pr.draft ? pill('Draft', 'amber') : pill('Open', 'green')) + '</div><p>' + merge + ' &nbsp; ' + readiness + '<br>' + escapeHtml(pr.head?.ref || 'branch unavailable') + ' → ' + escapeHtml(pr.base?.ref || 'base unavailable') + '<br>Updated ' + date(pr.updated_at) + '</p></article>';
+    }).join('') : '<div class="empty">No pull requests match this filter.</div>';
+  }
+  function renderAgents(registry) {
+    const agents = registry && registry.agents && typeof registry.agents === 'object' ? Object.entries(registry.agents) : [];
+    $('agentCount').textContent = agents.length + ' registered profiles';
+    $('agentList').innerHTML = agents.length ? agents.map(([name, skills]) => '<article class="agent"><strong>' + escapeHtml(name.replace('.agent.md','')) + '</strong><p>Reusable role profile</p><div class="skill-tags">' + (Array.isArray(skills) ? skills : []).map(skill => '<span>' + escapeHtml(skill) + '</span>').join('') + '</div></article>').join('') : '<div class="empty">No agent profiles found in the registry.</div>';
+  }
+  function renderCi(runs) {
+    const items = Array.isArray(runs.workflow_runs) ? runs.workflow_runs.slice(0, 8) : [];
+    const latest = items[0];
+    $('metricCi').textContent = latest ? (latest.conclusion === 'success' ? 'Passed' : latest.status === 'completed' ? 'Failed' : 'Running') : 'No runs';
+    $('metricCiDetail').textContent = latest ? date(latest.created_at) : 'No workflow data';
+    $('ciList').innerHTML = items.length ? items.map(run => {
+      const ok = run.conclusion === 'success';
+      const tone = ok ? 'green' : run.status === 'completed' ? 'red' : 'amber';
+      const label = run.status === 'completed' ? (run.conclusion || 'completed') : run.status;
+      return '<article class="pr-card"><div class="pr-top"><strong><a href="' + escapeHtml(run.html_url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(run.name || 'GitHub Actions') + '</a></strong>' + pill(label, tone) + '</div><p>Run #' + run.run_number + ' · ' + escapeHtml((run.head_sha || '').slice(0,7)) + '<br>' + date(run.created_at) + '</p></article>';
+    }).join('') : '<div class="empty">No workflow runs found.</div>';
+  }
+  function renderBranches(branches) {
+    $('branchList').innerHTML = branches.length ? branches.slice(0, 12).map(branch => '<article class="branch"><strong>' + escapeHtml(branch.name) + '</strong><p>' + escapeHtml((branch.commit?.sha || '').slice(0,12)) + '</p></article>').join('') : '<div class="empty">No branches found.</div>';
+  }
+  async function load() {
+    try {
+      const [prs, runs, branches, registry, hubMarkdown] = await Promise.all([
+        getJson(api + '/pulls?state=open&per_page=100'),
+        getJson(api + '/actions/runs?per_page=8'),
+        getJson(api + '/branches?per_page=100'),
+        getJson(registryUrl),
+        getText(hubUrl)
+      ]);
+      pullRequests = Array.isArray(prs) ? prs : [];
+      $('metricPrs').textContent = pullRequests.length;
+      $('metricDrafts').textContent = pullRequests.filter(pr => pr.draft).length;
+      $('metricBranches').textContent = Array.isArray(branches) ? branches.length : '—';
+      renderPullRequests();
+      renderCi(runs);
+      renderBranches(Array.isArray(branches) ? branches : []);
+      renderAgents(registry);
+      renderTasks(hubMarkdown);
+      $('lastUpdated').textContent = new Date().toLocaleString();
+    } catch (error) {
+      $('loadError').hidden = false;
+      $('metricPrs').textContent = '—';
+      $('metricDrafts').textContent = '—';
+      $('metricBranches').textContent = '—';
+      $('metricCi').textContent = 'Unavailable';
+      $('metricCiDetail').textContent = 'GitHub could not be reached';
+      $('prSummary').textContent = 'Live data unavailable';
+      $('prList').innerHTML = '<div class="empty">No live pull request status is available.</div>';
+      $('ciList').innerHTML = '<div class="empty">No live CI status is available.</div>';
+      $('branchList').innerHTML = '<div class="empty">No live branch status is available.</div>';
+      $('agentList').innerHTML = '<div class="empty">Agent registry could not be loaded.</div>';
+      $('agentCount').textContent = 'Unavailable';
+      $('taskList').innerHTML = '<div class="empty">Project priorities could not be loaded from the shared hub.</div>';
+    }
+  }
+  $('prFilter').addEventListener('change', renderPullRequests);
+  load();
+})();
+</script>
+</body>
+</html>
