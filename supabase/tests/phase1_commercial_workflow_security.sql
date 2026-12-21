@@ -36,7 +36,6 @@ begin
 
   foreach t in array array[
     'publishing_quote_requests',
-    'publishing_quote_request_rate_limits',
     'publishing_quotes',
     'publishing_orders',
     'publishing_invoices',
