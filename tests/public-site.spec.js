@@ -371,6 +371,10 @@ test('publishing workflow saves bilingual information and current stage locally 
 test('publishing metadata prevents saving more than five keywords', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
+ await diy.getByLabel('Book Title (English)', { exact: true }).fill('Test Book');
+ await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
+ await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
  await diy.getByRole('button', { name: /Blurb and Metadata/i }).click();
  await diy.getByLabel('Keywords (up to 5, comma separated)', { exact: true }).fill('one, two, three, four, five, six');
  await diy.getByRole('button', { name: 'Save stage' }).click();
