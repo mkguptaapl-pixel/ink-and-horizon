@@ -35,6 +35,11 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
           </article>
         ))}
       </section>
+      {slug[0] === "packages" && <section className="studio-shortcuts" aria-label="Secure payment information">
+        <h2>Pay securely after your quote is approved.</h2>
+        <p>Your final amount and terms will be confirmed in writing before payment. The online gateway is being prepared and preview mode does not collect money.</p>
+        <Link className="button button-dark" href="/checkout">How secure payment works ↗</Link>
+      </section>}
       {slug[0] === "author" && <section className="studio-shortcuts" aria-label="Author production tools">
         <h2>Start creating your book</h2>
         <Link className="button button-dark" href="/author/design">Open Book Design Studio ↗</Link>
