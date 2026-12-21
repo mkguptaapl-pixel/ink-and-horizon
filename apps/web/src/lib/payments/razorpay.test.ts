@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import type { RazorpayTestConfig } from "./razorpay.ts";
+import type { RazorpayTestConfig } from "./razorpay";
 import {
   createRazorpayOrder,
   getRazorpayTestConfig,
   verifyCheckoutSignature,
   verifyWebhookSignature,
-} from "./razorpay.ts";
+} from "./razorpay";
 
 const testConfig: RazorpayTestConfig = {
   keyId: "rzp_test_orvania",
