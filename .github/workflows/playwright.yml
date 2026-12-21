@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Validate manual Cloudflare preview deployment guardrails
+        run: node --test tests/cloudflare-preview-workflow.test.mjs
       - name: Install dependencies
         run: npm install
       - name: Install Playwright browser
