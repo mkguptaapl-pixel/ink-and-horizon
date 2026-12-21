@@ -39,4 +39,5 @@ test("Author Workspace is usable on a mobile viewport", async ({ page }) => {
   await page.goto("/author-workspace.html");
   await expect(page.getByRole("heading", { name: /Your writing desk/i })).toBeVisible();
   await expect(page.getByRole("region", { name: "Manuscript word counter" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Author workspace" })).toHaveAttribute("href", "author-workspace.html");
 });
