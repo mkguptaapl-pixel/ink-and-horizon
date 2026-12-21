@@ -518,3 +518,22 @@ test('interior formatting brief rejects invalid page count and margin values', a
  await brief.getByRole('button', { name: 'Save interior brief' }).click();
  await expect(brief.locator('#interior-brief-status')).toContainText(/enter a valid page count and positive margin values/i);
 });
+
+test('paid author and reader services switch between English and Hindi', async ({ page }) => {
+ await page.goto('publishing-services.html');
+ const authors = page.locator('#author-paid-services');
+ const readers = page.locator('#reader-paid-services');
+
+ await expect(authors.getByRole('heading', { name: 'Author services' })).toBeVisible();
+ await expect(readers.getByRole('heading', { name: 'Reader services' })).toBeVisible();
+
+ await page.getByRole('button', { name: 'हिन्दी' }).click();
+ await expect(authors.getByRole('heading', { name: 'लेखकों के लिए सेवाएँ' })).toBeVisible();
+ await expect(authors.getByText(/अपनी किताब के लिए ज़रूरी सहायता चुनें/)).toBeVisible();
+ await expect(readers.getByRole('heading', { name: 'पाठकों के लिए सेवाएँ' })).toBeVisible();
+ await expect(readers.getByText(/पाठक केवल वही संस्करण खरीद सकेंगे/)).toBeVisible();
+
+ await page.getByRole('button', { name: 'English' }).click();
+ await expect(authors.getByRole('heading', { name: 'Author services' })).toBeVisible();
+ await expect(readers.getByRole('heading', { name: 'Reader services' })).toBeVisible();
+});
