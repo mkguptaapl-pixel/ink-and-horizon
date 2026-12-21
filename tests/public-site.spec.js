@@ -532,6 +532,9 @@ test('paid author and reader services switch between English and Hindi', async (
  await expect(authors.getByText(/अपनी किताब के लिए ज़रूरी सहायता चुनें/)).toBeVisible();
  await expect(readers.getByRole('heading', { name: 'पाठकों के लिए सेवाएँ' })).toBeVisible();
  await expect(readers.getByText(/पाठक केवल वही संस्करण खरीद सकेंगे/)).toBeVisible();
+ await expect(authors.getByText(/लिखित कोटेशन आवश्यक/).first()).toBeVisible();
+ await expect(authors.getByText('संपादकीय', { exact: true })).toBeVisible();
+ await expect(readers.getByText(/उपलब्धता और कीमत खरीद से पहले दिखाई जाएगी/)).toBeVisible();
 
  await page.getByRole('button', { name: 'English' }).click();
  await expect(authors.getByRole('heading', { name: 'Author services' })).toBeVisible();
