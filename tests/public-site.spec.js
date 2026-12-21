@@ -222,8 +222,8 @@ test('publishing services clearly separates paid author and reader offers withou
  await expect(readers).toBeVisible();
  await expect(authors.getByRole('heading', { name: 'Author services' })).toBeVisible();
  await expect(readers.getByRole('heading', { name: 'Reader services' })).toBeVisible();
- await expect(authors.getByText('Request a written quote')).toBeVisible();
- await expect(readers.getByText('Availability and price shown before purchase')).toBeVisible();
+ await expect(authors.getByText(/Quote required:/).first()).toBeVisible();
+ await expect(readers.getByText(/Each listing will show its format, final price and applicable charges before purchase/)).toBeVisible();
  await expect(page.getByText('Checkout is not active yet')).toBeVisible();
  await expect(page.getByRole('link', { name: 'Request an author service quote' })).toHaveAttribute('href', 'index.html#publishing');
  await expect(page.getByRole('link', { name: 'Ask about reader editions' })).toHaveAttribute('href', 'index.html#contact');
