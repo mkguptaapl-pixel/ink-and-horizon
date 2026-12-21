@@ -319,3 +319,28 @@ test("Agent Office rejects backup activity with invalid timestamps", async ({ pa
   await expect(page.getByRole("article", { name: /Keep queue when activity timestamp is invalid/ })).toBeVisible();
   await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
 });
+
+
+test("Agent Office rejects backups containing duplicate task or activity IDs", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Preserve queue with unique IDs");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "duplicate-record-ids.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      tasks: [
+        { id: "duplicate-task", title: "First duplicate", team: "Quality & Release", status: "Queued", createdAt: "2026-12-21T08:00:00.000Z" },
+        { id: "duplicate-task", title: "Second duplicate", team: "Reader Experience", status: "Queued", createdAt: "2026-12-21T08:01:00.000Z" }
+      ],
+      activity: [
+        { id: "duplicate-event", taskTitle: "First event", action: "Created", at: "2026-12-21T08:00:00.000Z" },
+        { id: "duplicate-event", taskTitle: "Second event", action: "Updated", at: "2026-12-21T08:01:00.000Z" }
+      ]
+    }))
+  });
+  await expect(page.getByRole("article", { name: /Preserve queue with unique IDs/ })).toBeVisible();
+  await expect(page.getByRole("article", { name: /First duplicate|Second duplicate/ })).toHaveCount(0);
+  await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
+});
