@@ -60,6 +60,56 @@ values
    '50000000-0000-4000-8000-000000000011',
    'order_test_orvania_0001', 11800);
 
+-- An authorised editor can create a draft for an unlinked public enquiry.
+insert into public.publishing_quote_requests
+  (id, author_name, author_email, book_title, publishing_format, privacy_consented_at)
+values
+  ('20000000-0000-4000-8000-000000000013', 'Synthetic New Author', 'new-author@example.test', 'Synthetic Draft Quote', 'both', now());
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
+do $quote_draft_test$
+declare v_quote_id uuid; v_author_id uuid; v_count integer;
+begin
+  v_quote_id := public.admin_create_publishing_quote_draft(
+    '20000000-0000-4000-8000-000000000013',
+    'ORV-Q-DRAFT-001', 500000, 90000,
+    '[{"item":"eBook formatting"},{"item":"Audiobook production"}]'::jsonb,
+    'Synthetic terms for automated tests', now() + interval '30 days'
+  );
+  select count(*) into v_count from public.publishing_quotes
+    where id = v_quote_id and status = 'draft' and total_paise = 590000;
+  if v_count <> 1 then raise exception 'Admin draft quote was not saved correctly'; end if;
+  select author_id into v_author_id from public.publishing_quote_requests
+    where id = '20000000-0000-4000-8000-000000000013';
+  if v_author_id is null then raise exception 'Draft quote did not assign an internal author profile'; end if;
+  if exists (select 1 from public.publishing_orders where quote_id = v_quote_id) then
+    raise exception 'Draft quote must not create an order';
+  end if;
+end;
+$quote_draft_test$;
+rollback;
+
+-- An ordinary authenticated author cannot create an admin quote draft.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $quote_draft_denial$
+begin
+  begin
+    perform public.admin_create_publishing_quote_draft(
+      '20000000-0000-4000-8000-000000000011',
+      'ORV-Q-DENY-001', 500000, 0, '[{"item":"Not allowed"}]'::jsonb, '', null
+    );
+    raise exception 'Expected non-admin quote creation to be denied';
+  exception when others then
+    if sqlerrm <> 'forbidden' then raise; end if;
+  end;
+end;
+$quote_draft_denial$;
+rollback;
+
 -- Atomic rate limiter permits five submissions and rejects the sixth in one window.
 do $limit_test$
 declare
