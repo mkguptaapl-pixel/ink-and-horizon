@@ -40,10 +40,10 @@ export async function POST(request: NextRequest) {
     return response({ error: "This invoice cannot be paid through the supported INR checkout." }, 400);
   }
 
-  let config;
-  try { config = getRazorpayTestConfig(); } catch {
-    return response({ error: "Razorpay sandbox credentials are not configured. No payment has been collected." }, 503);
-  }
+  const config = (() => {
+    try { return getRazorpayTestConfig(); } catch { return null; }
+  })();
+  if (!config) return response({ error: "Razorpay sandbox credentials are not configured. No payment has been collected." }, 503);
 
   const { data: existing, error: existingError } = await supabase
     .from("publishing_payment_attempts")
