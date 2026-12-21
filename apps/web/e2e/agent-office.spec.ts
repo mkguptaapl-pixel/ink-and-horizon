@@ -270,3 +270,29 @@ test("Agent Office keeps the existing backup intact when browser storage fails d
   await expect(page.getByRole("article", { name: /Do not partially restore this task/ })).toHaveCount(0);
   await expect(page.getByText(/could not be restored/i)).toBeVisible();
 });
+
+
+test("Agent Office rejects backup records with invalid timestamps", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Keep valid queue during timestamp validation");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "invalid-timestamps.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      tasks: [{
+        id: "invalid-date-task",
+        title: "Task with invalid creation date",
+        team: "Quality & Release",
+        status: "Queued",
+        approval: "Not requested",
+        createdAt: "not-a-date"
+      }],
+      activity: []
+    }))
+  });
+  await expect(page.getByRole("article", { name: /Keep valid queue during timestamp validation/ })).toBeVisible();
+  await expect(page.getByRole("article", { name: /Task with invalid creation date/ })).toHaveCount(0);
+  await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
+});
