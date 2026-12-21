@@ -57,7 +57,7 @@ export default async function AuthorPage() {
     );
   }
 
-  const [{ data: profile }, { data: rows, error: projectsError }, { data: quoteRows, error: quotesError }] = await Promise.all([
+  const [{ data: profile }, { data: rows, error: projectsError }, { data: quoteRows, error: quotesError }, { data: invoiceRows, error: invoicesError }] = await Promise.all([
     supabase.from("authors").select("name").eq("id", account.author_id).maybeSingle(),
     supabase.from("manuscript_projects")
       .select("id,title,language,genre,status,updated_at")
@@ -67,6 +67,10 @@ export default async function AuthorPage() {
       .select("id,quote_number,status,subtotal_paise,tax_paise,total_paise,scope,terms,expires_at,created_at")
       .eq("author_id", account.author_id)
       .in("status", ["sent", "accepted"])
+      .order("created_at", { ascending: false }),
+    supabase.from("publishing_invoices")
+      .select("id,invoice_number,status,currency,subtotal_paise,tax_paise,total_paise,issued_at,due_at,created_at")
+      .in("status", ["issued", "paid"])
       .order("created_at", { ascending: false }),
   ]);
 
@@ -85,6 +89,8 @@ export default async function AuthorPage() {
       projects={rows ?? []}
       quotes={quotesError ? [] : (quoteRows ?? [])}
       quotesUnavailable={Boolean(quotesError)}
+      invoices={invoicesError ? [] : (invoiceRows ?? [])}
+      invoicesUnavailable={Boolean(invoicesError)}
     />
   );
 }
