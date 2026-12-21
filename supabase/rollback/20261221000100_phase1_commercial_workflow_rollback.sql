@@ -22,9 +22,11 @@ drop function if exists public.validate_order_from_accepted_quote();
 drop function if exists public.prevent_sent_quote_snapshot_mutation();
 drop function if exists public.prevent_order_snapshot_mutation();
 drop function if exists public.prevent_issued_invoice_snapshot_mutation();
+drop function if exists public.consume_publishing_quote_request_rate_limit(text);
 drop function if exists public.is_orvania_account_manager();
 
 drop table if exists public.publishing_payment_webhook_events;
+drop table if exists public.publishing_quote_request_rate_limits;
 drop table if exists public.publishing_payment_attempts;
 drop table if exists public.publishing_invoices;
 drop table if exists public.publishing_orders;
