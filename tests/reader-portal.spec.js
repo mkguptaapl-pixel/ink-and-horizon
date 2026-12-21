@@ -1,0 +1,48 @@
+import { expect, test } from "@playwright/test";
+
+test("Reader Portal lists only the confirmed published title and does not invent a sample", async ({ page }) => {
+  await page.goto("/reader-portal.html");
+  const catalogue = page.getByRole("region", { name: "Published reading catalogue" });
+  await expect(catalogue).toContainText("The Salt Pan Letters");
+  await expect(catalogue).toContainText("Official digital sample is not available yet");
+  await expect(catalogue).not.toContainText("The Geography of Unanswered Letters");
+});
+
+test("Reader Portal opens a local text file for reading in the browser", async ({ page }) => {
+  await page.goto("/reader-portal.html");
+  await page.locator("#readerFile").setInputFiles({
+    name: "chapter-one.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("The sea was quiet.\n\nA letter waited on the table.")
+  });
+  await expect(page.getByRole("region", { name: "Local reading desk" })).toContainText("The sea was quiet.");
+  await expect(page.getByRole("region", { name: "Local reading desk" })).toContainText("A letter waited on the table.");
+  await expect(page.locator("#readerFileStatus")).toContainText("chapter-one.txt");
+});
+
+test("Reader Portal can change reading size and save a local bookmark", async ({ page }) => {
+  await page.goto("/reader-portal.html");
+  await page.locator("#readerFile").setInputFiles({
+    name: "chapter-one.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("A first paragraph for reading.\n\nA second paragraph for reading.")
+  });
+  await page.getByRole("button", { name: "Larger text" }).click();
+  await expect(page.locator("#readingContent")).toHaveAttribute("data-font-size", "large");
+  await page.getByRole("button", { name: "Save reading position" }).click();
+  await expect(page.locator("#bookmarkStatus")).toContainText("Reading position saved");
+  await page.reload();
+  await page.locator("#readerFile").setInputFiles({
+    name: "chapter-one.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("A first paragraph for reading.\n\nA second paragraph for reading.")
+  });
+  await expect(page.locator("#bookmarkStatus")).toContainText("Saved position available");
+});
+
+test("Reader Portal is usable on a mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/reader-portal.html");
+  await expect(page.getByRole("heading", { name: /A quieter place to read/i })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Local reading desk" })).toBeVisible();
+});
