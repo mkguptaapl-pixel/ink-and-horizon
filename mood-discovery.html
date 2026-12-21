@@ -13,10 +13,11 @@
 @media(max-width:650px){.site-header{align-items:flex-start;flex-direction:column}.nav{gap:.8rem}.moods{grid-template-columns:repeat(2,minmax(0,1fr))}.match{grid-template-columns:1fr}.cover{max-width:190px}.content{padding-top:2rem}}
 @media(max-width:380px){.moods{grid-template-columns:1fr}}
 </style>
-</head>
+<style>.skip-link{position:absolute;left:12px;top:-80px;z-index:1000;background:#fff;color:#142b32;padding:10px 14px;border:2px solid #80632e;text-decoration:none;font-weight:bold}.skip-link:focus{top:12px}#main-content:focus-visible{outline:3px solid #80632e;outline-offset:3px}</style></head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="site-header"><a class="brand" href="index.html">ORVANIA PUBLISHING</a><nav class="nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="books.html">Bookstore</a><a href="reader-portal.html">Reader Portal</a><a href="authors.html">Authors</a></nav></header>
-<main>
+<main id="main-content" tabindex="-1">
 <section class="hero"><div class="eyebrow">MOOD-LED STORY DISCOVERY</div><h1>Find a story for the way you feel.</h1><p>Choose the feeling you want to explore. We will show only confirmed published titles—never a placeholder or a book still being written.</p></section>
 <section class="content">
 <h2 class="section-title">What kind of story are you in the mood for?</h2>
