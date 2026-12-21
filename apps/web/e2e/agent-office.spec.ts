@@ -150,3 +150,23 @@ test("Agent Office creates a zero-cost local work brief for the assigned special
   expect(brief).toContain("Zero additional cost");
   expect(brief).toContain("No AI service or network upload is used by this local export");
 });
+
+
+test("Agent Office tracks hand-off evidence and only marks work verified after evidence is recorded", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Verify mobile release evidence");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const task = page.getByRole("article", { name: /Verify mobile release evidence/ });
+  await expect(task.getByText("Execution: Not prepared", { exact: true })).toBeVisible();
+  await task.getByRole("button", { name: "Prepare work brief" }).click();
+  await expect(task.getByText("Execution: Brief prepared", { exact: true })).toBeVisible();
+  await task.getByRole("button", { name: "Mark handed off" }).click();
+  await expect(task.getByText("Execution: Handed off", { exact: true })).toBeVisible();
+  await task.getByLabel("Evidence or completion notes").fill("Playwright run 2334 passed; mobile route returned HTTP 200.");
+  await task.getByRole("button", { name: "Save evidence" }).click();
+  await expect(task.getByText("Execution: Evidence recorded", { exact: true })).toBeVisible();
+  await task.getByRole("button", { name: "Verify evidence" }).click();
+  await expect(task.getByText("Execution: Verified", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("article", { name: /Verify mobile release evidence/ }).getByText("Execution: Verified", { exact: true })).toBeVisible();
+});
