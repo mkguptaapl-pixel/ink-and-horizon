@@ -212,3 +212,19 @@ test('publishing services page exposes the shared large social preview image', a
  expect(imageResponse.ok(), 'Social preview image HTTP status: ' + imageResponse.status()).toBeTruthy();
  expect(imageResponse.headers()['content-type']).toContain('image/png');
 });
+
+
+test('publishing services clearly separates paid author and reader offers without activating checkout', async ({ page }) => {
+ await page.goto('publishing-services.html');
+ const authors = page.locator('#author-paid-services');
+ const readers = page.locator('#reader-paid-services');
+ await expect(authors).toBeVisible();
+ await expect(readers).toBeVisible();
+ await expect(authors.getByRole('heading', { name: 'Author services' })).toBeVisible();
+ await expect(readers.getByRole('heading', { name: 'Reader services' })).toBeVisible();
+ await expect(authors.getByText('Request a written quote')).toBeVisible();
+ await expect(readers.getByText('Availability and price shown before purchase')).toBeVisible();
+ await expect(page.getByText('Checkout is not active yet')).toBeVisible();
+ await expect(page.getByRole('link', { name: 'Request an author service quote' })).toHaveAttribute('href', 'index.html#publishing');
+ await expect(page.getByRole('link', { name: 'Ask about reader editions' })).toHaveAttribute('href', 'index.html#contact');
+});
