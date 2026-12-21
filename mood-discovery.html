@@ -30,6 +30,7 @@
 <button class="mood" type="button" data-mood="lighthearted" aria-pressed="false"><strong>Light-hearted</strong><span>A gentle, cheerful reading break.</span></button>
 <button class="mood" type="button" data-mood="adventurous" aria-pressed="false"><strong>Adventurous</strong><span>Journeys, discovery and bold action.</span></button>
 </div>
+<button class="button" id="resetMood" type="button" hidden>Clear mood selection</button>
 <section class="results" role="region" aria-label="Story matches" aria-live="polite">
 <h2>Your story match</h2><p>Choose a mood above to discover a matching published title.</p>
 </section>
@@ -40,11 +41,19 @@
 (function(){
  const moods=document.querySelectorAll('.mood');
  const results=document.querySelector('.results');
+ const reset=document.getElementById('resetMood');
+ reset.addEventListener('click',()=>{
+  moods.forEach(button=>button.setAttribute('aria-pressed','false'));
+  results.innerHTML='<h2>Your story match</h2><p>Choose a mood above to discover a matching published title.</p>';
+  reset.hidden=true;
+  moods[0].focus();
+ });
  const catalogue={
   thoughtful:{title:'The Salt Pan Letters',genre:'Published · Literary fiction',description:'A coastal mystery shaped by memory, distance, family secrets and the search for truth. A thoughtful choice for readers who enjoy emotional depth and reflective storytelling.'},
   mysterious:{title:'The Salt Pan Letters',genre:'Published · Literary fiction',description:'Follow the traces of family secrets and unanswered questions in this coastal mystery.'}
  };
  function render(mood){
+  reset.hidden=false;
   moods.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mood===mood)));
   const match=catalogue[mood];
   if(!match){results.innerHTML='<h2>Your story match</h2><p class="note">No published title matches this mood yet. We will add a recommendation when a suitable book is officially published.</p>';return;}
