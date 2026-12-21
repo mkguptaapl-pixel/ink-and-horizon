@@ -85,6 +85,7 @@ export function AuthorWorkspace({
                   <Link href="/author/readiness">Readiness check ↗</Link>
                   <Link href="/author/costs">Cost simulator ↗</Link>
                   <Link href="/author/manuscript-doctor">Manuscript Doctor ↗</Link>
+                  <Link href={`/author/projects/${project.id}/versions`}>Version history ↗</Link>
                   <Link href="/author/design">Cover studio ↗</Link>
                   <Link href="/author/interior">Interior studio ↗</Link>
                   <Link href="/author/media">Media production ↗</Link>
