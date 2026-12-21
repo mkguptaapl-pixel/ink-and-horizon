@@ -279,3 +279,35 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .quote-enquiry-form button:disabled { opacity:.65; cursor:wait; }
 .quote-enquiry-honeypot { position:absolute !important; left:-10000px !important; top:auto !important; width:1px !important; height:1px !important; overflow:hidden !important; }
 @media(max-width:650px) { .quote-enquiry-card { padding:1.5rem; } }
+
+.admin-inbox-page { min-height: 70vh; padding: 4.5rem 9vw 6rem; }
+.admin-inbox-heading { max-width: 900px; margin: 0 auto 2.5rem; }
+.admin-inbox-heading h1, .admin-inbox-message h1 { color: var(--ink-navy); font: 400 clamp(3rem, 6vw, 5.6rem)/.98 Georgia, serif; letter-spacing: -.055em; margin: 1.2rem 0; }
+.admin-inbox-heading h1 em { color: var(--crimson); font-weight: 400; }
+.admin-inbox-heading > p:not(.eyebrow), .admin-inbox-message > p:not(.eyebrow) { max-width: 700px; color: var(--muted); font: 1rem/1.8 Georgia, serif; }
+.admin-inbox-summary { display: flex; align-items: baseline; gap: .8rem; margin-top: 2rem; color: var(--muted); font-size: .75rem; }
+.admin-inbox-summary strong { color: var(--ink-navy); font: 2.2rem Georgia, serif; }
+.admin-enquiry-list { max-width: 1000px; margin: auto; display: grid; gap: 1rem; }
+.admin-enquiry-card, .admin-inbox-empty, .admin-inbox-message { background: #fffefa; border: 1px solid var(--line); padding: 1.5rem; }
+.admin-enquiry-topline, .admin-enquiry-main { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.admin-enquiry-topline time { color: #82796c; font-size: .68rem; }
+.admin-enquiry-status { display: inline-block; border-radius: 99px; padding: .35rem .65rem; background: #eee9df; color: #514b42; text-transform: capitalize; font-size: .65rem; }
+.status-new { background: #f4eadb; color: #79521d; }
+.status-in_review { background: #e8edf3; color: #294c70; }
+.status-quoted { background: #e7efe7; color: #315b3c; }
+.admin-enquiry-main { align-items: start; margin-top: 1.2rem; }
+.admin-enquiry-main h2, .admin-inbox-empty h2 { color: var(--ink-navy); font: 1.5rem Georgia, serif; margin: 0 0 .45rem; }
+.admin-enquiry-author { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.admin-enquiry-author a { color: var(--crimson); text-decoration: underline; text-underline-offset: 3px; }
+.admin-enquiry-format { flex: 0 0 auto; color: var(--ink-navy); border: 1px solid var(--line); padding: .5rem .7rem; font-size: .68rem; }
+.admin-enquiry-brief { margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: #514b45; font: .9rem/1.7 Georgia, serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-enquiry-brief.muted { color: #8a8176; font-style: italic; }
+.admin-inbox-message { max-width: 760px; margin: 2rem auto; padding: 2.5rem; }
+.admin-inbox-empty { max-width: 1000px; margin: auto; }
+@media (max-width: 620px) {
+  .admin-inbox-page { padding: 3.5rem 6vw 5rem; }
+  .admin-enquiry-card { padding: 1.1rem; }
+  .admin-enquiry-main { flex-direction: column; }
+  .admin-enquiry-format { margin-top: -.4rem; }
+  .admin-inbox-message { padding: 1.5rem; }
+}
