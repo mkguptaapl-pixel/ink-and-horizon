@@ -139,7 +139,8 @@ test("Agent Office creates a zero-cost local work brief for the assigned special
   const downloadPromise = page.waitForEvent("download");
   await task.getByRole("button", { name: "Prepare work brief" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/orvania-agent-brief-.*\\.md/);
+  expect(download.suggestedFilename()).toContain("orvania-agent-brief-");
+  expect(download.suggestedFilename().endsWith(".md")).toBeTruthy();
   const filePath = await download.path();
   expect(filePath).toBeTruthy();
   const { readFile } = await import("node:fs/promises");
