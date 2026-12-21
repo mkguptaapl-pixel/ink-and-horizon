@@ -261,3 +261,21 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .author-form-success { color:#356344; font-size:.8rem; line-height:1.6; }
 .optional-label { color:var(--muted); font-weight:400; }
 @media(max-width:650px) { .auth-panel{padding:1.5rem}.author-heading-row{gap:1rem}.author-signout-button{margin-top:1.2rem} }
+
+
+/* Public Phase 1 author quotation enquiry */
+.quote-enquiry-form { display:grid; gap:.65rem; min-width:0; }
+.quote-enquiry-form > label:not(.quote-consent) { margin-top:.35rem; color:#504b45; font-size:.75rem; font-weight:600; }
+.quote-enquiry-form input:not([type="checkbox"]),.quote-enquiry-form select,.quote-enquiry-form textarea {
+  display:block; width:100%; min-height:46px; padding:.8rem .9rem; border:1px solid #d4cdc1;
+  border-radius:0; background:#fffefa; color:var(--charcoal); font:.9rem Arial,sans-serif;
+}
+.quote-enquiry-form textarea { min-height:110px; resize:vertical; line-height:1.6; }
+.quote-enquiry-form input:focus-visible,.quote-enquiry-form select:focus-visible,.quote-enquiry-form textarea:focus-visible {
+  outline:2px solid var(--crimson); outline-offset:2px;
+}
+.quote-consent { display:grid; grid-template-columns:20px minmax(0,1fr); align-items:start; gap:.7rem; margin:.7rem 0; color:#504b45; font:.78rem/1.6 Arial,sans-serif; }
+.quote-consent input { width:18px; min-height:18px; margin:.1rem 0 0; accent-color:var(--ink-navy); }
+.quote-enquiry-form button:disabled { opacity:.65; cursor:wait; }
+.quote-enquiry-honeypot { position:absolute !important; left:-10000px !important; top:auto !important; width:1px !important; height:1px !important; overflow:hidden !important; }
+@media(max-width:650px) { .quote-enquiry-card { padding:1.5rem; } }
