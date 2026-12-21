@@ -14,8 +14,14 @@ $failures = New-Object System.Collections.Generic.List[string]
 
 try {
     $base = [Uri]$BaseUrl
-    if ($base.Scheme -notin @("http", "https")) {
-        throw "BaseUrl must use HTTP or HTTPS."
+    if ($base.Scheme -ne "http") {
+        throw "For safety, this self-test accepts local HTTP only."
+    }
+    if ($base.Host -notin @("127.0.0.1", "localhost", "::1")) {
+        throw "For safety, BaseUrl must point to this computer (127.0.0.1, localhost, or ::1)."
+    }
+    if ($MaxUrls -lt 1 -or $TimeoutSec -lt 1) {
+        throw "MaxUrls and TimeoutSec must both be positive integers."
     }
     $origin = "{0}://{1}:{2}" -f $base.Scheme, $base.Host, $base.Port
     $queue.Enqueue($base)
