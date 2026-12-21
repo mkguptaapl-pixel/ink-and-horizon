@@ -36,6 +36,10 @@ Supabase Edge Function secrets:
 
 Use the same webhook secret for the sandbox endpoint and server verification. Keep the service-role key and Razorpay secret out of browser variables and source control. Do not configure live keys in this phase.
 
+## Confidentiality boundary for manuscripts and finished books
+
+Payment processing is separate from book-file handling. No manuscript, PDF, EPUB, book text or audio master is sent to Razorpay or included in payment metadata, logs, webhook payloads or support messages. Payment records contain only the minimum invoice/order identifiers and payment details needed for reconciliation. Book files remain in private ORVANIA-controlled storage and reader access is through the ORVANIA website only; no reader-facing PDF download or public storage link is allowed.
+
 ## Limits and launch gates
 
 - No real payment is collected by CI; tests use synthetic PostgreSQL fixtures and mocked provider HTTP responses.
