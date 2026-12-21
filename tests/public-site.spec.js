@@ -307,33 +307,52 @@ test('saving book details does not erase the production readiness checklist', as
 });
 
 
-test('author workspace provides a six-step DIY publishing journey with title information first', async ({ page }) => {
+
+test('author workspace presents the four-stage publishing journey and bilingual book information', async ({ page }) => {
  await page.goto('author-workspace.html');
- const diy = page.getByRole('region', { name: 'Guided DIY publishing' });
- await expect(diy).toBeVisible();
- await expect(diy.getByRole('heading', { name: 'Title information' })).toBeVisible();
- for (const label of ['Book title', 'Subtitle', 'Author name', 'Contributors', 'Primary language', 'Genre', 'Book type', 'Intended audience']) {
+ const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await expect(diy.getByRole('heading', { name: 'Book Information' })).toBeVisible();
+ for (const label of ['Book Language', 'Book Title (Hindi)', 'Book Title (English)', 'Book Subtitle (optional)', 'Author Name (Hindi)', 'Author Name (English)', 'Enter Contributors (optional)', 'Book Genre']) {
   await expect(diy.getByLabel(label, { exact: true })).toBeVisible();
  }
- for (const step of ['Title information', 'Book content & design', 'Manuscript preparation', 'Distribution & pricing', 'Book description & metadata', 'Review & submission']) {
+ for (const step of ['Book Information', 'Book Content & Design', 'Distribution & Pricing', 'Blurb and Metadata']) {
   await expect(diy.getByRole('button', { name: new RegExp(step, 'i') })).toBeVisible();
  }
 });
 
-test('DIY publishing journey saves each step locally and restores the selected step after refresh', async ({ page }) => {
+test('publishing specifications expose book size, binding, interior, paper and cover choices', async ({ page }) => {
  await page.goto('author-workspace.html');
- const diy = page.getByRole('region', { name: 'Guided DIY publishing' });
- await diy.getByLabel('Book title', { exact: true }).fill('The Salt Pan Letters');
- await diy.getByLabel('Subtitle', { exact: true }).fill('A novel');
- await diy.getByLabel('Author name', { exact: true }).fill('Mayank K. Gupta');
- await diy.getByRole('button', { name: /Save step/i }).click();
+ const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByRole('button', { name: /Book Content & Design/i }).click();
+ for (const label of ['Book size', 'Binding type', 'Book interior', 'Paper type', 'Book cover lamination', 'Interior Design', 'Cover Design']) {
+  await expect(diy.getByLabel(label, { exact: true })).toBeVisible();
+ }
+ await expect(diy.getByText(/File selection is a local planning record only/i)).toBeVisible();
+});
+
+test('publishing metadata enforces description, biography and five-keyword guidance', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByRole('button', { name: /Blurb and Metadata/i }).click();
+ await expect(diy.getByLabel('Book Description', { exact: true })).toHaveAttribute('maxlength', '1500');
+ await expect(diy.getByLabel('Author Biography', { exact: true })).toHaveAttribute('maxlength', '2500');
+ await expect(diy.getByText(/up to 5 keywords/i)).toBeVisible();
+});
+
+test('publishing workflow saves bilingual information and current stage locally across refresh', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByLabel('Book Title (Hindi)', { exact: true }).fill('नमक के खेत के पत्र');
+ await diy.getByLabel('Book Title (English)', { exact: true }).fill('The Salt Pan Letters');
+ await diy.getByLabel('Author Name (English)', { exact: true }).fill('Mayank K. Gupta');
+ await diy.getByRole('button', { name: /Save stage/i }).click();
  await expect(diy.getByRole('status')).toContainText(/saved in this browser/i);
- await diy.getByRole('button', { name: /Book content & design/i }).click();
- await expect(diy.getByRole('heading', { name: 'Book content & design' })).toBeVisible();
+ await diy.getByRole('button', { name: /Distribution & Pricing/i }).click();
+ await expect(diy.getByRole('heading', { name: 'Distribution & Pricing' })).toBeVisible();
  await page.reload();
- const restored = page.getByRole('region', { name: 'Guided DIY publishing' });
- await expect(restored.getByRole('heading', { name: 'Book content & design' })).toBeVisible();
- await restored.getByRole('button', { name: /Title information/i }).click();
- await expect(restored.getByLabel('Book title', { exact: true })).toHaveValue('The Salt Pan Letters');
- await expect(restored.getByLabel('Subtitle', { exact: true })).toHaveValue('A novel');
+ const restored = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await expect(restored.getByRole('heading', { name: 'Distribution & Pricing' })).toBeVisible();
+ await restored.getByRole('button', { name: /Book Information/i }).click();
+ await expect(restored.getByLabel('Book Title (Hindi)', { exact: true })).toHaveValue('नमक के खेत के पत्र');
+ await expect(restored.getByLabel('Book Title (English)', { exact: true })).toHaveValue('The Salt Pan Letters');
 });
