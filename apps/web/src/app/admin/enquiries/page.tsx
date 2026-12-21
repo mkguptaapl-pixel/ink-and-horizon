@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { hasSupabaseEnvironment } from "@/lib/supabase/env";
 import { createServerClient } from "@/lib/supabase/server";
