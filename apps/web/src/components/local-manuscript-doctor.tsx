@@ -44,10 +44,14 @@ export function LocalManuscriptDoctor() {
   const hasText = manuscript.trim().length > 0;
 
   function exportSummary() {
+    const { repeatedWords, ...aggregateAnalysis } = analysis;
     const report = {
       tool: "ORVANIA Local Manuscript Doctor",
       generatedAt: new Date().toISOString(),
-      analysis,
+      analysis: {
+        ...aggregateAnalysis,
+        repeatedWordCount: repeatedWords.length,
+      },
       privacy: "Only aggregate diagnostic counts are exported. Manuscript text is not included.",
       limitations: [
         "This browser-only tool does not upload, store or transmit manuscript text.",
