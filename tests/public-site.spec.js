@@ -323,6 +323,10 @@ test('author workspace presents the four-stage publishing journey and bilingual 
 test('publishing specifications expose book size, binding, interior, paper and cover choices', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
+ await diy.getByLabel('Book Title (English)', { exact: true }).fill('Test Book');
+ await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
+ await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
  await diy.getByRole('button', { name: /Book Content & Design/i }).click();
  for (const label of ['Book size', 'Binding type', 'Book interior', 'Paper type', 'Book cover lamination', 'Interior Design', 'Cover Design']) {
   await expect(diy.getByLabel(label, { exact: true })).toBeVisible();
@@ -333,6 +337,10 @@ test('publishing specifications expose book size, binding, interior, paper and c
 test('publishing metadata enforces description, biography and five-keyword guidance', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
+ await diy.getByLabel('Book Title (English)', { exact: true }).fill('Test Book');
+ await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
+ await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
  await diy.getByRole('button', { name: /Blurb and Metadata/i }).click();
  await expect(diy.getByLabel('Book Description', { exact: true })).toHaveAttribute('maxlength', '1500');
  await expect(diy.getByLabel('Author Biography', { exact: true })).toHaveAttribute('maxlength', '2500');
@@ -342,6 +350,8 @@ test('publishing metadata enforces description, biography and five-keyword guida
 test('publishing workflow saves bilingual information and current stage locally across refresh', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
+ await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
  await diy.getByLabel('Book Title (Hindi)', { exact: true }).fill('नमक के खेत के पत्र');
  await diy.getByLabel('Book Title (English)', { exact: true }).fill('The Salt Pan Letters');
  await diy.getByLabel('Author Name (English)', { exact: true }).fill('Mayank K. Gupta');
