@@ -7,6 +7,7 @@ declare
   required_tables text[] := array[
     'author_accounts',
     'publishing_quote_requests',
+    'publishing_quote_request_rate_limits',
     'publishing_quotes',
     'publishing_orders',
     'publishing_invoices',
@@ -35,6 +36,7 @@ begin
 
   foreach t in array array[
     'publishing_quote_requests',
+    'publishing_quote_request_rate_limits',
     'publishing_quotes',
     'publishing_orders',
     'publishing_invoices',
@@ -61,6 +63,22 @@ begin
      or has_table_privilege('authenticated', 'public.publishing_payment_webhook_events', 'UPDATE')
      or has_table_privilege('authenticated', 'public.publishing_payment_webhook_events', 'DELETE') then
     raise exception 'Authenticated role must have no privileges on webhook idempotency ledger';
+  end if;
+
+  if has_table_privilege('authenticated', 'public.publishing_quote_request_rate_limits', 'SELECT')
+     or has_table_privilege('authenticated', 'public.publishing_quote_request_rate_limits', 'INSERT')
+     or has_table_privilege('authenticated', 'public.publishing_quote_request_rate_limits', 'UPDATE')
+     or has_table_privilege('authenticated', 'public.publishing_quote_request_rate_limits', 'DELETE') then
+    raise exception 'Authenticated role must have no access to rate-limit digests';
+  end if;
+
+  if has_function_privilege('anon', 'public.consume_publishing_quote_request_rate_limit(text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.consume_publishing_quote_request_rate_limit(text)', 'EXECUTE') then
+    raise exception 'Browser roles must not execute the rate-limit RPC';
+  end if;
+
+  if not has_function_privilege('service_role', 'public.consume_publishing_quote_request_rate_limit(text)', 'EXECUTE') then
+    raise exception 'Service role must execute the rate-limit RPC';
   end if;
 
   if has_table_privilege('authenticated', 'public.author_accounts', 'INSERT')
