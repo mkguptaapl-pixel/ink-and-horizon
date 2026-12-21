@@ -11,6 +11,13 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
+ test('homepage makes the local author workspace discoverable from navigation and footer', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('nav[aria-label="Main navigation"] a[href="author-workspace.html"]')).toHaveText('Author Workspace');
+  await expect(page.locator('footer a[href="author-workspace.html"]')).toHaveText('Author Workspace');
+  await expect(page.locator('a[href="author-workspace.html"]')).toHaveCount(2);
+ });
+
  test('all public pages provide a skip link, main landmark and named navigation', async ({ page }) => {
   for (const path of ['./','books.html','authors.html','publishing-services.html']) {
    await page.goto(path);
