@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { hasSupabaseEnvironment } from "@/lib/supabase/env";
 import { createServerClient } from "@/lib/supabase/server";
@@ -36,7 +37,7 @@ export default async function AdminOrdersPage() {
     return { ...order, quote_number: quote?.quote_number ?? "—", book_title: request?.book_title ?? "Book title unavailable", author_name: request?.author_name ?? author?.name ?? "Author", author_email: request?.author_email ?? "", invoice, payment_attempts: (paymentAttempts ?? []).filter((attempt) => attempt.order_id === order.id) };
   });
   return <main id="main-content" className="admin-inbox-page">
-    <header className="admin-inbox-heading"><p className="eyebrow">ORVANIA · PRIVATE ADMIN</p><h1>Orders &amp; <em>invoices.</em></h1><p>Review accepted publishing orders, create private invoice drafts and issue invoices after checking the commercial details.</p><div className="admin-inbox-summary"><strong>{orders.length}</strong><span>orders shown · maximum 100</span></div></header>
+    <header className="admin-inbox-heading"><p className="eyebrow">ORVANIA · PRIVATE ADMIN</p><Link className="admin-detail-back" href="/admin/enquiries">← Author enquiries</Link><h1>Orders &amp; <em>invoices.</em></h1><p>Review accepted publishing orders, create private invoice drafts and issue invoices after checking the commercial details.</p><div className="admin-inbox-summary"><strong>{orders.length}</strong><span>orders shown · maximum 100</span></div></header>
     <AdminOrders orders={prepared as never} />
   </main>;
 }
