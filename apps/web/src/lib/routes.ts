@@ -30,7 +30,7 @@ export const routeContent = {
   packages: {
     eyebrow: "Publishing with clarity",
     title: "eBook and audiobook publishing services.",
-    description: "Choose the digital edition you want to create. ORVANIA will review your project and provide a written quotation with scope, deliverables and timeline before work begins.",
+    description: "Choose the digital edition you want to create. ORVANIA will review your project and provide a written quotation with scope, deliverables and timeline before work begins. Paperback publishing is planned for a later phase, and video books are planned for a later phase; neither is currently offered.",
     cards: [["eBook publishing", "Manuscript assessment, editing options, EPUB formatting, cover preparation, metadata and quality checks."], ["Audiobook publishing", "Script and pronunciation review, narration planning, recording or voice production, editing, mastering and chapter delivery."], ["Clear quotation and approval", "Every project starts with a written quote and author approval. No unapproved work or hidden charges."]]
   },
   checkout: {
@@ -44,12 +44,6 @@ export const routeContent = {
     title: "A thoughtful space for authors.",
     description: "Guides and learning resources for writing, preparing, publishing and reaching readers.",
     cards: [["Prepare your manuscript", "Practical guidance before a book enters production."], ["Understand publishing", "Learn about formats, metadata, proofs and distribution."], ["Build your readership", "Explore sustainable ways to connect with readers."]]
-  },
-  checkout: {
-    eyebrow: "Orders & access",
-    title: "Clear orders. Secure access.",
-    description: "Checkout and payment processing are not enabled in this preview. No payment will be collected here.",
-    cards: [["Order summary", "Review edition, quantity and pricing before purchase."], ["Payment security", "Payment activation requires verified provider accounts and signed webhooks."], ["Digital access", "Reader entitlements will follow confirmed fulfilment."]]
   },
   admin: {
     eyebrow: "Operations",
