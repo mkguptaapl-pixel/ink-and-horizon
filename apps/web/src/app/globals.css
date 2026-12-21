@@ -555,3 +555,10 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .office-backup-tools > div { display:flex; flex-wrap:wrap; gap:.5rem; }
 .office-backup-tools > span { color:var(--muted); font:.7rem/1.5 Arial,sans-serif; }
 @media(max-width:760px) { .office-backup-tools { align-items:flex-start; flex-direction:column; } .office-backup-tools > div { width:100%; } .office-backup-tools button { flex:1; } }
+
+
+.office-task-evidence { display:grid; gap:.55rem; margin-top:.65rem; max-width:38rem; }
+.office-task-evidence label { display:grid; gap:.35rem; color:var(--ink-navy); font:.7rem Arial,sans-serif; }
+.office-task-evidence textarea { width:100%; min-height:5rem; padding:.65rem .75rem; border:1px solid #d4cdc1; border-radius:0; background:#fffefa; color:var(--charcoal); font:.78rem/1.5 Arial,sans-serif; resize:vertical; }
+.office-task-evidence :focus-visible { outline:2px solid var(--crimson); outline-offset:2px; }
+.office-task-evidence > span { color:#365d43; font:.7rem Arial,sans-serif; }
