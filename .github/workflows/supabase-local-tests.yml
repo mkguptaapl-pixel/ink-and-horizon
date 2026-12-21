@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   reader-progress-rls:
-    name: Author and reader RLS (ephemeral local database)
+    name: Reader, author and manuscript Storage RLS (ephemeral local Supabase stack)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
