@@ -264,3 +264,10 @@ test('reader catalogue has a properly contained published book card', async ({ p
  await expect(card.getByRole('heading', { name: 'The Salt Pan Letters' })).toBeVisible();
  await expect(card.getByRole('link', { name: /View book details/ })).toHaveAttribute('href', 'books.html');
 });
+
+test('local media players stay hidden until a file is selected', async ({ page }) => {
+ for (const [path, player] of [['audio-books.html','#audioPreview'],['video-books.html','#videoPreview']]) {
+  await page.goto(path);
+  await expect(page.locator(player)).toBeHidden();
+ }
+});
