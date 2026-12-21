@@ -103,6 +103,8 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await expect(page.getByRole('heading', { name: 'Stories worth discovering.' })).toBeVisible();
   await expect(page.getByText('Published · Available title')).toBeVisible();
   await expect(page.getByText('The Geography of Unanswered Letters')).toHaveCount(0);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Browse confirmed published titles from ORVANIA PUBLISHING.');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', 'Discover confirmed published books from ORVANIA PUBLISHING.');
  });
 
  test('books catalogue Hindi toggle switches translated content', async ({ page }) => {
