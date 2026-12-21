@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Prepare and save your ORVANIA book project brief in your browser.">
+<meta name="theme-color" content="#172b35">
+<title>Author Workspace | ORVANIA PUBLISHING</title>
+<style>
+:root{--ink:#172b35;--paper:#f7f4ed;--gold:#bd965c;--muted:#647276;--line:#ddd6c9;--serif:Georgia,serif;--sans:Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans)}.wrap{width:min(900px,92%);margin:auto}header{padding:20px 0;border-bottom:1px solid var(--line)}header a{color:var(--ink);text-decoration:none;font-weight:bold;letter-spacing:2px}.hero{background:var(--ink);color:white;padding:54px 0}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:bold}.hero h1{font:48px/1.1 var(--serif);margin:12px 0}.hero p{color:#d0d8d8;max-width:650px}.panel{background:#fffdfa;border:1px solid var(--line);padding:28px;margin:30px 0}.panel h2{font:30px var(--serif);margin:0 0 8px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cfc8bc;border-radius:3px;background:white;color:var(--ink);font:14px var(--sans)}textarea{min-height:120px;resize:vertical}.field{margin:14px 0}button,.button{display:inline-block;border:0;background:var(--gold);color:var(--ink);padding:13px 18px;font-weight:bold;cursor:pointer;text-decoration:none}.secondary{background:#e9e3d8}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.notice{background:#eee8dc;padding:16px 18px;font-size:13px;margin-top:20px}.status{min-height:25px;color:#236342;font-size:13px;font-weight:bold}.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:white;padding:10px;z-index:5}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}footer{background:#10232b;color:#c4cece;padding:25px 0;font-size:12px}footer a{color:#e4c99e}@media(max-width:650px){.grid{grid-template-columns:1fr}.hero h1{font-size:38px}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a href="index.html">ORVANIA PUBLISHING</a><span style="float:right"><a href="publishing-services.html">Publishing plans</a> · <a href="index.html">Home</a></span></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">Author workspace · लेखक कार्यक्षेत्र</div><h1>Your book project, organised.</h1><p>Create a simple project brief before requesting publishing support. Your draft stays in this browser so you can return and update it.</p></div></section>
+<main id="main" class="wrap">
+<section class="panel" aria-labelledby="project-title">
+<h2 id="project-title">Your book project</h2>
+<p class="muted">Start with the basics. You can change this brief at any time before submitting a separate enquiry.</p>
+<form id="project-form">
+<div class="grid">
+<div class="field"><label for="book-title">Book title</label><input id="book-title" name="title" required maxlength="160" autocomplete="off"></div>
+<div class="field"><label for="author-name">Author name</label><input id="author-name" name="author" required maxlength="120" autocomplete="name"></div>
+<div class="field"><label for="language">Primary language</label><select id="language" name="language"><option value="">Select language</option><option>English</option><option>Hindi</option><option>Marathi</option><option>Other</option></select></div>
+<div class="field"><label for="genre">Genre</label><input id="genre" name="genre" maxlength="100" placeholder="e.g. Literary fiction"></div>
+<div class="field"><label for="format">Planned format</label><select id="format" name="format"><option value="">Select format</option><option>Paperback</option><option>Hardcover</option><option>Ebook</option><option>Paperback and ebook</option><option>Multiple formats / unsure</option></select></div>
+<div class="field"><label for="word-count">Approximate word count</label><input id="word-count" name="wordCount" type="number" min="0" max="1000000" step="1" inputmode="numeric"></div>
+</div>
+<div class="field"><label for="synopsis">Short project description</label><textarea id="synopsis" name="synopsis" maxlength="3000" placeholder="Briefly describe your book, intended readers and what support you may need."></textarea></div>
+<div class="actions"><button type="submit">Save project brief</button><button class="secondary" type="button" id="export-brief">Download brief</button><button class="secondary" type="button" id="clear-brief">Clear saved brief</button></div>
+<p id="save-status" class="status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="panel"><h2>What happens next?</h2><ol><li>Review the project details you entered.</li><li>Compare Basic, Standard, Premium or Custom publishing support.</li><li>Request a written quote with confirmed deliverables, fees and timeline.</li><li>Approve rights, pricing and the production plan before work begins.</li></ol><a class="button" href="publishing-services.html#publishing-plans">Compare publishing plans</a></section>
+<div class="notice"><strong>Privacy and current limitations:</strong> This workspace saves data only in this browser using local storage. It is not a cloud account and is not shared with ORVANIA or other devices. Do not enter confidential or sensitive information. No manuscript upload, payment, ISBN assignment or distribution action is performed here. Download your brief if you need a separate backup.</div>
+</main>
+<footer><div class="wrap">© 2026 ORVANIA PUBLISHING · <a href="publishing-services.html">Publishing services</a></div></footer>
+<script>
+(function(){
+'use strict';
+var key='orvania.authorProjectBrief.v1';
+var form=document.getElementById('project-form');
+var status=document.getElementById('save-status');
+var fields=['title','author','language','genre','format','wordCount','synopsis'];
+function values(){var data={};fields.forEach(function(name){data[name]=form.elements[name].value.trim();});return data;}
+function fill(data){fields.forEach(function(name){form.elements[name].value=data[name]||'';});}
+function read(){try{var raw=localStorage.getItem(key);if(!raw)return;var data=JSON.parse(raw);if(data&&typeof data==='object')fill(data);}catch(e){status.textContent='Saved data could not be read in this browser.';}}
+form.addEventListener('submit',function(event){event.preventDefault();if(!form.reportValidity())return;try{localStorage.setItem(key,JSON.stringify(values()));status.textContent='Project brief saved in this browser.';}catch(e){status.textContent='Could not save in this browser. Use Download brief to keep a copy.';}});
+document.getElementById('export-brief').addEventListener('click',function(){var d=values();var text=['ORVANIA PUBLISHING — AUTHOR PROJECT BRIEF','', 'Book title: '+d.title,'Author: '+d.author,'Language: '+d.language,'Genre: '+d.genre,'Planned format: '+d.format,'Approximate word count: '+d.wordCount,'','Project description:',d.synopsis,'','This is an author-prepared brief, not a publishing agreement or confirmation of services.'].join('\n');var blob=new Blob([text],{type:'text/plain;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='orvania-author-project-brief.txt';a.click();URL.revokeObjectURL(url);status.textContent='Brief download prepared.';});
+document.getElementById('clear-brief').addEventListener('click',function(){try{localStorage.removeItem(key);form.reset();status.textContent='Saved project brief cleared from this browser.';}catch(e){status.textContent='Could not clear saved data in this browser.';}});
+read();
+})();
+</script>
+</body></html>
