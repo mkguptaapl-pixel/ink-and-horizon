@@ -44,3 +44,7 @@ Use built-in browser/devtools, GitHub repository features and GitHub Actions fre
 
 ## Canonical agent skill loading
 The canonical mapping is `config/orvania-agent-skill-registry.json`. Before assigning or executing a specialist task, identify the active profile in `.github/agents/` and load every mapped `.agents/skills/<skill-id>/SKILL.md`. Run `npm run agents:check` when the registry or profiles change. The mapping defines reusable instructions only; it does not start background workers.
+
+
+## Central project coordination — mandatory for every window
+Before starting any ORVANIA task, read the latest repository-root `ORVANIA-PROJECT-HUB.md` from the active hub branch `feat/orvania-author-project-contract-workflow`. It is the shared coordination ledger for all ChatGPT windows, agents and contributors. Check the PR register, dependencies, active work and latest test evidence before editing. Do not duplicate another window's work. Record a workstream hand-off before overlapping changes, and update the hub with exact commit SHA, files changed, CI run/status, risks and next action. If working on another branch, update the hub through a separate documented commit/PR or coordinate a safe hand-off; never force-push or overwrite another branch. All existing safety rules and the prohibition on merge/deployment remain in force.

@@ -391,7 +391,7 @@ test.describe('ORVANIA public website - isolated read-only checks', () => {
     const response = await page.goto('author-account.html');
     expect(response).toBeTruthy();
     expect(response.status()).toBeLessThan(400);
-    await expect(page.locator('.notice')).toContainText('test preparation');
+    await expect(page.locator('.notice')).toContainText('Registration and login remain disabled');
     await expect(page.getByRole('button', { name: 'Log in — coming soon' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Create account — coming soon' })).toBeDisabled();
     await expect(page.locator('#loginEmail')).toBeDisabled();
