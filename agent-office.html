@@ -412,7 +412,7 @@ function renderOperationsOverview(){
  const running=tasks.filter(t=>t.status==='running').length;
  const failed=tasks.filter(t=>t.status==='failed').length;
  const unassigned=tasks.filter(t=>!t.agent_id&&openTask(t)).length;
- const openIncidents=incidents.filter(i=>i.status==='open').length;
+ const openIncidents=incidents.filter(i=>i.status==='open'||i.status==='acknowledged').length;
  const pendingHandoffs=packages.filter(p=>p.status==='proposed'||p.status==='needs_information').length;
  $('opsQueuedAssigned').textContent=String(queuedAssigned);
  $('opsRunning').textContent=String(running);
