@@ -90,3 +90,36 @@ test("Author Workspace links the published title to the Reader Portal", async ({
   const published = page.getByRole("region", { name: "Published work" });
   await expect(published.getByRole("link", { name: "View in Reader Portal" })).toHaveAttribute("href", "reader-portal.html");
 });
+
+
+test("Author Workspace prepares a draft release packet only after checklist and metadata are complete", async ({ page }) => {
+  await page.goto("/author-workspace.html");
+  const release = page.getByRole("region", { name: "Release preparation" });
+  await expect(release).toContainText("Draft only");
+  const exportButton = release.getByRole("button", { name: "Export release plan" });
+  await expect(exportButton).toBeDisabled();
+  await release.getByLabel("Planned release date").fill("2027-03-15");
+  await release.getByLabel("Release format").selectOption("paperback");
+  for (const name of [
+    "Complete structural edit",
+    "Complete line and language edit",
+    "Complete proofreading and final proof",
+    "Approve front and back cover",
+    "Finalise book description and metadata",
+    "Approve final files and release plan"
+  ]) {
+    await page.getByRole("checkbox", { name }).check();
+  }
+  await expect(exportButton).toBeEnabled();
+  const downloadPromise = page.waitForEvent("download");
+  await exportButton.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("orvania-release-plan-draft.json");
+  const filePath = await download.path();
+  const packet = JSON.parse(await (await import("node:fs/promises")).readFile(filePath, "utf8"));
+  expect(packet.status).toBe("draft-only");
+  expect(packet.title).toBe("The Geography of Unanswered Letters");
+  expect(packet.plannedReleaseDate).toBe("2027-03-15");
+  expect(packet.format).toBe("paperback");
+  await expect(release).toContainText("No book has been published or added to the public catalogue");
+});
