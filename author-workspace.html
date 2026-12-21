@@ -127,6 +127,45 @@
 <p id="cover-brief-status" class="status" role="status" aria-live="polite"></p>
 <p class="notice">The final spine width and full-wrap dimensions depend on confirmed page count, paper stock, binding and printer specifications. No print template or final artwork is generated here.</p>
 </section>
+
+<section class="panel" id="manuscript-readiness-brief" role="region" aria-label="Manuscript readiness brief">
+<h2>Manuscript Readiness Brief</h2>
+<p class="muted">Record the manuscript's current editorial state before requesting production support. This is a self-declared planning record, not an editorial assessment.</p>
+<div class="grid">
+<div class="field"><label for="mr-status">Manuscript status</label><select id="mr-status"><option value="">Select status</option><option>Complete draft</option><option>Draft in progress</option><option>Outline only</option><option>Not started</option></select></div>
+<div class="field"><label for="mr-language">Manuscript language</label><select id="mr-language"><option value="">Select language</option><option>English</option><option>Hindi</option><option>Marathi</option><option>Tamil</option><option>Malayalam</option><option>Bengali</option><option>Kannada</option><option>Gujarati</option><option>Other</option></select></div>
+<div class="field"><label for="mr-word-count">Approximate word count</label><input id="mr-word-count" type="number" min="1" max="1000000" step="1" inputmode="numeric"></div>
+<div class="field"><label for="mr-file-format">Manuscript file format</label><select id="mr-file-format"><option value="">Select format</option><option>DOCX</option><option>DOC</option><option>ODT</option><option>RTF</option><option>PDF</option><option>TXT</option><option>Other</option></select></div>
+<div class="field"><label for="mr-editing-status">Editing status</label><select id="mr-editing-status"><option value="">Select editing status</option><option>Not edited</option><option>Developmental edit complete</option><option>Copyedited</option><option>Proofread</option><option>Multiple review rounds complete</option></select></div>
+</div>
+<div class="field"><label for="mr-rights"><input id="mr-rights" type="checkbox" style="width:auto;margin-right:9px">Rights and permissions reviewed</label></div>
+<div class="field"><label for="mr-notes">Readiness notes</label><textarea id="mr-notes" maxlength="2000" placeholder="Mention pending edits, illustrations, permissions or other preparation notes."></textarea></div>
+<div class="actions"><button type="button" id="save-manuscript-brief">Save manuscript brief</button></div>
+<p id="manuscript-brief-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">No manuscript file is uploaded or transmitted. This brief stores only the details entered above in this browser. Do not enter confidential manuscript content here.</p>
+</section>
+<section class="panel" id="interior-formatting-brief" role="region" aria-label="Interior formatting brief">
+<h2>Interior Formatting Brief</h2>
+<p class="muted">Specify a preferred print interior layout. These are planning inputs only and do not generate a print-ready file.</p>
+<div class="grid">
+<div class="field"><label for="if-trim">Trim size</label><select id="if-trim"><option value="">Select trim size</option><option>5 × 8 in</option><option>5.5 × 8.5 in</option><option>6 × 9 in</option><option>8.5 × 8.5 in</option><option>8.5 × 11 in</option><option>Custom</option></select></div>
+<div class="field"><label for="if-binding">Binding type</label><select id="if-binding"><option value="">Select binding</option><option>Paperback</option><option>Hardcase</option><option>Not decided</option></select></div>
+<div class="field"><label for="if-pages">Estimated page count</label><input id="if-pages" type="number" min="1" max="2000" step="1"></div>
+<div class="field"><label for="if-paper">Paper stock</label><select id="if-paper"><option value="">Select paper</option><option>Cream</option><option>White</option><option>Art paper</option><option>Printer to confirm</option></select></div>
+<div class="field"><label for="if-inside">Inside margin (inches)</label><input id="if-inside" type="number" min="0.01" max="3" step="0.01"></div>
+<div class="field"><label for="if-outside">Outside margin (inches)</label><input id="if-outside" type="number" min="0.01" max="3" step="0.01"></div>
+<div class="field"><label for="if-top">Top margin (inches)</label><input id="if-top" type="number" min="0.01" max="3" step="0.01"></div>
+<div class="field"><label for="if-bottom">Bottom margin (inches)</label><input id="if-bottom" type="number" min="0.01" max="3" step="0.01"></div>
+<div class="field"><label for="if-font">Body font</label><select id="if-font"><option value="">Select font</option><option>Garamond</option><option>Georgia</option><option>Times New Roman</option><option>Arial</option><option>Other / printer to confirm</option></select></div>
+<div class="field"><label for="if-font-size">Body font size (pt)</label><input id="if-font-size" type="number" min="6" max="24" step="0.5"></div>
+<div class="field"><label for="if-line-spacing">Line spacing</label><select id="if-line-spacing"><option value="">Select spacing</option><option>1.0</option><option>1.15</option><option>1.2</option><option>1.5</option><option>Double</option></select></div>
+<div class="field"><label for="if-chapter">Chapter opening</label><select id="if-chapter"><option value="">Select preference</option><option>New page</option><option>New right-hand page</option><option>Continuous</option></select></div>
+<div class="field"><label for="if-numbering">Page numbering</label><select id="if-numbering"><option value="">Select numbering</option><option>Front matter Roman, main text Arabic</option><option>Arabic throughout</option><option>No preference</option></select></div>
+</div>
+<div class="actions"><button type="button" id="save-interior-brief">Save interior brief</button></div>
+<p id="interior-brief-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">Planning specification only; printer requirements must be confirmed. Final margins, gutter, bleed, fonts and page count depend on the selected printer, binding, paper and production template.</p>
+</section>
 <section class="panel" id="production-milestones" role="region" aria-label="Production milestones">
 <h2>Production Milestones</h2>
 <p class="muted">Track the project stages that the author or project owner has actually reviewed and marked complete.</p>
@@ -192,6 +231,15 @@ function updateMilestones(){var boxes=Array.prototype.slice.call(document.queryS
 function saveMilestones(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object')base={};var milestones={};document.querySelectorAll('[data-milestone]').forEach(function(el){milestones[el.getAttribute('data-milestone')]=el.checked;});base.productionMilestones=milestones;localStorage.setItem(key,JSON.stringify(base));document.getElementById('milestone-status').textContent='Milestone progress saved in this browser.';updateMilestones();}catch(e){document.getElementById('milestone-status').textContent='Could not save milestone progress in this browser.';}}
 function readMilestones(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{},milestones=base&&base.productionMilestones&&typeof base.productionMilestones==='object'?base.productionMilestones:{};document.querySelectorAll('[data-milestone]').forEach(function(el){el.checked=Boolean(milestones[el.getAttribute('data-milestone')]);});}catch(e){document.getElementById('milestone-status').textContent='Saved milestone progress could not be read.';}updateMilestones();}
 document.querySelectorAll('[data-milestone]').forEach(function(el){el.addEventListener('change',saveMilestones);});
+
+var manuscriptBriefFields=['mr-status','mr-language','mr-word-count','mr-file-format','mr-editing-status','mr-rights','mr-notes'];
+var interiorBriefFields=['if-trim','if-binding','if-pages','if-paper','if-inside','if-outside','if-top','if-bottom','if-font','if-font-size','if-line-spacing','if-chapter','if-numbering'];
+function loadLocalBrief(storageName,fieldIds){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{},saved=base&&base[storageName]&&typeof base[storageName]==='object'?base[storageName]:{};fieldIds.forEach(function(id){var el=document.getElementById(id);if(!el)return;var value=saved[id];if(el.type==='checkbox')el.checked=Boolean(value);else el.value=value===undefined?'':String(value);});}catch(e){document.getElementById(storageName==='manuscriptReadinessBrief'?'manuscript-brief-status':'interior-brief-status').textContent='Saved brief could not be read in this browser.';}}
+function saveLocalBrief(storageName,fieldIds,statusId,validator){var statusEl=document.getElementById(statusId);try{var values={};fieldIds.forEach(function(id){var el=document.getElementById(id);values[id]=el.type==='checkbox'?el.checked:el.value.trim();});var error=validator(values);if(error){statusEl.textContent=error;return;}var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object'||Array.isArray(base))base={};base[storageName]=values;localStorage.setItem(key,JSON.stringify(base));statusEl.textContent='Brief saved in this browser.';}catch(e){statusEl.textContent='Could not save this brief in this browser. Existing project data has not been intentionally cleared.';}}
+document.getElementById('save-manuscript-brief').addEventListener('click',function(){saveLocalBrief('manuscriptReadinessBrief',manuscriptBriefFields,'manuscript-brief-status',function(v){if(!v['mr-status']||!v['mr-language']||!v['mr-word-count']||!Number.isInteger(Number(v['mr-word-count']))||Number(v['mr-word-count'])<1)return 'Complete the manuscript status, language and word count before saving.';if(!v['mr-rights'])return 'Complete the manuscript status, language and word count, and review rights and permissions before saving.';return '';});});
+document.getElementById('save-interior-brief').addEventListener('click',function(){saveLocalBrief('interiorFormattingBrief',interiorBriefFields,'interior-brief-status',function(v){var pages=Number(v['if-pages']),margins=['if-inside','if-outside','if-top','if-bottom'];if(!Number.isInteger(pages)||pages<1||pages>2000||margins.some(function(id){return !v[id]||!Number.isFinite(Number(v[id]))||Number(v[id])<=0;}))return 'Please enter a valid page count and positive margin values for all four margins.';return '';});});
+loadLocalBrief('manuscriptReadinessBrief',manuscriptBriefFields);
+loadLocalBrief('interiorFormattingBrief',interiorBriefFields);
 read();
 diyRead();
 readCoverBrief();
