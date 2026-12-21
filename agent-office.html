@@ -75,7 +75,6 @@
    <h3>Task review signals</h3>
    <p class="muted">Failed tasks and unassigned open tasks need Owner review. These are attention signals only, not automatic escalations or SLA breaches.</p>
    <div id="taskEscalationSignals" class="records"><div class="empty">Loading task review signals…</div></div>
-   <p class="muted">No SLA policy configured. No due-date or elapsed-time breach is calculated.</p>
   </section>
   <section class="panel"><h2>Departments</h2><div id="departmentGrid" class="departments"><div class="empty">Loading departments…</div></div></section>
   <section class="panel"><h2>Agent Permission Levels</h2>
@@ -489,6 +488,7 @@ function renderOperationsOverview(){
  $('taskEscalationSignals').innerHTML=reviewSignals.map(({task,label,detail})=>
   '<div class="record"><div><strong>'+esc(label)+': '+esc(task.title||task.id)+'</strong><small>'+esc(task.priority||'unspecified')+' priority · '+esc(task.status||'unknown')+'<br>'+esc(detail)+'</small></div><span class="pill amber">Review</span></div>'
  ).join('')||'<div class="empty">No failed or unassigned open tasks require review.</div>';
+ $('taskEscalationSignals').insertAdjacentHTML('beforeend','<p class="muted">No SLA policy configured. No due-date or elapsed-time breach is calculated.</p>');
 }
 function renderAll(){
  renderOperationsOverview();renderDepartments();renderAgentSelects();renderCoordination();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderPerformance();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
