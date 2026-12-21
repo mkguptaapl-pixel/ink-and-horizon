@@ -5,8 +5,8 @@
 
 create table public.manuscript_versions (
   id uuid primary key,
-  project_id uuid not null references public.manuscript_projects(id) on delete cascade,
-  author_id uuid not null references public.authors(id) on delete cascade,
+  project_id uuid not null references public.manuscript_projects(id) on delete restrict,
+  author_id uuid not null references public.authors(id) on delete restrict,
   version_number integer not null check (version_number between 1 and 10000),
   original_filename text not null
     check (char_length(original_filename) between 1 and 255),
