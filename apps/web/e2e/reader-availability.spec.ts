@@ -21,3 +21,23 @@ test("reader does not expose arbitrary book IDs as released editions", async ({ 
   await page.goto("/reader/not-a-released-book");
   await expect(page.getByRole("heading", { name: /This page is still unwritten/i })).toBeVisible();
 });
+
+test("reader library remains usable without horizontal overflow on desktop and mobile", async ({ page }) => {
+  await page.goto("/reader");
+  await expect(page.getByRole("heading", { name: /Your ORVANIA library/i })).toBeVisible();
+
+  const layout = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    formatColumns: getComputedStyle(document.querySelector(".reader-formats")!).gridTemplateColumns,
+    libraryColumns: getComputedStyle(document.querySelector(".reader-library-panel")!).gridTemplateColumns,
+  }));
+
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  if (layout.viewportWidth <= 850) {
+    expect(layout.formatColumns.trim().split(/\\s+/)).toHaveLength(1);
+    expect(layout.libraryColumns.trim().split(/\\s+/)).toHaveLength(1);
+  } else {
+    expect(layout.formatColumns.trim().split(/\\s+/)).toHaveLength(3);
+  }
+});
