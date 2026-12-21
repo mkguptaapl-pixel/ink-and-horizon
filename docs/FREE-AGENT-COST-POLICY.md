@@ -24,6 +24,10 @@
 - GitHub Free and GitHub Actions may be used only within the available free allowance. Do not depend on paid Copilot, premium runners, or billable overages.
 - If a requested capability cannot be delivered to the required quality at zero additional cost, explain the limitation and keep the paid option disabled. Do not treat a request to proceed as permission to spend.
 
+## Local operating procedure
+
+Follow `docs/LOCAL-AGENT-WORKFLOW.md` for the current owner-controlled task-to-specialist hand-off. A prepared work brief is not evidence that an AI agent or background worker executed the task.
+
 ## Change-control checklist
 
 Before adding any agent, model, API, service, package, or workflow, document:
