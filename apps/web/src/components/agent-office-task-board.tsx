@@ -77,12 +77,14 @@ function parseActivity(serialized: string): ActivityEntry[] {
     ).slice(0, 50);
   } catch { return []; }
 }
-function writeStorage(key: string, eventName: string, value: unknown) {
+function writeStorage(key: string, eventName: string, value: unknown): boolean {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
     window.dispatchEvent(new Event(eventName));
+    return true;
   } catch {
-    // Browser storage can be unavailable or full; the current view remains usable.
+    // Browser storage can be unavailable or full; callers must not claim the write succeeded.
+    return false;
   }
 }
 function restoreBackupStorage(tasks: OfficeTask[], activity: ActivityEntry[]): boolean {
@@ -126,9 +128,10 @@ export function AgentOfficeTaskBoard() {
   const [teamFilter, setTeamFilter] = useState("All teams");
   const [backupMessage, setBackupMessage] = useState("");
   const [briefMessage, setBriefMessage] = useState("");
+  const [taskMessage, setTaskMessage] = useState("");
   const [evidenceDrafts, setEvidenceDrafts] = useState<Record<string, string>>({});
 
-  function saveTasks(next: OfficeTask[]) { writeStorage(STORAGE_KEY, CHANGE_EVENT, next); }
+  function saveTasks(next: OfficeTask[]): boolean { return writeStorage(STORAGE_KEY, CHANGE_EVENT, next); }
   function prepareWorkBrief(task: OfficeTask) {
     const playbook = teamPlaybooks[task.team];
     if (!playbook) return;
@@ -269,7 +272,11 @@ export function AgentOfficeTaskBoard() {
       evidence: "",
       createdAt: new Date().toISOString(),
     };
-    saveTasks([task, ...tasks]);
+    if (!saveTasks([task, ...tasks])) {
+      setTaskMessage("Task could not be saved. Browser storage may be full or unavailable; no activity was recorded.");
+      return;
+    }
+    setTaskMessage("");
     recordActivity(task.title, "Task created");
     setTitle("");
   }
@@ -327,6 +334,7 @@ export function AgentOfficeTaskBoard() {
         </div>
         <span role="status" aria-live="polite">{backupMessage || "Backups stay on this device unless you choose to move the file."}</span>
         <span role="status" aria-live="polite">{briefMessage}</span>
+        <span role="status" aria-live="polite">{taskMessage}</span>
       </div>
       <div className="office-team-workload" role="region" aria-label="Team workload">
         {teams.map((name) => {
