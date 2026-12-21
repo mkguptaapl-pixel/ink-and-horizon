@@ -12,7 +12,7 @@ test("Author Workspace counts words and characters from pasted manuscript text",
   await page.goto("/author-workspace.html");
   await page.getByLabel("Paste manuscript text").fill("Letters carry stories. Stories carry us.");
   await expect(page.locator("#wordCount")).toHaveText("6");
-  await expect(page.locator("#characterCount")).toHaveText("41");
+  await expect(page.locator("#characterCount")).toHaveText("40");
 });
 
 test("Author Workspace reads a selected text file locally", async ({ page }) => {
