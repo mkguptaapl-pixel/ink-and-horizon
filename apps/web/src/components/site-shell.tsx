@@ -3,7 +3,7 @@ import Link from "next/link";
 const navigation = [
   { href: "/bookstore", label: "Discover books" },
   { href: "/packages", label: "Publishing" },
-  { href: "/media", label: "Audio & video" },
+  { href: "/media", label: "Audiobooks" },
   { href: "/author", label: "For authors" },
   { href: "/reader", label: "For readers" },
 ];
@@ -26,7 +26,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <footer className="site-footer">
         <div>
           <Link className="footer-brand" href="/">ORVANIA</Link>
-          <p>Stories beyond pages.</p>
+          <p>eBook & audiobook publishing.</p>
         </div>
         <div className="footer-links">
           <Link href="/bookstore">Discover</Link>
