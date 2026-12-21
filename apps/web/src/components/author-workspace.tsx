@@ -86,12 +86,16 @@ export function AuthorWorkspace({
   projects,
   quotes,
   quotesUnavailable = false,
+  invoices = [],
+  invoicesUnavailable = false,
 }: {
   authorName: string;
   email: string;
   projects: BookProject[];
   quotes: AuthorQuote[];
   quotesUnavailable?: boolean;
+  invoices?: AuthorInvoice[];
+  invoicesUnavailable?: boolean;
 }) {
   const [state, action, pending] = useActionState(createProjectAction, initialState);
 
