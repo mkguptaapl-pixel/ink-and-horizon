@@ -366,3 +366,25 @@ test('publishing metadata prevents saving more than five keywords', async ({ pag
  await diy.getByRole('button', { name: 'Save stage' }).click();
  await expect(diy.locator('#diy-status')).toContainText('no more than five keywords');
 });
+
+
+test('publishing workflow validates required book information before marking the stage complete', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByRole('button', { name: 'Save stage' }).click();
+ await expect(diy.locator('#diy-status')).toContainText('Complete Book Language');
+ await expect(diy.getByRole('button', { name: /Book Information/i })).not.toContainText('✓');
+});
+
+test('author can export the complete publishing brief without uploading source files', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
+ await diy.getByLabel('Book Title (English)', { exact: true }).fill('An Export Test');
+ await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
+ await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
+ await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
+ const downloadPromise = page.waitForEvent('download');
+ await diy.getByRole('button', { name: 'Download publishing brief' }).click();
+ const download = await downloadPromise;
+ expect(download.suggestedFilename()).toBe('orvania-publishing-brief.txt');
+});
