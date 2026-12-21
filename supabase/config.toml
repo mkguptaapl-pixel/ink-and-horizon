@@ -1,0 +1,2 @@
+[functions.phase1-quote-enquiry]
+verify_jwt = false
