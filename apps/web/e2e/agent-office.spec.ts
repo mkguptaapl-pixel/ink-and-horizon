@@ -82,3 +82,36 @@ test("Agent Office lets the owner request changes on a pending approval", async 
   await expect(task.getByText("Approval: Changes requested", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Changes requested/)).toBeVisible();
 });
+
+
+test("Agent Office exports a local backup of tasks and activity", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Backup the publishing queue");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export local backup" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/orvania-agent-office-backup.*\\.json/);
+});
+
+test("Agent Office restores tasks from a validated local backup", async ({ page }) => {
+  await page.goto("/office");
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "orvania-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      tasks: [{
+        id: "restored-task-1",
+        title: "Restored release verification",
+        team: "Quality & Release",
+        status: "Queued",
+        approval: "Not requested",
+        createdAt: "2026-12-21T08:00:00.000Z"
+      }],
+      activity: []
+    }))
+  });
+  await expect(page.getByRole("article", { name: /Restored release verification/ })).toBeVisible();
+  await expect(page.getByText(/Backup restored/)).toBeVisible();
+});
