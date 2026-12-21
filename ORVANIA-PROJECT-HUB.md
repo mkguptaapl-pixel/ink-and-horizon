@@ -1144,3 +1144,11 @@ When finishing a task, append or update a concise row and include:
 - Planned calculation uses the ratio of aggregate successful executions to aggregate executions, not the mean of per-Agent rounded percentages. No rate is shown without a valid denominator.
 - Test-only CI result is pending inspection; no RED or GREEN claim yet.
 - Scope is read-only and uses existing performance snapshot fields. No database/API/RPC changes, credentials, workers, external actions, merge or deployment.
+
+
+## 143. PR #174 executive performance summary implementation — 21 Dec 2026
+
+- Test-first RED was confirmed on workflow [#50738022977](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50738022977): the new `#performanceSummary` assertion failed on desktop and mobile because the summary did not yet exist; 346 tests passed and 2 were skipped. ClamAV and migration security jobs passed.
+- Implemented in commit `f7564bf3d6dc52ef1bbef01a3f9fe46eb8efd188`: Owner dashboard summary aggregates existing seven-day execution, success and failure counts and calculates weighted success rate from aggregate totals.
+- Empty data and zero execution denominator do not produce a fabricated percentage; existing per-Agent performance details remain.
+- Exact implementation-head CI is pending; no GREEN claim. PR #174 remains Draft. Read-only UI; no schema/API/RPC changes, hosted Supabase changes, credentials, workers, merge or deployment.
