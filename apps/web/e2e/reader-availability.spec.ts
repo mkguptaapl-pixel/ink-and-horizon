@@ -16,3 +16,8 @@ test("sample reader remains explicitly labelled as a preview", async ({ page }) 
   await expect(page.getByText("SAMPLE EDITION · PREVIEW ONLY")).toBeVisible();
   await expect(page.locator(".ebook-disclaimer")).toContainText("not a purchased or licensed edition");
 });
+
+test("reader does not expose arbitrary book IDs as released editions", async ({ page }) => {
+  await page.goto("/reader/not-a-released-book");
+  await expect(page.getByRole("heading", { name: /This page is still unwritten/i })).toBeVisible();
+});
