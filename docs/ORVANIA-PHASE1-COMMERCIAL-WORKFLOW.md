@@ -11,20 +11,24 @@ The only accepted publishing formats are eBook, audiobook, or both. Paperback an
 ## Files
 
 - `supabase/migrations/20261221000100_phase1_commercial_workflow.sql` — additive schema draft.
-- `supabase/tests/phase1_commercial_workflow_security.sql` — read-only privilege/RLS structure assertions and policy inventory.
+- `supabase/tests/phase1_commercial_workflow_bootstrap.sql` — synthetic Auth roles and base tables for isolated CI only.
+- `supabase/tests/phase1_commercial_workflow_security.sql` — privilege/RLS structure assertions and policy inventory.
+- `supabase/tests/phase1_commercial_workflow_integration.sql` — synthetic multi-role ownership, commercial snapshot and state-transition tests.
+- `.github/workflows/phase1-commercial-db.yml` — runs the migration and SQL checks against an ephemeral PostgreSQL 16 service in CI.
 - `supabase/rollback/20261221000100_phase1_commercial_workflow_rollback.sql` — manual rollback for a disposable test project.
 
 ## Dependencies and execution order
 
 1. Start with the existing `supabase-schema.sql` in a disposable Supabase project. It must provide `authors`, `admin_users`, and `is_orvania_admin()`.
 2. Review the migration and security assertions with the actual Supabase project version and role grants.
-3. Apply the migration only to that disposable project.
-4. Run the security assertion file and inspect every returned policy.
-5. Add multi-user integration tests for two active authors, one suspended author, an editor, an admin and an anonymous visitor.
-6. Test invalid status transitions, duplicate quote conversion, duplicate invoice creation, duplicate provider order IDs, duplicate webhook event IDs, mismatched payment amounts, cross-order invoice/payment references, and replayed webhook events.
-7. Roll back only the disposable project if any gate fails.
+3. The GitHub workflow first applies the migration to an ephemeral PostgreSQL 16 database with synthetic Supabase Auth roles.
+4. Run the security assertions and inspect every returned policy.
+5. Run synthetic multi-role tests for two active authors, one suspended author, an editor and an admin.
+6. Test invalid status transitions, duplicate quote conversion, duplicate invoice creation, duplicate provider order IDs, duplicate webhook event IDs, mismatched payment amounts and cross-order invoice/payment references.
+7. Separately repeat the RLS checks in a disposable Supabase project because a vanilla PostgreSQL fixture cannot prove Supabase gateway, Auth JWT, Storage or Edge Function behavior.
+8. Roll back only the disposable project if any gate fails.
 
-**No migration has been applied to any hosted database.**
+**No migration has been applied to any hosted database.** The CI fixture is synthetic PostgreSQL only; it is not a substitute for a disposable Supabase integration test.
 
 ## Security model
 
