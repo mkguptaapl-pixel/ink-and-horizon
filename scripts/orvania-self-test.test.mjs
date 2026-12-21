@@ -2,13 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
 
-const script = new URL("../scripts/orvania-self-test.mjs", import.meta.url);
+const script = fileURLToPath(new URL("../scripts/orvania-self-test.mjs", import.meta.url));
 
 function listen(server) {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => {
     const address = server.address();
-    resolve(`http://127.0.0.1:${address.port}/`);
+    resolve(\`http://127.0.0.1:\${address.port}/\`);
   }));
 }
 
@@ -18,7 +19,7 @@ function close(server) {
 
 function runSelfTest(url) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [script.pathname, "--url", url], { stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, [script, "--url", url], { stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     child.stdout.setEncoding("utf8").on("data", (chunk) => stdout += chunk);
