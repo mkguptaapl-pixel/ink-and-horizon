@@ -8,6 +8,11 @@
 - [Books & Library](https://orvaniaglobal.com/books.html): Featured titles and their stated publication status.
 - [Authors](https://orvaniaglobal.com/authors.html): Author profile and featured literary work.
 - [Publishing Services](https://orvaniaglobal.com/publishing-services.html): Information about traditional publishing consideration and self-publishing services.
+- [Mood Discovery](https://orvaniaglobal.com/mood-discovery.html): Browse available published titles by reading mood; unavailable matches are stated clearly.
+- [Reader Portal](https://orvaniaglobal.com/reader-portal.html): Published reading catalogue status and a local plain-text reading preview; no official digital sample is currently listed.
+- [Audiobooks](https://orvaniaglobal.com/audio-books.html): Audiobook catalogue status and a private, browser-local audio file preview.
+- [Video Books](https://orvaniaglobal.com/video-books.html): Video book catalogue status and a private, browser-local video file preview.
+- [Author Workspace](https://orvaniaglobal.com/author-workspace.html): Local writing utilities, manuscript word count and a browser-saved checklist.
 
 ## Enquiries
 
