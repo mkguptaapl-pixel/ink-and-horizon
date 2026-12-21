@@ -2,16 +2,16 @@
 
 **Where Every Story Begins.**
 
-A bilingual (English/Hindi) publishing-house and bookstore website for India and international readers.
+An India-first, global-ready publishing business launching with eBook and audiobook publishing.
 
 ## Business model
 - Traditional publishing: selective manuscript review; rights, royalty and responsibilities defined in a signed agreement.
 - Paid self-publishing: author-funded services with written scope, deliverables, timeline and quotation.
 - Bookstore: own titles and third-party titles, subject to distribution and author/publisher agreements.
-- Digital formats: ebooks, audiobooks and video books.
+- Initial digital formats: eBooks and audiobooks. Paperback and video books are deferred to Phase 2.
 - Markets: India and international.
 
-## Current website
+## Phase 1 commercial launch scope\n- Homepage and navigation focused on eBook and audiobook publishing only.\n- Dedicated service details, author enquiry, written quotation, author acceptance, order tracking and production hand-off.\n- A secure online payment gateway is a launch requirement: authors must be able to pay approved quotes/invoices online.\n- Checkout must use a provider-hosted or tokenised flow, server-side amount/currency derivation, signed webhooks, idempotency and payment reconciliation.\n- Never mark an order paid from a browser redirect alone.\n- Production payment activation requires owner approval of the provider, current fees, merchant KYC, legal/tax review, sandbox verification and live webhook configuration.\n- No live credentials or payment collection until all release gates pass.\n\n## Current website
 - `index.html`: bilingual homepage, catalogue showcase, format overview and author enquiry form.
 - `publishing-services.html`: publishing routes, author journey, FAQ and format/market overview.
 
