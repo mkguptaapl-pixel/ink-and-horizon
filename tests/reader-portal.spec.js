@@ -62,7 +62,8 @@ test("Reader Portal can resume a saved reading position after reopening the same
   await page.locator("#readerFile").setInputFiles(file);
   await expect(page.locator("#readingContent")).toContainText("Paragraph 90");
   const shell = page.locator("#readingShell");
-  await shell.evaluate((element) => { element.scrollTop = element.scrollHeight - element.clientHeight; });
+  await shell.evaluate((element) => { element.style.scrollBehavior = "auto"; element.scrollTop = element.scrollHeight - element.clientHeight; });
+  await expect.poll(() => shell.evaluate((element) => Math.round(element.scrollTop / (element.scrollHeight - element.clientHeight) * 100))).toBe(100);
   await page.getByRole("button", { name: "Save reading position" }).click();
   await expect(page.locator("#bookmarkStatus")).toContainText("100%");
   await page.reload();
