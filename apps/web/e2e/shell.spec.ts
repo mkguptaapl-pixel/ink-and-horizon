@@ -318,3 +318,18 @@ test("author workspace never presents local browser data as cloud projects", asy
     await expect(page).toHaveURL(/\/auth\?next=/);
   }
 });
+
+test("public author enquiry requests only eBook and audiobook publishing", async ({ page }) => {
+  await page.goto("/enquiry");
+  await expect(page.getByRole("heading", { name: /Bring your book to readers/i })).toBeVisible();
+  await expect(page.getByLabel("Your name")).toBeVisible();
+  await expect(page.getByLabel("Email address")).toHaveAttribute("type", "email");
+  await expect(page.getByLabel("Book title")).toBeVisible();
+  const format = page.getByLabel("What would you like to publish?");
+  await expect(format.locator("option")).toHaveCount(3);
+  await expect(format.locator("option").nth(0)).toHaveAttribute("value", "ebook");
+  await expect(format.locator("option").nth(1)).toHaveAttribute("value", "audiobook");
+  await expect(format.locator("option").nth(2)).toHaveAttribute("value", "both");
+  await expect(page.getByRole("checkbox")).toBeRequired();
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
+});
