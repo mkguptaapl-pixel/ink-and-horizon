@@ -11,8 +11,8 @@ test("Paid Services explains author and reader offerings without pretending chec
   await page.getByRole("button", { name: "For readers" }).click();
   await expect(page.getByRole("region", { name: "Reader services" })).toBeVisible();
   await expect(page.getByText("Paid book editions", { exact: true })).toBeVisible();
-  await expect(page.getByText(/No paid editions are available to purchase in this preview yet/i)).toBeVisible();
-  await expect(page.getByText(/No payment is collected/i)).toBeVisible();
+  await expect(page.getByText("No paid editions are available to purchase in this preview yet.", { exact: true })).toBeVisible();
+  await expect(page.locator(".paid-services-action p")).toContainText("No payment is collected.");
 });
 
 test("Paid Services links authors to the publishing brief and readers to the bookstore", async ({ page }) => {
