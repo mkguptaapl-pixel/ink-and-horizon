@@ -140,7 +140,8 @@ begin
   v_sent_at := public.admin_mark_publishing_quote_sent('30000000-0000-4000-8000-000000000014');
   if v_sent_at is null then raise exception 'Admin send RPC did not return sent_at'; end if;
   select count(*) into v_count from public.publishing_quotes
-    where id = '30000000-0000-4000-8000-000000000014' and status = 'sent' and sent_at = v_sent_at;
+    where id = '30000000-0000-4000-8000-000000000014' and status = 'sent' and sent_at = v_sent_at
+      and sent_by = '00000000-0000-4000-8000-000000000002';
   if v_count <> 1 then raise exception 'Quote was not marked sent'; end if;
   select count(*) into v_count from public.publishing_quote_requests
     where id = '20000000-0000-4000-8000-000000000015' and status = 'quoted';
