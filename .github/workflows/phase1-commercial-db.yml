@@ -54,5 +54,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check public quote enquiry Edge Function
+        run: deno check supabase/functions/phase1-quote-enquiry/index.ts
       - name: Test quote enquiry validation and origin allowlist
         run: deno test supabase/functions/phase1-quote-enquiry/validation_test.ts
