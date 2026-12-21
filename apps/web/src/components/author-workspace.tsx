@@ -14,7 +14,7 @@ type BookProject = {
   updated_at: string;
 };
 
-type AuthorQuote = {
+type AuthorInvoice = {\n  id: string; invoice_number: string; status: string; currency: string; subtotal_paise: number; tax_paise: number; total_paise: number; issued_at: string | null; due_at: string | null; created_at: string;\n};\n\ntype AuthorQuote = {
   id: string;
   quote_number: string;
   status: string;
@@ -133,6 +133,32 @@ export function AuthorWorkspace({
           <div className="author-empty-state"><p>There are no quotations ready for your review yet. Draft quotations remain private until ORVANIA formally sends them.</p></div>
         ) : (
           <div className="author-project-grid">{quotes.map((quote) => <AuthorQuoteCard key={quote.id} quote={quote} />)}</div>
+        )}
+      </section>
+
+      <section className="author-project-list" aria-labelledby="author-invoices-heading">
+        <div className="author-project-list-heading">
+          <div><p className="eyebrow">PAYMENT DOCUMENTS</p><h2 id="author-invoices-heading">Your invoices</h2></div>
+          <span>{invoices.length} {invoices.length === 1 ? "INVOICE" : "INVOICES"}</span>
+        </div>
+        {invoicesUnavailable ? (
+          <div className="author-empty-state"><p>Your invoices could not be loaded securely. Please refresh or contact ORVANIA support.</p></div>
+        ) : invoices.length === 0 ? (
+          <div className="author-empty-state"><p>No issued invoices are available yet. ORVANIA will publish an invoice here after your quotation has been accepted and the invoice has been formally issued.</p></div>
+        ) : (
+          <div className="author-project-grid">{invoices.map((invoice) => (
+            <article className="author-quote-card" key={invoice.id}>
+              <div className="author-project-card-top"><span className="author-project-status">{invoice.status.toUpperCase()}</span><span>{invoice.invoice_number}</span></div>
+              <h3>Publishing invoice</h3>
+              <dl className="author-quote-amounts">
+                <div><dt>Subtotal</dt><dd>₹{(Number(invoice.subtotal_paise) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div>
+                <div><dt>Tax</dt><dd>₹{(Number(invoice.tax_paise) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div>
+                <div><dt>Total</dt><dd>₹{(Number(invoice.total_paise) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div>
+              </dl>
+              <p className="author-quote-expiry">{invoice.issued_at ? "Issued " + new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(new Date(invoice.issued_at)) : "Issued date unavailable"}{invoice.due_at ? " · Due " + new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(new Date(invoice.due_at)) : ""}</p>
+              <p className="local-storage-notice">Invoice record available in your ORVANIA workspace. Downloadable PDF and online payment are not enabled yet; do not treat this screen as a payment receipt.</p>
+            </article>
+          ))}</div>
         )}
       </section>
 
