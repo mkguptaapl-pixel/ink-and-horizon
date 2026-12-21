@@ -392,3 +392,26 @@ test("Agent Office does not report status, approval or removal changes when task
   await expect(history.getByText(/Task removed/)).toHaveCount(0);
   await expect(page.getByRole("status").filter({ hasText: /could not be saved/i })).toBeVisible();
 });
+
+
+test("Agent Office warns when a prepared work brief cannot be recorded in activity history", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Prepare brief while activity storage is unavailable");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const task = page.getByRole("article", { name: /Prepare brief while activity storage is unavailable/ });
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key === "orvania.agent-office.activity.v1") {
+        throw new DOMException("Storage quota exceeded", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  const downloadPromise = page.waitForEvent("download");
+  await task.getByRole("button", { name: "Prepare work brief" }).click();
+  await downloadPromise;
+  await expect(task.getByText("Execution: Brief prepared", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /activity entry could not be saved/i })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Local specialist work brief prepared/)).toHaveCount(0);
+});
