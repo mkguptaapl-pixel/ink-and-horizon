@@ -120,11 +120,14 @@ Deno.serve(async (request) => {
   // Bot submissions receive the same acknowledgement but are never persisted.
   if (validation.value.website) return jsonResponse(202, { accepted: true }, origin);
 
-  // Supabase's edge gateway supplies x-forwarded-for. Only a keyed HMAC digest is
-  // persisted by the database rate limiter; the raw address is never stored.
-  const forwardedFor = request.headers.get("x-forwarded-for") ?? "";
-  const clientIp = forwardedFor.split(",")[0].trim();
-  if (!clientIp) return jsonResponse(400, { error: "client_context_missing" }, origin);
+  // Use the Cloudflare edge client-IP header, not the left-most X-Forwarded-For
+  // value, which can contain caller-supplied data. Fail closed if the gateway
+  // header is missing or malformed; verify its behavior in a disposable project.
+  const clientIp = request.headers.get("cf-connecting-ip")?.trim() ?? "";
+  if (!clientIp || clientIp.length > 64 || clientIp.includes(",") || /\\s/.test(clientIp)) {
+    return jsonResponse(400, { error: "client_context_missing" }, origin);
+  }
+  // Only a keyed HMAC digest is persisted; the raw address is never stored.
 
   try {
     const keyHash = await hmacHex(rateLimitSecret, clientIp);
