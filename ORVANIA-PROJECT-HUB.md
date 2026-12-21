@@ -1058,3 +1058,13 @@ When finishing a task, append or update a concise row and include:
 - Test-first Playwright fixtures/assertions were committed first in `7395e36ae665d9d4af95e2fdb1f45e773b20daa6`. Implementation is in `32a5b7ba8e608184fc20cee4d3c565a4f46e7e22`; static contract test, workflow wiring and documentation followed in `8b0894724e590111457bc925e759a66c72dcf05d`, `665b9c2ceeb664a42e89757aadeae0e7130d6d8d` and `9d30ff71181a1e5a2966a29c12d724649e0caf5b`.
 - Initial test-only CI run [#50731616761](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50731616761) and current implementation exact-head CI run [#50731671587](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50731671587) were still in progress at this Hub update; no RED or GREEN conclusion is asserted.
 - PR remains Draft/open/unmerged. No hosted Supabase migration/function deployment, feature-flag activation, runtime credential, worker, external tool execution, merge, deployment, DNS or production change.
+
+
+## 133. PR #170 Operations Overview CI corrections — 21 Dec 2026
+
+- Reviewed first implementation run [#50731671587](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50731671587): 344 Playwright tests passed, 2 skipped; the Playwright job failed on four browser variants representing two root causes. Static/security contract checks and ClamAV EICAR job passed.
+- Root cause 1: an acknowledged incident is still unresolved; the KPI incorrectly counted only `status='open'`. Updated the count to include both `open` and `acknowledged`.
+- Root cause 2: task fixtures for the Operations Overview were added to the shared `openAgentOffice` fixture and leaked into the independent coordination handoff test. Changed the helper to default to an empty task list and opt into the synthetic operations fixture only in the Owner overview test.
+- Fix commits: test isolation `a7d7028de64dc837601345c815112e7aaaceb439`; unresolved incident KPI `03ff13ec02f6873406464e107b59281d85ad4361`.
+- New exact-head workflow [#50732027973](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50732027973) queued at Hub update; result pending.
+- PR #170 remains Draft/open/unmerged. No merge, deployment, hosted Supabase change, runtime activation, credential issuance or external action.
