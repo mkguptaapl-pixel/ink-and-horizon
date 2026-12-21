@@ -4,9 +4,19 @@ Status: draft operational checklist only. This is not a published privacy notice
 
 ## Current website behaviour (verified in the reviewed branch)
 
-The homepage `index.html` enquiry form currently builds a `mailto:` link and opens the visitor's configured email application. It does not submit the form to the Supabase public-enquiry Edge Function and does not write the form values to the ORVANIA database. The page's current helper text says the enquiry is prepared on the visitor's device.
+The homepage `index.html` enquiry form currently builds a `mailto:` link and opens the visitor's configured email application. It does not submit the form to the Supabase public-enquiry Edge Function and does not write the form values to the ORVANIA database. The page's current helper text says the enquiry is prepared on the visitor's device. The reviewed form markup has no privacy-notice link or explicit consent checkbox; therefore it is not ready to be wired to the proposed API, whose validation requires an affirmative `privacyConsent` value.
 
 The proposed Supabase intake and Admin inbox are separate, unreleased functionality. Do not describe them as live until the owner approves and the hosted release gates pass.
+
+## Current form UI gaps before any future connection
+
+- Add a visible link to the owner-approved privacy notice beside the submit action.
+- Add an unchecked, explicit consent control with owner-approved wording; do not pre-check it.
+- Ensure the form's required-field and error states are accessible on desktop and mobile.
+- Wire the consent value to the backend's required `privacyConsent: true` field only after the notice and wording are approved.
+- Keep the existing email-draft behaviour clearly labelled until a separately approved server-side integration is released.
+
+These are implementation requirements, not permission to collect or transmit enquiry data.
 
 ## Data-flow distinction
 
