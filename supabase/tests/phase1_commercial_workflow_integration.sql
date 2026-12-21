@@ -189,6 +189,85 @@ end;
 $author_accept_test$;
 commit;
 
+-- Admin/editor creates an invoice draft only after the author accepts the quote.
+-- The draft is private; deliberate issuance makes it visible to the owning author.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
+do $invoice_draft_test$
+declare v_invoice_id uuid; v_count integer;
+begin
+  v_invoice_id := public.admin_create_publishing_invoice_draft(
+    (select id from public.publishing_orders where quote_id = '30000000-0000-4000-8000-000000000013'),
+    'ORV-I-DRAFT-001', now() + interval '15 days'
+  );
+  select count(*) into v_count from public.publishing_invoices
+    where id = v_invoice_id and status = 'draft' and total_paise = 35400
+      and recipient_snapshot->>'author_email' = 'author-a@example.test'
+      and recipient_snapshot->>'book_title' = 'Synthetic Sent Quote';
+  if v_count <> 1 then raise exception 'Invoice draft snapshot or amount is incorrect'; end if;
+end;
+$invoice_draft_test$;
+commit;
+
+-- An ordinary author cannot see an unissued invoice draft.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $invoice_private_test$
+declare v_count integer;
+begin
+  select count(*) into v_count from public.publishing_invoices where invoice_number = 'ORV-I-DRAFT-001';
+  if v_count <> 0 then raise exception 'Invoice drafts must remain private until issued'; end if;
+end;
+$invoice_private_test$;
+rollback;
+
+-- Only an admin/editor can issue the draft; after issuance the author can read it.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
+do $invoice_issue_test$
+declare v_invoice_id uuid; v_issued_at timestamptz;
+begin
+  select id into v_invoice_id from public.publishing_invoices where invoice_number = 'ORV-I-DRAFT-001';
+  v_issued_at := public.admin_issue_publishing_invoice(v_invoice_id);
+  if v_issued_at is null or not exists (
+    select 1 from public.publishing_invoices
+    where id = v_invoice_id and status = 'issued' and issued_at = v_issued_at
+  ) then raise exception 'Invoice was not formally issued'; end if;
+end;
+$invoice_issue_test$;
+commit;
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $invoice_author_visibility$
+declare v_count integer;
+begin
+  select count(*) into v_count from public.publishing_invoices where invoice_number = 'ORV-I-DRAFT-001';
+  if v_count <> 1 then raise exception 'Author must see own issued invoice'; end if;
+end;
+$invoice_author_visibility$;
+rollback;
+
+-- Ordinary authors cannot invoke invoice administration RPCs.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $invoice_admin_denial$
+begin
+  begin
+    perform public.admin_issue_publishing_invoice('50000000-0000-4000-8000-000000000011');
+    raise exception 'Expected author invoice issuance to be denied';
+  exception when others then
+    if sqlerrm <> 'forbidden' then raise; end if;
+  end;
+end;
+$invoice_admin_denial$;
+rollback;
+
 -- Author B cannot accept Author A's quote.
 begin;
 set local role authenticated;
@@ -334,7 +413,7 @@ begin
   select count(*) into n from public.publishing_orders;
   if n <> 2 then raise exception 'Author A expected 2 orders, saw %', n; end if;
   select count(*) into n from public.publishing_invoices;
-  if n <> 1 then raise exception 'Author A expected 1 invoice, saw %', n; end if;
+  if n <> 2 then raise exception 'Author A expected 2 invoices (issued only), saw %', n; end if;
   select count(*) into n from public.publishing_payment_attempts;
   if n <> 1 then raise exception 'Author A expected 1 payment attempt, saw %', n; end if;
   select count(*) into n from public.author_accounts;
