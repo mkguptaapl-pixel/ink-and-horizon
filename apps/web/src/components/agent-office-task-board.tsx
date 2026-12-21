@@ -58,7 +58,8 @@ function parseTasks(serialized: string): OfficeTask[] {
     const value: unknown = JSON.parse(serialized);
     if (!Array.isArray(value)) return [];
     return value.filter((task): task is OfficeTask =>
-      task && typeof task.id === "string" && typeof task.title === "string" &&
+      task && typeof task.id === "string" && task.id.trim().length > 0 &&
+      typeof task.title === "string" && task.title.trim().length > 0 && task.title.length <= 140 &&
       teams.includes(task.team) && statuses.includes(task.status) &&
       typeof task.createdAt === "string" && Number.isFinite(Date.parse(task.createdAt)) &&
       (task.approval === undefined || approvals.includes(task.approval)) &&
