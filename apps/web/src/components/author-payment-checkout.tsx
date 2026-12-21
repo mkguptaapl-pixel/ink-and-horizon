@@ -87,7 +87,7 @@ export function AuthorPaymentCheckout({ invoiceId, invoiceNumber }: { invoiceId:
       <button type="button" className="button button-dark" disabled={!scriptReady || busy} onClick={startCheckout}>
         {busy ? "Preparing secure checkout…" : scriptReady ? "Pay invoice (sandbox test)" : "Loading secure checkout…"}
       </button>
-      <p className="local-storage-notice">Sandbox/test mode only. A payment is recorded as paid only after ORVANIA receives and verifies Razorpay's signed capture webhook.</p>
+      <p className="local-storage-notice">Sandbox/test mode only. A payment is recorded as paid only after ORVANIA receives and verifies Razorpay&apos;s signed capture webhook.</p>
       {error && <p className="author-form-error" role="alert">{error}</p>}
       {message && <p className="author-form-success" role="status">{message}</p>}
     </div>
