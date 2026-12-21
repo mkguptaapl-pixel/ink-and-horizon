@@ -1,5 +1,6 @@
 -- Roll back 20261221000600_razorpay_sandbox_payment_workflow.sql.
 begin;
+drop function if exists public.author_confirm_razorpay_checkout(uuid,text);
 drop function if exists public.process_razorpay_payment_webhook(text,text,text,text,text,bigint,text);
 drop function if exists public.author_prepare_razorpay_payment(uuid,text);
 drop index if exists public.publishing_payment_attempts_one_active_per_invoice_idx;
