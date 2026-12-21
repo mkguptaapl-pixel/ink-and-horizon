@@ -88,6 +88,14 @@ Deno.serve(async (request) => {
   const providerPaymentId = payment?.id;
   const amount = payment?.amount;
   const currency = payment?.currency;
+  const providerStatus = payment?.status;
+
+  if (
+    (eventType === "payment.captured" && providerStatus !== "captured") ||
+    (eventType === "payment.failed" && providerStatus !== "failed")
+  ) {
+    return Response.json({ error: "Payment status does not match the signed webhook event" }, { status: 400 });
+  }
 
   if (
     typeof providerOrderId !== "string" ||
