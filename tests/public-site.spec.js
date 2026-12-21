@@ -101,8 +101,8 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(response, 'Books page navigation returned no HTTP response').toBeTruthy();
   expect(response.status(), 'Books page HTTP status: ' + response.status()).toBeLessThan(400);
   await expect(page.getByRole('heading', { name: 'Stories worth discovering.' })).toBeVisible();
-  await expect(page.getByText('Published title')).toBeVisible();
-  await expect(page.getByText('In development')).toBeVisible();
+  await expect(page.getByText('Published · Available title')).toBeVisible();
+  await expect(page.getByText('The Geography of Unanswered Letters')).toHaveCount(0);
  });
 
  test('books catalogue Hindi toggle switches translated content', async ({ page }) => {
