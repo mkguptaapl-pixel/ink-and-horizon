@@ -34,3 +34,20 @@ test("sample reader remembers the reader's text size in this browser", async ({ 
   await page.reload();
   await expect(page.getByTestId("reader-content")).toHaveCSS("font-size", "20px");
 });
+
+test("sample reader fits mobile and desktop viewports without horizontal scrolling", async ({ page }) => {
+  await page.goto("/reader/sample-preview");
+  await expect(page.getByText("SAMPLE EDITION · PREVIEW ONLY")).toBeVisible();
+
+  const dimensions = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    readerWidth: document.querySelector(".ebook-reader")?.getBoundingClientRect().width ?? 0,
+  }));
+
+  expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
+  expect(dimensions.readerWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
+  await expect(page.getByRole("button", { name: "Increase text size" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Bookmark this chapter|Remove bookmark/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Chapter navigation" })).toBeVisible();
+});

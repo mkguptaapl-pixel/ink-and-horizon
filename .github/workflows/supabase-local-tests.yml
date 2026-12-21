@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   reader-progress-rls:
-    name: Author and reader RLS (ephemeral local database)
+    name: Reader, author and manuscript Storage RLS (ephemeral local Supabase stack)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -38,10 +38,8 @@ jobs:
       - name: Initialize isolated local Supabase project
         run: supabase init
 
-      - name: Start local database only
-        run: >-
-          supabase start
-          -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Start isolated local Supabase stack including Storage
+        run: supabase start
 
       - name: Generate ephemeral base-schema migration
         shell: bash
@@ -71,6 +69,24 @@ jobs:
           test -n "$AUTHOR_MIGRATION"
           cp docs/security/author-workspace-schema.sql "$AUTHOR_MIGRATION"
 
+      - name: Generate ephemeral manuscript-versioning candidate migration
+        shell: bash
+        run: |
+          sleep 2
+          supabase migration new manuscript_versioning_candidate
+          VERSION_MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_manuscript_versioning_candidate.sql' -print -quit)"
+          test -n "$VERSION_MIGRATION"
+          cp docs/security/manuscript-versioning-schema.sql "$VERSION_MIGRATION"
+
+      - name: Generate ephemeral manuscript Storage policy migration
+        shell: bash
+        run: |
+          sleep 2
+          supabase migration new manuscript_storage_policies_candidate
+          STORAGE_MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_manuscript_storage_policies_candidate.sql' -print -quit)"
+          test -n "$STORAGE_MIGRATION"
+          cp docs/security/manuscript-storage-policies.sql "$STORAGE_MIGRATION"
+
       - name: Apply migrations to the disposable local database
         run: supabase db reset --no-seed
 
@@ -79,6 +95,12 @@ jobs:
 
       - name: Run author workspace pgTAP tests
         run: supabase test db supabase/tests/author_workspace_rls.test.sql
+
+      - name: Run manuscript versioning pgTAP tests
+        run: supabase test db supabase/tests/manuscript_versioning_rls.test.sql
+
+      - name: Run manuscript Storage policy pgTAP tests
+        run: supabase test db supabase/tests/manuscript_storage_rls.test.sql
 
       - name: Stop and remove local Supabase containers
         if: always()

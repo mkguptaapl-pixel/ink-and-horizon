@@ -1,0 +1,28 @@
+name: ORVANIA Self-Test
+on:
+  pull_request:
+    paths:
+      - "scripts/orvania-self-test.mjs"
+      - "scripts/orvania-self-test.test.mjs"
+      - "package.json"
+      - ".github/workflows/orvania-self-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    name: Node.js self-test safety checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify script syntax
+        run: node --check scripts/orvania-self-test.mjs
+      - name: Run self-test safety suite
+        run: npm run test:self-test
