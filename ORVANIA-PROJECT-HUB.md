@@ -1109,3 +1109,12 @@ When finishing a task, append or update a concise row and include:
 - Exact test-only workflow [#50733214161](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50733214161) was created and its three jobs were queued at this checkpoint. No RED result is claimed until Playwright completes and the failure is inspected.
 - Scope is deliberately read-only. Priority order uses only existing task values (critical, high, normal, low); failed and unassigned tasks are review signals, not automatic escalations. No due-date/SLA breach, elapsed-time threshold, notification, reassignment or mutation is inferred.
 - No schema/API/RPC changes, hosted Supabase changes, credentials, worker activation, external action, merge or deployment.
+
+
+## 139. PR #173 RED confirmed; read-only task priority queue implemented — 21 Dec 2026
+
+- Exact test-only workflow [#50733214161](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50733214161) completed: migration/RLS security checks and disposable ClamAV EICAR passed; Playwright failed on desktop and mobile at the new `#taskPriorityQueue` assertion because the element was absent. The run reported 346 passed and 2 skipped; this confirms the intended RED.
+- Implemented the minimum read-only UI in `agent-office.html`, commit `88808ccc414182aeef54cddbb6c8b6bf197cbf8e`: open-task queue ordered by existing priority values (critical, high, normal, low), and separate failed/unassigned review signals.
+- Added explicit “No SLA policy configured” disclosure. No due-date/elapsed-time calculation, SLA breach, automatic reassignment, notification or task mutation.
+- Uses only the existing Owner-authorized GET snapshot. No schema/API/RPC changes, hosted Supabase changes, credentials, worker activation, external actions, merge or deployment.
+- PR [#173](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/173) remains Draft/open/unmerged and stacked on PR #171. Post-implementation exact-head CI is pending; no GREEN claim.
