@@ -293,3 +293,15 @@ test('author workspace tracks production checklist completion and restores it af
  await expect(restored.getByLabel('Editing or proofreading scope confirmed')).toBeChecked();
  await expect(restored.getByText('2 of 6 complete')).toBeVisible();
 });
+
+
+test('saving book details does not erase the production readiness checklist', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ await page.getByLabel('Book title').fill('Checklist Retention');
+ await page.getByLabel('Author name').fill('Test Author');
+ await page.getByLabel('Manuscript reviewed and finalised').check();
+ await page.getByRole('button', { name: 'Save project brief' }).click();
+ await page.reload();
+ await expect(page.getByLabel('Manuscript reviewed and finalised')).toBeChecked();
+ await expect(page.getByText('1 of 6 complete')).toBeVisible();
+});
