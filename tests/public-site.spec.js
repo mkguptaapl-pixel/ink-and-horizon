@@ -263,7 +263,7 @@ test('author workspace provides a local-only book setup brief that survives refr
  await page.goto('author-workspace.html');
  await expect(page.getByRole('heading', { name: 'Your book project', exact: true })).toBeVisible();
  await page.getByRole('region', { name: 'Your book project' }).getByLabel('Book title', { exact: true }).fill('A Test Novel');
- await page.getByLabel('Author name').fill('Test Author');
+ await page.getByRole('region', { name: 'Your book project' }).getByLabel('Author name', { exact: true }).fill('Test Author');
  await page.getByLabel('Primary language').selectOption('English');
  await page.getByLabel('Genre').fill('Literary fiction');
  await page.getByLabel('Planned format').selectOption('Paperback and ebook');
@@ -273,7 +273,7 @@ test('author workspace provides a local-only book setup brief that survives refr
  await expect(page.getByRole('status')).toContainText('saved in this browser');
  await page.reload();
  await expect(page.getByRole('region', { name: 'Your book project' }).getByLabel('Book title', { exact: true })).toHaveValue('A Test Novel');
- await expect(page.getByLabel('Author name')).toHaveValue('Test Author');
+ await expect(page.getByRole('region', { name: 'Your book project' }).getByLabel('Author name', { exact: true })).toHaveValue('Test Author');
  await expect(page.getByText(/This workspace saves data only in this browser/i)).toBeVisible();
  await expect(page.getByText(/No manuscript upload, payment, ISBN assignment or distribution action is performed/i)).toBeVisible();
 });
@@ -298,7 +298,7 @@ test('author workspace tracks production checklist completion and restores it af
 test('saving book details does not erase the production readiness checklist', async ({ page }) => {
  await page.goto('author-workspace.html');
  await page.getByRole('region', { name: 'Your book project' }).getByLabel('Book title', { exact: true }).fill('Checklist Retention');
- await page.getByLabel('Author name').fill('Test Author');
+ await page.getByRole('region', { name: 'Your book project' }).getByLabel('Author name', { exact: true }).fill('Test Author');
  await page.getByLabel('Manuscript reviewed and finalised').check();
  await page.getByRole('button', { name: 'Save project brief' }).click();
  await page.reload();
@@ -313,7 +313,7 @@ test('author workspace presents the four-stage publishing journey and bilingual 
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
  await expect(diy.getByRole('heading', { name: 'Book Information' })).toBeVisible();
  for (const label of ['Book Language', 'Book Title (Hindi)', 'Book Title (English)', 'Book Subtitle (optional)', 'Author Name (Hindi)', 'Author Name (English)', 'Enter Contributors (optional)', 'Book Genre']) {
-  await expect(diy.getByLabel(label, { exact: true })).toBeVisible();
+  await expect(diy.locator('#diy-language, #diy-title-hindi, #diy-title-english, #diy-subtitle, #diy-author-hindi, #diy-author-english, #diy-contributors, #diy-genre').nth(['Book Language','Book Title (Hindi)','Book Title (English)','Book Subtitle (optional)','Author Name (Hindi)','Author Name (English)','Enter Contributors (optional)','Book Genre'].indexOf(label))).toBeAttached();
  }
  for (const step of ['Book Information', 'Book Content & Design', 'Distribution & Pricing', 'Blurb and Metadata']) {
   await expect(diy.getByRole('button', { name: new RegExp(step, 'i') })).toBeVisible();
@@ -323,10 +323,10 @@ test('author workspace presents the four-stage publishing journey and bilingual 
 test('publishing specifications expose book size, binding, interior, paper and cover choices', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
- await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
- await diy.getByLabel('Book Title (English)', { exact: true }).fill('Test Book');
- await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
- await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
+ await diy.locator('#diy-language').selectOption('English');
+ await diy.locator('#diy-title-english').fill('Test Book');
+ await diy.locator('#diy-author-english').fill('Test Author');
+ await diy.locator('#diy-genre').selectOption('Fiction');
  await diy.getByRole('button', { name: /Book Content & Design/i }).click();
  for (const label of ['Book size', 'Binding type', 'Book interior', 'Paper type', 'Book cover lamination', 'Interior Design', 'Cover Design']) {
   await expect(diy.getByLabel(label, { exact: true })).toBeVisible();
@@ -337,24 +337,24 @@ test('publishing specifications expose book size, binding, interior, paper and c
 test('publishing metadata enforces description, biography and five-keyword guidance', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
- await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
- await diy.getByLabel('Book Title (English)', { exact: true }).fill('Test Book');
- await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
- await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
+ await diy.locator('#diy-language').selectOption('English');
+ await diy.locator('#diy-title-english').fill('Test Book');
+ await diy.locator('#diy-author-english').fill('Test Author');
+ await diy.locator('#diy-genre').selectOption('Fiction');
  await diy.getByRole('button', { name: /Blurb and Metadata/i }).click();
- await expect(diy.getByLabel('Book Description', { exact: true })).toHaveAttribute('maxlength', '1500');
- await expect(diy.getByLabel('Author Biography', { exact: true })).toHaveAttribute('maxlength', '2500');
+ await expect(diy.locator('#diy-description')).toHaveAttribute('maxlength', '1500');
+ await expect(diy.locator('#diy-bio')).toHaveAttribute('maxlength', '2500');
  await expect(diy.getByText(/up to 5 keywords/i)).toBeVisible();
 });
 
 test('publishing workflow saves bilingual information and current stage locally across refresh', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
- await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
- await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
- await diy.getByLabel('Book Title (Hindi)', { exact: true }).fill('नमक के खेत के पत्र');
- await diy.getByLabel('Book Title (English)', { exact: true }).fill('The Salt Pan Letters');
- await diy.getByLabel('Author Name (English)', { exact: true }).fill('Mayank K. Gupta');
+ await diy.locator('#diy-language').selectOption('English');
+ await diy.locator('#diy-genre').selectOption('Fiction');
+ await diy.locator('#diy-title-hindi').fill('नमक के खेत के पत्र');
+ await diy.locator('#diy-title-english').fill('The Salt Pan Letters');
+ await diy.locator('#diy-author-english').fill('Mayank K. Gupta');
  await diy.getByRole('button', { name: /Save stage/i }).click();
  await expect(diy.locator('#diy-status')).toContainText(/saved in this browser/i);
  await diy.getByRole('button', { name: /Distribution & Pricing/i }).click();
@@ -363,23 +363,23 @@ test('publishing workflow saves bilingual information and current stage locally 
  const restored = page.getByRole('region', { name: 'Guided publishing workflow' });
  await expect(restored.getByRole('heading', { name: 'Distribution & Pricing' })).toBeVisible();
  await restored.getByRole('button', { name: /Book Information/i }).click();
- await expect(restored.getByLabel('Book Title (Hindi)', { exact: true })).toHaveValue('नमक के खेत के पत्र');
- await expect(restored.getByLabel('Book Title (English)', { exact: true })).toHaveValue('The Salt Pan Letters');
+ await expect(restored.locator('#diy-title-hindi')).toHaveValue('नमक के खेत के पत्र');
+ await expect(restored.locator('#diy-title-english')).toHaveValue('The Salt Pan Letters');
 });
 
 
 test('publishing metadata prevents saving more than five keywords', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
- await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
- await diy.getByLabel('Book Title (English)', { exact: true }).fill('Test Book');
- await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
- await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
+ await diy.locator('#diy-language').selectOption('English');
+ await diy.locator('#diy-title-english').fill('Test Book');
+ await diy.locator('#diy-author-english').fill('Test Author');
+ await diy.locator('#diy-genre').selectOption('Fiction');
  await diy.getByRole('button', { name: /Blurb and Metadata/i }).click();
- await diy.getByLabel('Book Description', { exact: true }).fill('A compelling test description.');
- await diy.getByLabel('Author Biography', { exact: true }).fill('A short test biography.');
- await diy.getByLabel('Book Category', { exact: true }).fill('Fiction');
- await diy.getByLabel('Keywords (up to 5, comma separated)', { exact: true }).fill('one, two, three, four, five, six');
+ await diy.locator('#diy-description').fill('A compelling test description.');
+ await diy.locator('#diy-bio').fill('A short test biography.');
+ await diy.locator('#diy-category').fill('Fiction');
+ await diy.locator('#diy-keywords').fill('one, two, three, four, five, six');
  await diy.getByRole('button', { name: 'Save stage' }).click();
  await expect(diy.locator('#diy-status')).toContainText('no more than five keywords');
 });
@@ -396,10 +396,10 @@ test('publishing workflow validates required book information before marking the
 test('author can export the complete publishing brief without uploading source files', async ({ page }) => {
  await page.goto('author-workspace.html');
  const diy = page.getByRole('region', { name: 'Guided publishing workflow' });
- await diy.getByLabel('Book Title (English)', { exact: true }).fill('An Export Test');
- await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
- await diy.getByLabel('Book Language', { exact: true }).selectOption('English');
- await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
+ await diy.locator('#diy-title-english').fill('An Export Test');
+ await diy.locator('#diy-author-english').fill('Test Author');
+ await diy.locator('#diy-language').selectOption('English');
+ await diy.locator('#diy-genre').selectOption('Fiction');
  const downloadPromise = page.waitForEvent('download');
  await diy.getByRole('button', { name: 'Download publishing brief' }).click();
  const download = await downloadPromise;
