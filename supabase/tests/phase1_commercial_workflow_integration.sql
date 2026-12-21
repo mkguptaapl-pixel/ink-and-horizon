@@ -60,6 +60,21 @@ values
    '50000000-0000-4000-8000-000000000011',
    'order_test_orvania_0001', 11800);
 
+-- Atomic rate limiter permits five submissions and rejects the sixth in one window.
+do $limit_test$
+declare
+  allowed boolean;
+  i integer;
+begin
+  for i in 1..5 loop
+    select public.consume_publishing_quote_request_rate_limit(repeat('b', 64)) into allowed;
+    if not allowed then raise exception 'Rate limiter rejected an allowed request'; end if;
+  end loop;
+  select public.consume_publishing_quote_request_rate_limit(repeat('b', 64)) into allowed;
+  if allowed then raise exception 'Rate limiter allowed a sixth request in the same window'; end if;
+end;
+$limit_test$;
+
 -- Cross-row checks: bad order/invoice/payment snapshots must fail closed.
 do $$
 begin
