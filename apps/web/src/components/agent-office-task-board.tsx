@@ -15,6 +15,30 @@ const teams = ["Publishing Operations", "Quality & Release", "Reader Experience"
 const statuses: TaskStatus[] = ["Queued", "In progress", "Blocked", "Done"];
 const approvals: ApprovalStatus[] = ["Not requested", "Pending", "Approved", "Changes requested"];
 
+const teamPlaybooks: Record<string, { mission: string; steps: string[]; deliverables: string[] }> = {
+  "Publishing Operations": {
+    mission: "Prepare accurate, author-controlled publishing work and release hand-offs.",
+    steps: ["Confirm the requested format, language, edition and target audience.", "Check that all source material and rights information are supplied by the owner.", "Identify missing metadata, production inputs and dependencies.", "Prepare a concise action plan with owners and evidence required.", "Do not mark a title published or available without verified release evidence."],
+    deliverables: ["Publishing action plan", "Missing-information list", "Release evidence checklist"],
+  },
+  "Quality & Release": {
+    mission: "Verify quality, traceability, truthful publication status and release readiness.",
+    steps: ["Define objective acceptance criteria before checking the work.", "Review the relevant page, file or supplied evidence without inventing missing facts.", "Record each check as pass, fail or not verified, with evidence.", "Classify failures by severity and propose a corrective action.", "Keep release blocked when a critical check is failed or not verified."],
+    deliverables: ["Evidence-based QA checklist", "Defect and risk list", "Release recommendation with limitations"],
+  },
+  "Reader Experience": {
+    mission: "Improve reader discovery, accessibility and reading or media journeys.",
+    steps: ["Identify the reader audience and intended journey.", "Check navigation, content clarity, accessibility and mobile usability.", "Verify that every promoted book or media format is actually available.", "List friction points and prioritize improvements by reader impact.", "Do not invent reviews, samples, audio editions or video editions."],
+    deliverables: ["Reader journey review", "Prioritized UX improvements", "Availability and accessibility checks"],
+  },
+  "Product & Platform": {
+    mission: "Improve ORVANIA product quality while protecting privacy, reliability and zero-cost operation.",
+    steps: ["Inspect the current implementation and identify the smallest safe change.", "Check whether the proposed approach adds a service, API, package or recurring cost.", "Reject paid dependencies and document a local or manual fallback.", "Define tests for desktop, mobile, errors and data persistence.", "Record risks and keep production changes behind explicit owner approval."],
+    deliverables: ["Implementation brief", "Zero-cost dependency review", "Test and rollback checklist"],
+  },
+};
+
+
 function readStorage(key: string): string {
   try { return window.localStorage.getItem(key) ?? "[]"; } catch { return "[]"; }
 }
@@ -81,8 +105,62 @@ export function AgentOfficeTaskBoard() {
   const [team, setTeam] = useState(teams[0]);
   const [teamFilter, setTeamFilter] = useState("All teams");
   const [backupMessage, setBackupMessage] = useState("");
+  const [briefMessage, setBriefMessage] = useState("");
 
   function saveTasks(next: OfficeTask[]) { writeStorage(STORAGE_KEY, CHANGE_EVENT, next); }
+  function prepareWorkBrief(task: OfficeTask) {
+    const playbook = teamPlaybooks[task.team];
+    if (!playbook) return;
+    const cleanTitle = task.title.replace(/[\\r\\n]+/g, " ").trim();
+    const lines = [
+      "# ORVANIA Specialist Work Brief",
+      "",
+      "- Task: " + cleanTitle,
+      "- Assigned team: " + task.team,
+      "- Task status: " + task.status,
+      "- Created: " + task.createdAt,
+      "- Brief generated: " + new Date().toISOString(),
+      "- Execution mode: Local, owner-controlled hand-off",
+      "- Cost rule: Zero additional cost",
+      "",
+      "## Mission",
+      playbook.mission,
+      "",
+      "## Required work",
+      ...playbook.steps.map((step, index) => String(index + 1) + ". " + step),
+      "",
+      "## Expected deliverables",
+      ...playbook.deliverables.map((item) => "- " + item),
+      "",
+      "## Non-negotiable safeguards",
+      "- No paid AI API, subscription, credits, premium runtime or automatic upgrade.",
+      "- No external service is required to prepare or read this brief.",
+      "- Do not upload unpublished manuscripts, credentials or private author data to public services.",
+      "- Do not claim work was executed, tested or deployed without verifiable evidence.",
+      "- Ask the owner before spending money, publishing, changing production, or taking irreversible action.",
+      "- If the work cannot be completed safely at zero additional cost, stop and report the limitation with a manual/local fallback.",
+      "",
+      "## Completion report",
+      "- Files or records changed:",
+      "- Checks performed and evidence:",
+      "- Tests and exact results:",
+      "- Risks or blockers:",
+      "- Owner decision required:",
+      "",
+      "This Markdown brief was generated in the browser. No AI service or network upload is used by this local export.",
+      "",
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "orvania-agent-brief-" + task.id.replace(/[^a-zA-Z0-9_-]/g, "") + ".md";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setBriefMessage("Local work brief prepared for " + task.team + ". No agent was started automatically.");
+    recordActivity(task.title, "Local specialist work brief prepared");
+  }
+
 
   function exportBackup() {
     const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), tasks, activity }, null, 2);
@@ -192,6 +270,7 @@ export function AgentOfficeTaskBoard() {
           <input id="office-backup-file" type="file" accept="application/json,.json" onChange={importBackup} hidden />
         </div>
         <span role="status" aria-live="polite">{backupMessage || "Backups stay on this device unless you choose to move the file."}</span>
+        <span role="status" aria-live="polite">{briefMessage}</span>
       </div>
       <div className="office-team-workload" role="region" aria-label="Team workload">
         {teams.map((name) => {
@@ -219,6 +298,7 @@ export function AgentOfficeTaskBoard() {
             <label className="office-task-status-label">Status<select aria-label="Task status" value={task.status} onChange={(event) => updateStatus(task.id, event.target.value as TaskStatus)}>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
             <div className="office-task-actions">
               {task.approval !== "Pending" && task.approval !== "Approved" && <button className="office-task-action" type="button" onClick={() => requestApproval(task.id)}>Request approval</button>}
+              <button className="office-task-action office-task-action-secondary" type="button" onClick={() => prepareWorkBrief(task)}>Prepare work brief</button>
               <button className="office-task-remove" type="button" onClick={() => removeTask(task.id)} aria-label="Remove task">Remove</button>
             </div>
           </article>
