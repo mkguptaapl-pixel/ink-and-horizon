@@ -8,10 +8,10 @@ const initialState: QuoteDraftState = {};
 export function QuoteDraftForm({ requestId, suggestedNumber }: { requestId: string; suggestedNumber: string }) {
   const [state, action, pending] = useActionState(createQuoteDraftAction, initialState);
   return (
-    <form action={action} className="admin-quote-form">
+    <form action={action} className="admin-quote-form" aria-labelledby="admin-quote-form-title">
       <input type="hidden" name="request_id" value={requestId} />
       <p className="eyebrow">COMMERCIAL WORKFLOW · DRAFT ONLY</p>
-      <h2>Create quotation draft</h2>
+      <h2 id="admin-quote-form-title">Create quotation draft</h2>
       <p className="admin-detail-notice">Saving creates an internal draft only. It does not email the author, issue an invoice, create an order or collect payment.</p>
       <label>Quote reference<input name="quote_number" required minLength={4} maxLength={40} pattern="[A-Za-z0-9][A-Za-z0-9_-]{3,39}" defaultValue={suggestedNumber} /></label>
       <div className="admin-quote-fields">
