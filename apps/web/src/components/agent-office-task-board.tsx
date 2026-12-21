@@ -3,34 +3,30 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 
 type TaskStatus = "Queued" | "In progress" | "Blocked" | "Done";
-type OfficeTask = { id: string; title: string; team: string; status: TaskStatus; createdAt: string };
+type ApprovalStatus = "Not requested" | "Pending" | "Approved" | "Changes requested";
+type OfficeTask = { id: string; title: string; team: string; status: TaskStatus; approval?: ApprovalStatus; createdAt: string };
+type ActivityEntry = { id: string; taskTitle: string; action: string; at: string };
 
 const STORAGE_KEY = "orvania.agent-office.tasks.v1";
+const ACTIVITY_KEY = "orvania.agent-office.activity.v1";
 const CHANGE_EVENT = "orvania:agent-office-tasks-changed";
+const ACTIVITY_EVENT = "orvania:agent-office-activity-changed";
 const teams = ["Publishing Operations", "Quality & Release", "Reader Experience", "Product & Platform"];
 const statuses: TaskStatus[] = ["Queued", "In progress", "Blocked", "Done"];
+const approvals: ApprovalStatus[] = ["Not requested", "Pending", "Approved", "Changes requested"];
 
-function readSerializedTasks(): string {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) ?? "[]";
-  } catch {
-    return "[]";
-  }
+function readStorage(key: string): string {
+  try { return window.localStorage.getItem(key) ?? "[]"; } catch { return "[]"; }
 }
-
-function getServerSnapshot() {
-  return "[]";
-}
-
-function subscribeToTasks(onStoreChange: () => void) {
+function getServerSnapshot() { return "[]"; }
+function subscribe(key: string, eventName: string, onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange);
-  window.addEventListener(CHANGE_EVENT, onStoreChange);
+  window.addEventListener(eventName, onStoreChange);
   return () => {
     window.removeEventListener("storage", onStoreChange);
-    window.removeEventListener(CHANGE_EVENT, onStoreChange);
+    window.removeEventListener(eventName, onStoreChange);
   };
 }
-
 function parseTasks(serialized: string): OfficeTask[] {
   try {
     const value: unknown = JSON.parse(serialized);
@@ -38,28 +34,54 @@ function parseTasks(serialized: string): OfficeTask[] {
     return value.filter((task): task is OfficeTask =>
       task && typeof task.id === "string" && typeof task.title === "string" &&
       teams.includes(task.team) && statuses.includes(task.status) &&
-      typeof task.createdAt === "string"
-    );
-  } catch {
-    return [];
-  }
+      typeof task.createdAt === "string" &&
+      (task.approval === undefined || approvals.includes(task.approval))
+    ).map((task) => ({ ...task, approval: task.approval ?? "Not requested" }));
+  } catch { return []; }
 }
-
-function saveTasks(tasks: OfficeTask[]) {
+function parseActivity(serialized: string): ActivityEntry[] {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    const value: unknown = JSON.parse(serialized);
+    if (!Array.isArray(value)) return [];
+    return value.filter((entry): entry is ActivityEntry =>
+      entry && typeof entry.id === "string" && typeof entry.taskTitle === "string" &&
+      typeof entry.action === "string" && typeof entry.at === "string"
+    ).slice(0, 50);
+  } catch { return []; }
+}
+function writeStorage(key: string, eventName: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event(eventName));
   } catch {
     // Browser storage can be unavailable or full; the current view remains usable.
   }
 }
+function recordActivity(taskTitle: string, action: string) {
+  const current = parseActivity(readStorage(ACTIVITY_KEY));
+  const entry: ActivityEntry = {
+    id: `event-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    taskTitle,
+    action,
+    at: new Date().toISOString(),
+  };
+  writeStorage(ACTIVITY_KEY, ACTIVITY_EVENT, [entry, ...current].slice(0, 50));
+}
 
 export function AgentOfficeTaskBoard() {
-  const serializedTasks = useSyncExternalStore(subscribeToTasks, readSerializedTasks, getServerSnapshot);
+  const serializedTasks = useSyncExternalStore(
+    (onChange) => subscribe(STORAGE_KEY, CHANGE_EVENT, onChange), () => readStorage(STORAGE_KEY), getServerSnapshot
+  );
+  const serializedActivity = useSyncExternalStore(
+    (onChange) => subscribe(ACTIVITY_KEY, ACTIVITY_EVENT, onChange), () => readStorage(ACTIVITY_KEY), getServerSnapshot
+  );
   const tasks = useMemo(() => parseTasks(serializedTasks), [serializedTasks]);
+  const activity = useMemo(() => parseActivity(serializedActivity), [serializedActivity]);
   const [title, setTitle] = useState("");
   const [team, setTeam] = useState(teams[0]);
   const [teamFilter, setTeamFilter] = useState("All teams");
+
+  function saveTasks(next: OfficeTask[]) { writeStorage(STORAGE_KEY, CHANGE_EVENT, next); }
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,23 +92,46 @@ export function AgentOfficeTaskBoard() {
       title: cleanTitle,
       team,
       status: "Queued",
+      approval: "Not requested",
       createdAt: new Date().toISOString(),
     };
     saveTasks([task, ...tasks]);
+    recordActivity(task.title, "Task created");
     setTitle("");
   }
 
   function updateStatus(id: string, status: TaskStatus) {
-    saveTasks(tasks.map((task) => task.id === id ? { ...task, status } : task));
+    const task = tasks.find((item) => item.id === id);
+    if (!task || task.status === status) return;
+    saveTasks(tasks.map((item) => item.id === id ? { ...item, status } : item));
+    recordActivity(task.title, `Status changed to ${status}`);
+  }
+
+  function requestApproval(id: string) {
+    const task = tasks.find((item) => item.id === id);
+    if (!task || task.approval === "Pending") return;
+    saveTasks(tasks.map((item) => item.id === id ? { ...item, approval: "Pending" } : item));
+    recordActivity(task.title, "Approval requested");
+  }
+
+  function decideApproval(id: string, decision: "Approved" | "Changes requested") {
+    const task = tasks.find((item) => item.id === id);
+    if (!task || task.approval !== "Pending") return;
+    saveTasks(tasks.map((item) => item.id === id ? { ...item, approval: decision } : item));
+    recordActivity(task.title, decision);
   }
 
   function removeTask(id: string) {
-    saveTasks(tasks.filter((task) => task.id !== id));
+    const task = tasks.find((item) => item.id === id);
+    if (!task) return;
+    saveTasks(tasks.filter((item) => item.id !== id));
+    recordActivity(task.title, "Task removed");
   }
 
   const done = tasks.filter((task) => task.status === "Done").length;
   const active = tasks.filter((task) => task.status === "In progress").length;
   const filteredTasks = teamFilter === "All teams" ? tasks : tasks.filter((task) => task.team === teamFilter);
+  const pendingApprovals = tasks.filter((task) => task.approval === "Pending");
 
   return (
     <section className="office-section office-task-section" aria-labelledby="office-task-heading">
@@ -118,12 +163,38 @@ export function AgentOfficeTaskBoard() {
       <div className="office-task-list" aria-label="Assigned tasks">
         {filteredTasks.length === 0 ? <div className="office-task-empty"><strong>{tasks.length === 0 ? "No tasks assigned yet." : "No tasks for this team."}</strong><span>{tasks.length === 0 ? "Add a task above and assign it to a specialist team." : "Choose another team or show all teams."}</span></div> : filteredTasks.map((task) => (
           <article className="office-task-card" key={task.id} aria-label={`Task: ${task.title}`}>
-            <div className="office-task-card-copy"><strong>{task.title}</strong><span>{task.team} · Added {new Date(task.createdAt).toLocaleDateString()}</span></div>
+            <div className="office-task-card-copy">
+              <strong>{task.title}</strong>
+              <span>{task.team} · Added {new Date(task.createdAt).toLocaleDateString()}</span>
+              <span className="office-task-approval-state">Approval: {task.approval ?? "Not requested"}</span>
+            </div>
             <label className="office-task-status-label">Status<select aria-label="Task status" value={task.status} onChange={(event) => updateStatus(task.id, event.target.value as TaskStatus)}>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
-            <button className="office-task-remove" type="button" onClick={() => removeTask(task.id)} aria-label="Remove task">Remove</button>
+            <div className="office-task-actions">
+              {task.approval !== "Pending" && task.approval !== "Approved" && <button className="office-task-action" type="button" onClick={() => requestApproval(task.id)}>Request approval</button>}
+              <button className="office-task-remove" type="button" onClick={() => removeTask(task.id)} aria-label="Remove task">Remove</button>
+            </div>
           </article>
         ))}
       </div>
+      <section className="office-approval-panel" role="region" aria-label="Approval queue">
+        <div className="office-section-heading"><div><p className="eyebrow">OWNER DECISION GATE</p><h3>Approval queue</h3></div><span>{pendingApprovals.length} PENDING</span></div>
+        {pendingApprovals.length === 0 ? <p className="office-task-empty">No approvals waiting.</p> : pendingApprovals.map((task) => (
+          <article className="office-approval-item" key={task.id}>
+            <div><strong>{task.title}</strong><span>{task.team}</span></div>
+            <div className="office-task-actions">
+              <button className="office-task-action" type="button" onClick={() => decideApproval(task.id, "Approved")}>Approve</button>
+              <button className="office-task-action office-task-action-secondary" type="button" onClick={() => decideApproval(task.id, "Changes requested")}>Request changes</button>
+            </div>
+          </article>
+        ))}
+      </section>
+      <section className="office-activity-panel" role="region" aria-label="Activity history">
+        <div className="office-section-heading"><div><p className="eyebrow">RECENT CHANGES</p><h3>Activity history</h3></div><span>LAST {activity.length}</span></div>
+        {activity.length === 0 ? <p className="office-task-empty">No activity recorded yet.</p> : <ol className="office-activity-list">{activity.slice(0, 12).map((entry) => (
+          <li key={entry.id}><span><strong>{entry.action}</strong> · {entry.taskTitle}</span><time dateTime={entry.at}>{new Date(entry.at).toLocaleString()}</time></li>
+        ))}</ol>}
+        <p className="office-task-disclaimer">Approval decisions and activity are recorded locally in this browser. They are not a shared or legally controlled audit trail.</p>
+      </section>
     </section>
   );
 }
