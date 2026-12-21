@@ -32,6 +32,88 @@
 <p id="save-status" class="status" role="status" aria-live="polite"></p>
 </form>
 </section>
+<section class="panel" id="diy-workflow" role="region" aria-label="Guided DIY publishing">
+<h2>Guided DIY publishing</h2>
+<p class="muted">Prepare your book through six clear stages. Save each stage in this browser and return whenever you are ready. This planning guide does not submit or publish your book.</p>
+<nav class="step-nav" aria-label="DIY publishing steps" style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0">
+<button type="button" class="secondary diy-step" data-step="0" aria-current="step">1. Title information</button>
+<button type="button" class="secondary diy-step" data-step="1">2. Book content & design</button>
+<button type="button" class="secondary diy-step" data-step="2">3. Manuscript preparation</button>
+<button type="button" class="secondary diy-step" data-step="3">4. Distribution & pricing</button>
+<button type="button" class="secondary diy-step" data-step="4">5. Book description & metadata</button>
+<button type="button" class="secondary diy-step" data-step="5">6. Review & submission</button>
+</nav>
+<p id="diy-progress" class="muted" role="status" aria-live="polite">Step 1 of 6 · Title information</p>
+<div class="diy-panel" data-panel="0">
+<h3>Title information</h3>
+<p class="muted">Start by identifying the book, its author and the readers it is intended for.</p>
+<div class="grid">
+<div class="field"><label for="diy-title">Book title</label><input id="diy-title" data-field="title" maxlength="160"></div>
+<div class="field"><label for="diy-subtitle">Subtitle</label><input id="diy-subtitle" data-field="subtitle" maxlength="180"></div>
+<div class="field"><label for="diy-author">Author name</label><input id="diy-author" data-field="author" maxlength="120"></div>
+<div class="field"><label for="diy-contributors">Contributors</label><input id="diy-contributors" data-field="contributors" maxlength="300" placeholder="Editor, illustrator, translator (if any)"></div>
+<div class="field"><label for="diy-language">Primary language</label><select id="diy-language" data-field="language"><option value="">Select language</option><option>English</option><option>Hindi</option><option>Marathi</option><option>Other</option></select></div>
+<div class="field"><label for="diy-genre">Genre</label><input id="diy-genre" data-field="genre" maxlength="100"></div>
+<div class="field"><label for="diy-book-type">Book type</label><select id="diy-book-type" data-field="bookType"><option value="">Select type</option><option>Fiction</option><option>Non-fiction</option><option>Poetry</option><option>Children's book</option><option>Academic / educational</option><option>Other</option></select></div>
+<div class="field"><label for="diy-audience">Intended audience</label><input id="diy-audience" data-field="audience" maxlength="180" placeholder="e.g. Adult literary fiction readers"></div>
+</div>
+</div>
+<div class="diy-panel" data-panel="1" hidden>
+<h3>Book content & design</h3>
+<p class="muted">Choose the physical and digital presentation you want. Final specifications must be checked against the selected printer or platform.</p>
+<div class="grid">
+<div class="field"><label for="diy-trim">Trim size</label><select id="diy-trim" data-field="trimSize"><option value="">Choose or decide later</option><option>5 × 8 in</option><option>5.5 × 8.5 in</option><option>6 × 9 in</option><option>A5</option><option>Custom / illustrated</option></select></div>
+<div class="field"><label for="diy-binding">Binding</label><select id="diy-binding" data-field="binding"><option value="">Choose or decide later</option><option>Paperback</option><option>Hardcover</option><option>Ebook only</option><option>Multiple formats</option></select></div>
+<div class="field"><label for="diy-paper">Paper preference</label><select id="diy-paper" data-field="paper"><option value="">Choose or decide later</option><option>White paper</option><option>Cream paper</option><option>Art / coated paper</option><option>Digital only</option></select></div>
+<div class="field"><label for="diy-interior">Interior design</label><select id="diy-interior" data-field="interior"><option value="">Choose or decide later</option><option>Black and white</option><option>Full colour</option><option>Mixed / illustrated</option></select></div>
+</div>
+<div class="field"><label for="diy-cover">Cover design direction</label><textarea id="diy-cover" data-field="coverDirection" maxlength="1500" placeholder="Describe mood, visual references, colours and any must-have elements."></textarea></div>
+</div>
+<div class="diy-panel" data-panel="2" hidden>
+<h3>Manuscript preparation</h3>
+<p class="muted">Record what is ready before requesting editing, typesetting or production support.</p>
+<div class="field"><label for="diy-manuscript">Manuscript status</label><select id="diy-manuscript" data-field="manuscriptStatus"><option value="">Select status</option><option>First draft</option><option>Revised draft</option><option>Edited and proofread</option><option>Final manuscript</option></select></div>
+<div class="field"><label for="diy-front">Front matter</label><textarea id="diy-front" data-field="frontMatter" maxlength="1000" placeholder="Title page, copyright page, dedication, contents, foreword, etc."></textarea></div>
+<div class="field"><label for="diy-back">Back matter</label><textarea id="diy-back" data-field="backMatter" maxlength="1000" placeholder="Acknowledgements, author bio, notes, references, about the book, etc."></textarea></div>
+<div class="field"><label for="diy-production-notes">Production notes</label><textarea id="diy-production-notes" data-field="productionNotes" maxlength="1500" placeholder="Approximate pages, images, tables, footnotes or special formatting needs."></textarea></div>
+</div>
+<div class="diy-panel" data-panel="3" hidden>
+<h3>Distribution & pricing</h3>
+<p class="muted">Planning only. No distribution partner, ISBN, printing, fulfilment or sales channel is activated by saving these preferences.</p>
+<div class="grid">
+<div class="field"><label for="diy-edition">Planned edition</label><select id="diy-edition" data-field="edition"><option value="">Choose or decide later</option><option>Paperback</option><option>Hardcover</option><option>Ebook</option><option>Print and ebook</option></select></div>
+<div class="field"><label for="diy-channel">Preferred sales channel</label><select id="diy-channel" data-field="channel"><option value="">Choose or decide later</option><option>India</option><option>International</option><option>Direct author sales</option><option>To be discussed</option></select></div>
+<div class="field"><label for="diy-currency">Preferred price currency</label><select id="diy-currency" data-field="currency"><option value="">Choose or decide later</option><option>INR</option><option>USD</option><option>GBP</option><option>Other / undecided</option></select></div>
+<div class="field"><label for="diy-list-price">Indicative list price (optional)</label><input id="diy-list-price" data-field="listPrice" type="number" min="0" max="1000000" step="0.01"></div>
+</div>
+<div class="field"><label for="diy-distribution-notes">Distribution questions or notes</label><textarea id="diy-distribution-notes" data-field="distributionNotes" maxlength="1500"></textarea></div>
+</div>
+<div class="diy-panel" data-panel="4" hidden>
+<h3>Book description & metadata</h3>
+<p class="muted">Draft the information readers may see on a future book listing. Final category and keyword availability depends on the selected platform.</p>
+<div class="field"><label for="diy-description">Book description</label><textarea id="diy-description" data-field="description" maxlength="4000"></textarea></div>
+<div class="field"><label for="diy-bio">Author bio</label><textarea id="diy-bio" data-field="authorBio" maxlength="2000"></textarea></div>
+<div class="grid">
+<div class="field"><label for="diy-keywords">Keywords (comma separated)</label><input id="diy-keywords" data-field="keywords" maxlength="500"></div>
+<div class="field"><label for="diy-category">Category / BISAC or platform category</label><input id="diy-category" data-field="category" maxlength="180"></div>
+</div>
+</div>
+<div class="diy-panel" data-panel="5" hidden>
+<h3>Review & submission</h3>
+<p class="muted">Review the decisions you have prepared. Submission is not transmitted from this local workspace; a separate ORVANIA enquiry and explicit approval are required.</p>
+<div class="field"><label><input type="checkbox" data-field="rightsConfirmed" style="width:auto;margin-right:9px">I have checked that I control or have permission to use the manuscript and included material.</label></div>
+<div class="field"><label><input type="checkbox" data-field="metadataReviewed" style="width:auto;margin-right:9px">I have reviewed the title, author details and book description.</label></div>
+<div class="field"><label><input type="checkbox" data-field="proofReviewed" style="width:auto;margin-right:9px">I understand that final print / ebook proofs must be reviewed before release.</label></div>
+<div class="field"><label for="diy-final-notes">Final review notes</label><textarea id="diy-final-notes" data-field="finalNotes" maxlength="1500"></textarea></div>
+</div>
+<div class="actions">
+<button type="button" class="secondary" id="diy-previous">Previous</button>
+<button type="button" id="diy-save">Save step</button>
+<button type="button" class="secondary" id="diy-next">Next step</button>
+</div>
+<p id="diy-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">Your DIY progress is stored only in this browser. It is not uploaded or shared. Do not enter confidential information. This guide does not provide ISBN assignment, platform listing, printing, payment or distribution services.</p>
+</section>
 <section class="panel" role="region" aria-label="Production readiness checklist"><h2>Production readiness checklist</h2><p class="muted">Track your own preparation. Ticking an item records your progress only in this browser; it does not verify or approve the work.</p><p id="checklist-progress" role="status" aria-live="polite"><strong>0 of 6 complete</strong></p><progress id="checklist-meter" max="6" value="0" aria-label="Production readiness progress" style="width:100%;height:12px;accent-color:var(--gold)"></progress><div class="field"><label><input type="checkbox" name="readiness" value="manuscript" style="width:auto;margin-right:9px">Manuscript reviewed and finalised</label></div><div class="field"><label><input type="checkbox" name="readiness" value="edit" style="width:auto;margin-right:9px">Editing or proofreading scope confirmed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="rights" style="width:auto;margin-right:9px">Author rights and permissions checked</label></div><div class="field"><label><input type="checkbox" name="readiness" value="cover" style="width:auto;margin-right:9px">Cover and interior requirements agreed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="metadata" style="width:auto;margin-right:9px">Book metadata and formats reviewed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="proof" style="width:auto;margin-right:9px">Final proof and release checklist reviewed</label></div><p class="muted">This is a personal planning checklist, not a compliance certificate, editorial verification or publication approval.</p></section>
 <section class="panel"><h2>What happens next?</h2><ol><li>Review the project details you entered.</li><li>Compare Basic, Standard, Premium or Custom publishing support.</li><li>Request a written quote with confirmed deliverables, fees and timeline.</li><li>Approve rights, pricing and the production plan before work begins.</li></ol><a class="button" href="publishing-services.html#publishing-plans">Compare publishing plans</a></section>
 <div class="notice"><strong>Privacy and current limitations:</strong> This workspace saves data only in this browser using local storage. It is not a cloud account and is not shared with ORVANIA or other devices. Do not enter confidential or sensitive information. No manuscript upload, payment, ISBN assignment or distribution action is performed here. Download your brief if you need a separate backup.</div>
@@ -53,7 +135,22 @@ form.addEventListener('submit',function(event){event.preventDefault();if(!form.r
 document.querySelectorAll('input[name="readiness"]').forEach(function(box){box.addEventListener('change',saveChecklist);});
 document.getElementById('export-brief').addEventListener('click',function(){var d=values();var text=['ORVANIA PUBLISHING — AUTHOR PROJECT BRIEF','', 'Book title: '+d.title,'Author: '+d.author,'Language: '+d.language,'Genre: '+d.genre,'Planned format: '+d.format,'Approximate word count: '+d.wordCount,'','Project description:',d.synopsis,'','This is an author-prepared brief, not a publishing agreement or confirmation of services.'].join('\n');var blob=new Blob([text],{type:'text/plain;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='orvania-author-project-brief.txt';a.click();URL.revokeObjectURL(url);status.textContent='Brief download prepared.';});
 document.getElementById('clear-brief').addEventListener('click',function(){try{localStorage.removeItem(key);form.reset();document.querySelectorAll('input[name="readiness"]').forEach(function(box){box.checked=false;});updateChecklist();status.textContent='Saved project brief cleared from this browser.';}catch(e){status.textContent='Could not clear saved data in this browser.';}});
+var diyKey='diyWorkflow';
+var diySteps=['Title information','Book content & design','Manuscript preparation','Distribution & pricing','Book description & metadata','Review & submission'];
+var diyPanels=Array.prototype.slice.call(document.querySelectorAll('.diy-panel'));
+var diyButtons=Array.prototype.slice.call(document.querySelectorAll('.diy-step'));
+var diyCurrent=0;
+function diyFields(){var data={};document.querySelectorAll('#diy-workflow [data-field]').forEach(function(el){data[el.getAttribute('data-field')]=el.type==='checkbox'?el.checked:el.value;});return data;}
+function diyFill(data){document.querySelectorAll('#diy-workflow [data-field]').forEach(function(el){var value=data[el.getAttribute('data-field')];if(el.type==='checkbox')el.checked=Boolean(value);else el.value=value||'';});}
+function diyRead(){try{var raw=localStorage.getItem(key);var base=raw?JSON.parse(raw):{};var state=base&&base[diyKey]&&typeof base[diyKey]==='object'?base[diyKey]:{};diyFill(state.fields||{});diyCurrent=Number.isInteger(state.currentStep)&&state.currentStep>=0&&state.currentStep<6?state.currentStep:0;diyShow();}catch(e){document.getElementById('diy-status').textContent='Saved DIY progress could not be read.';diyShow();}}
+function diyShow(){diyPanels.forEach(function(panel,index){panel.hidden=index!==diyCurrent;});diyButtons.forEach(function(button,index){if(index===diyCurrent)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');});document.getElementById('diy-progress').textContent='Step '+(diyCurrent+1)+' of 6 · '+diySteps[diyCurrent];document.getElementById('diy-previous').disabled=diyCurrent===0;document.getElementById('diy-next').disabled=diyCurrent===5;}
+function diySave(){try{var raw=localStorage.getItem(key);var base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object')base={};var state=base[diyKey]&&typeof base[diyKey]==='object'?base[diyKey]:{};var completed=Array.isArray(state.completedSteps)?state.completedSteps.slice():[];if(completed.indexOf(diyCurrent)===-1)completed.push(diyCurrent);base[diyKey]={fields:diyFields(),currentStep:diyCurrent,completedSteps:completed};localStorage.setItem(key,JSON.stringify(base));document.getElementById('diy-status').textContent='Step saved in this browser.';diyShow();}catch(e){document.getElementById('diy-status').textContent='Could not save DIY progress in this browser.';}}
+diyButtons.forEach(function(button){button.addEventListener('click',function(){diySave();diyCurrent=Number(button.getAttribute('data-step'));try{var raw=localStorage.getItem(key);var base=raw?JSON.parse(raw):{};base[diyKey]=base[diyKey]||{};base[diyKey].currentStep=diyCurrent;localStorage.setItem(key,JSON.stringify(base));}catch(e){}diyShow();});});
+document.getElementById('diy-save').addEventListener('click',diySave);
+document.getElementById('diy-previous').addEventListener('click',function(){diySave();diyCurrent=Math.max(0,diyCurrent-1);diyShow();});
+document.getElementById('diy-next').addEventListener('click',function(){diySave();diyCurrent=Math.min(5,diyCurrent+1);try{var raw=localStorage.getItem(key);var base=raw?JSON.parse(raw):{};base[diyKey]=base[diyKey]||{};base[diyKey].currentStep=diyCurrent;localStorage.setItem(key,JSON.stringify(base));}catch(e){}diyShow();});
 read();
+diyRead();
 })();
 </script>
 </body></html>
