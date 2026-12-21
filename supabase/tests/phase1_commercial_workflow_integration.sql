@@ -303,7 +303,7 @@ do $payment_owner_denial$
 begin
   begin
     perform * from public.author_prepare_razorpay_payment(
-      (select id from public.publishing_invoices where invoice_number = 'ORV-I-DRAFT-001'),
+      '50000000-0000-4000-8000-000000000011',
       'order_test_orvania_0004'
     );
     raise exception 'Expected cross-author payment preparation to be denied';
