@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const journeys = [
-  { number: "01", title: "Discover stories", text: "Find books by author, genre, language and the feeling you are looking for.", href: "/bookstore", link: "Explore the bookstore" },
-  { number: "02", title: "Create your book", text: "Bring your manuscript, cover, interior and publishing journey into one workspace.", href: "/author", link: "Explore Author Studio" },
-  { number: "03", title: "Experience more", text: "Explore the future of reading, listening and watching stories across formats.", href: "/media", link: "Explore media editions" },
+  { number: "01", title: "eBook publishing", text: "Turn your manuscript into a polished, reader-ready digital edition with formatting, cover and quality checks.", href: "/packages", link: "Explore eBook services" },
+  { number: "02", title: "Audiobook publishing", text: "Bring your story to listeners through narration planning, chapter production, audio editing and mastering.", href: "/media", link: "Explore audiobook services" },
+  { number: "03", title: "For authors", text: "Understand the process, request a written quotation and manage your publishing project with ORVANIA.", href: "/author", link: "Start an author enquiry" },
 ];
 
 export default function HomePage() {
@@ -11,12 +11,12 @@ export default function HomePage() {
     <main id="main-content">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow"><span /> INDEPENDENT STORIES. CONNECTED EXPERIENCES.</p>
-          <h1>Stories beyond<br /><em>pages.</em></h1>
-          <p className="hero-description">A considered publishing home for the people who write stories and the people who love to discover them.</p>
+          <p className="eyebrow"><span /> EBOOKS. AUDIOBOOKS. YOUR STORY.</p>
+          <h1>Publish your<br /><em>eBook or audiobook.</em></h1>
+          <p className="hero-description">Professional digital publishing support for authors — from a carefully prepared manuscript to a polished edition readers can enjoy.</p>
           <div className="hero-actions">
-            <Link className="button button-dark" href="/bookstore">Discover books <span>↗</span></Link>
-            <Link className="text-link" href="/packages">Publish with ORVANIA <span>→</span></Link>
+            <Link className="button button-dark" href="/packages">Explore publishing <span>↗</span></Link>
+            <Link className="text-link" href="/author">For authors <span>→</span></Link>
           </div>
         </div>
         <div className="hero-art" aria-label="Editorial book-inspired artwork">
@@ -33,19 +33,19 @@ export default function HomePage() {
           </div>
           <span className="art-caption">THE ART OF THE STORY · EST. MMXXVI</span>
         </div>
-        <div className="hero-index"><span>01 / 04</span><span>SCROLL TO EXPLORE ↓</span></div>
+        <div className="hero-index"><span>01 / 02</span><span>EXPLORE DIGITAL PUBLISHING ↓</span></div>
       </section>
       <section className="intro-section">
-        <div><p className="eyebrow">A HOME FOR EVERY CHAPTER</p><h2>From first draft<br />to <em>forever read.</em></h2></div>
-        <p className="intro-copy">ORVANIA brings publishing services, thoughtful book design and new ways to experience stories into one connected destination. Built to grow with every author, every reader and every edition.</p>
+        <div><p className="eyebrow">FROM MANUSCRIPT TO DIGITAL EDITION</p><h2>Your words.<br />A lasting <em>edition.</em></h2></div>
+        <p className="intro-copy">ORVANIA begins with two focused services: eBook publishing and audiobook publishing. Each project follows a clear scope, written quotation, author approval and defined delivery process.</p>
       </section>
       <section className="journeys-section">
-        <div className="section-heading"><div><p className="eyebrow">EXPLORE ORVANIA</p><h2>One story. <em>Many ways in.</em></h2></div><span>THE ORVANIA EXPERIENCE</span></div>
+        <div className="section-heading"><div><p className="eyebrow">OUR LAUNCH SERVICES</p><h2>Two formats. <em>One publishing partner.</em></h2></div><span>PHASE 1 · DIGITAL PUBLISHING</span></div>
         <div className="journey-grid">
           {journeys.map((item) => <article className="journey-card" key={item.number}><span className="card-number">{item.number}</span><h3>{item.title}</h3><p>{item.text}</p><Link href={item.href}>{item.link} <span>↗</span></Link></article>)}
         </div>
       </section>
-      <section className="closing-section"><p className="eyebrow">YOUR STORY DESERVES A WORLD</p><h2>Make room for<br /><em>what comes next.</em></h2><Link className="button button-light" href="/packages">Begin your publishing journey <span>↗</span></Link></section>
+      <section className="closing-section"><p className="eyebrow">YOUR STORY DESERVES TO BE HEARD</p><h2>Make your next<br /><em>edition happen.</em></h2><Link className="button button-light" href="/packages">Begin your publishing journey <span>↗</span></Link></section>
     </main>
   );
 }
