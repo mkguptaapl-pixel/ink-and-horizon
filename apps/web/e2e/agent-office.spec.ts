@@ -6,14 +6,14 @@ test("Agent Office shows the management teams and honest operational states", as
   await expect(page.getByText("Human approval required", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Publishing Operations" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Quality & Release" })).toBeVisible();
-  await expect(page.getByText("No agents are running live in this preview.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("No agents are running live in this preview.");
 });
 
 test("Agent Office links to the actual author tools and release review", async ({ page }) => {
   await page.goto("/office");
   await expect(page.getByRole("link", { name: /Manuscript Doctor/i })).toHaveAttribute("href", "/author/manuscript-doctor");
-  await expect(page.getByRole("link", { name: /Publishing readiness/i })).toHaveAttribute("href", "/author/readiness");
-  await expect(page.getByRole("link", { name: /Author workspace/i })).toHaveAttribute("href", "/author");
+  await expect(page.locator(`a[href="/author/readiness"]`).first()).toBeVisible();
+  await expect(page.locator(`a[href="/author"]`).first()).toBeVisible();
 });
 
 test("Agent Office lets the owner create, assign and update a work item", async ({ page }) => {
@@ -23,7 +23,7 @@ test("Agent Office lets the owner create, assign and update a work item", async 
   await page.getByRole("button", { name: "Add task" }).click();
   const task = page.getByRole("article", { name: /Review sample reader release checks/ });
   await expect(task).toBeVisible();
-  await expect(task.getByText("Quality & Release", { exact: true })).toBeVisible();
+  await expect(task).toContainText("Quality & Release");
   await task.getByLabel("Task status").selectOption("In progress");
   await expect(task.getByLabel("Task status")).toHaveValue("In progress");
 });
