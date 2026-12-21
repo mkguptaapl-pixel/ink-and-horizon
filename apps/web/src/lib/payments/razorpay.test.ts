@@ -77,6 +77,26 @@ test("rejects provider responses whose amount or currency do not match the appro
   );
 });
 
+test("order creation refuses live keys and non-Razorpay API hosts even when config is passed directly", async () => {
+  let calls = 0;
+  const fetchImpl = async () => { calls += 1; return Response.json({}); };
+  await assert.rejects(
+    createRazorpayOrder(
+      { amountMinor: 100, currency: "INR", receipt: "ORV-3" },
+      { config: { ...testConfig, keyId: "rzp_live_do_not_use" }, fetchImpl },
+    ),
+    /test key/i,
+  );
+  await assert.rejects(
+    createRazorpayOrder(
+      { amountMinor: 100, currency: "INR", receipt: "ORV-4" },
+      { config: { ...testConfig, apiBaseUrl: "https://attacker.example" }, fetchImpl },
+    ),
+    /approved Razorpay API host/i,
+  );
+  assert.equal(calls, 0);
+});
+
 test("verifies checkout signatures against the server-stored order id", () => {
   const paymentId = "pay_sandbox_1";
   const signature = createHmac("sha256", testConfig.keySecret).update("order_server_1|" + paymentId).digest("hex");
