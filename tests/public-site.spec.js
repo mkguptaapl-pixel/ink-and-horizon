@@ -257,3 +257,23 @@ test('publishing services explains a self-publishing workflow and author control
  await expect(diy.getByText(/ORVANIA does not currently promise print-on-demand fulfilment or third-party marketplace distribution/i)).toBeVisible();
  await expect(diy.getByRole('link', { name: /Open author workspace/i })).toHaveAttribute('href', 'author-workspace.html');
 });
+
+
+test('author workspace provides a local-only book setup brief that survives refresh', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ await expect(page.getByRole('heading', { name: /Your book project/i })).toBeVisible();
+ await page.getByLabel('Book title').fill('A Test Novel');
+ await page.getByLabel('Author name').fill('Test Author');
+ await page.getByLabel('Primary language').selectOption('English');
+ await page.getByLabel('Genre').fill('Literary fiction');
+ await page.getByLabel('Planned format').selectOption('Paperback and ebook');
+ await page.getByLabel('Approximate word count').fill('65000');
+ await page.getByLabel('Short project description').fill('A story about memory and belonging.');
+ await page.getByRole('button', { name: 'Save project brief' }).click();
+ await expect(page.getByRole('status')).toContainText('saved in this browser');
+ await page.reload();
+ await expect(page.getByLabel('Book title')).toHaveValue('A Test Novel');
+ await expect(page.getByLabel('Author name')).toHaveValue('Test Author');
+ await expect(page.getByText(/This workspace saves data only in this browser/i)).toBeVisible();
+ await expect(page.getByText(/No manuscript upload, payment, ISBN assignment or distribution action is performed/i)).toBeVisible();
+});
