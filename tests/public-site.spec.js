@@ -444,3 +444,70 @@ test('author-controlled production milestones persist and calculate completion',
  await expect(restored.getByText('2 of 6 milestones complete')).toBeVisible();
  await expect(restored.getByText(/Owner-updated planning tracker/i)).toBeVisible();
 });
+
+
+test('manuscript readiness brief captures editorial, file and rights declarations and persists locally', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const brief = page.getByRole('region', { name: 'Manuscript readiness brief' });
+ await expect(brief).toBeVisible();
+ await brief.getByLabel('Manuscript status', { exact: true }).selectOption('Complete draft');
+ await brief.getByLabel('Manuscript language', { exact: true }).selectOption('English');
+ await brief.getByLabel('Approximate word count', { exact: true }).fill('65000');
+ await brief.getByLabel('Manuscript file format', { exact: true }).selectOption('DOCX');
+ await brief.getByLabel('Editing status', { exact: true }).selectOption('Copyedited');
+ await brief.getByLabel('Rights and permissions reviewed', { exact: true }).check();
+ await brief.getByLabel('Readiness notes', { exact: true }).fill('Final proofread pending.');
+ await brief.getByRole('button', { name: 'Save manuscript brief' }).click();
+ await expect(brief.locator('#manuscript-brief-status')).toContainText('saved in this browser');
+ await page.reload();
+ const restored = page.getByRole('region', { name: 'Manuscript readiness brief' });
+ await expect(restored.getByLabel('Manuscript status', { exact: true })).toHaveValue('Complete draft');
+ await expect(restored.getByLabel('Approximate word count', { exact: true })).toHaveValue('65000');
+ await expect(restored.getByLabel('Rights and permissions reviewed', { exact: true })).toBeChecked();
+ await expect(restored.getByText(/No manuscript file is uploaded or transmitted/i)).toBeVisible();
+});
+
+test('manuscript readiness does not mark a manuscript ready without required review declarations', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const brief = page.getByRole('region', { name: 'Manuscript readiness brief' });
+ await expect(brief).toBeVisible();
+ await brief.getByRole('button', { name: 'Save manuscript brief' }).click();
+ await expect(brief.locator('#manuscript-brief-status')).toContainText(/complete the manuscript status, language and word count/i);
+});
+
+test('interior formatting brief captures print layout specifications and persists locally', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const brief = page.getByRole('region', { name: 'Interior formatting brief' });
+ await expect(brief).toBeVisible();
+ await brief.getByLabel('Trim size', { exact: true }).selectOption('6 × 9 in');
+ await brief.getByLabel('Binding type', { exact: true }).selectOption('Paperback');
+ await brief.getByLabel('Estimated page count', { exact: true }).fill('320');
+ await brief.getByLabel('Paper stock', { exact: true }).selectOption('Cream');
+ await brief.getByLabel('Inside margin (inches)', { exact: true }).fill('0.75');
+ await brief.getByLabel('Outside margin (inches)', { exact: true }).fill('0.5');
+ await brief.getByLabel('Top margin (inches)', { exact: true }).fill('0.6');
+ await brief.getByLabel('Bottom margin (inches)', { exact: true }).fill('0.6');
+ await brief.getByLabel('Body font', { exact: true }).selectOption('Garamond');
+ await brief.getByLabel('Body font size (pt)', { exact: true }).fill('11');
+ await brief.getByLabel('Line spacing', { exact: true }).selectOption('1.15');
+ await brief.getByLabel('Chapter opening', { exact: true }).selectOption('New page');
+ await brief.getByLabel('Page numbering', { exact: true }).selectOption('Front matter Roman, main text Arabic');
+ await brief.getByRole('button', { name: 'Save interior brief' }).click();
+ await expect(brief.locator('#interior-brief-status')).toContainText('saved in this browser');
+ await page.reload();
+ const restored = page.getByRole('region', { name: 'Interior formatting brief' });
+ await expect(restored.getByLabel('Trim size', { exact: true })).toHaveValue('6 × 9 in');
+ await expect(restored.getByLabel('Inside margin (inches)', { exact: true })).toHaveValue('0.75');
+ await expect(restored.getByLabel('Body font', { exact: true })).toHaveValue('Garamond');
+ await expect(restored.getByText(/Planning specification only; printer requirements must be confirmed/i)).toBeVisible();
+});
+
+test('interior formatting brief rejects invalid page count and margin values', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const brief = page.getByRole('region', { name: 'Interior formatting brief' });
+ await expect(brief).toBeVisible();
+ await brief.getByLabel('Estimated page count', { exact: true }).fill('0');
+ await brief.getByLabel('Inside margin (inches)', { exact: true }).fill('-0.2');
+ await brief.getByRole('button', { name: 'Save interior brief' }).click();
+ await expect(brief.locator('#interior-brief-status')).toContainText(/enter a valid page count and positive margin values/i);
+});
