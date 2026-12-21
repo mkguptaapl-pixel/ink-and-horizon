@@ -309,7 +309,7 @@ begin
   select count(*) into n from public.author_accounts;
   if n <> 3 then raise exception 'Admin expected 3 author mappings, saw %', n; end if;
   select count(*) into n from public.publishing_quote_requests;
-  if n <> 2 then raise exception 'Admin expected 2 quote requests, saw %', n; end if;
+  if n <> 3 then raise exception 'Admin expected 3 quote requests, saw %', n; end if;
 end;
 $$;
 rollback;
