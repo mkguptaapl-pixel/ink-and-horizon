@@ -39,9 +39,9 @@ begin
     raise exception 'invalid quote scope';
   end if;
   if exists (
-    select 1 from jsonb_array_elements(p_scope) item
-    where jsonb_typeof(item) <> 'object'
-       or length(btrim(coalesce(item->>'item',''))) not between 1 and 180
+    select 1 from jsonb_array_elements(p_scope) as scope_item(value)
+    where jsonb_typeof(scope_item.value) <> 'object'
+       or length(btrim(coalesce(scope_item.value->>'item',''))) not between 1 and 180
   ) then
     raise exception 'invalid scope item';
   end if;
