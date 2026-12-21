@@ -562,3 +562,30 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .office-task-evidence textarea { width:100%; min-height:5rem; padding:.65rem .75rem; border:1px solid #d4cdc1; border-radius:0; background:#fffefa; color:var(--charcoal); font:.78rem/1.5 Arial,sans-serif; resize:vertical; }
 .office-task-evidence :focus-visible { outline:2px solid var(--crimson); outline-offset:2px; }
 .office-task-evidence > span { color:#365d43; font:.7rem Arial,sans-serif; }
+
+
+/* Author and reader paid services */
+.paid-services-section { max-width:1180px; margin:0 auto; padding:3.5rem 0 5rem; }
+.paid-services-switch { display:flex; gap:.5rem; border-bottom:1px solid var(--line); }
+.paid-services-switch button { min-height:44px; padding:.7rem 1.1rem; border:1px solid var(--line); border-bottom:0; background:#fffefa; color:var(--ink-navy); font:.75rem Arial,sans-serif; cursor:pointer; }
+.paid-services-switch button[aria-pressed="true"] { background:var(--ink-navy); color:#fffaf1; border-color:var(--ink-navy); }
+.paid-services-switch button:focus-visible,.paid-services-action a:focus-visible { outline:2px solid var(--crimson); outline-offset:3px; }
+.paid-services-intro { max-width:760px; padding:2.5rem 0 1.5rem; }
+.paid-services-intro h2 { margin:.6rem 0; color:var(--ink-navy); font:400 clamp(1.8rem,4vw,3rem)/1.12 Georgia,serif; }
+.paid-services-intro > p:last-child { color:var(--muted); font:.82rem/1.8 Arial,sans-serif; }
+.paid-services-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.paid-service-card { min-height:250px; display:flex; flex-direction:column; padding:1.5rem; border:1px solid var(--line); background:#fffefa; }
+.paid-service-number { color:var(--archival-gold); font:.72rem Arial,sans-serif; }
+.paid-service-card h3 { margin:1.1rem 0 .5rem; color:var(--ink-navy); font:1.35rem Georgia,serif; }
+.paid-service-card > p { margin:0; color:var(--muted); font:.78rem/1.7 Arial,sans-serif; }
+.paid-service-price { display:flex; flex-direction:column; gap:.35rem; margin-top:auto; padding-top:1.2rem; }
+.paid-service-price span { color:var(--archival-gold); font:.62rem Arial,sans-serif; letter-spacing:.12em; }
+.paid-service-price strong { color:var(--ink-navy); font:.82rem Arial,sans-serif; }
+.paid-service-card small { margin-top:.65rem; color:var(--muted); font:.7rem/1.6 Arial,sans-serif; }
+.paid-services-action { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; margin-top:1.2rem; padding:1.5rem; background:#f3efe7; }
+.paid-services-action strong { color:var(--ink-navy); font:1.15rem Georgia,serif; }
+.paid-services-action p { margin:.4rem 0 0; color:var(--muted); font:.75rem/1.6 Arial,sans-serif; }
+.paid-services-action .button { flex-shrink:0; }
+.paid-services-policy { margin:1.2rem 0 0; color:var(--muted); font:.7rem/1.7 Arial,sans-serif; }
+@media(max-width:1250px) { .paid-services-section { margin-left:5vw; margin-right:5vw; } }
+@media(max-width:760px) { .paid-services-grid { grid-template-columns:1fr; }.paid-service-card { min-height:220px; }.paid-services-action { align-items:flex-start; flex-direction:column; }.paid-services-action .button { width:100%; text-align:center; }.paid-services-switch button { flex:1; } }
