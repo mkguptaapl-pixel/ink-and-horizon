@@ -54,6 +54,8 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221000400_admin_mark_quote_sent.sql
       - name: Apply protected invoice draft and issuance functions
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221000500_admin_invoice_draft_issuance.sql
+      - name: Apply Razorpay sandbox payment workflow
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221000600_razorpay_sandbox_payment_workflow.sql
       - name: Assert browser privileges and RLS structure
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/phase1_commercial_workflow_security.sql
       - name: Exercise quote, order, invoice, payment and ownership rules
@@ -64,5 +66,7 @@ jobs:
           deno-version: v2.x
       - name: Type-check public quote enquiry Edge Function
         run: deno check supabase/functions/phase1-quote-enquiry/index.ts
+      - name: Type-check Razorpay webhook Edge Function
+        run: deno check supabase/functions/razorpay-webhook/index.ts
       - name: Test quote enquiry validation and origin allowlist
         run: deno test supabase/functions/phase1-quote-enquiry/validation_test.ts
