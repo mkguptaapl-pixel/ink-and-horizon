@@ -76,3 +76,42 @@ export async function createQuoteDraftAction(
   revalidatePath("/admin/enquiries/" + requestId);
   return { success: "Draft " + quoteNumber + " saved. It has not been sent to the author." };
 }
+
+
+export type SendQuoteState = { error?: string; success?: string };
+
+export async function markQuoteSentAction(
+  _previousState: SendQuoteState,
+  formData: FormData,
+): Promise<SendQuoteState> {
+  const quoteId = String(formData.get("quote_id") ?? "").trim();
+  if (formData.get("confirm_email_sent") !== "yes") {
+    return { error: "Confirm that you have sent the quotation to the author before marking it as sent." };
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(quoteId)) {
+    return { error: "Invalid quotation reference." };
+  }
+
+  const supabase = await createServerClient();
+  if (!supabase) return { error: "Secure database connection is not configured." };
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const userId = typeof claimsData?.claims?.sub === "string" ? claimsData.claims.sub : null;
+  if (claimsError || !userId) return { error: "Your session has expired. Sign in again." };
+
+  const { data, error } = await supabase.rpc("admin_mark_publishing_quote_sent", {
+    p_quote_id: quoteId,
+  });
+  if (error || !data) {
+    const message = error?.message ?? "";
+    if (message.includes("forbidden")) return { error: "Only authorised ORVANIA administrators and editors can send quotations." };
+    if (message.includes("only a draft")) return { error: "Only an unsent draft can be marked as sent." };
+    if (message.includes("expired")) return { error: "This quotation has expired. Revise the quote before sending it." };
+    if (message.includes("unavailable")) return { error: "This quotation is unavailable." };
+    return { error: "The quotation status could not be updated. Refresh and check its current status." };
+  }
+
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin/enquiries/" + quoteId);
+  revalidatePath("/author");
+  return { success: "Quotation marked as sent. The author can now see it in their workspace." };
+}
