@@ -123,3 +123,17 @@ test("Author Workspace prepares a draft release packet only after checklist and 
   expect(packet.format).toBe("paperback");
   await expect(release).toContainText("No book has been published or added to the public catalogue");
 });
+
+
+test("Author Workspace rejects checklist backups containing unknown fields", async ({ page }) => {
+  await page.goto("/author-workspace.html");
+  const structural = page.getByRole("checkbox", { name: "Complete structural edit" });
+  await structural.check();
+  await page.locator("#checklistBackupFile").setInputFiles({
+    name: "unexpected-field.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: 1, checklist: { structure: false, unexpected: true } }))
+  });
+  await expect(structural).toBeChecked();
+  await expect(page.locator("#backupStatus")).toContainText("could not be restored");
+});
