@@ -333,3 +333,9 @@ test("public author enquiry requests only eBook and audiobook publishing", async
   await expect(page.getByRole("checkbox")).toHaveAttribute("required", "");
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
 });
+
+test("admin enquiry inbox stays unavailable until secure Supabase authentication is configured", async ({ page }) => {
+  await page.goto("/admin/enquiries");
+  await expect(page.getByRole("heading", { name: /Admin access is not configured/i })).toBeVisible();
+  await expect(page.getByText(/quote requests are not exposed in preview mode/i)).toBeVisible();
+});
