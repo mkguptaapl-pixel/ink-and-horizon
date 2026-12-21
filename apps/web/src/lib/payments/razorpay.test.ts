@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
+import type { RazorpayTestConfig } from "./razorpay.ts";
 import {
   createRazorpayOrder,
   getRazorpayTestConfig,
@@ -8,7 +9,7 @@ import {
   verifyWebhookSignature,
 } from "./razorpay.ts";
 
-const testConfig = {
+const testConfig: RazorpayTestConfig = {
   keyId: "rzp_test_orvania",
   keySecret: "sandbox-secret-only",
   webhookSecret: "sandbox-webhook-secret",
@@ -63,7 +64,7 @@ test("rejects zero, fractional and non-INR amounts before calling the provider",
   const fetchImpl = async () => { calls += 1; return Response.json({}); };
   await assert.rejects(createRazorpayOrder({ amountMinor: 0, currency: "INR", receipt: "ORV-1" }, { config: testConfig, fetchImpl }), /positive integer/i);
   await assert.rejects(createRazorpayOrder({ amountMinor: 100.5, currency: "INR", receipt: "ORV-1" }, { config: testConfig, fetchImpl }), /positive integer/i);
-  await assert.rejects(createRazorpayOrder({ amountMinor: 100, currency: "USD", receipt: "ORV-1" }, { config: testConfig, fetchImpl }), /INR only/i);
+  await assert.rejects(createRazorpayOrder({ amountMinor: 100, currency: "USD" as "INR", receipt: "ORV-1" }, { config: testConfig, fetchImpl }), /INR only/i);
   assert.equal(calls, 0);
 });
 
@@ -90,7 +91,7 @@ test("order creation refuses live keys and non-Razorpay API hosts even when conf
   await assert.rejects(
     createRazorpayOrder(
       { amountMinor: 100, currency: "INR", receipt: "ORV-4" },
-      { config: { ...testConfig, apiBaseUrl: "https://attacker.example" }, fetchImpl },
+      { config: { ...testConfig, apiBaseUrl: "https://attacker.example" as "https://api.razorpay.com" }, fetchImpl },
     ),
     /approved Razorpay API host/i,
   );
