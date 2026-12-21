@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { hasSupabaseEnvironment } from "@/lib/supabase/env";
+import { createServerClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Enquiry Details",
+  description: "Private ORVANIA author enquiry details.",
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+type Enquiry = {
+  id: string;
+  author_name: string;
+  author_email: string;
+  book_title: string;
+  publishing_format: "ebook" | "audiobook" | "both";
+  project_brief: string;
+  status: string;
+  created_at: string;
+};
+
+function DetailMessage({ title, children }: { title: string; children: React.ReactNode }) {
+  return <main id="main-content" className="admin-inbox-page"><section className="admin-inbox-message" role="status"><p className="eyebrow">ORVANIA · PRIVATE ADMIN</p><h1>{title}</h1><p>{children}</p><Link href="/admin/enquiries">Back to enquiries</Link></section></main>;
+}
+
+export default async function AdminEnquiryDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+
+  if (!hasSupabaseEnvironment()) {
+    return <DetailMessage title="Admin access is not configured">Secure authentication and the commercial database must be configured before quote requests are exposed in preview mode.</DetailMessage>;
+  }
+
+  const supabase = await createServerClient();
+  if (!supabase) return <DetailMessage title="Admin access is temporarily unavailable">We could not connect to the secure account service. No enquiry data has been displayed.</DetailMessage>;
+
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const userId = typeof claimsData?.claims?.sub === "string" ? claimsData.claims.sub : null;
+  if (claimsError || !userId) redirect("/auth?next=%2Fadmin%2Fenquiries");
+
+  const { data: grant, error: grantError } = await supabase.from("admin_users").select("role").eq("user_id", userId).maybeSingle();
+  if (grantError) return <DetailMessage title="Admin permissions could not be verified">Please contact the ORVANIA technical administrator. Enquiry records remain hidden.</DetailMessage>;
+  if (!grant || !["admin", "editor"].includes(grant.role)) {
+    return <DetailMessage title="You do not have admin access">This private enquiry is available only to authorised ORVANIA administrators and editors.</DetailMessage>;
+  }
+
+  const { data, error } = await supabase.from("publishing_quote_requests")
+    .select("id,author_name,author_email,book_title,publishing_format,project_brief,status,created_at")
+    .eq("id", id).maybeSingle();
+
+  if (error) return <DetailMessage title="Enquiry could not be loaded">The commercial database may not be configured yet. No enquiry records have been changed.</DetailMessage>;
+  if (!data) notFound();
+
+  const enquiry = data as Enquiry;
+  const created = new Date(enquiry.created_at);
+  const createdLabel = Number.isNaN(created.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat("en-IN", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(created);
+  const formatLabel = enquiry.publishing_format === "both" ? "eBook + Audiobook" : enquiry.publishing_format === "ebook" ? "eBook" : "Audiobook";
+
+  return (
+    <main id="main-content" className="admin-inbox-page">
+      <div className="admin-detail-wrap">
+        <Link className="admin-detail-back" href="/admin/enquiries">← All enquiries</Link>
+        <header className="admin-inbox-heading">
+          <p className="eyebrow">ORVANIA · PRIVATE ADMIN · ENQUIRY</p>
+          <h1>{enquiry.book_title}</h1>
+          <p>Submitted {createdLabel}</p>
+        </header>
+        <section className="admin-detail-card" aria-labelledby="admin-detail-author">
+          <div className="admin-enquiry-topline"><span className={"admin-enquiry-status status-" + enquiry.status}>{enquiry.status.replace("_", " ")}</span><span className="admin-enquiry-format">{formatLabel}</span></div>
+          <h2 id="admin-detail-author">Author contact</h2>
+          <dl className="admin-detail-grid">
+            <div><dt>Name</dt><dd>{enquiry.author_name}</dd></div>
+            <div><dt>Email</dt><dd><a href={"mailto:" + encodeURIComponent(enquiry.author_email)}>{enquiry.author_email}</a></dd></div>
+            <div><dt>Publishing service</dt><dd>{formatLabel}</dd></div>
+            <div><dt>Enquiry reference</dt><dd><code>{enquiry.id}</code></dd></div>
+          </dl>
+          <h2>Project brief</h2>
+          <p className="admin-enquiry-brief">{enquiry.project_brief || "No additional project brief supplied."}</p>
+        </section>
+        <p className="admin-detail-notice">This page is read-only. Preparing and sending a commercial quotation will be a separate controlled workflow; no price, tax, contract or payment is created here.</p>
+      </div>
+    </main>
+  );
+}

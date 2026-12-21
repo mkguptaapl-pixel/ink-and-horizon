@@ -339,3 +339,9 @@ test("admin enquiry inbox stays unavailable until secure Supabase authentication
   await expect(page.getByRole("heading", { name: /Admin access is not configured/i })).toBeVisible();
   await expect(page.getByText(/quote requests are not exposed in preview mode/i)).toBeVisible();
 });
+
+test("admin enquiry detail stays protected before authentication is configured", async ({ page }) => {
+  await page.goto("/admin/enquiries/123e4567-e89b-42d3-a456-426614174000");
+  await expect(page.getByRole("heading", { name: /Admin access is not configured/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Back to enquiries/i })).toBeVisible();
+});

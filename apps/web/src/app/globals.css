@@ -311,3 +311,17 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
   .admin-enquiry-format { margin-top: -.4rem; }
   .admin-inbox-message { padding: 1.5rem; }
 }
+
+.admin-detail-wrap { max-width: 900px; margin: auto; }
+.admin-detail-back { display: inline-block; margin-bottom: 2rem; color: var(--crimson); font-size: .78rem; text-decoration: underline; text-underline-offset: 4px; }
+.admin-enquiry-detail-link { color: var(--ink-navy); text-decoration: none; }
+.admin-enquiry-detail-link:hover { color: var(--crimson); text-decoration: underline; text-underline-offset: 4px; }
+.admin-detail-card { background: #fffefa; border: 1px solid var(--line); padding: 1.7rem; }
+.admin-detail-card h2 { color: var(--ink-navy); font: 1.35rem Georgia, serif; margin: 1.8rem 0 .8rem; }
+.admin-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; margin: 1rem 0; }
+.admin-detail-grid dt { color: #82796c; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; }
+.admin-detail-grid dd { margin: .35rem 0 0; color: var(--ink-navy); font-size: .9rem; overflow-wrap: anywhere; }
+.admin-detail-grid a { color: var(--crimson); }
+.admin-detail-grid code { font-size: .72rem; overflow-wrap: anywhere; }
+.admin-detail-notice { max-width: 760px; margin: 1.2rem 0; color: var(--muted); font: .85rem/1.7 Georgia, serif; }
+@media(max-width: 620px) { .admin-detail-card { padding: 1.1rem; } .admin-detail-grid { grid-template-columns: 1fr; } }
