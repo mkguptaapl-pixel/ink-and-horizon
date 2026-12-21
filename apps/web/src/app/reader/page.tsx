@@ -12,21 +12,14 @@ const formats = [
     id: "audio",
     title: "Audiobooks",
     eyebrow: "LISTEN",
-    description: "Chapter-based listening with playback controls, narration choices, sleep timer and synced listening progress.",
+    description: "Chapter-based listening with playback controls, narration details, sleep timer and synced listening progress.",
     formats: "Chapter audio · narration · transcripts",
-  },
-  {
-    id: "video",
-    title: "Video books",
-    eyebrow: "WATCH",
-    description: "Cinematic story editions, illustrated books and motion comics with captions and accessible playback.",
-    formats: "16:9 · 9:16 · captions · subtitles",
   },
 ];
 
 export const metadata = {
   title: "Your ORVANIA Library",
-  description: "Read, listen to and watch your ORVANIA editions in one protected reader.",
+  description: "Read and listen to your ORVANIA digital editions in one protected library.",
 };
 
 export default function ReaderLibraryPage() {
@@ -35,8 +28,8 @@ export default function ReaderLibraryPage() {
       <section className="reader-hero">
         <p className="eyebrow"><span /> YOUR PRIVATE READING SPACE</p>
         <h1>Your ORVANIA <em>library.</em></h1>
-        <p>One home for the stories you read, hear and watch. Your purchased editions will open inside the ORVANIA experience.</p>
-        <div className="reader-hero-meta"><span>READ AT YOUR PACE</span><span>LISTEN ANYWHERE</span><span>WATCH YOUR WAY</span></div>
+        <p>One home for the stories you read and hear. Your purchased editions will open inside the ORVANIA experience.</p>
+        <div className="reader-hero-meta"><span>READ AT YOUR PACE</span><span>LISTEN ANYWHERE</span></div>
       </section>
 
       <section className="reader-library-panel" aria-labelledby="library-heading">
@@ -54,7 +47,7 @@ export default function ReaderLibraryPage() {
         </div>
       </section>
 
-      <section className="reader-formats" aria-label="ORVANIA reading formats">
+      <section className="reader-formats" aria-label="ORVANIA digital reading and listening formats">
         {formats.map((format, index) => (
           <article className="reader-format-card" key={format.id}>
             <span className="card-number">0{index + 1}</span>
@@ -73,7 +66,7 @@ export default function ReaderLibraryPage() {
           <p>Our planned protected-reader system is designed to avoid ordinary EPUB, PDF, MP3 or MP4 downloads. Access will be checked against your account and a content licence.</p>
         </div>
         <ul>
-          <li><strong>Online access</strong><span>Read, listen and watch through the ORVANIA website when the edition is available to your account.</span></li>
+          <li><strong>Online access</strong><span>Read and listen through the ORVANIA website when the edition is available to your account.</span></li>
           <li><strong>Protected offline access</strong><span>Planned for supported devices after encrypted storage and licence services are integrated.</span></li>
           <li><strong>Access control</strong><span>Account/device limits, licence expiry and revocation are planned server-side controls.</span></li>
         </ul>
