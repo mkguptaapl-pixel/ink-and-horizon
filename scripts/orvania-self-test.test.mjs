@@ -89,6 +89,7 @@ test("zero-cost agent policy blocks paid dependencies and automatic upgrades", (
   assert.match(policy, /No paid AI\/model APIs/i);
   assert.match(policy, /Never auto-upgrade/i);
   assert.match(policy, /local\/manual fallback/i);
+  assert.match(policy, /Do not treat a request to proceed as permission to spend/i);
 });
 
 test("central agent instructions and AI role inherit the zero-cost policy", () => {
