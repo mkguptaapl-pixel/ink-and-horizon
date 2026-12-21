@@ -262,7 +262,7 @@ test('publishing services explains a self-publishing workflow and author control
 test('author workspace provides a local-only book setup brief that survives refresh', async ({ page }) => {
  await page.goto('author-workspace.html');
  await expect(page.getByRole('heading', { name: 'Your book project', exact: true })).toBeVisible();
- await page.getByLabel('Book title').fill('A Test Novel');
+ await page.getByRole('region', { name: 'Your book project' }).getByLabel('Book title', { exact: true }).fill('A Test Novel');
  await page.getByLabel('Author name').fill('Test Author');
  await page.getByLabel('Primary language').selectOption('English');
  await page.getByLabel('Genre').fill('Literary fiction');
@@ -272,7 +272,7 @@ test('author workspace provides a local-only book setup brief that survives refr
  await page.getByRole('button', { name: 'Save project brief' }).click();
  await expect(page.getByRole('status')).toContainText('saved in this browser');
  await page.reload();
- await expect(page.getByLabel('Book title')).toHaveValue('A Test Novel');
+ await expect(page.getByRole('region', { name: 'Your book project' }).getByLabel('Book title', { exact: true })).toHaveValue('A Test Novel');
  await expect(page.getByLabel('Author name')).toHaveValue('Test Author');
  await expect(page.getByText(/This workspace saves data only in this browser/i)).toBeVisible();
  await expect(page.getByText(/No manuscript upload, payment, ISBN assignment or distribution action is performed/i)).toBeVisible();
@@ -297,7 +297,7 @@ test('author workspace tracks production checklist completion and restores it af
 
 test('saving book details does not erase the production readiness checklist', async ({ page }) => {
  await page.goto('author-workspace.html');
- await page.getByLabel('Book title').fill('Checklist Retention');
+ await page.getByRole('region', { name: 'Your book project' }).getByLabel('Book title', { exact: true }).fill('Checklist Retention');
  await page.getByLabel('Author name').fill('Test Author');
  await page.getByLabel('Manuscript reviewed and finalised').check();
  await page.getByRole('button', { name: 'Save project brief' }).click();
@@ -346,7 +346,7 @@ test('publishing workflow saves bilingual information and current stage locally 
  await diy.getByLabel('Book Title (English)', { exact: true }).fill('The Salt Pan Letters');
  await diy.getByLabel('Author Name (English)', { exact: true }).fill('Mayank K. Gupta');
  await diy.getByRole('button', { name: /Save stage/i }).click();
- await expect(diy.getByRole('status')).toContainText(/saved in this browser/i);
+ await expect(diy.locator('#diy-status')).toContainText(/saved in this browser/i);
  await diy.getByRole('button', { name: /Distribution & Pricing/i }).click();
  await expect(diy.getByRole('heading', { name: 'Distribution & Pricing' })).toBeVisible();
  await page.reload();
@@ -364,5 +364,5 @@ test('publishing metadata prevents saving more than five keywords', async ({ pag
  await diy.getByRole('button', { name: /Blurb and Metadata/i }).click();
  await diy.getByLabel('Keywords (up to 5, comma separated)', { exact: true }).fill('one, two, three, four, five, six');
  await diy.getByRole('button', { name: 'Save stage' }).click();
- await expect(diy.getByRole('status')).toContainText('no more than five keywords');
+ await expect(diy.locator('#diy-status')).toContainText('no more than five keywords');
 });
