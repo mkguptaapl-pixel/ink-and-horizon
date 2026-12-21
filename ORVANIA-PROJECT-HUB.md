@@ -1118,3 +1118,11 @@ When finishing a task, append or update a concise row and include:
 - Added explicit “No SLA policy configured” disclosure. No due-date/elapsed-time calculation, SLA breach, automatic reassignment, notification or task mutation.
 - Uses only the existing Owner-authorized GET snapshot. No schema/API/RPC changes, hosted Supabase changes, credentials, worker activation, external actions, merge or deployment.
 - PR [#173](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/173) remains Draft/open/unmerged and stacked on PR #171. Post-implementation exact-head CI is pending; no GREEN claim.
+
+
+## 140. PR #173 review-signal disclosure placement correction — 21 Dec 2026
+
+- Follow-up commit `0ea3e412db4b8b2eef0fbb68c51d9eb8f9780372` keeps the “No SLA policy configured” disclosure inside the `#taskEscalationSignals` container, matching the Playwright contract exactly.
+- Current PR #173 head is `0ea3e412db4b8b2eef0fbb68c51d9eb8f9780372`. The earlier implementation workflow [#50733663479](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50733663479) was triggered on the preceding head and must not be used as current-head verification.
+- A new exact-head workflow is expected from the follow-up commit; verify its SHA and all jobs before claiming GREEN.
+- PR remains Draft/open/unmerged. No production, hosted Supabase, credentials, worker or external-action changes.
