@@ -40,6 +40,11 @@ export async function POST(request: NextRequest) {
     return response({ error: "This invoice cannot be paid through the supported INR checkout." }, 400);
   }
 
+  let config;
+  try { config = getRazorpayTestConfig(); } catch {
+    return response({ error: "Razorpay sandbox credentials are not configured. No payment has been collected." }, 503);
+  }
+
   const { data: existing, error: existingError } = await supabase
     .from("publishing_payment_attempts")
     .select("id,provider_order_id,amount_paise,currency,status")
@@ -51,7 +56,7 @@ export async function POST(request: NextRequest) {
   if (existingError) return response({ error: "Payment status could not be checked. Please retry." }, 503);
   if (existing) {
     return response({
-      key_id: process.env.RAZORPAY_KEY_ID,
+      key_id: config.keyId,
       order_id: existing.provider_order_id,
       amount: Number(existing.amount_paise),
       currency: existing.currency,
@@ -61,7 +66,6 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const config = getRazorpayTestConfig();
     const providerOrder = await createRazorpayOrder({
       amountMinor: Number(invoice.total_paise),
       currency: "INR",
