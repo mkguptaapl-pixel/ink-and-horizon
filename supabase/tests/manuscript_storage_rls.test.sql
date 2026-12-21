@@ -20,7 +20,7 @@ values
 insert into public.manuscript_projects (id,author_id,title,language,status)
 values
  ('a2000000-0000-4000-8000-00000000000a','82000000-0000-4000-8000-000000000008','Storage Project One','English','draft'),
- ('b2000000-0000-4000-8000-00000000000b','92000000-0000-4000-8000-00000000000b','Storage Project Two','English','draft');
+ ('b2000000-0000-4000-8000-00000000000b','92000000-0000-4000-8000-000000000009','Storage Project Two','English','draft');
 insert into public.manuscript_versions
  (id,project_id,author_id,version_number,original_filename,content_type,byte_size,storage_path)
 values
