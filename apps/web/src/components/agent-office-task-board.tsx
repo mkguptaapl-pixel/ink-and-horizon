@@ -241,6 +241,11 @@ export function AgentOfficeTaskBoard() {
       if (restoredTasks.length !== value.tasks.length || restoredActivity.length !== value.activity.length) {
         throw new Error("Backup contains invalid records");
       }
+      const taskIds = restoredTasks.map((task) => task.id);
+      const activityIds = restoredActivity.map((entry) => entry.id);
+      if (new Set(taskIds).size !== taskIds.length || new Set(activityIds).size !== activityIds.length) {
+        throw new Error("Backup contains duplicate record IDs");
+      }
       if (!restoreBackupStorage(restoredTasks, restoredActivity)) {
         throw new Error("Browser storage could not save the complete backup");
       }
