@@ -286,7 +286,7 @@ begin
     or new.currency is distinct from q.currency
     or new.subtotal_paise is distinct from q.subtotal_paise
     or new.tax_paise is distinct from q.tax_paise
-    or new.total_paise is distinct from q.total_paise
+    or (new.subtotal_paise + new.tax_paise) is distinct from q.total_paise
   then
     raise exception 'Order amount, currency and author must match the accepted quote';
   end if;
@@ -328,7 +328,7 @@ begin
   if new.currency is distinct from o.currency
     or new.subtotal_paise is distinct from o.subtotal_paise
     or new.tax_paise is distinct from o.tax_paise
-    or new.total_paise is distinct from o.total_paise
+    or (new.subtotal_paise + new.tax_paise) is distinct from o.total_paise
   then
     raise exception 'Invoice amounts and currency must match the order';
   end if;
