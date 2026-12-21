@@ -53,12 +53,12 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   const sitemap = await page.request.get(new URL('sitemap.xml', baseURL).toString());
   expect(sitemap.ok(), 'sitemap.xml HTTP status: ' + sitemap.status()).toBeTruthy();
   const xml = await sitemap.text();
-  for (const path of ['books.html','authors.html','publishing-services.html']) {
+  for (const path of ['books.html','authors.html','publishing-services.html','mood-discovery.html','audio-books.html','video-books.html','author-workspace.html','reader-portal.html']) {
    expect(xml).toContain('https://orvaniaglobal.com/' + path);
   }
   const entries = xml.split('<url>').slice(1).map(entry => entry.split('</url>')[0]);
-  expect(entries).toHaveLength(4);
-  for (const entry of entries) expect(entry).toContain('<lastmod>2026-12-20</lastmod>');
+  expect(entries).toHaveLength(9);
+  for (const entry of entries) expect(entry).toContain('<lastmod>2026-12-21</lastmod>');
  });
 
  test('llms.txt describes only published site pages and contact route', async ({ page, baseURL }) => {
@@ -68,6 +68,9 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(content).toContain('# ORVANIA PUBLISHING');
   expect(content).toContain('https://orvaniaglobal.com/books.html');
   expect(content).toContain('https://orvaniaglobal.com/authors.html');
+  for (const path of ['mood-discovery.html','audio-books.html','video-books.html','author-workspace.html','reader-portal.html']) {
+   expect(content).toContain('https://orvaniaglobal.com/' + path);
+  }
  });
 
  test('homepage language toggle switches translated hero content', async ({ page }) => {
