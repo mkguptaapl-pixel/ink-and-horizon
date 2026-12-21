@@ -19,5 +19,5 @@ test("reader sample route opens only the explicitly named sample edition", async
 
 test("reader does not expose arbitrary book IDs as released editions", async ({ page }) => {
   await page.goto("/reader/not-a-released-book");
-  await expect(page.getByRole("heading", { name: /not found/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /This page is still unwritten/i })).toBeVisible();
 });
