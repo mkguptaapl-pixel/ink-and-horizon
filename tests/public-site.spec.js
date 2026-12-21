@@ -241,3 +241,18 @@ test('public pages provide a keyboard skip link to main content', async ({ page 
     await expect(page.locator('main#main-content')).toBeFocused();
   }
 });
+
+test('mood selection can be cleared with keyboard focus restored', async ({ page }) => {
+ await page.goto('mood-discovery.html');
+ const reset = page.getByRole('button', { name: 'Clear mood selection' });
+ await expect(reset).toBeHidden();
+ const first = page.getByRole('button', { name: /Thoughtful/ });
+ await first.click();
+ await expect(first).toHaveAttribute('aria-pressed', 'true');
+ await expect(reset).toBeVisible();
+ await reset.click();
+ await expect(reset).toBeHidden();
+ await expect(first).toBeFocused();
+ await expect(first).toHaveAttribute('aria-pressed', 'false');
+ await expect(page.getByText('Choose a mood above to discover a matching published title.')).toBeVisible();
+});
