@@ -106,6 +106,43 @@
 <p id="diy-status" class="status" role="status" aria-live="polite"></p>
 <p class="notice">Your publishing progress and selected file names are stored only in this browser. Files themselves are not uploaded. Do not enter confidential information.</p>
 </section>
+<section class="panel" id="cover-design-brief" role="region" aria-label="Cover design brief">
+<h2>Cover Design Brief</h2>
+<p class="muted">Prepare a clear brief for a future cover designer. This does not create artwork, calculate a print spine or approve a print-ready cover.</p>
+<div class="grid">
+<div class="field"><label for="cover-title">Cover title</label><input id="cover-title" maxlength="180"></div>
+<div class="field"><label for="cover-subtitle">Cover subtitle</label><input id="cover-subtitle" maxlength="220"></div>
+<div class="field"><label for="cover-author">Author name on cover</label><input id="cover-author" maxlength="120"></div>
+<div class="field"><label for="cover-trim">Trim size</label><select id="cover-trim"><option value="">Select trim size</option><option>5 × 8 in</option><option>5.5 × 8.5 in</option><option>6 × 9 in</option><option>8.5 × 8.5 in</option><option>8.5 × 11 in</option><option>Custom size</option></select></div>
+<div class="field"><label for="cover-type">Cover type</label><select id="cover-type"><option value="">Select cover type</option><option>Paperback front, spine and back</option><option>Hardcase full wrap</option><option>Front cover only (ebook)</option><option>Multiple editions</option></select></div>
+<div class="field"><label for="cover-genre">Genre and shelf</label><input id="cover-genre" maxlength="160" placeholder="e.g. Literary fiction"></div>
+<div class="field"><label for="cover-pages">Estimated page count</label><input id="cover-pages" type="number" min="1" max="2000" step="1"></div>
+<div class="field"><label for="cover-audience">Target readers</label><input id="cover-audience" maxlength="300" placeholder="Who should notice this book?"></div>
+<div class="field"><label for="cover-direction">Visual direction</label><textarea id="cover-direction" maxlength="1600" placeholder="Mood, imagery, composition, typography, and what to avoid."></textarea></div>
+<div class="field"><label for="cover-back-copy">Back cover description</label><textarea id="cover-back-copy" maxlength="1500" placeholder="Proposed back-cover copy, up to 1,500 characters."></textarea><p class="muted"><span id="cover-copy-count">0</span>/1,500 characters.</p></div>
+<div class="field"><label for="cover-colours">Preferred colours and finish</label><input id="cover-colours" maxlength="300" placeholder="e.g. muted earth tones, matte finish"></div>
+<div class="field"><label for="cover-notes">Other design notes</label><textarea id="cover-notes" maxlength="1200"></textarea></div>
+</div>
+<div class="actions"><button type="button" id="cover-brief-save">Save cover brief</button><button type="button" class="secondary" id="cover-brief-export">Download cover brief</button></div>
+<p id="cover-brief-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">The final spine width and full-wrap dimensions depend on confirmed page count, paper stock, binding and printer specifications. No print template or final artwork is generated here.</p>
+</section>
+<section class="panel" id="production-milestones" role="region" aria-label="Production milestones">
+<h2>Production Milestones</h2>
+<p class="muted">Track the project stages that the author or project owner has actually reviewed and marked complete.</p>
+<p id="milestone-progress" role="status" aria-live="polite">0 of 6 milestones complete</p>
+<progress id="milestone-bar" max="6" value="0" style="width:100%;height:12px"></progress>
+<div class="grid" style="margin-top:18px">
+<div class="field"><label><input type="checkbox" data-milestone="brief" style="width:auto;margin-right:9px">Project brief approved</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="manuscript" style="width:auto;margin-right:9px">Manuscript ready</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="cover" style="width:auto;margin-right:9px">Cover design approved</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="interior" style="width:auto;margin-right:9px">Interior layout approved</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="proof" style="width:auto;margin-right:9px">Final proof approved</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="release" style="width:auto;margin-right:9px">Release authorised</label></div>
+</div>
+<p id="milestone-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">Owner-updated planning tracker only. Completion is self-reported; it is not independent verification, a production status feed, a compliance certificate or a publication approval.</p>
+</section>
 <section class="panel" role="region" aria-label="Production readiness checklist"><h2>Production readiness checklist</h2><p class="muted">Track your own preparation. Ticking an item records your progress only in this browser; it does not verify or approve the work.</p><p id="checklist-progress" role="status" aria-live="polite"><strong>0 of 6 complete</strong></p><progress id="checklist-meter" max="6" value="0" aria-label="Production readiness progress" style="width:100%;height:12px;accent-color:var(--gold)"></progress><div class="field"><label><input type="checkbox" name="readiness" value="manuscript" style="width:auto;margin-right:9px">Manuscript reviewed and finalised</label></div><div class="field"><label><input type="checkbox" name="readiness" value="edit" style="width:auto;margin-right:9px">Editing or proofreading scope confirmed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="rights" style="width:auto;margin-right:9px">Author rights and permissions checked</label></div><div class="field"><label><input type="checkbox" name="readiness" value="cover" style="width:auto;margin-right:9px">Cover and interior requirements agreed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="metadata" style="width:auto;margin-right:9px">Book metadata and formats reviewed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="proof" style="width:auto;margin-right:9px">Final proof and release checklist reviewed</label></div><p class="muted">This is a personal planning checklist, not a compliance certificate, editorial verification or publication approval.</p></section>
 <section class="panel"><h2>What happens next?</h2><ol><li>Review the project details you entered.</li><li>Compare Basic, Standard, Premium or Custom publishing support.</li><li>Request a written quote with confirmed deliverables, fees and timeline.</li><li>Approve rights, pricing and the production plan before work begins.</li></ol><a class="button" href="publishing-services.html#publishing-plans">Compare publishing plans</a></section>
 <div class="notice"><strong>Privacy and current limitations:</strong> This workspace saves data only in this browser using local storage. It is not a cloud account and is not shared with ORVANIA or other devices. Do not enter confidential or sensitive information. No manuscript upload, payment, ISBN assignment or distribution action is performed here. Download your brief if you need a separate backup.</div>
@@ -145,8 +182,20 @@ document.getElementById('diy-next').addEventListener('click',function(){if(diySa
 ['diy-description','diy-bio','diy-keywords'].forEach(function(id){document.getElementById(id).addEventListener('input',updateCounts);});
 [['interior','diy-interior-file',250],['cover','diy-cover-file',40]].forEach(function(spec){var input=document.getElementById(spec[1]);input.addEventListener('change',function(){var file=input.files&&input.files[0],note=document.getElementById(spec[0]+'-file-note');if(!file){diyFileNames[spec[0]]='';note.textContent='No file selected. Selecting a file records its name and size in this browser only; it does not upload or store the document.';return;}if(file.type!=='application/pdf'&&!/[.]pdf$/i.test(file.name)){input.value='';note.textContent='Please select a PDF file.';return;}if(file.size>spec[2]*1024*1024){input.value='';note.textContent='File exceeds the '+spec[2]+' MB planning limit.';return;}diyFileNames[spec[0]]=file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)';note.textContent='Selected: '+diyFileNames[spec[0]]+'. This file remains on your device and is not uploaded.';});});
 
+var coverBriefFields=['cover-title','cover-subtitle','cover-author','cover-trim','cover-type','cover-genre','cover-pages','cover-audience','cover-direction','cover-back-copy','cover-colours','cover-notes'];
+function readCoverBrief(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{},fields=base&&base.coverDesignBrief&&typeof base.coverDesignBrief==='object'?base.coverDesignBrief:{};coverBriefFields.forEach(function(id){var el=document.getElementById(id);if(el)el.value=fields[id]||'';});document.getElementById('cover-copy-count').textContent=(document.getElementById('cover-back-copy').value||'').length;}catch(e){document.getElementById('cover-brief-status').textContent='Saved cover brief could not be read.';}}
+function saveCoverBrief(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object')base={};var fields={};coverBriefFields.forEach(function(id){fields[id]=document.getElementById(id).value;});base.coverDesignBrief=fields;localStorage.setItem(key,JSON.stringify(base));document.getElementById('cover-brief-status').textContent='Cover brief saved in this browser.';return true;}catch(e){document.getElementById('cover-brief-status').textContent='Could not save the cover brief in this browser.';return false;}}
+document.getElementById('cover-brief-save').addEventListener('click',saveCoverBrief);
+document.getElementById('cover-back-copy').addEventListener('input',function(){document.getElementById('cover-copy-count').textContent=this.value.length;});
+document.getElementById('cover-brief-export').addEventListener('click',function(){var lines=['ORVANIA — COVER DESIGN BRIEF',''];coverBriefFields.forEach(function(id){var el=document.getElementById(id);if(el.value)lines.push(el.labels[0].textContent+': '+el.value);});lines.push('','Planning brief only; final dimensions must be confirmed with the printer.');var blob=new Blob([lines.join('\\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='orvania-cover-design-brief.txt';a.click();URL.revokeObjectURL(url);document.getElementById('cover-brief-status').textContent='Cover brief download prepared.';});
+function updateMilestones(){var boxes=Array.prototype.slice.call(document.querySelectorAll('[data-milestone]')),done=boxes.filter(function(x){return x.checked;}).length;document.getElementById('milestone-progress').textContent=done+' of 6 milestones complete';document.getElementById('milestone-bar').value=done;}
+function saveMilestones(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object')base={};var milestones={};document.querySelectorAll('[data-milestone]').forEach(function(el){milestones[el.getAttribute('data-milestone')]=el.checked;});base.productionMilestones=milestones;localStorage.setItem(key,JSON.stringify(base));document.getElementById('milestone-status').textContent='Milestone progress saved in this browser.';updateMilestones();}catch(e){document.getElementById('milestone-status').textContent='Could not save milestone progress in this browser.';}}
+function readMilestones(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{},milestones=base&&base.productionMilestones&&typeof base.productionMilestones==='object'?base.productionMilestones:{};document.querySelectorAll('[data-milestone]').forEach(function(el){el.checked=Boolean(milestones[el.getAttribute('data-milestone')]);});}catch(e){document.getElementById('milestone-status').textContent='Saved milestone progress could not be read.';}updateMilestones();}
+document.querySelectorAll('[data-milestone]').forEach(function(el){el.addEventListener('change',saveMilestones);});
 read();
 diyRead();
+readCoverBrief();
+readMilestones();
 })();
 </script>
 </body></html>
