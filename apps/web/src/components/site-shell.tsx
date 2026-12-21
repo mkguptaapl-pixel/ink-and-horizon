@@ -4,7 +4,7 @@ const navigation = [
   { href: "/bookstore", label: "Discover books" },
   { href: "/packages", label: "Publishing" },
   { href: "/media", label: "Audiobooks" },
-  { href: "/author", label: "For authors" },
+  { href: "/enquiry", label: "For authors" },
   { href: "/reader", label: "For readers" },
 ];
 
