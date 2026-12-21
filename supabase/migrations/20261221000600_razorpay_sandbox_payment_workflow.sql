@@ -83,6 +83,45 @@ begin
 end;
 $prepare$;
 
+create or replace function public.author_confirm_razorpay_checkout(
+  p_payment_attempt_id uuid,
+  p_provider_order_id text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $confirm$
+declare
+  v_author_id uuid;
+  v_attempt public.publishing_payment_attempts%rowtype;
+begin
+  if auth.uid() is null then raise exception 'authentication required'; end if;
+  select aa.author_id into v_author_id
+  from public.author_accounts aa
+  where aa.auth_user_id = (select auth.uid()) and aa.account_status = 'active';
+  if v_author_id is null then raise exception 'active author account required'; end if;
+
+  select pa.* into v_attempt
+  from public.publishing_payment_attempts pa
+  join public.publishing_orders po on po.id = pa.order_id
+  where pa.id = p_payment_attempt_id
+    and pa.provider_order_id = p_provider_order_id
+    and po.author_id = v_author_id
+  for update of pa;
+  if not found then raise exception 'payment attempt is unavailable'; end if;
+
+  if v_attempt.status = 'captured' then return 'captured'; end if;
+  if v_attempt.status = 'authorized' then return 'authorized'; end if;
+  if v_attempt.status <> 'created' then raise exception 'payment attempt is not awaiting checkout confirmation'; end if;
+
+  update public.publishing_payment_attempts
+  set status = 'authorized', updated_at = now()
+  where id = v_attempt.id;
+  return 'authorized';
+end;
+$confirm$;
+
 create or replace function public.process_razorpay_payment_webhook(
   p_event_id text,
   p_payload_sha256 text,
@@ -218,9 +257,9 @@ begin
 end;
 $$;
 
-revoke all on function public.author_prepare_razorpay_payment(uuid,text) from public, anon;
+revoke all on function public.author_prepare_razorpay_payment(uuid,text) from public, anon;\nrevoke all on function public.author_confirm_razorpay_checkout(uuid,text) from public, anon;
 revoke all on function public.process_razorpay_payment_webhook(text,text,text,text,text,bigint,text) from public, anon, authenticated;
-grant execute on function public.author_prepare_razorpay_payment(uuid,text) to authenticated;
+grant execute on function public.author_prepare_razorpay_payment(uuid,text) to authenticated;\ngrant execute on function public.author_confirm_razorpay_checkout(uuid,text) to authenticated;
 grant execute on function public.process_razorpay_payment_webhook(text,text,text,text,text,bigint,text) to service_role;
 
 commit;
