@@ -7,7 +7,7 @@
 - The browser-based Manuscript Doctor processes pasted text in the browser tab and exports aggregate counts only.
 - The candidate `manuscript_versions` table stores metadata, not manuscript bytes.
 - A version reservation is not evidence that a file was uploaded.
-- The private Storage bucket and policies in `manuscript-storage-policies.sql` are review candidates only.
+- The private Storage bucket and policies in `manuscript-storage-policies.sql` are exercised by pgTAP against the disposable local Supabase stack; they remain candidates only and are not applied to production.
 - No upload endpoint, trusted finalizer, malware scanner, or production storage integration is currently enabled.
 
 ## Required lifecycle before enabling uploads
@@ -61,7 +61,7 @@
 
 Uploads must remain disabled until all of the following are true:
 
-- Storage RLS is exercised against an isolated local Supabase stack with Storage enabled, not merely a database-only test.
+- Storage RLS is exercised against an isolated local Supabase stack with Storage enabled, including author-isolation, reserved-versus-finalized read access, and immutable-object tests.
 - The receiving and finalization service is implemented and independently tested.
 - A real scanning/quarantine control is selected and tested. If scanning is not available, uploads must not be represented as malware-scanned or safe.
 - Production bucket, policies, secrets, retention, and operational monitoring have been reviewed.
