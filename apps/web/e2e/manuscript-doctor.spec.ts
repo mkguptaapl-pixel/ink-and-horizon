@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("manuscript doctor reports word count, chapter headings and repeated words", async ({ page }) => {
@@ -12,14 +13,17 @@ test("manuscript doctor reports word count, chapter headings and repeated words"
   await expect(page.getByText(/story · 2 occurrences/i)).toBeVisible();
 });
 
-test("manuscript doctor flags long sentences and exports a private summary", async ({ page }) => {
+test("manuscript doctor flags long sentences and exports aggregate diagnostics without manuscript vocabulary", async ({ page }) => {
   await page.goto("/author/manuscript-doctor");
   await page.getByLabel("Paste manuscript text").fill(
-    "Chapter 1\n\nThis sentence contains many words and continues with additional phrases so that the total length goes beyond the recommended reading threshold for a single sentence and should be considered for a careful split."
+    "Chapter 1\n\nsecretword secretword. This sentence contains many words and continues with additional phrases so that the total length goes beyond the recommended reading threshold for a single sentence and should be considered for a careful split."
   );
   await expect(page.getByText("Long sentences", { exact: true })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export analysis summary" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("orvania-manuscript-analysis.json");
+  const report = JSON.parse(await readFile(await download.path(), "utf8"));
+  expect(report.analysis.repeatedWords).toEqual([]);
+  expect(JSON.stringify(report)).not.toContain("secretword");
 });
