@@ -8,6 +8,9 @@ This is the operating procedure for ORVANIA's specialist roles when no paid AI s
 
 - The Agent Office task board stores tasks and activity in the current browser's local storage.
 - Each task can produce a downloadable Markdown specialist brief.
+- Each task tracks the owner-controlled execution stage: Not prepared, Brief prepared, Handed off, Evidence recorded, Verified or Blocked.
+- The owner can record completion evidence and mark it verified only after evidence is present. This is a local owner attestation, not an independent audit or proof that an AI agent ran.
+- Older task records and version-1 backups remain readable; missing execution fields default to Not prepared with empty evidence.
 - The brief contains the assigned team's mission, work steps, expected deliverables, zero-cost safeguards and a completion report template.
 - Exported task backups and work briefs are local files. The browser does not upload their contents to ORVANIA or an AI provider.
 - Specialist role definitions are instruction profiles. They do not run as independent background workers merely because a task is assigned.
@@ -19,7 +22,8 @@ This is the operating procedure for ORVANIA's specialist roles when no paid AI s
 3. Review the generated Markdown file and remove any private details that are not needed for the work.
 4. Hand the brief to an already-available tool or collaborator that can perform the task without extra payment. Use the current available ChatGPT access only within its existing limits, or follow the brief manually/offline.
 5. Require the specialist to return changed files, evidence, exact test results, privacy/security impact and blockers.
-6. Record the outcome in the task board. Keep approval and production release decisions with the owner.
+6. Mark the task as handed off only after the brief is actually passed to a no-cost tool or collaborator. Record evidence or completion notes before using Verify evidence. Verification is an owner attestation stored locally, not an independent audit.
+7. Keep approval and production release decisions with the owner.
 
 ## Zero-cost execution rules
 
