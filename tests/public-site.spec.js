@@ -229,3 +229,15 @@ test('publishing services page exposes the shared large social preview image', a
  expect(imageResponse.ok(), 'Social preview image HTTP status: ' + imageResponse.status()).toBeTruthy();
  expect(imageResponse.headers()['content-type']).toContain('image/png');
 });
+
+
+test('public pages provide a keyboard skip link to main content', async ({ page }) => {
+  for (const path of ['mood-discovery.html','audio-books.html','video-books.html','author-workspace.html','reader-portal.html']) {
+    await page.goto(path);
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skip).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main-content')).toBeFocused();
+  }
+});
