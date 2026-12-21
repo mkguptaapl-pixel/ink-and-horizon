@@ -887,6 +887,7 @@ When finishing a task, append or update a concise row and include:
 - Created Draft PR [#179](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/179), branch `feat/orvania-razorpay-sandbox-adapter`, based on the Phase 1 launch branch / PR #178.
 - Added a server-only Razorpay test-mode adapter in `apps/web/src/lib/payments/razorpay.ts`: requires `RAZORPAY_MODE=test`, requires an `rzp_test_` key, supports INR only, accepts integer paise from a server-approved immutable quote snapshot, validates the returned provider order amount/currency/receipt/status, and returns only safe checkout fields.
 - Added constant-time HMAC verification for Checkout using ORVANIA's server-stored order ID and for webhooks using exact raw request bytes.
+- Enabled TypeScript `.ts` extension imports for the Node 24 built-in type-stripping test runner used by the payment unit tests.
 - Added unit tests for test-key enforcement, order payload, safe output, invalid amounts/currency, provider response mismatch, Checkout signature and raw-body webhook signature. CI runs `npm run test:payments` alongside typecheck, lint, build and browser tests.
 - Added server-only environment placeholders; no real credentials, secrets or merchant details are in GitHub.
 - Official Razorpay integration requires a server-created Order before Checkout, server-side Checkout signature verification, and webhook signature verification/idempotency; see https://razorpay.com/docs/payments/payment-gateway/quick-integration/integration-steps and https://razorpay.com/docs/webhooks.
