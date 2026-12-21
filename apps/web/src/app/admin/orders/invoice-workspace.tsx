@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { createInvoiceDraftAction, issueInvoiceAction, type InvoiceActionState } from "./actions";
 
 type Invoice = { id: string; invoice_number: string; status: string; subtotal_paise: number; tax_paise: number; total_paise: number; due_at: string | null; recipient_snapshot: Record<string, unknown> };
-type Order = { id: string; order_number: string; status: string; currency: string; subtotal_paise: number; tax_paise: number; total_paise: number; created_at: string; quote_number: string; book_title: string; author_name: string; author_email: string; invoice: Invoice | null };
+type PaymentAttempt = { id: string; provider_order_id: string; status: string; amount_paise: number; currency: string; provider_payment_id: string | null; captured_at: string | null; created_at: string };
+type Order = { id: string; order_number: string; status: string; currency: string; subtotal_paise: number; tax_paise: number; total_paise: number; created_at: string; quote_number: string; book_title: string; author_name: string; author_email: string; invoice: Invoice | null; payment_attempts: PaymentAttempt[] };
 
 const initial: InvoiceActionState = {};
 const money = (paise: number) => "₹" + (Number(paise) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -46,6 +47,14 @@ export function AdminOrders({ orders }: { orders: Order[] }) {
         <div><dt>Subtotal</dt><dd>{money(order.subtotal_paise)}</dd></div><div><dt>Tax (as quoted)</dt><dd>{money(order.tax_paise)}</dd></div>
         <div><dt>Total</dt><dd><strong>{money(order.total_paise)}</strong></dd></div><div><dt>Invoice</dt><dd>{order.invoice ? order.invoice.invoice_number + " · " + order.invoice.status : "Not created"}</dd></div>
       </dl>
+      {order.payment_attempts.length > 0 && <div className="admin-invoice-existing">
+        <h3>Payment reconciliation</h3>
+        {order.payment_attempts.map((attempt) => <p key={attempt.id}>
+          <strong>{attempt.status.toUpperCase()}</strong> · {money(attempt.amount_paise)} · {attempt.provider_order_id}
+          {attempt.provider_payment_id ? " · Payment " + attempt.provider_payment_id : ""}
+          {attempt.captured_at ? " · Captured " + dateLabel(attempt.captured_at) : ""}
+        </p>)}
+      </div>}
       {order.invoice ? <div className="admin-invoice-existing">
         <h3>{order.invoice.invoice_number}</h3>
         <p>Status: <strong>{order.invoice.status}</strong> · Total: <strong>{money(order.invoice.total_paise)}</strong></p>
