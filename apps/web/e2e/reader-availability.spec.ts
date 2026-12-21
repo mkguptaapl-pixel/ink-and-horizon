@@ -35,9 +35,9 @@ test("reader library remains usable without horizontal overflow on desktop and m
 
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
   if (layout.viewportWidth <= 850) {
-    expect(layout.formatColumns.trim().split(/\\s+/)).toHaveLength(1);
-    expect(layout.libraryColumns.trim().split(/\\s+/)).toHaveLength(1);
+    expect(layout.formatColumns.trim().split(/\s+/)).toHaveLength(1);
+    expect(layout.libraryColumns.trim().split(/\s+/)).toHaveLength(1);
   } else {
-    expect(layout.formatColumns.trim().split(/\\s+/)).toHaveLength(3);
+    expect(layout.formatColumns.trim().split(/\s+/)).toHaveLength(3);
   }
 });
