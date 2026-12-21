@@ -129,3 +129,23 @@ test("Every Agent Office workbench destination resolves to a real page", async (
     expect(response.status(), `Expected ${destination} to resolve`).toBe(200);
   }
 });
+
+test("Agent Office creates a zero-cost local work brief for the assigned specialist", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Review Hindi ebook metadata");
+  await page.getByLabel("Assign team").selectOption("Publishing Operations");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const task = page.getByRole("article", { name: /Review Hindi ebook metadata/ });
+  const downloadPromise = page.waitForEvent("download");
+  await task.getByRole("button", { name: "Prepare work brief" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/orvania-agent-brief-.*\\.md/);
+  const filePath = await download.path();
+  expect(filePath).toBeTruthy();
+  const { readFile } = await import("node:fs/promises");
+  const brief = await readFile(filePath!, "utf8");
+  expect(brief).toContain("Review Hindi ebook metadata");
+  expect(brief).toContain("Publishing Operations");
+  expect(brief).toContain("Zero additional cost");
+  expect(brief).toContain("No AI service or network upload is used by this local export");
+});
