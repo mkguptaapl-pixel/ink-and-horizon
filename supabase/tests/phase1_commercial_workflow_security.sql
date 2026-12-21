@@ -96,6 +96,13 @@ begin
     raise exception 'Only authenticated users may invoke the author quote acceptance RPC';
   end if;
 
+  if has_function_privilege('anon', 'public.admin_create_publishing_invoice_draft(uuid,text,timestamptz)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.admin_create_publishing_invoice_draft(uuid,text,timestamptz)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.admin_issue_publishing_invoice(uuid)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.admin_issue_publishing_invoice(uuid)', 'EXECUTE') then
+    raise exception 'Only authenticated users may invoke invoice admin RPCs';
+  end if;
+
   if has_function_privilege('anon', 'public.is_orvania_account_manager()', 'EXECUTE') then
     raise exception 'Anonymous role can execute the account-manager helper';
   end if;
