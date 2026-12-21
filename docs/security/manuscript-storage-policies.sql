@@ -1,7 +1,7 @@
 -- ORVANIA private manuscript storage policies — review candidate only.
--- DO NOT run until the Supabase Storage service is enabled in an isolated project,
--- the bucket name and limits are reviewed, and a trusted upload-finalization service
--- exists. This file is intentionally not part of the database-only CI migration.
+-- This candidate is applied only inside the disposable CI Supabase stack, where the
+-- Storage service is enabled. It is not a production migration. The bucket name and
+-- limits remain subject to review, and no trusted upload-finalization service exists.
 -- No public bucket, public URL, client overwrite, or client delete is permitted.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
