@@ -20,7 +20,7 @@ values
 insert into public.manuscript_projects (id,author_id,title,language,status)
 values
  ('a2000000-0000-4000-8000-00000000000a','82000000-0000-4000-8000-000000000008','Storage Project One','English','draft'),
- ('b2000000-0000-4000-8000-00000000000b','92000000-0000-4000-8000-000000000009','Storage Project Two','English','draft');
+ ('b2000000-0000-4000-8000-00000000000b','92000000-0000-4000-8000-00000000000b','Storage Project Two','English','draft');
 insert into public.manuscript_versions
  (id,project_id,author_id,version_number,original_filename,content_type,byte_size,storage_path)
 values
@@ -87,22 +87,24 @@ select is(
  'author can read the object only after trusted finalization marks it stored'
 );
 
+update storage.objects
+set metadata='{"mimetype":"application/pdf","size":1}'::jsonb
+where bucket_id='manuscripts-private';
+
 select is(
- (with changed as (
-   update storage.objects set metadata='{"mimetype":"application/pdf","size":1}'::jsonb
-   where bucket_id='manuscripts-private'
-   returning 1
-  ) select count(*)::bigint from changed),
- 0::bigint,
+ (select count(*)::bigint from storage.objects
+  where bucket_id='manuscripts-private'
+    and metadata='{"mimetype":"application/pdf","size":2048}'::jsonb),
+ 1::bigint,
  'author cannot overwrite or mutate an immutable stored object'
 );
 
+delete from storage.objects where bucket_id='manuscripts-private';
+
 select is(
- (with removed as (
-   delete from storage.objects where bucket_id='manuscripts-private'
-   returning 1
-  ) select count(*)::bigint from removed),
- 0::bigint,
+ (select count(*)::bigint from storage.objects
+  where bucket_id='manuscripts-private'),
+ 1::bigint,
  'author cannot delete an immutable stored object'
 );
 
