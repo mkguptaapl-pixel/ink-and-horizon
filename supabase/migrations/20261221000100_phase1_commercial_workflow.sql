@@ -270,7 +270,7 @@ create or replace function public.validate_order_from_accepted_quote()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 declare
   q public.publishing_quotes%rowtype;
 begin
@@ -303,7 +303,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger publishing_orders_validate_accepted_quote
 before insert on public.publishing_orders
@@ -313,7 +313,7 @@ create or replace function public.validate_invoice_against_order()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 declare
   o public.publishing_orders%rowtype;
 begin
@@ -334,7 +334,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger publishing_invoices_validate_order
 before insert on public.publishing_invoices
@@ -344,7 +344,7 @@ create or replace function public.validate_payment_attempt_invoice()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 declare
   i public.publishing_invoices%rowtype;
 begin
@@ -376,7 +376,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger publishing_payment_attempts_validate_invoice
 before insert or update on public.publishing_payment_attempts
@@ -386,7 +386,7 @@ create or replace function public.enforce_commercial_status_transition()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 declare
   allowed boolean := false;
 begin
@@ -421,7 +421,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger publishing_quotes_status_transition
 before update of status on public.publishing_quotes
