@@ -4,7 +4,8 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 
 type TaskStatus = "Queued" | "In progress" | "Blocked" | "Done";
 type ApprovalStatus = "Not requested" | "Pending" | "Approved" | "Changes requested";
-type OfficeTask = { id: string; title: string; team: string; status: TaskStatus; approval?: ApprovalStatus; createdAt: string };
+type ExecutionStage = "Not prepared" | "Brief prepared" | "Handed off" | "Evidence recorded" | "Verified" | "Blocked";
+type OfficeTask = { id: string; title: string; team: string; status: TaskStatus; approval?: ApprovalStatus; executionStage?: ExecutionStage; evidence?: string; createdAt: string };
 type ActivityEntry = { id: string; taskTitle: string; action: string; at: string };
 
 const STORAGE_KEY = "orvania.agent-office.tasks.v1";
@@ -14,6 +15,7 @@ const ACTIVITY_EVENT = "orvania:agent-office-activity-changed";
 const teams = ["Publishing Operations", "Quality & Release", "Reader Experience", "Product & Platform"];
 const statuses: TaskStatus[] = ["Queued", "In progress", "Blocked", "Done"];
 const approvals: ApprovalStatus[] = ["Not requested", "Pending", "Approved", "Changes requested"];
+const executionStages: ExecutionStage[] = ["Not prepared", "Brief prepared", "Handed off", "Evidence recorded", "Verified", "Blocked"];
 
 const teamPlaybooks: Record<string, { mission: string; steps: string[]; deliverables: string[] }> = {
   "Publishing Operations": {
@@ -59,8 +61,10 @@ function parseTasks(serialized: string): OfficeTask[] {
       task && typeof task.id === "string" && typeof task.title === "string" &&
       teams.includes(task.team) && statuses.includes(task.status) &&
       typeof task.createdAt === "string" &&
-      (task.approval === undefined || approvals.includes(task.approval))
-    ).map((task) => ({ ...task, approval: task.approval ?? "Not requested" }));
+      (task.approval === undefined || approvals.includes(task.approval)) &&
+      (task.executionStage === undefined || executionStages.includes(task.executionStage)) &&
+      (task.evidence === undefined || typeof task.evidence === "string")
+    ).map((task) => ({ ...task, approval: task.approval ?? "Not requested", executionStage: task.executionStage ?? "Not prepared", evidence: task.evidence ?? "" }));
   } catch { return []; }
 }
 function parseActivity(serialized: string): ActivityEntry[] {
@@ -106,11 +110,13 @@ export function AgentOfficeTaskBoard() {
   const [teamFilter, setTeamFilter] = useState("All teams");
   const [backupMessage, setBackupMessage] = useState("");
   const [briefMessage, setBriefMessage] = useState("");
+  const [evidenceDrafts, setEvidenceDrafts] = useState<Record<string, string>>({});
 
   function saveTasks(next: OfficeTask[]) { writeStorage(STORAGE_KEY, CHANGE_EVENT, next); }
   function prepareWorkBrief(task: OfficeTask) {
     const playbook = teamPlaybooks[task.team];
     if (!playbook) return;
+    saveTasks(tasks.map((item) => item.id === task.id ? { ...item, executionStage: "Brief prepared" } : item));
     const cleanTitle = task.title.replaceAll(String.fromCharCode(10), " ").replaceAll(String.fromCharCode(13), " ").trim();
     const lines = [
       "# ORVANIA Specialist Work Brief",
@@ -159,6 +165,29 @@ export function AgentOfficeTaskBoard() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setBriefMessage("Local work brief prepared for " + task.team + ". No agent was started automatically.");
     recordActivity(task.title, "Local specialist work brief prepared");
+  }
+
+  function markHandedOff(id: string) {
+    const task = tasks.find((item) => item.id === id);
+    if (!task || task.executionStage !== "Brief prepared") return;
+    saveTasks(tasks.map((item) => item.id === id ? { ...item, executionStage: "Handed off" } : item));
+    recordActivity(task.title, "Owner recorded hand-off (no agent execution implied)");
+  }
+
+  function saveEvidence(id: string) {
+    const task = tasks.find((item) => item.id === id);
+    const evidence = (evidenceDrafts[id] ?? task?.evidence ?? "").trim();
+    if (!task || task.executionStage !== "Handed off" || !evidence) return;
+    saveTasks(tasks.map((item) => item.id === id ? { ...item, evidence, executionStage: "Evidence recorded" } : item));
+    setEvidenceDrafts((current) => ({ ...current, [id]: evidence }));
+    recordActivity(task.title, "Owner recorded completion evidence");
+  }
+
+  function verifyEvidence(id: string) {
+    const task = tasks.find((item) => item.id === id);
+    if (!task || task.executionStage !== "Evidence recorded" || !task.evidence?.trim()) return;
+    saveTasks(tasks.map((item) => item.id === id ? { ...item, executionStage: "Verified" } : item));
+    recordActivity(task.title, "Owner verified submitted evidence");
   }
 
 
@@ -211,6 +240,8 @@ export function AgentOfficeTaskBoard() {
       team,
       status: "Queued",
       approval: "Not requested",
+      executionStage: "Not prepared",
+      evidence: "",
       createdAt: new Date().toISOString(),
     };
     saveTasks([task, ...tasks]);
@@ -294,11 +325,19 @@ export function AgentOfficeTaskBoard() {
               <strong>{task.title}</strong>
               <span>{task.team} · Added {new Date(task.createdAt).toLocaleDateString()}</span>
               <span className="office-task-approval-state">Approval: {task.approval ?? "Not requested"}</span>
+              <span className="office-task-approval-state">Execution: {task.executionStage ?? "Not prepared"}</span>
+              {(task.executionStage === "Handed off" || task.executionStage === "Evidence recorded" || task.executionStage === "Verified") && <div className="office-task-evidence">
+                <label>Evidence or completion notes<textarea aria-label="Evidence or completion notes" value={evidenceDrafts[task.id] ?? task.evidence ?? ""} onChange={(event) => setEvidenceDrafts((current) => ({ ...current, [task.id]: event.target.value }))} rows={3} maxLength={4000} placeholder="Record the exact test result, file, link or observed outcome." /></label>
+                {task.executionStage === "Handed off" && <button className="office-task-action" type="button" onClick={() => saveEvidence(task.id)} disabled={!(evidenceDrafts[task.id] ?? task.evidence ?? "").trim()}>Save evidence</button>}
+                {task.executionStage === "Evidence recorded" && <button className="office-task-action" type="button" onClick={() => verifyEvidence(task.id)}>Verify evidence</button>}
+                {task.executionStage === "Verified" && <span>Evidence marked verified by the owner in this browser.</span>}
+              </div>}
             </div>
             <label className="office-task-status-label">Status<select aria-label="Task status" value={task.status} onChange={(event) => updateStatus(task.id, event.target.value as TaskStatus)}>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
             <div className="office-task-actions">
               {task.approval !== "Pending" && task.approval !== "Approved" && <button className="office-task-action" type="button" onClick={() => requestApproval(task.id)}>Request approval</button>}
               <button className="office-task-action office-task-action-secondary" type="button" onClick={() => prepareWorkBrief(task)}>Prepare work brief</button>
+              {task.executionStage === "Brief prepared" && <button className="office-task-action" type="button" onClick={() => markHandedOff(task.id)}>Mark handed off</button>}
               <button className="office-task-remove" type="button" onClick={() => removeTask(task.id)} aria-label="Remove task">Remove</button>
             </div>
           </article>
