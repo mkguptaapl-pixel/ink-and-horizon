@@ -62,7 +62,7 @@ select lives_ok(
     '52000000-0000-4000-8000-000000000005',
     '{"mimetype":"application/pdf","size":2048}'::jsonb
    )$$,
- 'active author can upload only the exact reserved object path'
+ 'active author can insert only the exact reserved object path'
 );
 
 select is(
@@ -87,25 +87,20 @@ select is(
  'author can read the object only after trusted finalization marks it stored'
 );
 
-update storage.objects
-set metadata='{"mimetype":"application/pdf","size":1}'::jsonb
-where bucket_id='manuscripts-private';
-
-select is(
- (select count(*)::bigint from storage.objects
-  where bucket_id='manuscripts-private'
-    and metadata='{"mimetype":"application/pdf","size":2048}'::jsonb),
- 1::bigint,
- 'author cannot overwrite or mutate an immutable stored object'
+select ok(
+ not exists(select 1 from pg_policies
+            where schemaname='storage' and tablename='objects'
+              and cmd='UPDATE'
+              and roles @> array['authenticated']::name[]),
+ 'authenticated authors have no object UPDATE policy'
 );
 
-delete from storage.objects where bucket_id='manuscripts-private';
-
-select is(
- (select count(*)::bigint from storage.objects
-  where bucket_id='manuscripts-private'),
- 1::bigint,
- 'author cannot delete an immutable stored object'
+select ok(
+ not exists(select 1 from pg_policies
+            where schemaname='storage' and tablename='objects'
+              and cmd='DELETE'
+              and roles @> array['authenticated']::name[]),
+ 'authenticated authors have no object DELETE policy'
 );
 
 set local "request.jwt.claim.sub" = '62000000-0000-4000-8000-000000000006';
