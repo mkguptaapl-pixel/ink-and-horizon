@@ -549,3 +549,9 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
   .office-activity-list li { flex-direction:column; gap:.2rem; }
   .office-task-card { align-items:flex-start; flex-wrap:wrap; }
 }
+
+
+.office-backup-tools { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:1rem 0; padding:1rem; border:1px solid var(--line); background:#fffefa; }
+.office-backup-tools > div { display:flex; flex-wrap:wrap; gap:.5rem; }
+.office-backup-tools > span { color:var(--muted); font:.7rem/1.5 Arial,sans-serif; }
+@media(max-width:760px) { .office-backup-tools { align-items:flex-start; flex-direction:column; } .office-backup-tools > div { width:100%; } .office-backup-tools button { flex:1; } }
