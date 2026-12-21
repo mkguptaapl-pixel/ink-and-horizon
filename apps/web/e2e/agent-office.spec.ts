@@ -483,3 +483,24 @@ test("Agent Office filters the task queue by status and searches task titles", a
   await expect(metadataTask).toHaveCount(0);
   await expect(page.getByText("No tasks match your search and filters.")).toBeVisible();
 });
+
+
+test("Agent Office rejects imported task IDs and evidence beyond safe field limits", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Keep queue when imported task limits are exceeded");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "oversized-task-fields.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      tasks: [
+        { id: "i".repeat(101), title: "Oversized task ID", team: "Quality & Release", status: "Queued", createdAt: "2026-12-21T08:00:00.000Z" },
+        { id: "oversized-evidence", title: "Oversized evidence", team: "Reader Experience", status: "Queued", evidence: "e".repeat(4001), createdAt: "2026-12-21T08:01:00.000Z" }
+      ],
+      activity: []
+    }))
+  });
+  await expect(page.getByRole("article", { name: /Keep queue when imported task limits are exceeded/ })).toBeVisible();
+  await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
+});
