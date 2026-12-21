@@ -283,3 +283,18 @@ test('author workspace initializes counter and release readiness', async ({ page
  await expect(page.locator('#characterCount')).toHaveText('14');
  expect(errors).toEqual([]);
 });
+
+test('local media preview exposes selected filename and player', async ({ page }) => {
+ for (const [path, input, player, label, mime, name] of [
+  ['audio-books.html','#audioFile','#audioPreview','#audioFilename','audio/mpeg','sample.mp3'],
+  ['video-books.html','#videoFile','#videoPreview','#videoFilename','video/mp4','sample.mp4']
+ ]) {
+  await page.goto(path);
+  await page.locator(input).setInputFiles({ name, mimeType: mime, buffer: Buffer.from('preview test') });
+  await expect(page.locator(player)).toBeVisible();
+  await expect(page.locator(label)).toContainText(name);
+  await page.locator(input).setInputFiles([]);
+  await expect(page.locator(player)).toBeHidden();
+  await expect(page.locator(label)).toHaveText('No file selected.');
+ }
+});
