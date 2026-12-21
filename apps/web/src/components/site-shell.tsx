@@ -6,6 +6,7 @@ const navigation = [
   { href: "/packages", label: "Publishing" },
   { href: "/media", label: "Audio & video" },
   { href: "/author", label: "For authors" },
+  { href: "/office", label: "Agent Office" },
   { href: "/reader", label: "For readers" },
 ];
 
