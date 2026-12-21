@@ -4,8 +4,8 @@ import { SiteShell } from "@/components/site-shell";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://orvaniaglobal.com"),
-  title: { default: "ORVANIA Publishing — Stories Beyond Pages", template: "%s | ORVANIA Publishing" },
-  description: "A connected publishing and storytelling home for authors and readers.",
+  title: { default: "ORVANIA Publishing — eBook & Audiobook Publishing", template: "%s | ORVANIA Publishing" },
+  description: "eBook and audiobook publishing services for authors, with clear quotations and secure online payment.",
   openGraph: { title: "ORVANIA Publishing", description: "Stories beyond pages.", type: "website" },
 };
 
