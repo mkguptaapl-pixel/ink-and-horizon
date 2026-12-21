@@ -296,3 +296,26 @@ test("Agent Office rejects backup records with invalid timestamps", async ({ pag
   await expect(page.getByRole("article", { name: /Task with invalid creation date/ })).toHaveCount(0);
   await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
 });
+
+
+test("Agent Office rejects backup activity with invalid timestamps", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Keep queue when activity timestamp is invalid");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "invalid-activity-timestamp.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      tasks: [],
+      activity: [{
+        id: "invalid-activity-date",
+        taskTitle: "Invalid activity date",
+        action: "Imported",
+        at: "not-a-date"
+      }]
+    }))
+  });
+  await expect(page.getByRole("article", { name: /Keep queue when activity timestamp is invalid/ })).toBeVisible();
+  await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
+});
