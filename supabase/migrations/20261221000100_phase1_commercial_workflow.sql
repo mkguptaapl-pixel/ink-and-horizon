@@ -94,6 +94,7 @@ create table if not exists public.publishing_quotes (
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  unique (id, author_id),
   check (status <> 'sent' or sent_at is not null),
   check (status <> 'accepted' or (accepted_at is not null and sent_at is not null))
 );
@@ -140,6 +141,7 @@ create table if not exists public.publishing_invoices (
   paid_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  unique (id, order_id),
   check (status not in ('issued', 'paid') or issued_at is not null),
   check (status <> 'paid' or paid_at is not null)
 );
@@ -147,7 +149,7 @@ create table if not exists public.publishing_invoices (
 create table if not exists public.publishing_payment_attempts (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.publishing_orders(id) on delete restrict,
-  invoice_id uuid not null references public.publishing_invoices(id) on delete restrict,
+  invoice_id uuid not null,
   provider text not null default 'razorpay' check (provider = 'razorpay'),
   provider_order_id text not null unique check (char_length(provider_order_id) between 1 and 100),
   provider_payment_id text unique,
@@ -158,7 +160,10 @@ create table if not exists public.publishing_payment_attempts (
   captured_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (status <> 'captured' or (provider_payment_id is not null and captured_at is not null))
+  check (status <> 'captured' or (provider_payment_id is not null and captured_at is not null)),
+  constraint publishing_payment_attempts_invoice_order_fk
+    foreign key (invoice_id, order_id)
+    references public.publishing_invoices(id, order_id) on delete restrict
 );
 
 create index if not exists publishing_payment_attempts_order_created_idx
@@ -258,6 +263,178 @@ $$;
 create trigger publishing_invoices_immutable_snapshot
 before update on public.publishing_invoices
 for each row execute function public.prevent_issued_invoice_snapshot_mutation();
+
+-- Cross-row integrity and legal state transitions are enforced in the database,
+-- even when trusted server code is changed or a webhook is retried.
+create or replace function public.validate_order_from_accepted_quote()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  q public.publishing_quotes%rowtype;
+begin
+  select * into q
+  from public.publishing_quotes
+  where id = new.quote_id
+  for update;
+
+  if not found or q.status <> 'accepted' then
+    raise exception 'An order can only be created from an accepted quote';
+  end if;
+  if new.author_id is distinct from q.author_id
+    or new.currency is distinct from q.currency
+    or new.subtotal_paise is distinct from q.subtotal_paise
+    or new.tax_paise is distinct from q.tax_paise
+    or new.total_paise is distinct from q.total_paise
+  then
+    raise exception 'Order amount, currency and author must match the accepted quote';
+  end if;
+  if new.accepted_quote_snapshot->>'quote_id' is distinct from q.id::text
+    or new.accepted_quote_snapshot->>'quote_number' is distinct from q.quote_number
+    or new.accepted_quote_snapshot->>'currency' is distinct from q.currency
+    or new.accepted_quote_snapshot->>'subtotal_paise' is distinct from q.subtotal_paise::text
+    or new.accepted_quote_snapshot->>'tax_paise' is distinct from q.tax_paise::text
+    or new.accepted_quote_snapshot->>'total_paise' is distinct from q.total_paise::text
+    or new.accepted_quote_snapshot->'scope' is distinct from q.scope
+    or new.accepted_quote_snapshot->>'terms' is distinct from q.terms
+  then
+    raise exception 'Order must preserve the complete accepted quote snapshot';
+  end if;
+  return new;
+end;
+$;
+
+create trigger publishing_orders_validate_accepted_quote
+before insert on public.publishing_orders
+for each row execute function public.validate_order_from_accepted_quote();
+
+create or replace function public.validate_invoice_against_order()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  o public.publishing_orders%rowtype;
+begin
+  select * into o
+  from public.publishing_orders
+  where id = new.order_id
+  for update;
+
+  if not found or o.status <> 'awaiting_payment' then
+    raise exception 'An invoice can only be created for an order awaiting payment';
+  end if;
+  if new.currency is distinct from o.currency
+    or new.subtotal_paise is distinct from o.subtotal_paise
+    or new.tax_paise is distinct from o.tax_paise
+    or new.total_paise is distinct from o.total_paise
+  then
+    raise exception 'Invoice amounts and currency must match the order';
+  end if;
+  return new;
+end;
+$;
+
+create trigger publishing_invoices_validate_order
+before insert on public.publishing_invoices
+for each row execute function public.validate_invoice_against_order();
+
+create or replace function public.validate_payment_attempt_invoice()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  i public.publishing_invoices%rowtype;
+begin
+  select * into i
+  from public.publishing_invoices
+  where id = new.invoice_id and order_id = new.order_id
+  for update;
+
+  if not found then
+    raise exception 'Payment attempt invoice must belong to the same order';
+  end if;
+  if new.currency is distinct from i.currency
+    or new.amount_paise is distinct from i.total_paise
+  then
+    raise exception 'Payment amount and currency must match the issued invoice';
+  end if;
+  if tg_op = 'INSERT' and i.status <> 'issued' then
+    raise exception 'A payment attempt requires an issued invoice';
+  end if;
+  if tg_op = 'UPDATE' and (
+    new.order_id is distinct from old.order_id
+    or new.invoice_id is distinct from old.invoice_id
+    or new.provider is distinct from old.provider
+    or new.provider_order_id is distinct from old.provider_order_id
+    or new.currency is distinct from old.currency
+    or new.amount_paise is distinct from old.amount_paise
+  ) then
+    raise exception 'Payment attempt amount and provider order snapshot are immutable';
+  end if;
+  return new;
+end;
+$;
+
+create trigger publishing_payment_attempts_validate_invoice
+before insert or update on public.publishing_payment_attempts
+for each row execute function public.validate_payment_attempt_invoice();
+
+create or replace function public.enforce_commercial_status_transition()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  allowed boolean := false;
+begin
+  if new.status is not distinct from old.status then
+    return new;
+  end if;
+
+  if tg_table_name = 'publishing_quotes' then
+    allowed :=
+      (old.status = 'draft' and new.status in ('sent', 'withdrawn'))
+      or (old.status = 'sent' and new.status in ('accepted', 'rejected', 'expired', 'withdrawn'));
+  elsif tg_table_name = 'publishing_orders' then
+    allowed :=
+      (old.status = 'awaiting_payment' and new.status in ('paid', 'cancelled'))
+      or (old.status = 'paid' and new.status in ('in_production', 'refunded'))
+      or (old.status = 'in_production' and new.status = 'quality_review')
+      or (old.status = 'quality_review' and new.status in ('in_production', 'delivered'));
+  elsif tg_table_name = 'publishing_invoices' then
+    allowed :=
+      (old.status = 'draft' and new.status in ('issued', 'void'))
+      or (old.status = 'issued' and new.status in ('paid', 'void'));
+  elsif tg_table_name = 'publishing_payment_attempts' then
+    allowed :=
+      (old.status = 'created' and new.status in ('authorized', 'captured', 'failed'))
+      or (old.status = 'authorized' and new.status in ('captured', 'failed'))
+      or (old.status = 'captured' and new.status = 'refunded');
+  end if;
+
+  if not allowed then
+    raise exception 'Invalid status transition on %: % -> %',
+      tg_table_name, old.status, new.status;
+  end if;
+  return new;
+end;
+$;
+
+create trigger publishing_quotes_status_transition
+before update of status on public.publishing_quotes
+for each row execute function public.enforce_commercial_status_transition();
+create trigger publishing_orders_status_transition
+before update of status on public.publishing_orders
+for each row execute function public.enforce_commercial_status_transition();
+create trigger publishing_invoices_status_transition
+before update of status on public.publishing_invoices
+for each row execute function public.enforce_commercial_status_transition();
+create trigger publishing_payment_attempts_status_transition
+before update of status on public.publishing_payment_attempts
+for each row execute function public.enforce_commercial_status_transition();
 
 -- Every table is private. Browser clients get read-only access to the rows they own;
 -- trusted server functions use service_role for all writes and webhook processing.
