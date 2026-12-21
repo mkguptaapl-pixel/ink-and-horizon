@@ -85,6 +85,22 @@ function writeStorage(key: string, eventName: string, value: unknown) {
     // Browser storage can be unavailable or full; the current view remains usable.
   }
 }
+function restoreBackupStorage(tasks: OfficeTask[], activity: ActivityEntry[]): boolean {
+  const previousTasks = readStorage(STORAGE_KEY);
+  const previousActivity = readStorage(ACTIVITY_KEY);
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    window.localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity));
+  } catch {
+    // Roll back the first write if the second key cannot be restored.
+    try { window.localStorage.setItem(STORAGE_KEY, previousTasks); } catch { /* Storage may be unavailable. */ }
+    try { window.localStorage.setItem(ACTIVITY_KEY, previousActivity); } catch { /* Preserve the original failure. */ }
+    return false;
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  window.dispatchEvent(new Event(ACTIVITY_EVENT));
+  return true;
+}
 function recordActivity(taskTitle: string, action: string) {
   const current = parseActivity(readStorage(ACTIVITY_KEY));
   const entry: ActivityEntry = {
@@ -225,8 +241,9 @@ export function AgentOfficeTaskBoard() {
       if (restoredTasks.length !== value.tasks.length || restoredActivity.length !== value.activity.length) {
         throw new Error("Backup contains invalid records");
       }
-      writeStorage(STORAGE_KEY, CHANGE_EVENT, restoredTasks);
-      writeStorage(ACTIVITY_KEY, ACTIVITY_EVENT, restoredActivity);
+      if (!restoreBackupStorage(restoredTasks, restoredActivity)) {
+        throw new Error("Browser storage could not save the complete backup");
+      }
       setBackupMessage("Backup restored: " + restoredTasks.length + " tasks and " + restoredActivity.length + " activity records.");
     } catch {
       setBackupMessage("Backup could not be restored. Choose a valid ORVANIA Agent Office JSON backup.");
