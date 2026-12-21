@@ -52,3 +52,33 @@ test("Agent Office shows workload per team and filters the assigned queue", asyn
   await expect(page.getByRole("article", { name: /Audit manuscript release/ })).toBeVisible();
   await expect(page.getByRole("article", { name: /Prepare mood discovery review/ })).toHaveCount(0);
 });
+
+test("Agent Office routes work to approval queue and records decisions in activity history", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Approve final reader release checklist");
+  await page.getByLabel("Assign team").selectOption("Quality & Release");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const task = page.getByRole("article", { name: /Approve final reader release checklist/ });
+  await task.getByRole("button", { name: "Request approval" }).click();
+  const approvals = page.getByRole("region", { name: "Approval queue" });
+  await expect(approvals.getByText("Approve final reader release checklist")).toBeVisible();
+  await approvals.getByRole("button", { name: "Approve" }).click();
+  await expect(approvals.getByText("No approvals waiting.", { exact: true })).toBeVisible();
+  await expect(task.getByText("Approved", { exact: true })).toBeVisible();
+  const history = page.getByRole("region", { name: "Activity history" });
+  await expect(history.getByText(/Task created/)).toBeVisible();
+  await expect(history.getByText(/Approval requested/)).toBeVisible();
+  await expect(history.getByText(/Approved/)).toBeVisible();
+});
+
+test("Agent Office lets the owner request changes on a pending approval", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Review publishing metadata");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const task = page.getByRole("article", { name: /Review publishing metadata/ });
+  await task.getByRole("button", { name: "Request approval" }).click();
+  const approvals = page.getByRole("region", { name: "Approval queue" });
+  await approvals.getByRole("button", { name: "Request changes" }).click();
+  await expect(task.getByText("Changes requested", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Changes requested/)).toBeVisible();
+});
