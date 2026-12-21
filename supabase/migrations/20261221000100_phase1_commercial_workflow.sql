@@ -76,7 +76,54 @@ create index if not exists publishing_quote_requests_author_created_idx
   where author_id is not null;
 
 create table if not exists public.publishing_quote_request_rate_limits (
-  key_hash text primary key check (key_hash ~ '^[a-f0-9]{64}
+  key_hash text primary key check (key_hash ~ '^[a-f0-9]{64}$'),
+  window_started_at timestamptz not null,
+  request_count integer not null check (request_count >= 0)
+);
+
+alter table public.publishing_quote_request_rate_limits enable row level security;
+revoke all on table public.publishing_quote_request_rate_limits from public, anon, authenticated;
+grant all on table public.publishing_quote_request_rate_limits to service_role;
+
+create or replace function public.consume_publishing_quote_request_rate_limit(p_key_hash text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $limit$
+declare
+  v_count integer;
+begin
+  if p_key_hash is null or p_key_hash !~ '^[a-f0-9]{64}$' then
+    raise exception 'invalid rate-limit key';
+  end if;
+
+  insert into public.publishing_quote_request_rate_limits as limits
+    (key_hash, window_started_at, request_count)
+  values
+    (p_key_hash, now(), 1)
+  on conflict (key_hash) do update
+    set window_started_at = case
+          when limits.window_started_at <= now() - interval '15 minutes' then now()
+          else limits.window_started_at
+        end,
+        request_count = case
+          when limits.window_started_at <= now() - interval '15 minutes' then 1
+          else limits.request_count + 1
+        end
+  returning request_count into v_count;
+
+  delete from public.publishing_quote_request_rate_limits
+   where window_started_at < now() - interval '1 day';
+
+  return v_count <= 5;
+end;
+$limit$;
+
+revoke all on function public.consume_publishing_quote_request_rate_limit(text) from public, anon, authenticated;
+grant execute on function public.consume_publishing_quote_request_rate_limit(text) to service_role;
+
+create table if not exists public.publishing_quotes (
   id uuid primary key default gen_random_uuid(),
   request_id uuid not null unique references public.publishing_quote_requests(id) on delete restrict,
   author_id uuid not null references public.authors(id) on delete restrict,
