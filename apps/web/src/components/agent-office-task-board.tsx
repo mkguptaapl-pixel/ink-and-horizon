@@ -73,8 +73,10 @@ function parseActivity(serialized: string): ActivityEntry[] {
     const value: unknown = JSON.parse(serialized);
     if (!Array.isArray(value)) return [];
     return value.filter((entry): entry is ActivityEntry =>
-      entry && typeof entry.id === "string" && typeof entry.taskTitle === "string" &&
-      typeof entry.action === "string" && typeof entry.at === "string" && Number.isFinite(Date.parse(entry.at))
+      entry && typeof entry.id === "string" && entry.id.trim().length > 0 && entry.id.length <= 100 &&
+      typeof entry.taskTitle === "string" && entry.taskTitle.trim().length > 0 && entry.taskTitle.length <= 140 &&
+      typeof entry.action === "string" && entry.action.trim().length > 0 && entry.action.length <= 120 &&
+      typeof entry.at === "string" && Number.isFinite(Date.parse(entry.at))
     ).slice(0, 50);
   } catch { return []; }
 }
