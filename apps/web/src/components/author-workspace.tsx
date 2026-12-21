@@ -14,7 +14,20 @@ type BookProject = {
   updated_at: string;
 };
 
-type AuthorInvoice = {\n  id: string; invoice_number: string; status: string; currency: string; subtotal_paise: number; tax_paise: number; total_paise: number; issued_at: string | null; due_at: string | null; created_at: string;\n};\n\ntype AuthorQuote = {
+type AuthorInvoice = {
+  id: string;
+  invoice_number: string;
+  status: string;
+  currency: string;
+  subtotal_paise: number;
+  tax_paise: number;
+  total_paise: number;
+  issued_at: string | null;
+  due_at: string | null;
+  created_at: string;
+};
+
+type AuthorQuote = {
   id: string;
   quote_number: string;
   status: string;
