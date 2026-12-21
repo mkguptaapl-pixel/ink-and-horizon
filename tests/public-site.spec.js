@@ -256,3 +256,11 @@ test('mood selection can be cleared with keyboard focus restored', async ({ page
  await expect(first).toHaveAttribute('aria-pressed', 'false');
  await expect(page.getByText('Choose a mood above to discover a matching published title.')).toBeVisible();
 });
+
+test('reader catalogue has a properly contained published book card', async ({ page }) => {
+ await page.goto('reader-portal.html');
+ const card = page.locator('article.book-card');
+ await expect(card).toHaveCount(1);
+ await expect(card.getByRole('heading', { name: 'The Salt Pan Letters' })).toBeVisible();
+ await expect(card.getByRole('link', { name: /View book details/ })).toHaveAttribute('href', 'books.html');
+});
