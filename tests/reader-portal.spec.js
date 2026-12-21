@@ -49,5 +49,7 @@ test("Reader Portal is usable on a mobile viewport", async ({ page }) => {
 
 test("Homepage exposes the Reader Portal navigation link", async ({ page }) => {
   await page.goto("/");
+  const menu = page.getByRole("button", { name: /Open menu/i });
+  if (await menu.isVisible()) await menu.click();
   await expect(page.getByRole("link", { name: "Reader portal" })).toHaveAttribute("href", "reader-portal.html");
 });
