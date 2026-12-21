@@ -21,7 +21,7 @@ The only accepted publishing formats are eBook, audiobook, or both. Paperback an
 3. Apply the migration only to that disposable project.
 4. Run the security assertion file and inspect every returned policy.
 5. Add multi-user integration tests for two active authors, one suspended author, an editor, an admin and an anonymous visitor.
-6. Test invalid status transitions, duplicate quote conversion, duplicate invoice creation, duplicate provider order IDs, duplicate webhook event IDs, mismatched payment amounts, and replayed webhook events.
+6. Test invalid status transitions, duplicate quote conversion, duplicate invoice creation, duplicate provider order IDs, duplicate webhook event IDs, mismatched payment amounts, cross-order invoice/payment references, and replayed webhook events.
 7. Roll back only the disposable project if any gate fails.
 
 **No migration has been applied to any hosted database.**
@@ -35,6 +35,8 @@ The only accepted publishing formats are eBook, audiobook, or both. Paperback an
 - Only trusted server functions should create or mutate quotes, orders, invoices, payment attempts, and webhook event records.
 - The webhook idempotency ledger is inaccessible to browser roles.
 - Quote, order and issued-invoice snapshots have database triggers that prevent silent edits to commercial terms.
+- Order creation is checked against an accepted quote; invoice amounts must match the order; payment attempts must match the invoice and same order.
+- Database triggers enforce allowed quote, order, invoice and payment status transitions.
 - Payment webhook records store a payload SHA-256 digest and verification timestamp, not raw webhook bodies or secrets.
 
 ## Important limitations / remaining work
