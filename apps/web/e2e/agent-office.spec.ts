@@ -233,3 +233,40 @@ test("Agent Office backup round-trip preserves verified evidence and activity hi
   await expect(restored.getByLabel("Evidence or completion notes")).toHaveValue("CI run 44 passed; release checklist reviewed.");
   await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Owner verified submitted evidence/)).toBeVisible();
 });
+
+test("Agent Office keeps the existing backup intact when browser storage fails during restore", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Keep current task after storage failure");
+  await page.getByRole("button", { name: "Add task" }).click();
+
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key === "orvania.agent-office.activity.v1") {
+        throw new DOMException("Storage quota exceeded", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "replacement-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      tasks: [{
+        id: "replacement-task",
+        title: "Do not partially restore this task",
+        team: "Quality & Release",
+        status: "Queued",
+        approval: "Not requested",
+        createdAt: "2026-12-21T08:00:00.000Z"
+      }],
+      activity: []
+    }))
+  });
+
+  await expect(page.getByRole("article", { name: /Keep current task after storage failure/ })).toBeVisible();
+  await expect(page.getByRole("article", { name: /Do not partially restore this task/ })).toHaveCount(0);
+  await expect(page.getByText(/could not be restored/i)).toBeVisible();
+});
