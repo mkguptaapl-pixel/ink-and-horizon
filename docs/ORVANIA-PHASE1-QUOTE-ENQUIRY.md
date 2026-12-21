@@ -34,6 +34,10 @@ Set these as Edge Function secrets in the intended Supabase project:
 
 The function is configured with `verify_jwt = false` because it is a public enquiry endpoint. It still requires an exact allowed Origin and validates the payload; it never trusts a browser-provided amount or account role.
 
+## Confidential manuscript policy
+
+The public enquiry form intentionally does not accept manuscript or book-file attachments. Do not email or forward a PDF to ORVANIA staff or any external AI/conversion service as part of enquiry. After an author account and private upload workflow are implemented, the author may save a file in private ORVANIA storage. The file must remain access-controlled and may be read only through the ORVANIA website's protected reader/workspace. No public URL or reader-facing PDF download is permitted.
+
 ## Deployment gates
 
 1. Apply the Phase 1 commercial migration only to a disposable Supabase project first.

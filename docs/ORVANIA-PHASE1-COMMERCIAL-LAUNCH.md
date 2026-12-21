@@ -53,6 +53,20 @@ Official references (re-check before account approval):
 
 This is a candidate only. No provider has been selected or connected, and no fee is being accepted on the owner's behalf. Compare the current merchant terms and account eligibility before approval. International collection pricing and availability must be reviewed separately.
 
+## Manuscript and book-file confidentiality
+
+This is a non-negotiable product requirement:
+
+- Authors may upload and save manuscript/book files only into private ORVANIA-controlled storage after authentication and explicit submission consent.
+- A manuscript or finished book file must never be emailed, forwarded, attached to support tickets, sent to an external AI model, or uploaded to an unrelated third-party conversion, proofreading, analytics or file-sharing service.
+- No public bucket, public file URL, permanent share link or unauthenticated storage access is allowed. Storage access must be private, author-scoped and checked server-side on every request.
+- Readers may read an authorised eBook only inside the ORVANIA website's authenticated reading experience. Do not offer a PDF download, attachment, email delivery or direct storage URL to readers.
+- The original PDF/EPUB remains in private storage. The website should serve a protected reader view, with short-lived access, per-user entitlement checks, audit logging and reasonable copy/print restrictions.
+- Admin/staff access must be role-limited and audited; support staff must not gain blanket access to manuscripts by default.
+- Define retention, author deletion/export rights, backup encryption and incident response before accepting real manuscripts.
+
+**Honest technical limitation:** a browser-based reader can discourage downloading, printing and casual copying, but cannot guarantee prevention of screenshots, photography, OCR or determined copying. Do not market the viewer as impossible to copy or as absolute DRM.
+
 ## Release gates
 
 ### Business and legal

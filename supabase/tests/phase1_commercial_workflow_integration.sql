@@ -268,6 +268,95 @@ end;
 $invoice_admin_denial$;
 rollback;
 
+-- Author A can prepare exactly one active Razorpay sandbox attempt for an issued invoice.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $payment_prepare_test$
+declare v_first record; v_again record;
+begin
+  select * into v_first from public.author_prepare_razorpay_payment(
+    (select id from public.publishing_invoices where invoice_number = 'ORV-I-DRAFT-001'),
+    'order_testorvania0002'
+  );
+  select * into v_again from public.author_prepare_razorpay_payment(
+    (select id from public.publishing_invoices where invoice_number = 'ORV-I-DRAFT-001'),
+    'order_testorvania0003'
+  );
+  if v_first.payment_attempt_id is null or v_first.amount_paise <> 35400
+     or v_first.razorpay_order_id <> 'order_testorvania0002' then
+    raise exception 'Payment attempt did not snapshot the issued invoice amount';
+  end if;
+  if v_again.payment_attempt_id <> v_first.payment_attempt_id
+     or v_again.razorpay_order_id <> v_first.razorpay_order_id then
+    raise exception 'Repeated checkout preparation must reuse the active attempt';
+  end if;
+  if public.author_confirm_razorpay_checkout(v_first.payment_attempt_id, v_first.razorpay_order_id) <> 'authorized'
+     or public.author_confirm_razorpay_checkout(v_first.payment_attempt_id, v_first.razorpay_order_id) <> 'authorized' then
+    raise exception 'Verified checkout confirmation must be idempotently authorised';
+  end if;
+end;
+$payment_prepare_test$;
+commit;
+
+-- A different author cannot prepare payment for Author A's invoice.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000012', true);
+do $payment_owner_denial$
+begin
+  begin
+    perform * from public.author_prepare_razorpay_payment(
+      '50000000-0000-4000-8000-000000000011',
+      'order_testorvania0004'
+    );
+    raise exception 'Expected cross-author payment preparation to be denied';
+  exception when others then
+    if sqlerrm <> 'only an issued invoice can be paid' and sqlerrm <> 'invoice is not payable by this author' then raise; end if;
+  end;
+end;
+$payment_owner_denial$;
+rollback;
+
+-- Only the signed webhook service role can settle a payment; duplicate event IDs are idempotent.
+begin;
+set local role service_role;
+do $payment_webhook_test$
+declare v_result text; v_count integer;
+begin
+  begin
+    perform public.process_razorpay_payment_webhook(
+      'evt_orvania_wrong_amount_0002', repeat('b', 64), 'payment.captured',
+      'order_testorvania0002', 'pay_test_orvania_0002', 35401, 'INR'
+    );
+    raise exception 'Expected mismatched webhook amount to be rejected';
+  exception when others then
+    if position('does not match the approved invoice amount' in sqlerrm) = 0 then raise; end if;
+  end;
+  v_result := public.process_razorpay_payment_webhook(
+    'evt_orvania_capture_0002', repeat('a', 64), 'payment.captured',
+    'order_testorvania0002', 'pay_test_orvania_0002', 35400, 'INR'
+  );
+  if v_result <> 'processed' then raise exception 'Capture event was not processed'; end if;
+  v_result := public.process_razorpay_payment_webhook(
+    'evt_orvania_capture_0002', repeat('a', 64), 'payment.captured',
+    'order_testorvania0002', 'pay_test_orvania_0002', 35400, 'INR'
+  );
+  if v_result <> 'duplicate' then raise exception 'Duplicate webhook event was not ignored'; end if;
+  select count(*) into v_count from public.publishing_payment_attempts
+    where provider_order_id = 'order_testorvania0002' and status = 'captured'
+      and provider_payment_id = 'pay_test_orvania_0002' and amount_paise = 35400;
+  if v_count <> 1 then raise exception 'Payment attempt was not captured'; end if;
+  select count(*) into v_count from public.publishing_invoices
+    where invoice_number = 'ORV-I-DRAFT-001' and status = 'paid' and paid_at is not null;
+  if v_count <> 1 then raise exception 'Invoice was not marked paid'; end if;
+  select count(*) into v_count from public.publishing_orders
+    where quote_id = '30000000-0000-4000-8000-000000000013' and status = 'paid';
+  if v_count <> 1 then raise exception 'Order was not marked paid'; end if;
+end;
+$payment_webhook_test$;
+commit;
+
 -- Author B cannot accept Author A's quote.
 begin;
 set local role authenticated;
@@ -415,7 +504,7 @@ begin
   select count(*) into n from public.publishing_invoices;
   if n <> 2 then raise exception 'Author A expected 2 invoices (issued only), saw %', n; end if;
   select count(*) into n from public.publishing_payment_attempts;
-  if n <> 1 then raise exception 'Author A expected 1 payment attempt, saw %', n; end if;
+  if n <> 2 then raise exception 'Author A expected 2 payment attempts, saw %', n; end if;
   select count(*) into n from public.author_accounts;
   if n <> 1 then raise exception 'Author A expected only own account mapping, saw %', n; end if;
 end;

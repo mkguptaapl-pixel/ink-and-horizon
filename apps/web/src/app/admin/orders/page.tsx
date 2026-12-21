@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { hasSupabaseEnvironment } from "@/lib/supabase/env";
 import { createServerClient } from "@/lib/supabase/server";
@@ -20,10 +21,11 @@ export default async function AdminOrdersPage() {
   const orders = rows ?? [];
   const quoteIds = orders.map((row) => row.quote_id);
   const authorIds = [...new Set(orders.map((row) => row.author_id))];
-  const [{ data: quotes }, { data: authors }, { data: invoices }] = await Promise.all([
+  const [{ data: quotes }, { data: authors }, { data: invoices }, { data: paymentAttempts }] = await Promise.all([
     quoteIds.length ? supabase.from("publishing_quotes").select("id,quote_number,request_id").in("id", quoteIds) : Promise.resolve({ data: [] }),
     authorIds.length ? supabase.from("authors").select("id,name").in("id", authorIds) : Promise.resolve({ data: [] }),
     supabase.from("publishing_invoices").select("id,order_id,invoice_number,status,subtotal_paise,tax_paise,total_paise,due_at,recipient_snapshot").in("order_id", orders.map((row) => row.id)),
+    orders.length ? supabase.from("publishing_payment_attempts").select("id,order_id,provider_order_id,provider_payment_id,status,amount_paise,currency,captured_at,created_at").in("order_id", orders.map((row) => row.id)).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
   ]);
   const requestIds = (quotes ?? []).map((row) => row.request_id);
   const { data: requests } = requestIds.length ? await supabase.from("publishing_quote_requests").select("id,book_title,author_name,author_email").in("id", requestIds) : { data: [] };
@@ -32,10 +34,10 @@ export default async function AdminOrdersPage() {
     const request = (requests ?? []).find((item) => item.id === quote?.request_id);
     const author = (authors ?? []).find((item) => item.id === order.author_id);
     const invoice = (invoices ?? []).find((item) => item.order_id === order.id) ?? null;
-    return { ...order, quote_number: quote?.quote_number ?? "—", book_title: request?.book_title ?? "Book title unavailable", author_name: request?.author_name ?? author?.name ?? "Author", author_email: request?.author_email ?? "", invoice };
+    return { ...order, quote_number: quote?.quote_number ?? "—", book_title: request?.book_title ?? "Book title unavailable", author_name: request?.author_name ?? author?.name ?? "Author", author_email: request?.author_email ?? "", invoice, payment_attempts: (paymentAttempts ?? []).filter((attempt) => attempt.order_id === order.id) };
   });
   return <main id="main-content" className="admin-inbox-page">
-    <header className="admin-inbox-heading"><p className="eyebrow">ORVANIA · PRIVATE ADMIN</p><h1>Orders &amp; <em>invoices.</em></h1><p>Review accepted publishing orders, create private invoice drafts and issue invoices after checking the commercial details.</p><div className="admin-inbox-summary"><strong>{orders.length}</strong><span>orders shown · maximum 100</span></div></header>
+    <header className="admin-inbox-heading"><p className="eyebrow">ORVANIA · PRIVATE ADMIN</p><Link className="admin-detail-back" href="/admin/enquiries">← Author enquiries</Link><h1>Orders &amp; <em>invoices.</em></h1><p>Review accepted publishing orders, create private invoice drafts and issue invoices after checking the commercial details.</p><div className="admin-inbox-summary"><strong>{orders.length}</strong><span>orders shown · maximum 100</span></div></header>
     <AdminOrders orders={prepared as never} />
   </main>;
 }

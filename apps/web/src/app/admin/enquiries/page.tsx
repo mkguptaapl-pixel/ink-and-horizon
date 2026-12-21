@@ -64,6 +64,7 @@ export default async function AdminEnquiriesPage() {
         <p className="eyebrow">ORVANIA · PRIVATE ADMIN</p>
         <h1>Author <em>enquiries.</em></h1>
         <p>Review incoming eBook and audiobook publishing requests. This first release is read-only; no request status or quotation can be changed here.</p>
+        <Link className="admin-detail-back" href="/admin/orders">Orders &amp; invoices →</Link>
         <div className="admin-inbox-summary"><strong>{enquiries.length}</strong><span>latest requests shown · maximum 100</span></div>
       </header>
       {enquiries.length === 0 ? (
