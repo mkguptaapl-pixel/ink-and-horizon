@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { hasSupabaseEnvironment } from "@/lib/supabase/env";
 import { createServerClient } from "@/lib/supabase/server";
-import { AdminOrders, type } from "./invoice-workspace";
+import { AdminOrders } from "./invoice-workspace";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Orders & Invoices", description: "Private ORVANIA order and invoice operations." };
