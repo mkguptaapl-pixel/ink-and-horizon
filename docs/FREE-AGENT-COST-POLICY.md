@@ -5,10 +5,10 @@
 ## Hard rules
 
 1. No paid AI/model APIs, paid agent runtimes, premium coding-agent plans, paid plugins, paid automation services, paid hosting upgrades, or usage-based services may be a required dependency.
-2. Do not add provider SDKs, API keys, billing integrations, or cloud workers for an agent workflow unless the owner explicitly approves that specific cost. Approval for one purchase does not approve recurring spend.
+2. Do not add provider SDKs, API keys, billing integrations, or cloud workers that can incur a charge. This zero-cost requirement can be changed only if the owner later explicitly replaces it with a different written requirement.
 3. Prefer local execution, open-source software, native browser features, and tools already available at no additional cost.
 4. A free hosted tier may be used only as an optional convenience after its limits, privacy terms, data retention, and pause behavior are checked. The core agent workflow must still have a no-paid fallback.
-5. When a free quota is exhausted, stop or fall back to a local/manual workflow. Never auto-upgrade, enable metered billing, purchase credits, or silently switch to a paid model.
+5. When a free quota is exhausted, stop or fall back to a local/manual workflow (the local/manual fallback). Never auto-upgrade, enable metered billing, purchase credits, or silently switch to a paid model.
 6. Do not send unpublished manuscripts, personal data, credentials, or confidential business data to public AI services. Local processing is preferred.
 7. Do not claim an agent is autonomous, continuously running, or executing background work unless a real worker, queue, and observable execution evidence exist.
 8. Do not promise unlimited AI generation. If local compute cannot support a feature, provide a transparent manual/offline workflow instead of making a paid API mandatory.
@@ -22,7 +22,7 @@
 - Agent task tracking and local work queues must work without Supabase or another paid cloud service.
 - Supabase Free may be used only for optional cloud authentication/data features within its published free limits. It is not a required runtime for local agent work and must never be upgraded automatically.
 - GitHub Free and GitHub Actions may be used only within the available free allowance. Do not depend on paid Copilot, premium runners, or billable overages.
-- If a requested capability cannot be delivered to the required quality at zero additional cost, explain the limitation and keep the paid option disabled unless the owner explicitly approves it.
+- If a requested capability cannot be delivered to the required quality at zero additional cost, explain the limitation and keep the paid option disabled. Do not treat a request to proceed as permission to spend.
 
 ## Change-control checklist
 
