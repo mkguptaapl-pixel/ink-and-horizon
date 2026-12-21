@@ -3,7 +3,7 @@ import Link from "next/link";
 const journeys = [
   { number: "01", title: "eBook publishing", text: "Turn your manuscript into a polished, reader-ready digital edition with formatting, cover and quality checks.", href: "/packages", link: "Explore eBook services" },
   { number: "02", title: "Audiobook publishing", text: "Bring your story to listeners through narration planning, chapter production, audio editing and mastering.", href: "/media", link: "Explore audiobook services" },
-  { number: "03", title: "For authors", text: "Understand the process, request a written quotation and manage your publishing project with ORVANIA.", href: "/author", link: "Start an author enquiry" },
+  { number: "03", title: "For authors", text: "Understand the process, request a written quotation and manage your publishing project with ORVANIA.", href: "/enquiry", link: "Start an author enquiry" }
 ];
 
 export default function HomePage() {
