@@ -244,3 +244,16 @@ test('publishing services offers tiered, transparent plans without invented pric
  await expect(plans.getByRole('link', { name: /Request a scoped quote/i })).toHaveAttribute('href', 'index.html#publishing');
  await expect(page.getByText('Checkout is not active yet')).toBeVisible();
 });
+
+
+test('publishing services explains a self-publishing workflow and author controls without promising unavailable integrations', async ({ page }) => {
+ await page.goto('publishing-services.html');
+ const diy = page.locator('#self-publishing-workflow');
+ await expect(diy).toBeVisible();
+ for (const heading of ['Book setup', 'Manuscript preparation', 'Cover and interior', 'Formats and distribution', 'Price and royalty review', 'Proof and release']) {
+  await expect(diy.getByRole('heading', { name: heading })).toBeVisible();
+ }
+ await expect(diy.getByText(/sales and royalty reports appear only when verified sales data is connected/i)).toBeVisible();
+ await expect(diy.getByText(/ORVANIA does not currently promise print-on-demand fulfilment or third-party marketplace distribution/i)).toBeVisible();
+ await expect(diy.getByRole('link', { name: /Open author workspace/i })).toHaveAttribute('href', 'author-workspace.html');
+});
