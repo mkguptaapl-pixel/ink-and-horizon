@@ -363,3 +363,32 @@ test("Agent Office reports task-save failures without recording false activity",
   await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Task created/)).toHaveCount(0);
   await expect(page.getByRole("status").filter({ hasText: /could not be saved/i })).toBeVisible();
 });
+
+
+test("Agent Office does not report status, approval or removal changes when task storage fails", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Keep task state when storage fails");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const task = page.getByRole("article", { name: /Keep task state when storage fails/ });
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key === "orvania.agent-office.tasks.v1") {
+        throw new DOMException("Storage quota exceeded", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  await task.getByLabel("Task status").selectOption("In progress");
+  await expect(task.getByLabel("Task status")).toHaveValue("Queued");
+  await task.getByRole("button", { name: "Request approval" }).click();
+  await expect(task.getByText("Approval: Not requested", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Approval queue" }).getByText("No approvals waiting.", { exact: true })).toBeVisible();
+  await task.getByRole("button", { name: "Remove task" }).click();
+  await expect(task).toBeVisible();
+  const history = page.getByRole("region", { name: "Activity history" });
+  await expect(history.getByText(/Status changed to In progress/)).toHaveCount(0);
+  await expect(history.getByText(/Approval requested/)).toHaveCount(0);
+  await expect(history.getByText(/Task removed/)).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: /could not be saved/i })).toBeVisible();
+});
