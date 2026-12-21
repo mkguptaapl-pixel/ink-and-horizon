@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AgentOfficeTaskBoard } from "@/components/agent-office-task-board";
 
 const teams = [
   { name: "Publishing Operations", lead: "Publishing Operations Lead", purpose: "Coordinates author projects, editorial readiness, production hand-offs and release records.", work: [{ label: "Author workspace", detail: "Project creation and author-owned work", href: "/author" }, { label: "Manuscript Doctor", detail: "Private, browser-local manuscript diagnostics", href: "/author/manuscript-doctor" }, { label: "Publishing readiness", detail: "Checklist and exportable readiness report", href: "/author/readiness" }] },
@@ -42,6 +43,8 @@ export default function AgentOfficePage() {
           </article>)}
         </div>
       </section>
+
+      <AgentOfficeTaskBoard />
 
       <section className="office-section office-queue-section">
         <div className="office-section-heading"><div><p className="eyebrow">DELIVERY GOVERNANCE</p><h2>Release control room</h2></div><span>NO AUTO-RELEASE</span></div>
