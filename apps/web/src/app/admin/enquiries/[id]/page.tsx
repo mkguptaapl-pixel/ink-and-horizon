@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { hasSupabaseEnvironment } from "@/lib/supabase/env";
 import { createServerClient } from "@/lib/supabase/server";
@@ -22,7 +23,7 @@ type Enquiry = {
 };
 
 function DetailMessage({ title, children }: { title: string; children: React.ReactNode }) {
-  return <main id="main-content" className="admin-inbox-page"><section className="admin-inbox-message" role="status"><p className="eyebrow">ORVANIA · PRIVATE ADMIN</p><h1>{title}</h1><p>{children}</p><a href="/admin/enquiries">Back to enquiries</a></section></main>;
+  return <main id="main-content" className="admin-inbox-page"><section className="admin-inbox-message" role="status"><p className="eyebrow">ORVANIA · PRIVATE ADMIN</p><h1>{title}</h1><p>{children}</p><Link href="/admin/enquiries">Back to enquiries</Link></section></main>;
 }
 
 export default async function AdminEnquiryDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -61,7 +62,7 @@ export default async function AdminEnquiryDetailPage({ params }: { params: Promi
   return (
     <main id="main-content" className="admin-inbox-page">
       <div className="admin-detail-wrap">
-        <a className="admin-detail-back" href="/admin/enquiries">← All enquiries</a>
+        <Link className="admin-detail-back" href="/admin/enquiries">← All enquiries</Link>
         <header className="admin-inbox-heading">
           <p className="eyebrow">ORVANIA · PRIVATE ADMIN · ENQUIRY</p>
           <h1>{enquiry.book_title}</h1>
