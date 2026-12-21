@@ -125,7 +125,7 @@ test("Every Agent Office workbench destination resolves to a real page", async (
   expect(destinations).toHaveLength(12);
   for (const destination of destinations) {
     expect(destination, "workbench links must use an internal destination").toMatch(/^\//);
-    const response = await request.get(destination!);
+    const response = await page.request.get(new URL(destination!, page.url()).toString());
     expect(response.status(), `Expected ${destination} to resolve`).toBe(200);
   }
 });
