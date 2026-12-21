@@ -30,7 +30,7 @@ export default async function AdminEnquiryDetailPage({ params }: { params: Promi
   if (error) return <DetailMessage title="Enquiry could not be loaded">The commercial database may not be configured yet. No enquiry records have been changed.</DetailMessage>;
   if (!data) notFound();
   const enquiry = data as Enquiry;
-  const { data: quote, error: quoteError } = await supabase.from("publishing_quotes").select("id,quote_number,status,subtotal_paise,tax_paise,total_paise").eq("request_id", id).maybeSingle();
+  const { data: quote, error: quoteError } = await supabase.from("publishing_quotes").select("id,quote_number,status,subtotal_paise,tax_paise,total_paise,scope,terms,expires_at,created_at").eq("request_id", id).maybeSingle();
   const created = new Date(enquiry.created_at);
   const createdLabel = Number.isNaN(created.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat("en-IN", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(created);
   const formatLabel = enquiry.publishing_format === "both" ? "eBook + Audiobook" : enquiry.publishing_format === "ebook" ? "eBook" : "Audiobook";
@@ -46,7 +46,22 @@ export default async function AdminEnquiryDetailPage({ params }: { params: Promi
         <h2>Project brief</h2><p className="admin-enquiry-brief">{enquiry.project_brief || "No additional project brief supplied."}</p>
       </section>
       {quoteError ? <p className="admin-quote-error" role="alert">Existing quotation status could not be checked. Draft creation is disabled for safety.</p> : quote ? (
-        <section className="admin-detail-card admin-existing-quote"><p className="eyebrow">QUOTATION ALREADY EXISTS</p><h2>{quote.quote_number}</h2><p>Status: <strong>{quote.status}</strong></p><p>Subtotal ₹{(Number(quote.subtotal_paise) / 100).toFixed(2)} · Tax ₹{(Number(quote.tax_paise) / 100).toFixed(2)} · Total ₹{(Number(quote.total_paise) / 100).toFixed(2)}</p><p className="admin-detail-notice">This quotation is not sent to the author from this screen.</p></section>
+        <section className="admin-detail-card admin-existing-quote">
+  <p className="eyebrow">QUOTATION PREVIEW · INTERNAL</p>
+  <h2>{quote.quote_number}</h2>
+  <p>Status: <strong>{quote.status}</strong></p>
+  <dl className="admin-detail-grid">
+    <div><dt>Subtotal</dt><dd>₹{(Number(quote.subtotal_paise) / 100).toFixed(2)}</dd></div>
+    <div><dt>Tax</dt><dd>₹{(Number(quote.tax_paise) / 100).toFixed(2)}</dd></div>
+    <div><dt>Total</dt><dd><strong>₹{(Number(quote.total_paise) / 100).toFixed(2)}</strong></dd></div>
+    <div><dt>Valid until</dt><dd>{quote.expires_at ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(quote.expires_at)) : "No expiry set"}</dd></div>
+  </dl>
+  <h2>Included services</h2>
+  <ul className="admin-quote-scope">{(Array.isArray(quote.scope) ? quote.scope : []).map((entry: { item?: string }, index: number) => <li key={index}>{typeof entry?.item === "string" ? entry.item : "Service item"}</li>)}</ul>
+  <h2>Terms and conditions</h2>
+  <p className="admin-enquiry-brief">{quote.terms || "No additional terms supplied."}</p>
+  <p className="admin-detail-notice">Internal preview only. This quotation has not been emailed, accepted, invoiced or converted into an order.</p>
+</section>
       ) : <QuoteDraftForm requestId={enquiry.id} suggestedNumber={suggestedNumber} />}
     </div></main>
   );
