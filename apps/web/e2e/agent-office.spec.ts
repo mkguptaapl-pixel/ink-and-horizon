@@ -195,3 +195,41 @@ test("Agent Office rejects an invalid backup without replacing existing tasks", 
   await expect(page.getByRole("article", { name: /Keep existing verified queue/ })).toBeVisible();
   await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
 });
+
+test("Agent Office backup round-trip preserves verified evidence and activity history", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Preserve verified publishing evidence");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const task = page.getByRole("article", { name: /Preserve verified publishing evidence/ });
+  await task.getByRole("button", { name: "Prepare work brief" }).click();
+  await task.getByRole("button", { name: "Mark handed off" }).click();
+  await task.getByLabel("Evidence or completion notes").fill("CI run 44 passed; release checklist reviewed.");
+  await task.getByRole("button", { name: "Save evidence" }).click();
+  await task.getByRole("button", { name: "Verify evidence" }).click();
+  await expect(task.getByText("Execution: Verified", { exact: true })).toBeVisible();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export local backup" }).click();
+  const download = await downloadPromise;
+  const filePath = await download.path();
+  expect(filePath).toBeTruthy();
+  const { readFile } = await import("node:fs/promises");
+  const backup = await readFile(filePath!, "utf8");
+  const payload = JSON.parse(backup);
+  expect(payload.version).toBe(1);
+  expect(payload.tasks[0].executionStage).toBe("Verified");
+  expect(payload.tasks[0].evidence).toBe("CI run 44 passed; release checklist reviewed.");
+  expect(payload.activity.some((entry: { action: string }) => entry.action === "Owner verified submitted evidence")).toBeTruthy();
+
+  await page.evaluate(() => window.localStorage.clear());
+  await page.reload();
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "verified-office-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(backup),
+  });
+  const restored = page.getByRole("article", { name: /Preserve verified publishing evidence/ });
+  await expect(restored.getByText("Execution: Verified", { exact: true })).toBeVisible();
+  await expect(restored.getByLabel("Evidence or completion notes")).toHaveValue("CI run 44 passed; release checklist reviewed.");
+  await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Owner verified submitted evidence/)).toBeVisible();
+});
