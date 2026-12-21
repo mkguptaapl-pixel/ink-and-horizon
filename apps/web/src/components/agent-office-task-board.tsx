@@ -103,7 +103,7 @@ function restoreBackupStorage(tasks: OfficeTask[], activity: ActivityEntry[]): b
   window.dispatchEvent(new Event(ACTIVITY_EVENT));
   return true;
 }
-function recordActivity(taskTitle: string, action: string) {
+function recordActivity(taskTitle: string, action: string): boolean {
   const current = parseActivity(readStorage(ACTIVITY_KEY));
   const entry: ActivityEntry = {
     id: `event-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -111,7 +111,7 @@ function recordActivity(taskTitle: string, action: string) {
     action,
     at: new Date().toISOString(),
   };
-  writeStorage(ACTIVITY_KEY, ACTIVITY_EVENT, [entry, ...current].slice(0, 50));
+  return writeStorage(ACTIVITY_KEY, ACTIVITY_EVENT, [entry, ...current].slice(0, 50));
 }
 
 export function AgentOfficeTaskBoard() {
@@ -132,11 +132,23 @@ export function AgentOfficeTaskBoard() {
   const [evidenceDrafts, setEvidenceDrafts] = useState<Record<string, string>>({});
 
   function saveTasks(next: OfficeTask[]): boolean { return writeStorage(STORAGE_KEY, CHANGE_EVENT, next); }
+  function saveTaskChange(next: OfficeTask[], taskTitle: string, action: string): boolean {
+    if (!saveTasks(next)) {
+      setTaskMessage("Change could not be saved. Browser storage may be full or unavailable; no activity was recorded.");
+      return false;
+    }
+    setTaskMessage(recordActivity(taskTitle, action)
+      ? ""
+      : "Task change was saved, but its activity entry could not be saved because browser storage is unavailable.");
+    return true;
+  }
   function prepareWorkBrief(task: OfficeTask) {
     const playbook = teamPlaybooks[task.team];
     if (!playbook) return;
     if (!task.executionStage || task.executionStage === "Not prepared") {
-      saveTasks(tasks.map((item) => item.id === task.id ? { ...item, executionStage: "Brief prepared" } : item));
+      if (!saveTasks(tasks.map((item) => item.id === task.id ? { ...item, executionStage: "Brief prepared" } : item))) {
+        setTaskMessage("The brief can be downloaded, but its prepared status could not be saved in this browser.");
+      }
     }
     const cleanTitle = task.title.replaceAll(String.fromCharCode(10), " ").replaceAll(String.fromCharCode(13), " ").trim();
     const lines = [
@@ -191,24 +203,21 @@ export function AgentOfficeTaskBoard() {
   function markHandedOff(id: string) {
     const task = tasks.find((item) => item.id === id);
     if (!task || task.executionStage !== "Brief prepared") return;
-    saveTasks(tasks.map((item) => item.id === id ? { ...item, executionStage: "Handed off" } : item));
-    recordActivity(task.title, "Owner recorded hand-off (no agent execution implied)");
+    saveTaskChange(tasks.map((item) => item.id === id ? { ...item, executionStage: "Handed off" } : item), task.title, "Owner recorded hand-off (no agent execution implied)");
   }
 
   function saveEvidence(id: string) {
     const task = tasks.find((item) => item.id === id);
     const evidence = (evidenceDrafts[id] ?? task?.evidence ?? "").trim();
     if (!task || task.executionStage !== "Handed off" || !evidence) return;
-    saveTasks(tasks.map((item) => item.id === id ? { ...item, evidence, executionStage: "Evidence recorded" } : item));
+    if (!saveTaskChange(tasks.map((item) => item.id === id ? { ...item, evidence, executionStage: "Evidence recorded" } : item), task.title, "Owner recorded completion evidence")) return;
     setEvidenceDrafts((current) => ({ ...current, [id]: evidence }));
-    recordActivity(task.title, "Owner recorded completion evidence");
   }
 
   function verifyEvidence(id: string) {
     const task = tasks.find((item) => item.id === id);
     if (!task || task.executionStage !== "Evidence recorded" || !task.evidence?.trim()) return;
-    saveTasks(tasks.map((item) => item.id === id ? { ...item, executionStage: "Verified" } : item));
-    recordActivity(task.title, "Owner verified submitted evidence");
+    saveTaskChange(tasks.map((item) => item.id === id ? { ...item, executionStage: "Verified" } : item), task.title, "Owner verified submitted evidence");
   }
 
 
@@ -276,37 +285,34 @@ export function AgentOfficeTaskBoard() {
       setTaskMessage("Task could not be saved. Browser storage may be full or unavailable; no activity was recorded.");
       return;
     }
-    setTaskMessage("");
-    recordActivity(task.title, "Task created");
+    setTaskMessage(recordActivity(task.title, "Task created")
+      ? ""
+      : "Task was saved, but its activity entry could not be saved because browser storage is unavailable.");
     setTitle("");
   }
 
   function updateStatus(id: string, status: TaskStatus) {
     const task = tasks.find((item) => item.id === id);
     if (!task || task.status === status) return;
-    saveTasks(tasks.map((item) => item.id === id ? { ...item, status } : item));
-    recordActivity(task.title, `Status changed to ${status}`);
+    saveTaskChange(tasks.map((item) => item.id === id ? { ...item, status } : item), task.title, `Status changed to ${status}`);
   }
 
   function requestApproval(id: string) {
     const task = tasks.find((item) => item.id === id);
     if (!task || task.approval === "Pending") return;
-    saveTasks(tasks.map((item) => item.id === id ? { ...item, approval: "Pending" } : item));
-    recordActivity(task.title, "Approval requested");
+    saveTaskChange(tasks.map((item) => item.id === id ? { ...item, approval: "Pending" } : item), task.title, "Approval requested");
   }
 
   function decideApproval(id: string, decision: "Approved" | "Changes requested") {
     const task = tasks.find((item) => item.id === id);
     if (!task || task.approval !== "Pending") return;
-    saveTasks(tasks.map((item) => item.id === id ? { ...item, approval: decision } : item));
-    recordActivity(task.title, decision);
+    saveTaskChange(tasks.map((item) => item.id === id ? { ...item, approval: decision } : item), task.title, decision);
   }
 
   function removeTask(id: string) {
     const task = tasks.find((item) => item.id === id);
     if (!task) return;
-    saveTasks(tasks.filter((item) => item.id !== id));
-    recordActivity(task.title, "Task removed");
+    saveTaskChange(tasks.filter((item) => item.id !== id), task.title, "Task removed");
   }
 
   const done = tasks.filter((task) => task.status === "Done").length;
