@@ -69,6 +69,13 @@
    <h3>Agent workload distribution</h3>
    <p class="muted">Open tasks currently assigned to each Agent, grouped by recorded priority. This is task workload only; runtime availability and capacity limits are not inferred.</p>
    <div id="agentWorkloadList" class="records"><div class="empty">Loading Agent workload…</div></div>
+   <h3>Task priority queue</h3>
+   <p class="muted">Open tasks ordered by their recorded priority: critical, high, normal, then low. This queue does not change task assignments or status.</p>
+   <div id="taskPriorityQueue" class="records"><div class="empty">Loading priority queue…</div></div>
+   <h3>Task review signals</h3>
+   <p class="muted">Failed tasks and unassigned open tasks need Owner review. These are attention signals only, not automatic escalations or SLA breaches.</p>
+   <div id="taskEscalationSignals" class="records"><div class="empty">Loading task review signals…</div></div>
+   <p class="muted">No SLA policy configured. No due-date or elapsed-time breach is calculated.</p>
   </section>
   <section class="panel"><h2>Departments</h2><div id="departmentGrid" class="departments"><div class="empty">Loading departments…</div></div></section>
   <section class="panel"><h2>Agent Permission Levels</h2>
@@ -458,6 +465,30 @@ function renderOperationsOverview(){
  $('agentWorkloadList').innerHTML=workload.join('')
   ||'<div class="empty">No Agent profiles are available in the loaded snapshot.</div>';
  $('agentWorkloadList').insertAdjacentHTML('beforeend','<div class="record"><div><strong>'+unassigned+' unassigned task'+(unassigned===1?'':'s')+'</strong><small>Open tasks without an Agent assignment.</small></div></div>');
+
+ const priorityRank={critical:0,high:1,normal:2,low:3};
+ const priorityQueue=tasks.filter(openTask).slice().sort((a,b)=>{
+  const ap=String(a.priority||'').toLowerCase(),bp=String(b.priority||'').toLowerCase();
+  const ar=Object.prototype.hasOwnProperty.call(priorityRank,ap)?priorityRank[ap]:4;
+  const br=Object.prototype.hasOwnProperty.call(priorityRank,bp)?priorityRank[bp]:4;
+  return ar-br||String(a.title||'').localeCompare(String(b.title||''));
+ });
+ $('taskPriorityQueue').innerHTML=priorityQueue.map(task=>{
+  const priority=String(task.priority||'unspecified').toLowerCase();
+  const assignedAgent=task.agent_id?agents.find(agent=>agent.id===task.agent_id):null;
+  const assignment=assignedAgent?('Assigned to '+(assignedAgent.display_name||assignedAgent.agent_key||assignedAgent.id)):'Unassigned';
+  return '<div class="record"><div><strong>'+esc(task.title||task.id)+'</strong><small>'+esc(priority.charAt(0).toUpperCase()+priority.slice(1))+' priority · '+esc(task.status||'unknown')+'<br>'+esc(assignment)+' · '+esc(departmentName(task.department_id))+'</small></div><span class="pill">'+esc(priority)+'</span></div>';
+ }).join('')||'<div class="empty">No open tasks in the priority queue.</div>';
+
+ const reviewSignals=[
+  ...tasks.filter(task=>String(task.status||'').toLowerCase()==='failed')
+   .map(task=>({task,label:'Failed task',detail:'Review the recorded failure and decide whether follow-up is appropriate.'})),
+  ...tasks.filter(task=>!task.agent_id&&openTask(task))
+   .map(task=>({task,label:'Unassigned queue item',detail:'Assign an accountable Agent or leave this task intentionally unassigned.'}))
+ ];
+ $('taskEscalationSignals').innerHTML=reviewSignals.map(({task,label,detail})=>
+  '<div class="record"><div><strong>'+esc(label)+': '+esc(task.title||task.id)+'</strong><small>'+esc(task.priority||'unspecified')+' priority · '+esc(task.status||'unknown')+'<br>'+esc(detail)+'</small></div><span class="pill amber">Review</span></div>'
+ ).join('')||'<div class="empty">No failed or unassigned open tasks require review.</div>';
 }
 function renderAll(){
  renderOperationsOverview();renderDepartments();renderAgentSelects();renderCoordination();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderPerformance();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
