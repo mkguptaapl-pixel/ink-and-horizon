@@ -1135,3 +1135,12 @@ When finishing a task, append or update a concise row and include:
 - Updated PR description to replace the pending verification statement with exact-head success evidence. PR [#173](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/173) remains Draft/open/unmerged; `mergeable=true`, `merged=false`.
 - This validates the configured CI workflow only; it is not production approval, a complete security audit or authorization to merge/deploy.
 - No schema/API/RPC changes, hosted Supabase changes, credentials, worker activation, external actions, merge or deployment.
+
+
+## 142. PR #174 executive performance summary — 21 Dec 2026
+
+- Created Draft PR [#174](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/174), branch `feat/orvania-executive-performance-summary`, stacked on Draft PR #173 at base head `0ea3e412db4b8b2eef0fbb68c51d9eb8f9780372`.
+- Test-first commit `1c065b60c931680d95b34e63acd48d6172151489` adds Playwright assertions for a seven-day Owner performance summary: total executions, successful executions, failed executions and weighted success rate.
+- Planned calculation uses the ratio of aggregate successful executions to aggregate executions, not the mean of per-Agent rounded percentages. No rate is shown without a valid denominator.
+- Test-only CI result is pending inspection; no RED or GREEN claim yet.
+- Scope is read-only and uses existing performance snapshot fields. No database/API/RPC changes, credentials, workers, external actions, merge or deployment.
