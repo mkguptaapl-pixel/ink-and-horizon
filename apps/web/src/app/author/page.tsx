@@ -68,6 +68,10 @@ export default async function AuthorPage() {
       .eq("author_id", account.author_id)
       .in("status", ["sent", "accepted"])
       .order("created_at", { ascending: false }),
+    supabase.from("publishing_invoices")
+      .select("id,invoice_number,status,currency,subtotal_paise,tax_paise,total_paise,issued_at,due_at,created_at")
+      .in("status", ["issued", "paid"])
+      .order("created_at", { ascending: false }),
   ]);
 
   if (projectsError) {
