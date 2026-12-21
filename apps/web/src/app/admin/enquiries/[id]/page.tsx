@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { hasSupabaseEnvironment } from "@/lib/supabase/env";
 import { createServerClient } from "@/lib/supabase/server";
-import { QuoteDraftForm } from "./quote-draft-form";
+import { QuoteDraftForm } from "../quote-draft-form";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Enquiry Details", description: "Private ORVANIA author enquiry details." };
