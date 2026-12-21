@@ -111,7 +111,7 @@ export function AgentOfficeTaskBoard() {
   function prepareWorkBrief(task: OfficeTask) {
     const playbook = teamPlaybooks[task.team];
     if (!playbook) return;
-    const cleanTitle = task.title.replace(/[\\r\\n]+/g, " ").trim();
+    const cleanTitle = task.title.replaceAll(String.fromCharCode(10), " ").replaceAll(String.fromCharCode(13), " ").trim();
     const lines = [
       "# ORVANIA Specialist Work Brief",
       "",
