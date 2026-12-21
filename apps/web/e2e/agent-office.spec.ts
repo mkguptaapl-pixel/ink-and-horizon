@@ -15,3 +15,25 @@ test("Agent Office links to the actual author tools and release review", async (
   await expect(page.getByRole("link", { name: /Publishing readiness/i })).toHaveAttribute("href", "/author/readiness");
   await expect(page.getByRole("link", { name: /Author workspace/i })).toHaveAttribute("href", "/author");
 });
+
+test("Agent Office lets the owner create, assign and update a work item", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Review sample reader release checks");
+  await page.getByLabel("Assign team").selectOption("Quality & Release");
+  await page.getByRole("button", { name: "Add task" }).click();
+  const task = page.getByRole("article", { name: /Review sample reader release checks/ });
+  await expect(task).toBeVisible();
+  await expect(task.getByText("Quality & Release", { exact: true })).toBeVisible();
+  await task.getByLabel("Task status").selectOption("In progress");
+  await expect(task.getByLabel("Task status")).toHaveValue("In progress");
+});
+
+test("Agent Office work items persist in this browser and can be removed", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Prepare reader portal checklist");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.reload();
+  await expect(page.getByRole("article", { name: /Prepare reader portal checklist/ })).toBeVisible();
+  await page.getByRole("article", { name: /Prepare reader portal checklist/ }).getByRole("button", { name: "Remove task" }).click();
+  await expect(page.getByRole("article", { name: /Prepare reader portal checklist/ })).toHaveCount(0);
+});
