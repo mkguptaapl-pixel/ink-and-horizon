@@ -33,7 +33,7 @@ test("test configuration refuses missing secrets and non-test keys", () => {
 });
 
 test("creates a server-side INR order using exact integer paise and returns safe fields only", async () => {
-  let captured;
+  let captured: { url: string; init: RequestInit } | undefined;
   const result = await createRazorpayOrder(
     { amountMinor: 125050, currency: "INR", receipt: "ORV-QUOTE-2026-001", notes: { quote: "Q-001" } },
     {
