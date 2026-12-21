@@ -201,6 +201,16 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#agentWorkloadList')).toContainText('Normal priority: 2');
     await expect(page.locator('#agentWorkloadList')).toContainText('1 unassigned task');
     await expect(page.locator('#agentWorkloadList')).toContainText('No configured capacity limits');
+    await expect(page.locator('#taskPriorityQueue')).toContainText('Unassigned queue item');
+    await expect(page.locator('#taskPriorityQueue')).toContainText('Assigned queue item');
+    await expect(page.locator('#taskPriorityQueue')).toContainText('Running task');
+    await expect(page.locator('#taskPriorityQueue')).toContainText('High priority');
+    await expect(page.locator('#taskPriorityQueue')).toContainText('Normal priority');
+    await expect(page.locator('#taskPriorityQueue')).not.toContainText('Failed task');
+    await expect(page.locator('#taskEscalationSignals')).toContainText('Failed task');
+    await expect(page.locator('#taskEscalationSignals')).toContainText('Unassigned queue item');
+    await expect(page.locator('#taskEscalationSignals')).toContainText('No SLA policy configured');
+
 
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
