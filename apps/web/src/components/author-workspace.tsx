@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { createProjectAction } from "@/app/author/actions";
+import { acceptQuoteAction, createProjectAction, type AcceptQuoteState } from "@/app/author/actions";
 import { signOutAction } from "@/app/auth/actions";
 
 type BookProject = {
@@ -14,16 +14,71 @@ type BookProject = {
   updated_at: string;
 };
 
+type AuthorQuote = {
+  id: string;
+  quote_number: string;
+  status: string;
+  subtotal_paise: number;
+  tax_paise: number;
+  total_paise: number;
+  scope: unknown;
+  terms: string;
+  expires_at: string | null;
+  created_at: string;
+};
+
 const initialState: import("@/app/author/actions").CreateProjectState = {};
+const initialAcceptState: AcceptQuoteState = {};
+
+function AuthorQuoteCard({ quote }: { quote: AuthorQuote }) {
+  const [state, action, pending] = useActionState(acceptQuoteAction, initialAcceptState);
+  const scope = Array.isArray(quote.scope) ? quote.scope as Array<{ item?: string }> : [];
+  const money = (paise: number) => "₹" + (Number(paise) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  return (
+    <article className="author-quote-card">
+      <div className="author-project-card-top">
+        <span className="author-project-status">{quote.status === "accepted" ? "ACCEPTED" : "AWAITING YOUR RESPONSE"}</span>
+        <span>{quote.quote_number}</span>
+      </div>
+      <h3>Publishing quotation</h3>
+      <dl className="author-quote-amounts">
+        <div><dt>Subtotal</dt><dd>{money(quote.subtotal_paise)}</dd></div>
+        <div><dt>Tax</dt><dd>{money(quote.tax_paise)}</dd></div>
+        <div><dt>Total</dt><dd>{money(quote.total_paise)}</dd></div>
+      </dl>
+      <h4>Included services</h4>
+      {scope.length ? <ul>{scope.map((item, index) => <li key={index}>{typeof item?.item === "string" ? item.item : "Service item"}</li>)}</ul> : <p>Service details are available in your quotation.</p>}
+      <h4>Terms and conditions</h4>
+      <p className="author-quote-terms">{quote.terms || "No additional terms supplied."}</p>
+      <p className="author-quote-expiry">{quote.expires_at ? "Valid until " + new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(new Date(quote.expires_at)) : "No expiry date specified"}</p>
+      {quote.status === "sent" ? (
+        <form action={action} className="author-quote-accept-form">
+          <input type="hidden" name="quote_id" value={quote.id} />
+          <label><input type="checkbox" name="accept_terms" value="yes" required /> I have reviewed the services, amount and terms above, and I agree to accept this quotation.</label>
+          <button className="button button-dark" type="submit" disabled={pending}>{pending ? "Accepting quotation…" : "Accept quotation"}</button>
+          {state.error && <p className="author-form-error" role="alert">{state.error}</p>}
+          {state.success && <p className="author-form-success" role="status">{state.success}</p>}
+        </form>
+      ) : (
+        <p className="local-storage-notice" role="status">You accepted this quotation. ORVANIA must issue the invoice and payment instructions separately; no payment has been collected here.</p>
+      )}
+    </article>
+  );
+}
 
 export function AuthorWorkspace({
   authorName,
   email,
   projects,
+  quotes,
+  quotesUnavailable = false,
 }: {
   authorName: string;
   email: string;
   projects: BookProject[];
+  quotes: AuthorQuote[];
+  quotesUnavailable?: boolean;
 }) {
   const [state, action, pending] = useActionState(createProjectAction, initialState);
 
@@ -65,6 +120,20 @@ export function AuthorWorkspace({
           {state.error && <p className="author-form-error" role="alert">{state.error}</p>}
           {state.success && <p className="author-form-success" role="status">{state.success}</p>}
         </form>
+      </section>
+
+      <section className="author-project-list" aria-labelledby="author-quotes-heading">
+        <div className="author-project-list-heading">
+          <div><p className="eyebrow">YOUR COMMERCIAL WORKFLOW</p><h2 id="author-quotes-heading">Publishing quotations</h2></div>
+          <span>{quotes.length} {quotes.length === 1 ? "QUOTE" : "QUOTES"}</span>
+        </div>
+        {quotesUnavailable ? (
+          <div className="author-empty-state"><p>Your quotations could not be loaded securely. Please refresh or contact ORVANIA support.</p></div>
+        ) : quotes.length === 0 ? (
+          <div className="author-empty-state"><p>There are no quotations ready for your review yet. Draft quotations remain private until ORVANIA formally sends them.</p></div>
+        ) : (
+          <div className="author-project-grid">{quotes.map((quote) => <AuthorQuoteCard key={quote.id} quote={quote} />)}</div>
+        )}
       </section>
 
       <section className="author-project-list" aria-labelledby="your-projects-heading">

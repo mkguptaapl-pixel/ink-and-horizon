@@ -53,3 +53,35 @@ export async function createProjectAction(
   revalidatePath("/author");
   return { success: "Your book project has been saved to your ORVANIA account." };
 }
+
+
+export type AcceptQuoteState = { error?: string; success?: string };
+
+export async function acceptQuoteAction(
+  _previousState: AcceptQuoteState,
+  formData: FormData,
+): Promise<AcceptQuoteState> {
+  const quoteId = String(formData.get("quote_id") ?? "").trim();
+  if (formData.get("accept_terms") !== "yes") return { error: "Please confirm that you accept the quotation terms before continuing." };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(quoteId)) {
+    return { error: "Invalid quotation reference." };
+  }
+
+  const supabase = await createServerClient();
+  if (!supabase) return { error: "Secure account service is not configured." };
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const userId = typeof claimsData?.claims?.sub === "string" ? claimsData.claims.sub : null;
+  if (claimsError || !userId) return { error: "Your session has expired. Sign in again." };
+
+  const { data, error } = await supabase.rpc("author_accept_publishing_quote", { p_quote_id: quoteId });
+  if (error || !data) {
+    const message = error?.message ?? "";
+    if (message.includes("unavailable")) return { error: "This quotation is not available to your account." };
+    if (message.includes("expired")) return { error: "This quotation has expired. Contact ORVANIA for an updated quote." };
+    if (message.includes("only a sent quote")) return { error: "Only a quotation formally sent by ORVANIA can be accepted." };
+    return { error: "The quotation could not be accepted. Please refresh and try again." };
+  }
+
+  revalidatePath("/author");
+  return { success: "Quotation accepted. Your order reference is " + String(data) + ". Payment is not yet due through this screen." };
+}

@@ -28,6 +28,25 @@ values
   ('20000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000011', 'Synthetic Author A', 'author-a@example.test', 'Synthetic eBook', 'ebook', now()),
   ('20000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000012', 'Synthetic Author B', 'author-b@example.test', 'Synthetic Audiobook', 'audiobook', now());
 
+insert into public.publishing_quote_requests
+  (id, author_id, author_name, author_email, book_title, publishing_format, privacy_consented_at)
+values
+  ('20000000-0000-4000-8000-000000000014', '10000000-0000-4000-8000-000000000011', 'Synthetic Author A', 'author-a@example.test', 'Synthetic Sent Quote', 'ebook', now());
+
+insert into public.publishing_quotes
+  (id, request_id, author_id, quote_number, subtotal_paise, tax_paise, scope, terms, status, sent_at)
+values
+  ('30000000-0000-4000-8000-000000000013', '20000000-0000-4000-8000-000000000014', '10000000-0000-4000-8000-000000000011', 'ORV-Q-0003', 30000, 5400, '[{"item":"eBook conversion"}]', 'Acceptance test terms', 'sent', now());
+insert into public.publishing_quote_requests
+  (id, author_id, author_name, author_email, book_title, publishing_format, privacy_consented_at)
+values
+  ('20000000-0000-4000-8000-000000000015', '10000000-0000-4000-8000-000000000011', 'Synthetic Author A', 'author-a@example.test', 'Synthetic Draft To Send', 'ebook', now());
+
+insert into public.publishing_quotes
+  (id, request_id, author_id, quote_number, subtotal_paise, tax_paise, scope, terms, status, expires_at, created_by)
+values
+  ('30000000-0000-4000-8000-000000000014', '20000000-0000-4000-8000-000000000015', '10000000-0000-4000-8000-000000000011', 'ORV-Q-0004', 40000, 7200, '[{"item":"eBook conversion"}]', 'Manual send workflow terms', 'draft', now() + interval '20 days', '00000000-0000-4000-8000-000000000001');
+
 insert into public.publishing_quotes
   (id, request_id, author_id, quote_number, subtotal_paise, tax_paise, scope, terms, status, sent_at, accepted_at)
 values
@@ -59,6 +78,132 @@ values
    '40000000-0000-4000-8000-000000000011',
    '50000000-0000-4000-8000-000000000011',
    'order_test_orvania_0001', 11800);
+
+-- An authorised editor can create a draft for an unlinked public enquiry.
+insert into public.publishing_quote_requests
+  (id, author_name, author_email, book_title, publishing_format, privacy_consented_at)
+values
+  ('20000000-0000-4000-8000-000000000013', 'Synthetic New Author', 'new-author@example.test', 'Synthetic Draft Quote', 'both', now());
+
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
+do $quote_draft_test$
+declare v_quote_id uuid; v_author_id uuid; v_count integer;
+begin
+  v_quote_id := public.admin_create_publishing_quote_draft(
+    '20000000-0000-4000-8000-000000000013',
+    'ORV-Q-DRAFT-001', 500000, 90000,
+    '[{"item":"eBook formatting"},{"item":"Audiobook production"}]'::jsonb,
+    'Synthetic terms for automated tests', now() + interval '30 days'
+  );
+  select count(*) into v_count from public.publishing_quotes
+    where id = v_quote_id and status = 'draft' and total_paise = 590000;
+  if v_count <> 1 then raise exception 'Admin draft quote was not saved correctly'; end if;
+  select author_id into v_author_id from public.publishing_quote_requests
+    where id = '20000000-0000-4000-8000-000000000013';
+  if v_author_id is null then raise exception 'Draft quote did not assign an internal author profile'; end if;
+  if exists (select 1 from public.publishing_orders where quote_id = v_quote_id) then
+    raise exception 'Draft quote must not create an order';
+  end if;
+end;
+$quote_draft_test$;
+rollback;
+
+-- An ordinary authenticated author cannot create an admin quote draft.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $quote_draft_denial$
+begin
+  begin
+    perform public.admin_create_publishing_quote_draft(
+      '20000000-0000-4000-8000-000000000011',
+      'ORV-Q-DENY-001', 500000, 0, '[{"item":"Not allowed"}]'::jsonb, '', null
+    );
+    raise exception 'Expected non-admin quote creation to be denied';
+  exception when others then
+    if sqlerrm <> 'forbidden' then raise; end if;
+  end;
+end;
+$quote_draft_denial$;
+rollback;
+
+
+-- Admin/editor can mark an existing draft as formally sent after external email delivery.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
+do $admin_send_quote_test$
+declare v_sent_at timestamptz; v_count integer;
+begin
+  v_sent_at := public.admin_mark_publishing_quote_sent('30000000-0000-4000-8000-000000000014');
+  if v_sent_at is null then raise exception 'Admin send RPC did not return sent_at'; end if;
+  select count(*) into v_count from public.publishing_quotes
+    where id = '30000000-0000-4000-8000-000000000014' and status = 'sent' and sent_at = v_sent_at
+      and sent_by = '00000000-0000-4000-8000-000000000002';
+  if v_count <> 1 then raise exception 'Quote was not marked sent'; end if;
+  select count(*) into v_count from public.publishing_quote_requests
+    where id = '20000000-0000-4000-8000-000000000015' and status = 'quoted';
+  if v_count <> 1 then raise exception 'Quote request status was not advanced to quoted'; end if;
+end;
+$admin_send_quote_test$;
+commit;
+
+-- Ordinary authors cannot invoke the admin send RPC.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $author_send_denial$
+begin
+  begin
+    perform public.admin_mark_publishing_quote_sent('30000000-0000-4000-8000-000000000014');
+    raise exception 'Expected author quotation-send attempt to be denied';
+  exception when others then
+    if sqlerrm <> 'forbidden' then raise; end if;
+  end;
+end;
+$author_send_denial$;
+rollback;
+
+-- Author A can accept a formally sent quote; acceptance creates an order snapshot, not an invoice/payment.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $author_accept_test$
+declare v_order_id uuid; v_count integer;
+begin
+  v_order_id := public.author_accept_publishing_quote('30000000-0000-4000-8000-000000000013');
+  select count(*) into v_count from public.publishing_quotes
+    where id = '30000000-0000-4000-8000-000000000013' and status = 'accepted' and accepted_at is not null;
+  if v_count <> 1 then raise exception 'Author acceptance did not update the sent quote'; end if;
+  select count(*) into v_count from public.publishing_orders
+    where id = v_order_id and quote_id = '30000000-0000-4000-8000-000000000013'
+      and status = 'awaiting_payment' and total_paise = 35400;
+  if v_count <> 1 then raise exception 'Acceptance did not create the matching awaiting-payment order'; end if;
+  if exists (select 1 from public.publishing_invoices where order_id = v_order_id)
+     or exists (select 1 from public.publishing_payment_attempts where order_id = v_order_id) then
+    raise exception 'Quote acceptance must not issue an invoice or create a payment attempt';
+  end if;
+end;
+$author_accept_test$;
+commit;
+
+-- Author B cannot accept Author A's quote.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000012', true);
+do $author_accept_denial$
+begin
+  begin
+    perform public.author_accept_publishing_quote('30000000-0000-4000-8000-000000000013');
+    raise exception 'Expected cross-author quote acceptance to be denied';
+  exception when others then
+    if sqlerrm <> 'quote is unavailable' then raise; end if;
+  end;
+end;
+$author_accept_denial$;
+rollback;
 
 -- Atomic rate limiter permits five submissions and rejects the sixth in one window.
 do $limit_test$
@@ -185,9 +330,9 @@ do $$
 declare n integer;
 begin
   select count(*) into n from public.publishing_quotes;
-  if n <> 1 then raise exception 'Author A expected 1 quote, saw %', n; end if;
+  if n <> 3 then raise exception 'Author A expected 3 quotes, saw %', n; end if;
   select count(*) into n from public.publishing_orders;
-  if n <> 1 then raise exception 'Author A expected 1 order, saw %', n; end if;
+  if n <> 2 then raise exception 'Author A expected 2 orders, saw %', n; end if;
   select count(*) into n from public.publishing_invoices;
   if n <> 1 then raise exception 'Author A expected 1 invoice, saw %', n; end if;
   select count(*) into n from public.publishing_payment_attempts;
@@ -240,7 +385,7 @@ do $$
 declare n integer;
 begin
   select count(*) into n from public.publishing_quotes;
-  if n <> 2 then raise exception 'Editor expected all 2 quotes, saw %', n; end if;
+  if n <> 4 then raise exception 'Editor expected all 4 quotes, saw %', n; end if;
   select count(*) into n from public.author_accounts;
   if n <> 0 then raise exception 'Editor must not enumerate author mappings'; end if;
 end;
@@ -255,11 +400,11 @@ do $$
 declare n integer;
 begin
   select count(*) into n from public.publishing_quotes;
-  if n <> 2 then raise exception 'Admin expected all 2 quotes, saw %', n; end if;
+  if n <> 4 then raise exception 'Admin expected all 4 quotes, saw %', n; end if;
   select count(*) into n from public.author_accounts;
   if n <> 3 then raise exception 'Admin expected 3 author mappings, saw %', n; end if;
   select count(*) into n from public.publishing_quote_requests;
-  if n <> 2 then raise exception 'Admin expected 2 quote requests, saw %', n; end if;
+  if n <> 5 then raise exception 'Admin expected 5 quote requests, saw %', n; end if;
 end;
 $$;
 rollback;
