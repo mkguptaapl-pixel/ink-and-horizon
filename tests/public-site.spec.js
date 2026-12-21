@@ -261,7 +261,7 @@ test('publishing services explains a self-publishing workflow and author control
 
 test('author workspace provides a local-only book setup brief that survives refresh', async ({ page }) => {
  await page.goto('author-workspace.html');
- await expect(page.getByRole('heading', { name: /Your book project/i })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'Your book project', exact: true })).toBeVisible();
  await page.getByLabel('Book title').fill('A Test Novel');
  await page.getByLabel('Author name').fill('Test Author');
  await page.getByLabel('Primary language').selectOption('English');
