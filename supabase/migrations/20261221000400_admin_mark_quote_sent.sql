@@ -2,6 +2,9 @@
 -- This records the business action only; it does not deliver email.
 begin;
 
+alter table public.publishing_quotes
+  add column if not exists sent_by uuid references auth.users(id) on delete set null;
+
 create or replace function public.admin_mark_publishing_quote_sent(p_quote_id uuid)
 returns timestamptz
 language plpgsql
@@ -36,7 +39,7 @@ begin
 
   v_sent_at := now();
   update public.publishing_quotes
-     set status = 'sent', sent_at = v_sent_at, updated_at = v_sent_at
+     set status = 'sent', sent_at = v_sent_at, sent_by = auth.uid(), updated_at = v_sent_at
    where id = p_quote_id;
 
   update public.publishing_quote_requests
