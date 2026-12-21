@@ -16,7 +16,7 @@ function CreateDraft({ order }: { order: Order }) {
   return <form action={action} className="admin-invoice-form">
     <input type="hidden" name="order_id" value={order.id} />
     <label>Invoice number<input name="invoice_number" defaultValue={suggested} maxLength={40} required pattern="[A-Za-z0-9][A-Za-z0-9_-]{3,39}" /></label>
-    <label>Payment due date (optional)<input type="date" name="due_at" min={new Date(Date.now() + 86400000).toISOString().slice(0,10)} /></label>
+    <label>Payment due date (optional)<input type="date" name="due_at" /></label>
     <button className="admin-quote-submit" type="submit" disabled={pending}>{pending ? "Creating draft…" : "Create invoice draft"}</button>
     {state.error && <p className="admin-quote-error" role="alert">{state.error}</p>}
     {state.success && <p className="admin-quote-success" role="status">{state.success}</p>}
