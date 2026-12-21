@@ -277,3 +277,19 @@ test('author workspace provides a local-only book setup brief that survives refr
  await expect(page.getByText(/This workspace saves data only in this browser/i)).toBeVisible();
  await expect(page.getByText(/No manuscript upload, payment, ISBN assignment or distribution action is performed/i)).toBeVisible();
 });
+
+
+test('author workspace tracks production checklist completion and restores it after refresh', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const checklist = page.getByRole('region', { name: 'Production readiness checklist' });
+ await expect(checklist).toBeVisible();
+ await expect(checklist.getByText('0 of 6 complete')).toBeVisible();
+ await checklist.getByLabel('Manuscript reviewed and finalised').check();
+ await checklist.getByLabel('Editing or proofreading scope confirmed').check();
+ await expect(checklist.getByText('2 of 6 complete')).toBeVisible();
+ await page.reload();
+ const restored = page.getByRole('region', { name: 'Production readiness checklist' });
+ await expect(restored.getByLabel('Manuscript reviewed and finalised')).toBeChecked();
+ await expect(restored.getByLabel('Editing or proofreading scope confirmed')).toBeChecked();
+ await expect(restored.getByText('2 of 6 complete')).toBeVisible();
+});
