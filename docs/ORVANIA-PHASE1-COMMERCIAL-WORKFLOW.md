@@ -24,7 +24,7 @@ The only accepted publishing formats are eBook, audiobook, or both. Paperback an
 3. The GitHub workflow first applies the migration to an ephemeral PostgreSQL 16 database with synthetic Supabase Auth roles.
 4. Run the security assertions and inspect every returned policy.
 5. Run synthetic multi-role tests for two active authors, one suspended author, an editor and an admin.
-6. Test invalid status transitions, duplicate quote conversion, duplicate invoice creation, duplicate provider order IDs, duplicate webhook event IDs, mismatched payment amounts and cross-order invoice/payment references.
+6. Test invalid status transitions, duplicate quote conversion, duplicate invoice creation, duplicate provider order IDs, duplicate webhook event IDs, five-per-window rate limiting, mismatched payment amounts and cross-order invoice/payment references.
 7. Separately repeat the RLS checks in a disposable Supabase project because a vanilla PostgreSQL fixture cannot prove Supabase gateway, Auth JWT, Storage or Edge Function behavior.
 8. Roll back only the disposable project if any gate fails.
 
@@ -34,6 +34,7 @@ The only accepted publishing formats are eBook, audiobook, or both. Paperback an
 
 - Public/anonymous users cannot read or write any commercial table directly.
 - Enquiries are inserted only by a future server-side intake endpoint using the service-role key. No manuscript upload is accepted in this workflow.
+- The schema includes an atomic five-submissions-per-15-minute rate-limit counter keyed by a server-generated HMAC digest; raw IP addresses are not stored and browser roles cannot read or execute the rate-limit store.
 - Authors can read their own quote, order, invoice and payment attempt only when their author mapping is active.
 - Admin/editor access to commercial records is read-only through the existing `is_orvania_admin()` role helper.
 - Only trusted server functions should create or mutate quotes, orders, invoices, payment attempts, and webhook event records.
@@ -49,7 +50,7 @@ This is a schema foundation, not a working checkout or production workflow.
 
 Still required before a public commercial launch:
 
-- Server-side enquiry endpoint with validation, origin allowlist, anti-abuse controls, consent and retention rules.
+- Server-side enquiry endpoint with validation, origin allowlist, HMAC rate-limit key derivation, honeypot, consent and retention rules.
 - Admin quotation creation/revision and an auditable accept/reject process.
 - Atomic quote acceptance that creates exactly one order and one invoice from the accepted server-side snapshot.
 - GST-compliant invoice numbering, tax treatment, legal invoice fields and credit-note workflow reviewed by an Indian tax professional.
