@@ -76,7 +76,7 @@ export default async function AdminEnquiriesPage() {
                 <time dateTime={enquiry.created_at}>{formatDate(enquiry.created_at)}</time>
               </div>
               <div className="admin-enquiry-main">
-                <div><h2>{enquiry.book_title}</h2><p className="admin-enquiry-author">{enquiry.author_name} · <a href={"mailto:" + encodeURIComponent(enquiry.author_email)}>{enquiry.author_email}</a></p></div>
+                <div><h2><a className="admin-enquiry-detail-link" href={"/admin/enquiries/" + enquiry.id}>{enquiry.book_title}</a></h2><p className="admin-enquiry-author">{enquiry.author_name} · <a href={"mailto:" + encodeURIComponent(enquiry.author_email)}>{enquiry.author_email}</a></p></div>
                 <span className="admin-enquiry-format">{enquiry.publishing_format === "both" ? "eBook + Audiobook" : enquiry.publishing_format === "ebook" ? "eBook" : "Audiobook"}</span>
               </div>
               {enquiry.project_brief ? <p className="admin-enquiry-brief">{enquiry.project_brief}</p> : <p className="admin-enquiry-brief muted">No additional project brief supplied.</p>}
