@@ -3,7 +3,7 @@
 ## Purpose
 Coordinate parallel, specialised development work while preserving the current live website, Supabase data, authentication, and passing Playwright checks.
 
-This file defines agent roles and hand-off rules. These are reusable agent instructions, not proof that autonomous workers have been launched. A compatible coding-agent runtime must load each role to execute it.
+This file defines agent roles and hand-off rules. These are reusable agent instructions, not proof that autonomous workers have been launched. A compatible coding-agent runtime must load each role to execute it. Every role is bound by `docs/FREE-AGENT-COST-POLICY.md`: zero additional spend, no paid API/model, no premium agent runtime, and no mandatory upgrade.
 
 ## Team structure
 
@@ -34,7 +34,7 @@ This file defines agent roles and hand-off rules. These are reusable agent instr
 ### 5. AI Platform Agent
 - Builds provider abstraction, usage metering, quotas, cost controls, prompt/version management, job queues, and AI task interfaces.
 - Implements manuscript analysis and cover-design workflows first.
-- Keeps free-tier limits explicit and paid usage measurable.
+- Uses only local/open-source processing or genuinely no-cost tools; no paid model/API or premium agent runtime is permitted.
 - Requires author approval before applying manuscript changes.
 - Does not expose provider keys to the browser or promise unlimited generation.
 
@@ -58,8 +58,12 @@ This file defines agent roles and hand-off rules. These are reusable agent instr
 | Supabase tenant model and security design | Backend and Security | Initial architecture review |
 | Test strategy and regression baseline | QA and DevSecOps | Existing tests reviewed |
 | Public site and dashboard shell | Frontend | Design tokens and API contracts |
-| AI job/usage architecture | AI Platform | Backend contracts and cost policy |
+| Local-first AI-assisted workflows | AI Platform | Backend contracts and zero-cost policy |
 | Printing, orders and royalties domain model | Publishing Operations | Product requirements and backend contracts |
+
+## Zero-cost local execution
+
+Follow `docs/LOCAL-AGENT-WORKFLOW.md` for task assignment, specialist brief export, evidence return and owner approval. Agent Office currently provides a local task board and downloadable work briefs; it does not start independent background workers. Every specialist must report only work actually performed and evidence actually observed.
 
 ## Required delivery contract for every task
 Each agent must return:
@@ -93,11 +97,11 @@ Each agent must return:
 8. Print orders, inventory, distribution status, and sales reporting.
 9. Audiobook and episodic audio workflows.
 10. Cinematic video and marketing workflows.
-11. Provider integrations, load tests, cost tuning, and production hardening.
+11. Optional integrations only where they remain no-cost to ORVANIA; load tests, cost controls, and production hardening.
 
 ## Non-negotiable product principles
-- Free basic author AI access has clearly stated fair-use limits.
-- Higher-cost AI work is metered, credit-based, or included in a clearly priced package.
+- Agent-assisted workflows must have zero additional cost and must not require paid AI plans, APIs, credits, or premium agent runtimes.
+- If a capability cannot be delivered safely at zero cost, keep it manual/local or disabled; never make a paid service mandatory.
 - Admin access is governed by role and audit controls, not by exposing provider secrets.
 - Authors retain access to their manuscripts and files; subscriptions must not hold work hostage.
 - Author data is private by default and isolated by author ID.

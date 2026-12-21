@@ -33,6 +33,12 @@ export const routeContent = {
     description: "Explore publishing support, understand what each service includes and prepare a manuscript enquiry.",
     cards: [["Editorial & production", "Manuscript preparation, editing and book production."], ["Cover & interior design", "Visual identity, typography and print layout."], ["Audio & video editions", "Production planning for accessible, multi-format storytelling."]]
   },
+  services: {
+    eyebrow: "Transparent paid services",
+    title: "Services for authors and readers",
+    description: "Explore optional publishing support and reader editions. Review the scope and full price before you decide; checkout is not enabled in this preview.",
+    cards: [["Author services", "Manuscript review, editing, cover and interior design, and publishing support."], ["Reader services", "Paid editions and premium formats only when a verified release is available."], ["Clear pricing", "No hidden fees, automatic renewals or payment collection in this preview."]]
+  },
   academy: {
     eyebrow: "Learn & grow",
     title: "A thoughtful space for authors.",

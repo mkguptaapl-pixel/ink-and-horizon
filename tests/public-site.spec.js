@@ -36,6 +36,13 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
+ test('homepage metadata does not imply unavailable audio or video catalogues are published', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Explore confirmed published books, discover stories by mood, and use ORVANIA PUBLISHING reader and author tools.');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', 'Explore confirmed published books, discover stories by mood, and use ORVANIA PUBLISHING reader and author tools.');
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content', 'Explore confirmed published books, discover stories by mood, and use ORVANIA PUBLISHING reader and author tools.');
+ });
+
  test('homepage exposes canonical URL and valid publisher structured data', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://orvaniaglobal.com/');
@@ -53,12 +60,12 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   const sitemap = await page.request.get(new URL('sitemap.xml', baseURL).toString());
   expect(sitemap.ok(), 'sitemap.xml HTTP status: ' + sitemap.status()).toBeTruthy();
   const xml = await sitemap.text();
-  for (const path of ['books.html','authors.html','publishing-services.html']) {
+  for (const path of ['books.html','authors.html','publishing-services.html','mood-discovery.html','audio-books.html','video-books.html','author-workspace.html','reader-portal.html']) {
    expect(xml).toContain('https://orvaniaglobal.com/' + path);
   }
   const entries = xml.split('<url>').slice(1).map(entry => entry.split('</url>')[0]);
-  expect(entries).toHaveLength(4);
-  for (const entry of entries) expect(entry).toContain('<lastmod>2026-12-20</lastmod>');
+  expect(entries).toHaveLength(9);
+  for (const entry of entries) expect(entry).toContain('<lastmod>2026-12-21</lastmod>');
  });
 
  test('llms.txt describes only published site pages and contact route', async ({ page, baseURL }) => {
@@ -68,6 +75,9 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   expect(content).toContain('# ORVANIA PUBLISHING');
   expect(content).toContain('https://orvaniaglobal.com/books.html');
   expect(content).toContain('https://orvaniaglobal.com/authors.html');
+  for (const path of ['mood-discovery.html','audio-books.html','video-books.html','author-workspace.html','reader-portal.html']) {
+   expect(content).toContain('https://orvaniaglobal.com/' + path);
+  }
  });
 
  test('homepage language toggle switches translated hero content', async ({ page }) => {
@@ -77,32 +87,39 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
  });
 
- test('local page links work', async ({ page, baseURL }) => {
-  await page.goto('./');
-  const links = await page.locator('a[href]').evaluateAll(nodes =>
-   nodes.map(a => a.getAttribute('href')).filter(h =>
-    h && !h.startsWith('#') && !h.startsWith('mailto:') &&
-    !h.startsWith('tel:') && !h.startsWith('http')
-   )
-  );
-  expect(links.length).toBeGreaterThan(0);
-  for (const href of [...new Set(links)]) {
-   // GitHub Pages project sites live below /<repository>/; a leading slash
-   // in an internal link should remain inside that project path.
-   const relativeHref = href.replace(/^\/+/, '');
-   const response = await page.request.get(new URL(relativeHref, baseURL).toString());
-   expect(response.ok(), 'Broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
+ test('local page links work across every public page', async ({ page }) => {
+  const pages = [
+   './','books.html','authors.html','publishing-services.html',
+   'mood-discovery.html','audio-books.html','video-books.html',
+   'author-workspace.html','reader-portal.html'
+  ];
+  for (const path of pages) {
+   await page.goto(path);
+   const links = await page.locator('a[href]').evaluateAll(nodes =>
+    nodes.map(a => a.getAttribute('href')).filter(h =>
+     h && !h.startsWith('#') && !h.startsWith('mailto:') &&
+     !h.startsWith('tel:') && !h.startsWith('http') &&
+     !h.startsWith('javascript:') && !h.startsWith('data:')
+    )
+   );
+   expect(links.length, 'No local links found on ' + path).toBeGreaterThan(0);
+   for (const href of [...new Set(links)]) {
+    const target = new URL(href, page.url());
+    const response = await page.request.get(target.toString());
+    expect(response.ok(), 'Broken local link on ' + path + ': ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
+   }
   }
  });
-
 
  test('books catalogue page loads with honest availability labels', async ({ page }) => {
   const response = await page.goto('books.html');
   expect(response, 'Books page navigation returned no HTTP response').toBeTruthy();
   expect(response.status(), 'Books page HTTP status: ' + response.status()).toBeLessThan(400);
   await expect(page.getByRole('heading', { name: 'Stories worth discovering.' })).toBeVisible();
-  await expect(page.getByText('Published title')).toBeVisible();
-  await expect(page.getByText('In development')).toBeVisible();
+  await expect(page.getByText('Published · Available title')).toBeVisible();
+  await expect(page.getByText('The Geography of Unanswered Letters')).toHaveCount(0);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Browse confirmed published titles from ORVANIA PUBLISHING.');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', 'Discover confirmed published books from ORVANIA PUBLISHING.');
  });
 
  test('books catalogue Hindi toggle switches translated content', async ({ page }) => {
@@ -211,4 +228,73 @@ test('publishing services page exposes the shared large social preview image', a
  const imageResponse = await page.request.get(new URL('assets/orvania-social-preview.png', baseURL).toString());
  expect(imageResponse.ok(), 'Social preview image HTTP status: ' + imageResponse.status()).toBeTruthy();
  expect(imageResponse.headers()['content-type']).toContain('image/png');
+});
+
+
+test('public pages provide a keyboard skip link to main content', async ({ page }) => {
+  for (const path of ['mood-discovery.html','audio-books.html','video-books.html','author-workspace.html','reader-portal.html']) {
+    await page.goto(path);
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skip).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#main-content')).toBeFocused();
+  }
+});
+
+test('mood selection can be cleared with keyboard focus restored', async ({ page }) => {
+ await page.goto('mood-discovery.html');
+ const reset = page.getByRole('button', { name: 'Clear mood selection' });
+ await expect(reset).toBeHidden();
+ const first = page.getByRole('button', { name: /Thoughtful/ });
+ await first.click();
+ await expect(first).toHaveAttribute('aria-pressed', 'true');
+ await expect(reset).toBeVisible();
+ await reset.click();
+ await expect(reset).toBeHidden();
+ await expect(first).toBeFocused();
+ await expect(first).toHaveAttribute('aria-pressed', 'false');
+ await expect(page.getByText('Choose a mood above to discover a matching published title.')).toBeVisible();
+});
+
+test('reader catalogue has a properly contained published book card', async ({ page }) => {
+ await page.goto('reader-portal.html');
+ const card = page.locator('article.book-card');
+ await expect(card).toHaveCount(1);
+ await expect(card.getByRole('heading', { name: 'The Salt Pan Letters' })).toBeVisible();
+ await expect(card.getByRole('link', { name: /View book details/ })).toHaveAttribute('href', 'books.html');
+});
+
+test('local media players stay hidden until a file is selected', async ({ page }) => {
+ for (const [path, player] of [['audio-books.html','#audioPreview'],['video-books.html','#videoPreview']]) {
+  await page.goto(path);
+  await expect(page.locator(player)).toBeHidden();
+ }
+});
+
+test('author workspace initializes counter and release readiness', async ({ page }) => {
+ const errors = [];
+ page.on('pageerror', error => errors.push(error.message));
+ await page.goto('author-workspace.html');
+ await expect(page.locator('#wordCount')).toHaveText('0');
+ await expect(page.locator('#exportReleasePlan')).toBeDisabled();
+ await page.locator('#manuscriptText').fill('A story begins');
+ await expect(page.locator('#wordCount')).toHaveText('3');
+ await expect(page.locator('#characterCount')).toHaveText('14');
+ expect(errors).toEqual([]);
+});
+
+test('local media preview exposes selected filename and player', async ({ page }) => {
+ for (const [path, input, player, label, mime, name] of [
+  ['audio-books.html','#audioFile','#audioPreview','#audioFilename','audio/mpeg','sample.mp3'],
+  ['video-books.html','#videoFile','#videoPreview','#videoFilename','video/mp4','sample.mp4']
+ ]) {
+  await page.goto(path);
+  await page.locator(input).setInputFiles({ name, mimeType: mime, buffer: Buffer.from('preview test') });
+  await expect(page.locator(player)).toBeVisible();
+  await expect(page.locator(label)).toContainText(name);
+  await page.locator(input).setInputFiles([]);
+  await expect(page.locator(player)).toBeHidden();
+  await expect(page.locator(label)).toHaveText('No file selected.');
+ }
 });

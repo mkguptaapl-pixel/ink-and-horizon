@@ -4,12 +4,11 @@ This application is the account-based platform implementation. It is developed s
 
 ## Local development
 
-Requires Node.js 22 or later.
+Requires Node.js 22 or later. The app can be installed and started without purchasing a service or AI subscription.
 
-1. Copy \`.env.example\` to \`.env.local\`.
-2. Add the URL and publishable key for the **ORVANIA-IP-TEST** Supabase project. Never use a service-role or secret key in browser-exposed variables.
-3. Ensure the test project has an active author account mapping for the email account you use.
-4. Run:
+For cloud sign-in and cloud-backed author records only, optionally copy \`.env.example\` to \`.env.local\` and add the URL and publishable key for an ORVANIA test Supabase project on its free plan. Never use a service-role or secret key in browser-exposed variables. Without these optional values, cloud account features show a setup notice; local-only tools and the Agent Office browser task board remain local. Do not enable paid Supabase upgrades or metered billing.
+
+Run:
 
 \`\`\`bash
 cd apps/web

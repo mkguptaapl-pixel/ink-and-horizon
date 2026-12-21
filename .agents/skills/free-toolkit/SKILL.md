@@ -3,10 +3,10 @@ name: free-toolkit
 description: Selects free and open-source tools for ORVANIA development, testing and maintenance without hidden recurring costs.
 ---
 
-# Free-First Engineering Toolkit
+# Zero-Cost Engineering Toolkit
 
-## Selection rules
-Prefer tools already in use, native browser capabilities and local/open-source utilities. Confirm current license, platform support, free-tier quotas and privacy terms before adoption. Do not assume a free tier is unlimited or suitable for production manuscripts.
+## Binding zero-cost rules
+No agent workflow may require a paid API/model, premium agent runtime, subscription, credits, paid hosting upgrade, or billable automation. Prefer tools already in use, native browser capabilities and local/open-source utilities. A free hosted tier is optional only; verify license, limits, privacy and pause behavior, and provide a no-paid fallback. When a quota ends, pause or run locally/manual—never auto-upgrade or incur charges. Do not send confidential manuscripts to public AI services.
 
 ## Recommended toolkit
 | Need | Free-first tool | Use |
@@ -31,4 +31,4 @@ Prefer tools already in use, native browser capabilities and local/open-source u
 - Do not add a tool merely because it is free; justify its value and maintenance burden.
 
 ## Adoption checklist
-Before adding a dependency or hosted service, record its purpose, license, free-tier limits, data handling, maintenance status, setup cost and removal path.
+Before adding any agent, dependency or hosted service, record its purpose, license, whether it needs a paid plan/API key/card/credits, free-tier limits, data handling, what happens at quota exhaustion, no-paid fallback, maintenance status and removal path. Reject it if the workflow cannot remain usable at zero additional cost.

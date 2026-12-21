@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 
 const script = fileURLToPath(new URL("../scripts/orvania-self-test.mjs", import.meta.url));
 
@@ -77,4 +78,26 @@ test("rejects non-local targets before making a request", async () => {
   const result = await runSelfTest("https://example.com/");
   assert.equal(result.code, 2);
   assert.match(result.stderr, /target must be local HTTP/i);
+});
+
+
+const readRepoFile = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+
+test("zero-cost agent policy blocks paid dependencies and automatic upgrades", () => {
+  const policy = readRepoFile("docs/FREE-AGENT-COST-POLICY.md");
+  assert.match(policy, /zero additional spend/i);
+  assert.match(policy, /No paid AI\/model APIs/i);
+  assert.match(policy, /Never auto-upgrade/i);
+  assert.match(policy, /local\/manual fallback/i);
+  assert.match(policy, /Do not treat a request to proceed as permission to spend/i);
+});
+
+test("central agent instructions and AI role inherit the zero-cost policy", () => {
+  const operatingManual = readRepoFile("AGENTS.md");
+  const team = readRepoFile("docs/ORVANIA-AGENT-TEAM.md");
+  const aiAgent = readRepoFile(".github/agents/orvania-ai-platform.md");
+  assert.match(operatingManual, /docs\/FREE-AGENT-COST-POLICY\.md/);
+  assert.match(team, /docs\/FREE-AGENT-COST-POLICY\.md/);
+  assert.match(aiAgent, /docs\/FREE-AGENT-COST-POLICY\.md/);
+  assert.doesNotMatch(team, /Higher-cost AI work is metered/i);
 });
