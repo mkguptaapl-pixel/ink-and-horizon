@@ -129,6 +129,8 @@ export function AgentOfficeTaskBoard() {
   const [title, setTitle] = useState("");
   const [team, setTeam] = useState(teams[0]);
   const [teamFilter, setTeamFilter] = useState("All teams");
+  const [statusFilter, setStatusFilter] = useState("All statuses");
+  const [taskSearch, setTaskSearch] = useState("");
   const [backupMessage, setBackupMessage] = useState("");
   const [briefMessage, setBriefMessage] = useState("");
   const [taskMessage, setTaskMessage] = useState("");
@@ -327,7 +329,11 @@ export function AgentOfficeTaskBoard() {
 
   const done = tasks.filter((task) => task.status === "Done").length;
   const active = tasks.filter((task) => task.status === "In progress").length;
-  const filteredTasks = teamFilter === "All teams" ? tasks : tasks.filter((task) => task.team === teamFilter);
+  const filteredTasks = tasks.filter((task) =>
+    (teamFilter === "All teams" || task.team === teamFilter) &&
+    (statusFilter === "All statuses" || task.status === statusFilter) &&
+    task.title.toLocaleLowerCase().includes(taskSearch.trim().toLocaleLowerCase())
+  );
   const pendingApprovals = tasks.filter((task) => task.approval === "Pending");
 
   return (
@@ -365,10 +371,12 @@ export function AgentOfficeTaskBoard() {
       </form>
       <div className="office-task-filter">
         <label>Show team<select aria-label="Filter tasks by team" value={teamFilter} onChange={(event) => setTeamFilter(event.target.value)}><option>All teams</option>{teams.map((name) => <option key={name}>{name}</option>)}</select></label>
+        <label>Show status<select aria-label="Filter tasks by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
+        <label>Search tasks<input aria-label="Search tasks" type="search" value={taskSearch} onChange={(event) => setTaskSearch(event.target.value)} maxLength={140} placeholder="Search task titles" /></label>
         <span>{filteredTasks.length} visible of {tasks.length}</span>
       </div>
       <div className="office-task-list" aria-label="Assigned tasks">
-        {filteredTasks.length === 0 ? <div className="office-task-empty"><strong>{tasks.length === 0 ? "No tasks assigned yet." : "No tasks for this team."}</strong><span>{tasks.length === 0 ? "Add a task above and assign it to a specialist team." : "Choose another team or show all teams."}</span></div> : filteredTasks.map((task) => (
+        {filteredTasks.length === 0 ? <div className="office-task-empty"><strong>{tasks.length === 0 ? "No tasks assigned yet." : "No tasks match your search and filters."}</strong><span>{tasks.length === 0 ? "Add a task above and assign it to a specialist team." : "Adjust the search or filters to see more tasks."}</span></div> : filteredTasks.map((task) => (
           <article className="office-task-card" key={task.id} aria-label={`Task: ${task.title}`}>
             <div className="office-task-card-copy">
               <strong>{task.title}</strong>
