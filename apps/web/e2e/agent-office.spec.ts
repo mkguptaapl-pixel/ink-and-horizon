@@ -115,3 +115,17 @@ test("Agent Office restores tasks from a validated local backup", async ({ page 
   await expect(page.getByRole("article", { name: /Restored release verification/ })).toBeVisible();
   await expect(page.getByText(/Backup restored/)).toBeVisible();
 });
+
+test("Every Agent Office workbench destination resolves to a real page", async ({ page, request }) => {
+  await page.goto("/office");
+  const links = page.locator(".office-work-list a");
+  const destinations = await links.evaluateAll((anchors) =>
+    anchors.map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href"))
+  );
+  expect(destinations).toHaveLength(12);
+  for (const destination of destinations) {
+    expect(destination, "workbench links must use an internal destination").toMatch(/^\//);
+    const response = await request.get(destination!);
+    expect(response.status(), `Expected ${destination} to resolve`).toBe(200);
+  }
+});
