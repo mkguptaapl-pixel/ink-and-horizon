@@ -329,6 +329,8 @@ export function AgentOfficeTaskBoard() {
 
   const done = tasks.filter((task) => task.status === "Done").length;
   const active = tasks.filter((task) => task.status === "In progress").length;
+  const statusCounts = statuses.map((status) => ({ status, count: tasks.filter((task) => task.status === status).length }));
+  const hasActiveFilters = teamFilter !== "All teams" || statusFilter !== "All statuses" || taskSearch.trim().length > 0;
   const filteredTasks = tasks.filter((task) =>
     (teamFilter === "All teams" || task.team === teamFilter) &&
     (statusFilter === "All statuses" || task.status === statusFilter) &&
@@ -347,6 +349,9 @@ export function AgentOfficeTaskBoard() {
         <div><strong>{tasks.length}</strong><span>Total tasks</span></div>
         <div><strong>{active}</strong><span>In progress</span></div>
         <div><strong>{done}</strong><span>Completed</span></div>
+      </div>
+      <div className="office-task-status-totals" role="region" aria-label="Task status totals" aria-live="polite">
+        {statusCounts.map(({ status, count }) => <div key={status}><span>{status}</span><strong>{count}</strong></div>)}
       </div>
       <div className="office-backup-tools">
         <div>
@@ -374,6 +379,7 @@ export function AgentOfficeTaskBoard() {
         <label>Show status<select aria-label="Filter tasks by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
         <label>Search tasks<input aria-label="Search tasks" type="search" value={taskSearch} onChange={(event) => setTaskSearch(event.target.value)} maxLength={140} placeholder="Search task titles" /></label>
         <span>{filteredTasks.length} visible of {tasks.length}</span>
+        <button className="office-task-action office-task-action-secondary" type="button" onClick={() => { setTeamFilter("All teams"); setStatusFilter("All statuses"); setTaskSearch(""); }} disabled={!hasActiveFilters}>Clear task filters</button>
       </div>
       <div className="office-task-list" aria-label="Assigned tasks">
         {filteredTasks.length === 0 ? <div className="office-task-empty"><strong>{tasks.length === 0 ? "No tasks assigned yet." : "No tasks match your search and filters."}</strong><span>{tasks.length === 0 ? "Add a task above and assign it to a specialist team." : "Adjust the search or filters to see more tasks."}</span></div> : filteredTasks.map((task) => (
