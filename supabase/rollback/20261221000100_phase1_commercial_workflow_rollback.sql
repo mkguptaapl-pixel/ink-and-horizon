@@ -7,6 +7,13 @@ begin;
 drop trigger if exists publishing_quotes_immutable_snapshot on public.publishing_quotes;
 drop trigger if exists publishing_orders_immutable_snapshot on public.publishing_orders;
 drop trigger if exists publishing_invoices_immutable_snapshot on public.publishing_invoices;
+drop trigger if exists publishing_orders_validate_accepted_quote on public.publishing_orders;
+drop trigger if exists publishing_invoices_validate_order on public.publishing_invoices;
+drop trigger if exists publishing_payment_attempts_validate_invoice on public.publishing_payment_attempts;
+drop trigger if exists publishing_quotes_status_transition on public.publishing_quotes;
+drop trigger if exists publishing_orders_status_transition on public.publishing_orders;
+drop trigger if exists publishing_invoices_status_transition on public.publishing_invoices;
+drop trigger if exists publishing_payment_attempts_status_transition on public.publishing_payment_attempts;
 
 drop function if exists public.enforce_commercial_status_transition();
 drop function if exists public.validate_payment_attempt_invoice();
