@@ -366,3 +366,7 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .admin-invoice-confirm input { margin-top: .2rem; }
 .admin-invoice-existing { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--charcoal); font-size: .85rem; }
 .admin-invoice-existing h3 { color: var(--ink-navy); font: 1.25rem Georgia,serif; }
+
+.author-payment-checkout { display: grid; gap: .6rem; margin-top: 1rem; }
+.author-payment-checkout .button { justify-self: start; }
+.author-payment-checkout .button:disabled { opacity: .55; cursor: not-allowed; }
