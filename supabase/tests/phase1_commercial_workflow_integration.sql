@@ -291,6 +291,10 @@ begin
      or v_again.razorpay_order_id <> v_first.razorpay_order_id then
     raise exception 'Repeated checkout preparation must reuse the active attempt';
   end if;
+  if public.author_confirm_razorpay_checkout(v_first.payment_attempt_id, v_first.razorpay_order_id) <> 'authorized'
+     or public.author_confirm_razorpay_checkout(v_first.payment_attempt_id, v_first.razorpay_order_id) <> 'authorized' then
+    raise exception 'Verified checkout confirmation must be idempotently authorised';
+  end if;
 end;
 $payment_prepare_test$;
 commit;
@@ -320,6 +324,15 @@ set local role service_role;
 do $payment_webhook_test$
 declare v_result text; v_count integer;
 begin
+  begin
+    perform public.process_razorpay_payment_webhook(
+      'evt_orvania_wrong_amount_0002', repeat('b', 64), 'payment.captured',
+      'order_test_orvania_0002', 'pay_test_orvania_0002', 35401, 'INR'
+    );
+    raise exception 'Expected mismatched webhook amount to be rejected';
+  exception when others then
+    if position('does not match the approved invoice amount' in sqlerrm) = 0 then raise; end if;
+  end;
   v_result := public.process_razorpay_payment_webhook(
     'evt_orvania_capture_0002', repeat('a', 64), 'payment.captured',
     'order_test_orvania_0002', 'pay_test_orvania_0002', 35400, 'INR'
