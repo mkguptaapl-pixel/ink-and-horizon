@@ -6,7 +6,7 @@ test("Agent Office shows the management teams and honest operational states", as
   await expect(page.getByText("Human approval required", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Publishing Operations" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Quality & Release" })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("No agents are running live in this preview.");
+  await expect(page.locator(".office-honesty")).toContainText("No agents are running live in this preview.");
 });
 
 test("Agent Office links to the actual author tools and release review", async ({ page }) => {
@@ -91,7 +91,7 @@ test("Agent Office exports a local backup of tasks and activity", async ({ page 
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export local backup" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/orvania-agent-office-backup.*\\.json/);
+  expect(download.suggestedFilename()).toMatch(/orvania-agent-office-backup.*\.json/);
 });
 
 test("Agent Office restores tasks from a validated local backup", async ({ page }) => {
