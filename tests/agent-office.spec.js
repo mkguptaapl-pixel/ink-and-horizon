@@ -196,6 +196,11 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#opsDepartmentGrid')).toContainText('3 open tasks');
     await expect(page.locator('#opsRiskList')).toContainText('1 stale runtime');
     await expect(page.locator('#opsRiskList')).toContainText('1 unassigned task');
+    await expect(page.locator('#agentWorkloadList')).toContainText('Synthetic Test Agent');
+    await expect(page.locator('#agentWorkloadList')).toContainText('2 open tasks');
+    await expect(page.locator('#agentWorkloadList')).toContainText('Normal priority: 2');
+    await expect(page.locator('#agentWorkloadList')).toContainText('1 unassigned task');
+    await expect(page.locator('#agentWorkloadList')).toContainText('No configured capacity limits');
 
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
