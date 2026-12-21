@@ -330,3 +330,6 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .admin-quote-success { color: #315b3c; font-size: .82rem; }
 .admin-existing-quote { border-left: 3px solid var(--archival-gold); }
 @media(max-width:620px) { .admin-detail-grid,.admin-quote-fields { grid-template-columns: 1fr; } }
+
+.admin-quote-scope { margin: .5rem 0 1rem; padding-left: 1.25rem; color: var(--charcoal); font: .9rem/1.8 Georgia,serif; }
+.admin-quote-scope li { padding-left: .25rem; }
