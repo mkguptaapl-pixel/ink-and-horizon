@@ -89,6 +89,8 @@ export default async function AuthorPage() {
       projects={rows ?? []}
       quotes={quotesError ? [] : (quoteRows ?? [])}
       quotesUnavailable={Boolean(quotesError)}
+      invoices={invoicesError ? [] : (invoiceRows ?? [])}
+      invoicesUnavailable={Boolean(invoicesError)}
     />
   );
 }
