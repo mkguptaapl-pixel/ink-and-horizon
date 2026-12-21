@@ -147,7 +147,7 @@ begin
   if p_payload_sha256 is null or p_payload_sha256 !~ '^[a-f0-9]{64}$' then
     raise exception 'invalid webhook payload digest';
   end if;
-  if p_event_type not in ('payment.captured', 'payment.failed') then
+  if p_event_type is null or p_event_type not in ('payment.captured', 'payment.failed') then
     raise exception 'unsupported webhook event';
   end if;
   if p_provider_order_id is null or p_provider_order_id !~ '^order_[A-Za-z0-9]{5,40}$' then
@@ -156,7 +156,7 @@ begin
   if p_provider_payment_id is null or char_length(p_provider_payment_id) not between 1 and 100 then
     raise exception 'invalid provider payment reference';
   end if;
-  if p_amount_paise is null or p_amount_paise <= 0 or p_currency <> 'INR' then
+  if p_amount_paise is null or p_amount_paise <= 0 or p_currency is distinct from 'INR' then
     raise exception 'invalid payment amount or currency';
   end if;
 
@@ -166,7 +166,14 @@ begin
   on conflict (provider, provider_event_id) do nothing
   returning id into v_event_id;
 
-  if v_event_id is null then return 'duplicate'; end if;
+  if v_event_id is null then
+    if exists (
+      select 1 from public.publishing_payment_webhook_events
+      where provider = 'razorpay' and provider_event_id = p_event_id
+        and payload_sha256 = p_payload_sha256
+    ) then return 'duplicate'; end if;
+    raise exception 'webhook event id was reused with a different payload';
+  end if;
 
   select * into v_attempt
   from public.publishing_payment_attempts
