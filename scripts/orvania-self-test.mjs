@@ -48,12 +48,12 @@ const normalize = (input) => {
   const url = new URL(input);
   url.hash = "";
   url.search = "";
-  if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, "");
+  if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\\/+$/, "");
   return url.href;
 };
 
 const isIgnoredPath = (pathname) =>
-  /\/(api|auth|login|logout)(\/|$)/i.test(pathname);
+  /\\/(api|auth|login|logout)(\\/|$)/i.test(pathname);
 
 const decodeBasicEntities = (value) =>
   value
@@ -63,9 +63,32 @@ const decodeBasicEntities = (value) =>
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">");
 
-console.log("\nORVANIA WEBSITE SELF-TEST");
+async function fetchSameOrigin(startUrl) {
+  let requestUrl = startUrl;
+  for (let redirects = 0; redirects <= 5; redirects += 1) {
+    const response = await fetch(requestUrl, {
+      method: "GET",
+      redirect: "manual",
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { "user-agent": "ORVANIA-Self-Test/1.0" },
+    });
+    const location = response.headers.get("location");
+    const isRedirect = [301, 302, 303, 307, 308].includes(response.status);
+
+    if (!isRedirect || !location) return response;
+    const nextUrl = new URL(location, requestUrl);
+    if (nextUrl.origin !== origin) {
+      throw new Error("Unexpected redirect outside local site: " + nextUrl.origin);
+    }
+    if (redirects === 5) throw new Error("Too many redirects (maximum 5).");
+    requestUrl = nextUrl.href;
+  }
+  throw new Error("Too many redirects (maximum 5).");
+}
+
+console.log("\\nORVANIA WEBSITE SELF-TEST");
 console.log("Target: " + origin);
-console.log("Mode: read-only; localhost and same-origin GET requests only\n");
+console.log("Mode: read-only; localhost and same-origin GET requests only\\n");
 
 while (queue.length && checked.size < maxUrls) {
   const current = queue.shift();
@@ -74,13 +97,7 @@ while (queue.length && checked.size < maxUrls) {
   checked.add(target);
 
   try {
-    const response = await fetch(target, {
-      method: "GET",
-      redirect: "follow",
-      signal: AbortSignal.timeout(timeoutMs),
-      headers: { "user-agent": "ORVANIA-Self-Test/1.0" },
-    });
-
+    const response = await fetchSameOrigin(target);
     const finalUrl = new URL(response.url);
     if (finalUrl.origin !== origin) {
       throw new Error("Unexpected redirect outside local site: " + finalUrl.origin);
@@ -96,11 +113,11 @@ while (queue.length && checked.size < maxUrls) {
     if (!type.includes("text/html")) continue;
 
     const html = await response.text();
-    const references = html.matchAll(/\b(?:href|src|poster)\s*=\s*["']([^"']+)["']/gi);
+    const references = html.matchAll(/\\b(?:href|src|poster)\\s*=\\s*["']([^"']+)["']/gi);
 
     for (const match of references) {
       const raw = decodeBasicEntities(match[1].trim());
-      if (!raw || raw.startsWith("#") || /^(mailto:|tel:|javascript:|data:|blob:|https?:|\/\/)/i.test(raw)) {
+      if (!raw || raw.startsWith("#") || /^(mailto:|tel:|javascript:|data:|blob:|https?:|\\/\\/)/i.test(raw)) {
         continue;
       }
 
@@ -123,7 +140,7 @@ while (queue.length && checked.size < maxUrls) {
   }
 }
 
-console.log("\nChecked: " + checked.size + " | Passed: " + passed + " | Failed: " + failures.length);
+console.log("\\nChecked: " + checked.size + " | Passed: " + passed + " | Failed: " + failures.length);
 if (queue.length) console.warn("NOTE: stopped at --max " + maxUrls + "; some links remain unchecked.");
 if (failures.length) {
   console.error("RESULT: FAIL");
