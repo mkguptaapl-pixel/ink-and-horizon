@@ -112,6 +112,15 @@ begin
     raise exception 'Razorpay payment RPC permissions are not restricted to author/service roles';
   end if;
 
+  if has_function_privilege('anon', 'public.author_prepare_razorpay_payment(uuid,text)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.author_prepare_razorpay_payment(uuid,text)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.author_confirm_razorpay_checkout(uuid,text)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.author_confirm_razorpay_checkout(uuid,text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.process_razorpay_payment_webhook(text,text,text,text,text,bigint,text)', 'EXECUTE')
+     or not has_function_privilege('service_role', 'public.process_razorpay_payment_webhook(text,text,text,text,text,bigint,text)', 'EXECUTE') then
+    raise exception 'Razorpay payment RPC permissions are not restricted to author/service roles';
+  end if;
+
   if has_function_privilege('anon', 'public.is_orvania_account_manager()', 'EXECUTE') then
     raise exception 'Anonymous role can execute the account-manager helper';
   end if;
