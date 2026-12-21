@@ -265,7 +265,7 @@ test('author workspace provides a local-only book setup brief that survives refr
  await page.getByRole('region', { name: 'Your book project' }).getByLabel('Book title', { exact: true }).fill('A Test Novel');
  await page.getByRole('region', { name: 'Your book project' }).getByLabel('Author name', { exact: true }).fill('Test Author');
  await page.getByLabel('Primary language').selectOption('English');
- await page.getByLabel('Genre').fill('Literary fiction');
+ await page.getByRole('region', { name: 'Your book project' }).getByRole('textbox', { name: 'Genre', exact: true }).fill('Literary fiction');
  await page.getByLabel('Planned format').selectOption('Paperback and ebook');
  await page.getByLabel('Approximate word count').fill('65000');
  await page.getByLabel('Short project description').fill('A story about memory and belonging.');
