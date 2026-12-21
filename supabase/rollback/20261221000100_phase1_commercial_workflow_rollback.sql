@@ -8,6 +8,10 @@ drop trigger if exists publishing_quotes_immutable_snapshot on public.publishing
 drop trigger if exists publishing_orders_immutable_snapshot on public.publishing_orders;
 drop trigger if exists publishing_invoices_immutable_snapshot on public.publishing_invoices;
 
+drop function if exists public.enforce_commercial_status_transition();
+drop function if exists public.validate_payment_attempt_invoice();
+drop function if exists public.validate_invoice_against_order();
+drop function if exists public.validate_order_from_accepted_quote();
 drop function if exists public.prevent_sent_quote_snapshot_mutation();
 drop function if exists public.prevent_order_snapshot_mutation();
 drop function if exists public.prevent_issued_invoice_snapshot_mutation();
