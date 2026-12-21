@@ -1126,3 +1126,12 @@ When finishing a task, append or update a concise row and include:
 - Current PR #173 head is `0ea3e412db4b8b2eef0fbb68c51d9eb8f9780372`. The earlier implementation workflow [#50733663479](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50733663479) was triggered on the preceding head and must not be used as current-head verification.
 - A new exact-head workflow is expected from the follow-up commit; verify its SHA and all jobs before claiming GREEN.
 - PR remains Draft/open/unmerged. No production, hosted Supabase, credentials, worker or external-action changes.
+
+
+## 141. PR #173 exact-head CI green — 21 Dec 2026
+
+- Verified PR #173 current head `0ea3e412db4b8b2eef0fbb68c51d9eb8f9780372` remains the exact head for workflow [#50733731332](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50733731332).
+- All three jobs completed successfully: website tests including Playwright, Author enquiry migration security checks, and disposable ClamAV EICAR integration test.
+- Updated PR description to replace the pending verification statement with exact-head success evidence. PR [#173](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/173) remains Draft/open/unmerged; `mergeable=true`, `merged=false`.
+- This validates the configured CI workflow only; it is not production approval, a complete security audit or authorization to merge/deploy.
+- No schema/API/RPC changes, hosted Supabase changes, credentials, worker activation, external actions, merge or deployment.
