@@ -330,6 +330,6 @@ test("public author enquiry requests only eBook and audiobook publishing", async
   await expect(format.locator("option").nth(0)).toHaveAttribute("value", "ebook");
   await expect(format.locator("option").nth(1)).toHaveAttribute("value", "audiobook");
   await expect(format.locator("option").nth(2)).toHaveAttribute("value", "both");
-  await expect(page.getByRole("checkbox")).toBeRequired();
+  await expect(page.getByRole("checkbox")).toHaveAttribute("required", "");
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
 });
