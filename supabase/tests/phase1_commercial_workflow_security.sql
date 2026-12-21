@@ -50,6 +50,12 @@ begin
     end if;
   end loop;
 
+  if has_table_privilege('authenticated', 'public.publishing_quote_requests', 'INSERT')
+     or has_table_privilege('authenticated', 'public.publishing_quote_requests', 'UPDATE')
+     or has_table_privilege('authenticated', 'public.publishing_quote_requests', 'DELETE') then
+    raise exception 'Authenticated browser role must not submit or mutate quote requests directly';
+  end if;
+
   if has_table_privilege('authenticated', 'public.publishing_payment_webhook_events', 'SELECT')
      or has_table_privilege('authenticated', 'public.publishing_payment_webhook_events', 'INSERT')
      or has_table_privilege('authenticated', 'public.publishing_payment_webhook_events', 'UPDATE')
@@ -65,6 +71,26 @@ begin
 
   if has_function_privilege('anon', 'public.is_orvania_account_manager()', 'EXECUTE') then
     raise exception 'Anonymous role can execute the account-manager helper';
+  end if;
+
+  if not exists (
+    select 1 from pg_trigger
+    where tgname = 'publishing_orders_validate_accepted_quote'
+      and not tgisinternal
+  ) or not exists (
+    select 1 from pg_trigger
+    where tgname = 'publishing_invoices_validate_order'
+      and not tgisinternal
+  ) or not exists (
+    select 1 from pg_trigger
+    where tgname = 'publishing_payment_attempts_validate_invoice'
+      and not tgisinternal
+  ) or not exists (
+    select 1 from pg_trigger
+    where tgname = 'publishing_payment_attempts_status_transition'
+      and not tgisinternal
+  ) then
+    raise exception 'Required commercial integrity/status triggers are missing';
   end if;
 
   if not exists (
