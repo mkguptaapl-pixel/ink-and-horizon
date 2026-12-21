@@ -344,3 +344,22 @@ test("Agent Office rejects backups containing duplicate task or activity IDs", a
   await expect(page.getByRole("article", { name: /First duplicate|Second duplicate/ })).toHaveCount(0);
   await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
 });
+
+
+test("Agent Office reports task-save failures without recording false activity", async ({ page }) => {
+  await page.goto("/office");
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key === "orvania.agent-office.tasks.v1") {
+        throw new DOMException("Storage quota exceeded", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  await page.getByLabel("Task title").fill("Task that cannot be saved");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByRole("article", { name: /Task that cannot be saved/ })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Task created/)).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: /could not be saved/i })).toBeVisible();
+});
