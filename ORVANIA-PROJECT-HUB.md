@@ -1100,3 +1100,12 @@ When finishing a task, append or update a concise row and include:
 - PR #171 remains Draft/open/unmerged. This CI result validates the repository test workflow only; it is not an independent security review or production approval.
 - No merge, deployment, hosted Supabase change, runtime credential issuance, worker activation or external action.
 - Next safe increment: review and test an evidence-based task-priority queue/escalation view using existing snapshot fields only; do not invent SLA policy or escalation thresholds.
+
+
+## 138. PR #173 task priority queue and escalation signals — 21 Dec 2026
+
+- Created Draft PR [#173](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/173), branch `feat/orvania-task-priority-escalation-view`, stacked on Draft PR #171 at base head `6b7f29e832cc2db1c3e022c84e27eb2ea1dc3944`.
+- Test-first commit `e5f6dd190a3b7fc3028e02317ba3123e8441552e` adds Playwright assertions for an open-task priority queue, failed/unassigned review signals, and an explicit no-SLA disclosure.
+- Exact test-only workflow [#50733214161](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50733214161) was created and its three jobs were queued at this checkpoint. No RED result is claimed until Playwright completes and the failure is inspected.
+- Scope is deliberately read-only. Priority order uses only existing task values (critical, high, normal, low); failed and unassigned tasks are review signals, not automatic escalations. No due-date/SLA breach, elapsed-time threshold, notification, reassignment or mutation is inferred.
+- No schema/API/RPC changes, hosted Supabase changes, credentials, worker activation, external action, merge or deployment.
