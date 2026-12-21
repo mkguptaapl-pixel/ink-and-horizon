@@ -24,10 +24,10 @@ export default async function ManuscriptVersionsPage({ params }: PageProps) {
   }
 
   const supabase = await createServerClient();
-  if (!supabase) redirect("/auth?next=%2Fauthor");
+  if (!supabase) redirect(`/auth?next=${encodeURIComponent(`/author/projects/${projectId}/versions`)}`);
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
   const userId = typeof claimsData?.claims?.sub === "string" ? claimsData.claims.sub : null;
-  if (claimsError || !userId) redirect("/auth?next=%2Fauthor");
+  if (claimsError || !userId) redirect(`/auth?next=${encodeURIComponent(`/author/projects/${projectId}/versions`)}`);
 
   const { data: account, error: accountError } = await supabase
     .from("author_accounts").select("author_id")
