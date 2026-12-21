@@ -48,12 +48,12 @@ const normalize = (input) => {
   const url = new URL(input);
   url.hash = "";
   url.search = "";
-  if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\\/+$/, "");
+  if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, "");
   return url.href;
 };
 
 const isIgnoredPath = (pathname) =>
-  /\\/(api|auth|login|logout)(\\/|$)/i.test(pathname);
+  /\/(api|auth|login|logout)(\/|$)/i.test(pathname);
 
 const decodeBasicEntities = (value) =>
   value
@@ -86,9 +86,9 @@ async function fetchSameOrigin(startUrl) {
   throw new Error("Too many redirects (maximum 5).");
 }
 
-console.log("\\nORVANIA WEBSITE SELF-TEST");
+console.log("\nORVANIA WEBSITE SELF-TEST");
 console.log("Target: " + origin);
-console.log("Mode: read-only; localhost and same-origin GET requests only\\n");
+console.log("Mode: read-only; localhost and same-origin GET requests only\n");
 
 while (queue.length && checked.size < maxUrls) {
   const current = queue.shift();
@@ -113,11 +113,11 @@ while (queue.length && checked.size < maxUrls) {
     if (!type.includes("text/html")) continue;
 
     const html = await response.text();
-    const references = html.matchAll(/\\b(?:href|src|poster)\\s*=\\s*["']([^"']+)["']/gi);
+    const references = html.matchAll(/\b(?:href|src|poster)\s*=\s*["']([^"']+)["']/gi);
 
     for (const match of references) {
       const raw = decodeBasicEntities(match[1].trim());
-      if (!raw || raw.startsWith("#") || /^(mailto:|tel:|javascript:|data:|blob:|https?:|\\/\\/)/i.test(raw)) {
+      if (!raw || raw.startsWith("#") || /^(mailto:|tel:|javascript:|data:|blob:|https?:|\/\/)/i.test(raw)) {
         continue;
       }
 
@@ -140,7 +140,7 @@ while (queue.length && checked.size < maxUrls) {
   }
 }
 
-console.log("\\nChecked: " + checked.size + " | Passed: " + passed + " | Failed: " + failures.length);
+console.log("\nChecked: " + checked.size + " | Passed: " + passed + " | Failed: " + failures.length);
 if (queue.length) console.warn("NOTE: stopped at --max " + maxUrls + "; some links remain unchecked.");
 if (failures.length) {
   console.error("RESULT: FAIL");
