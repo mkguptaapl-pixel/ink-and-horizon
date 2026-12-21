@@ -270,7 +270,7 @@ test('author workspace provides a local-only book setup brief that survives refr
  await page.getByLabel('Approximate word count').fill('65000');
  await page.getByLabel('Short project description').fill('A story about memory and belonging.');
  await page.getByRole('button', { name: 'Save project brief' }).click();
- await expect(page.getByRole('status')).toContainText('saved in this browser');
+ await expect(page.locator('#save-status')).toContainText('saved in this browser');
  await page.reload();
  await expect(page.getByRole('region', { name: 'Your book project' }).getByLabel('Book title', { exact: true })).toHaveValue('A Test Novel');
  await expect(page.getByRole('region', { name: 'Your book project' }).getByLabel('Author name', { exact: true })).toHaveValue('Test Author');
