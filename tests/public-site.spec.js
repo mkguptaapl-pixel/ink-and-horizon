@@ -228,3 +228,19 @@ test('publishing services clearly separates paid author and reader offers withou
  await expect(page.getByRole('link', { name: 'Request an author service quote' })).toHaveAttribute('href', 'index.html#publishing');
  await expect(page.getByRole('link', { name: 'Ask about reader editions' })).toHaveAttribute('href', 'index.html#contact');
 });
+
+
+test('publishing services offers tiered, transparent plans without invented prices or live checkout', async ({ page }) => {
+ await page.goto('publishing-services.html');
+ const plans = page.locator('#publishing-plans');
+ await expect(plans).toBeVisible();
+ for (const name of ['Basic', 'Standard', 'Premium', 'Custom']) {
+  await expect(plans.getByRole('heading', { name: name + ' plan' })).toBeVisible();
+ }
+ await expect(plans.getByRole('table', { name: 'Publishing plan feature comparison' })).toBeVisible();
+ await expect(plans.getByText('Price provided after project review', { exact: true })).toHaveCount(4);
+ await expect(plans.getByText(/ISBN and distribution availability are confirmed per project/i)).toBeVisible();
+ await expect(plans.getByText(/No plan guarantees sales, reviews or bestseller status/i)).toBeVisible();
+ await expect(plans.getByRole('link', { name: /Request a scoped quote/i })).toHaveAttribute('href', 'index.html#publishing');
+ await expect(page.getByText('Checkout is not active yet')).toBeVisible();
+});
