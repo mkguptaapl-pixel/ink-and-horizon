@@ -5,10 +5,14 @@ import { readFile } from "node:fs/promises";
 test("public platform shell exposes the ORVANIA brand and primary journeys", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/ORVANIA/);
-  await expect(page.getByRole("heading", { name: /Stories beyond pages/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Publish your eBook or audiobook/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "eBook publishing", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Audiobook publishing", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: /Primary/i })).toBeVisible();
   await expect(page.getByRole("link", { name: "Discover books", exact: true })).toHaveAttribute("href", "/bookstore");
   await expect(page.getByRole("link", { name: "For authors", exact: true })).toHaveAttribute("href", "/author");
+  await expect(page.getByRole("link", { name: /Audiobooks/i })).toHaveAttribute("href", "/media");
+  await expect(page.getByRole("link", { name: /Audio & video/i })).toHaveCount(0);
 });
 
 test("all planned product areas resolve to a meaningful route page", async ({ page }) => {
@@ -18,6 +22,22 @@ test("all planned product areas resolve to a meaningful route page", async ({ pa
     await expect(page.locator("main h1")).toBeVisible();
     await expect(page.locator("main .preview-note")).toHaveText("PLATFORM FOUNDATION · PREVIEW");
   }
+});
+
+test("launch packages present only eBook and audiobook publishing services", async ({ page }) => {
+  await page.goto("/packages");
+  await expect(page.getByRole("heading", { name: /eBook and audiobook publishing/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "eBook publishing", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Audiobook publishing", exact: true })).toBeVisible();
+  await expect(page.getByText(/paperback publishing is planned for a later phase/i)).toBeVisible();
+  await expect(page.getByText(/video books are planned for a later phase/i)).toBeVisible();
+});
+
+test("checkout explains that online payment will follow quote acceptance and provider approval", async ({ page }) => {
+  await page.goto("/checkout");
+  await expect(page.getByRole("heading", { name: /secure online payment/i })).toBeVisible();
+  await expect(page.getByText(/payment gateway is being prepared/i)).toBeVisible();
+  await expect(page.getByText(/no payment will be collected in this preview/i)).toBeVisible();
 });
 
 test("mobile layout keeps navigation and content within the viewport", async ({ page }) => {
@@ -78,12 +98,12 @@ test("interior studio exposes book typography and paragraph layout controls", as
 });
 
 
-test("reader library explains protected eBook, audiobook and video access without offering raw downloads", async ({ page }) => {
+test("reader library focuses on eBook and audiobook access without offering raw downloads", async ({ page }) => {
   await page.goto("/reader");
   await expect(page.getByRole("heading", { name: /Your ORVANIA library/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /eBooks/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Audiobooks/i })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Video books/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Video books/i })).toHaveCount(0);
   await expect(page.getByText(/planned for supported devices/i)).toBeVisible();
   await expect(page.getByRole("link", { name: /download book file/i })).toHaveCount(0);
 });
