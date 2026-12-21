@@ -305,3 +305,35 @@ test('saving book details does not erase the production readiness checklist', as
  await expect(page.getByLabel('Manuscript reviewed and finalised')).toBeChecked();
  await expect(page.getByText('1 of 6 complete')).toBeVisible();
 });
+
+
+test('author workspace provides a six-step DIY publishing journey with title information first', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const diy = page.getByRole('region', { name: 'Guided DIY publishing' });
+ await expect(diy).toBeVisible();
+ await expect(diy.getByRole('heading', { name: 'Title information' })).toBeVisible();
+ for (const label of ['Book title', 'Subtitle', 'Author name', 'Contributors', 'Primary language', 'Genre', 'Book type', 'Intended audience']) {
+  await expect(diy.getByLabel(label, { exact: true })).toBeVisible();
+ }
+ for (const step of ['Title information', 'Book content & design', 'Manuscript preparation', 'Distribution & pricing', 'Book description & metadata', 'Review & submission']) {
+  await expect(diy.getByRole('button', { name: new RegExp(step, 'i') })).toBeVisible();
+ }
+});
+
+test('DIY publishing journey saves each step locally and restores the selected step after refresh', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const diy = page.getByRole('region', { name: 'Guided DIY publishing' });
+ await diy.getByLabel('Book title', { exact: true }).fill('The Salt Pan Letters');
+ await diy.getByLabel('Subtitle', { exact: true }).fill('A novel');
+ await diy.getByLabel('Author name', { exact: true }).fill('Mayank K. Gupta');
+ await diy.getByRole('button', { name: /Save step/i }).click();
+ await expect(diy.getByRole('status')).toContainText(/saved in this browser/i);
+ await diy.getByRole('button', { name: /Book content & design/i }).click();
+ await expect(diy.getByRole('heading', { name: 'Book content & design' })).toBeVisible();
+ await page.reload();
+ const restored = page.getByRole('region', { name: 'Guided DIY publishing' });
+ await expect(restored.getByRole('heading', { name: 'Book content & design' })).toBeVisible();
+ await restored.getByRole('button', { name: /Title information/i }).click();
+ await expect(restored.getByLabel('Book title', { exact: true })).toHaveValue('The Salt Pan Letters');
+ await expect(restored.getByLabel('Subtitle', { exact: true })).toHaveValue('A novel');
+});
