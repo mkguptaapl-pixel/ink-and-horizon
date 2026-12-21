@@ -177,3 +177,21 @@ test("Agent Office tracks hand-off evidence and only marks work verified after e
   await page.reload();
   await expect(page.getByRole("article", { name: /Verify mobile release evidence/ }).getByText("Execution: Verified", { exact: true })).toBeVisible();
 });
+
+
+test("Agent Office rejects an invalid backup without replacing existing tasks", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Keep existing verified queue");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "invalid-office-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      tasks: [{ id: "broken", title: "Invalid task", team: "Unknown team", status: "Queued", createdAt: "not-a-date" }],
+      activity: []
+    }))
+  });
+  await expect(page.getByRole("article", { name: /Keep existing verified queue/ })).toBeVisible();
+  await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
+});
