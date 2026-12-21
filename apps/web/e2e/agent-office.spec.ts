@@ -37,3 +37,18 @@ test("Agent Office work items persist in this browser and can be removed", async
   await page.getByRole("article", { name: /Prepare reader portal checklist/ }).getByRole("button", { name: "Remove task" }).click();
   await expect(page.getByRole("article", { name: /Prepare reader portal checklist/ })).toHaveCount(0);
 });
+
+test("Agent Office shows workload per team and filters the assigned queue", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Audit manuscript release");
+  await page.getByLabel("Assign team").selectOption("Quality & Release");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.getByLabel("Task title").fill("Prepare mood discovery review");
+  await page.getByLabel("Assign team").selectOption("Reader Experience");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByRole("region", { name: "Team workload" }).getByText("Quality & Release")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Team workload" }).getByText("1 task", { exact: true })).toHaveCount(2);
+  await page.getByLabel("Filter tasks by team").selectOption("Quality & Release");
+  await expect(page.getByRole("article", { name: /Audit manuscript release/ })).toBeVisible();
+  await expect(page.getByRole("article", { name: /Prepare mood discovery review/ })).toHaveCount(0);
+});
