@@ -80,8 +80,48 @@ export function AgentOfficeTaskBoard() {
   const [title, setTitle] = useState("");
   const [team, setTeam] = useState(teams[0]);
   const [teamFilter, setTeamFilter] = useState("All teams");
+  const [backupMessage, setBackupMessage] = useState("");
 
   function saveTasks(next: OfficeTask[]) { writeStorage(STORAGE_KEY, CHANGE_EVENT, next); }
+
+  function exportBackup() {
+    const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), tasks, activity }, null, 2);
+    const url = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "orvania-agent-office-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setBackupMessage("Local backup downloaded. Keep it somewhere safe.");
+  }
+
+  async function importBackup(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setBackupMessage("Backup rejected: file must be 2 MB or smaller.");
+      return;
+    }
+    try {
+      const value: unknown = JSON.parse(await file.text());
+      if (!value || typeof value !== "object" || !("version" in value) || value.version !== 1 ||
+          !("tasks" in value) || !Array.isArray(value.tasks) ||
+          !("activity" in value) || !Array.isArray(value.activity)) {
+        throw new Error("Unsupported backup format");
+      }
+      const restoredTasks = parseTasks(JSON.stringify(value.tasks));
+      const restoredActivity = parseActivity(JSON.stringify(value.activity));
+      if (restoredTasks.length !== value.tasks.length || restoredActivity.length !== value.activity.length) {
+        throw new Error("Backup contains invalid records");
+      }
+      writeStorage(STORAGE_KEY, CHANGE_EVENT, restoredTasks);
+      writeStorage(ACTIVITY_KEY, ACTIVITY_EVENT, restoredActivity);
+      setBackupMessage("Backup restored: " + restoredTasks.length + " tasks and " + restoredActivity.length + " activity records.");
+    } catch {
+      setBackupMessage("Backup could not be restored. Choose a valid ORVANIA Agent Office JSON backup.");
+    }
+  }
 
   function addTask(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -144,6 +184,14 @@ export function AgentOfficeTaskBoard() {
         <div><strong>{tasks.length}</strong><span>Total tasks</span></div>
         <div><strong>{active}</strong><span>In progress</span></div>
         <div><strong>{done}</strong><span>Completed</span></div>
+      </div>
+      <div className="office-backup-tools">
+        <div>
+          <button className="office-task-action" type="button" onClick={exportBackup}>Export local backup</button>
+          <button className="office-task-action office-task-action-secondary" type="button" onClick={() => document.getElementById("office-backup-file")?.click()}>Restore backup</button>
+          <input id="office-backup-file" type="file" accept="application/json,.json" onChange={importBackup} hidden />
+        </div>
+        <span role="status" aria-live="polite">{backupMessage || "Backups stay on this device unless you choose to move the file."}</span>
       </div>
       <div className="office-team-workload" role="region" aria-label="Team workload">
         {teams.map((name) => {
