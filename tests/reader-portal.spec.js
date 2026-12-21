@@ -69,3 +69,18 @@ test("Reader Portal can resume a saved reading position after reopening the same
   await page.getByRole("button", { name: "Resume saved position" }).click();
   await expect.poll(() => shell.evaluate((element) => Math.round(element.scrollTop / (element.scrollHeight - element.clientHeight) * 100))).toBeGreaterThan(90);
 });
+
+
+test("Reader Portal previews a selected PDF locally without uploading it", async ({ page }) => {
+  await page.goto("/reader-portal.html");
+  const minimalPdf = Buffer.from("%PDF-1.4\\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\\ntrailer<</Root 1 0 R>>\\n%%EOF");
+  await page.locator("#readerFile").setInputFiles({
+    name: "sample-proof.pdf",
+    mimeType: "application/pdf",
+    buffer: minimalPdf
+  });
+  await expect(page.locator("#pdfViewer")).toBeVisible();
+  await expect(page.locator("#readerFileStatus")).toContainText("sample-proof.pdf");
+  await expect(page.locator("#readerFileStatus")).toContainText("not uploaded");
+  await expect(page.locator("#saveBookmark")).toBeDisabled();
+});
