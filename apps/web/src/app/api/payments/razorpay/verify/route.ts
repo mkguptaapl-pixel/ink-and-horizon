@@ -17,7 +17,11 @@ export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) return response({ error: "Request origin is not allowed." }, 403);
   let body: unknown;
-  try { body = await request.json(); } catch { return response({ error: "Invalid JSON request." }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 2048) return response({ error: "Request is too large." }, 413);
+    body = JSON.parse(raw);
+  } catch { return response({ error: "Invalid JSON request." }, 400); }
   const input = body && typeof body === "object" ? body as Record<string, unknown> : {};
   const attemptId = input.payment_attempt_id;
   const orderId = input.razorpay_order_id;
