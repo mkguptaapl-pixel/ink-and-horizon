@@ -104,11 +104,11 @@ select throws_ok(
 
 reset role;
 select throws_ok(
- $delete from public.manuscript_projects where id='a1000000-0000-4000-8000-00000000000a'$,
+ $$delete from public.manuscript_projects where id='a1000000-0000-4000-8000-00000000000a'$$,
  '23503',null,'project deletion cannot cascade-delete immutable manuscript version history'
 );
 select throws_ok(
- $delete from public.authors where id='81000000-0000-4000-8000-000000000008'$,
+ $$delete from public.authors where id='81000000-0000-4000-8000-000000000008'$$,
  '23503',null,'author deletion cannot cascade-delete project manuscript version history'
 );
 select is((select upload_status from public.manuscript_versions
