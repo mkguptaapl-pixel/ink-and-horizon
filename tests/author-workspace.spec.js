@@ -41,3 +41,45 @@ test("Author Workspace is usable on a mobile viewport", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Manuscript word counter" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Author workspace" })).toHaveAttribute("href", "author-workspace.html");
 });
+
+
+test("Author Workspace exports its checklist as a local JSON backup", async ({ page }) => {
+  await page.goto("/author-workspace.html");
+  await page.getByRole("checkbox", { name: "Complete structural edit" }).check();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export checklist backup" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/orvania-author-checklist-backup.*\\.json/);
+  const backupPath = await download.path();
+  expect(backupPath).toBeTruthy();
+  const backup = JSON.parse(await (await import("node:fs/promises")).readFile(backupPath, "utf8"));
+  expect(backup.version).toBe(1);
+  expect(backup.checklist.structure).toBe(true);
+});
+
+test("Author Workspace restores a valid checklist backup locally", async ({ page }) => {
+  await page.goto("/author-workspace.html");
+  await page.getByRole("checkbox", { name: "Complete structural edit" }).check();
+  await page.getByRole("checkbox", { name: "Complete line and language edit" }).uncheck();
+  await page.locator("#checklistBackupFile").setInputFiles({
+    name: "author-checklist.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: 1, checklist: { structure: false, line: true } }))
+  });
+  await expect(page.getByRole("checkbox", { name: "Complete structural edit" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Complete line and language edit" })).toBeChecked();
+  await expect(page.locator("#backupStatus")).toContainText("restored");
+});
+
+test("Author Workspace rejects malformed checklist backups without changing progress", async ({ page }) => {
+  await page.goto("/author-workspace.html");
+  const structural = page.getByRole("checkbox", { name: "Complete structural edit" });
+  await structural.check();
+  await page.locator("#checklistBackupFile").setInputFiles({
+    name: "broken.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{not valid json")
+  });
+  await expect(structural).toBeChecked();
+  await expect(page.locator("#backupStatus")).toContainText("could not be restored");
+});
