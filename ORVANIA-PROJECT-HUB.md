@@ -1076,3 +1076,9 @@ When finishing a task, append or update a concise row and include:
 - The first CI run for this test-only head is [#50732261326](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50732261326); queued at the time of this update. No RED result is claimed until the test job actually executes and fails for the expected missing UI.
 - Planned implementation is read-only and evidence-derived from the existing Owner snapshot. It will not infer runtime availability, capacity limits, utilization percentages or workload scores.
 - PR #171 remains Draft/open/unmerged. No API/database changes, credentials, worker activation, hosted deployment or production change.
+
+## 135. Agent Office CI checkpoint — 21 Dec 2026
+
+- PR #170 exact-head workflow run [#50732027973](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50732027973) is now confirmed **success** across all three jobs: website tests (including Playwright), Author enquiry migration security checks and disposable ClamAV EICAR integration test. PR #170 remains Draft/open/unmerged; successful CI is not a production approval.
+- PR #171 test-first head [#50732261326](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50732261326): migration security and ClamAV jobs passed; the test job reached the Playwright execution step and remained in progress at this checkpoint. No expected RED is claimed until that step completes and its failure is inspected.
+- Next action: inspect PR #171's exact-head test outcome. Only after confirming the expected missing-UI failure should the read-only workload distribution UI be implemented.
