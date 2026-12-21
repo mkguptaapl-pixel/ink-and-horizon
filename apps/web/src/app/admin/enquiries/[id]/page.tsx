@@ -38,7 +38,7 @@ export default async function AdminEnquiryDetailPage({ params }: { params: Promi
   const suggestedNumber = "ORV-Q-" + id.replaceAll("-", "").slice(0, 8).toUpperCase();
   return (
     <main id="main-content" className="admin-inbox-page"><div className="admin-detail-wrap">
-      <Link className="admin-detail-back" href="/admin/enquiries">← All enquiries</Link>
+      <div className="admin-detail-nav"><Link className="admin-detail-back" href="/admin/enquiries">← All enquiries</Link><Link className="admin-detail-back" href="/admin/orders">Orders &amp; invoices →</Link></div>
       <header className="admin-inbox-heading"><p className="eyebrow">ORVANIA · PRIVATE ADMIN · ENQUIRY</p><h1>{enquiry.book_title}</h1><p>Submitted {createdLabel}</p></header>
       <section className="admin-detail-card" aria-labelledby="admin-detail-author">
         <div className="admin-enquiry-topline"><span className={"admin-enquiry-status status-" + enquiry.status}>{enquiry.status.replace("_", " ")}</span><span className="admin-enquiry-format">{formatLabel}</span></div>
