@@ -169,6 +169,11 @@ test("Agent Office tracks hand-off evidence and only marks work verified after e
   await expect(task.getByText("Execution: Evidence recorded", { exact: true })).toBeVisible();
   await task.getByRole("button", { name: "Verify evidence" }).click();
   await expect(task.getByText("Execution: Verified", { exact: true })).toBeVisible();
+  await expect(task.getByLabel("Evidence or completion notes")).toHaveAttribute("readonly", "");
+  const downloadPromise = page.waitForEvent("download");
+  await task.getByRole("button", { name: "Prepare work brief" }).click();
+  await downloadPromise;
+  await expect(task.getByText("Execution: Verified", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("article", { name: /Verify mobile release evidence/ }).getByText("Execution: Verified", { exact: true })).toBeVisible();
 });
