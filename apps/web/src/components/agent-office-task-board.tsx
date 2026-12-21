@@ -60,7 +60,7 @@ function parseTasks(serialized: string): OfficeTask[] {
     return value.filter((task): task is OfficeTask =>
       task && typeof task.id === "string" && typeof task.title === "string" &&
       teams.includes(task.team) && statuses.includes(task.status) &&
-      typeof task.createdAt === "string" &&
+      typeof task.createdAt === "string" && Number.isFinite(Date.parse(task.createdAt)) &&
       (task.approval === undefined || approvals.includes(task.approval)) &&
       (task.executionStage === undefined || executionStages.includes(task.executionStage)) &&
       (task.evidence === undefined || typeof task.evidence === "string")
@@ -73,7 +73,7 @@ function parseActivity(serialized: string): ActivityEntry[] {
     if (!Array.isArray(value)) return [];
     return value.filter((entry): entry is ActivityEntry =>
       entry && typeof entry.id === "string" && typeof entry.taskTitle === "string" &&
-      typeof entry.action === "string" && typeof entry.at === "string"
+      typeof entry.action === "string" && typeof entry.at === "string" && Number.isFinite(Date.parse(entry.at))
     ).slice(0, 50);
   } catch { return []; }
 }
