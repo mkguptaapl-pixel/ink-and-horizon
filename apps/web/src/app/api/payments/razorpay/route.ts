@@ -14,11 +14,12 @@ function response(body: Record<string, unknown>, status = 200) {
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) return response({ error: "Request origin is not allowed." }, 403);
-  const declaredLength = Number(request.headers.get("content-length") ?? "0");
-  if (declaredLength > 2048) return response({ error: "Request is too large." }, 413);
-
   let body: unknown;
-  try { body = await request.json(); } catch { return response({ error: "Invalid JSON request." }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 2048) return response({ error: "Request is too large." }, 413);
+    body = JSON.parse(raw);
+  } catch { return response({ error: "Invalid JSON request." }, 400); }
   const invoiceId = body && typeof body === "object" ? (body as Record<string, unknown>).invoice_id : null;
   if (typeof invoiceId !== "string" || !UUID.test(invoiceId)) return response({ error: "A valid invoice reference is required." }, 400);
 
