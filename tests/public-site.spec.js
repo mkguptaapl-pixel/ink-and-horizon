@@ -36,6 +36,13 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   }
  });
 
+ test('homepage metadata does not imply unavailable audio or video catalogues are published', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Explore confirmed published books, discover stories by mood, and use ORVANIA PUBLISHING reader and author tools.');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', 'Explore confirmed published books, discover stories by mood, and use ORVANIA PUBLISHING reader and author tools.');
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content', 'Explore confirmed published books, discover stories by mood, and use ORVANIA PUBLISHING reader and author tools.');
+ });
+
  test('homepage exposes canonical URL and valid publisher structured data', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://orvaniaglobal.com/');
