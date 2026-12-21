@@ -271,3 +271,15 @@ test('local media players stay hidden until a file is selected', async ({ page }
   await expect(page.locator(player)).toBeHidden();
  }
 });
+
+test('author workspace initializes counter and release readiness', async ({ page }) => {
+ const errors = [];
+ page.on('pageerror', error => errors.push(error.message));
+ await page.goto('author-workspace.html');
+ await expect(page.locator('#wordCount')).toHaveText('0');
+ await expect(page.locator('#exportReleasePlan')).toBeDisabled();
+ await page.locator('#manuscriptText').fill('A story begins');
+ await expect(page.locator('#wordCount')).toHaveText('3');
+ await expect(page.locator('#characterCount')).toHaveText('14');
+ expect(errors).toEqual([]);
+});
