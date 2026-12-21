@@ -461,3 +461,25 @@ test("Agent Office rejects imported activity with blank or oversized text fields
   await expect(page.getByRole("article", { name: /Keep queue when activity fields are invalid/ })).toBeVisible();
   await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
 });
+
+
+test("Agent Office filters the task queue by status and searches task titles", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Prepare Hindi ebook metadata");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.getByLabel("Task title").fill("Review mobile reader journey");
+  await page.getByRole("button", { name: "Add task" }).click();
+
+  const metadataTask = page.getByRole("article", { name: /Prepare Hindi ebook metadata/ });
+  await metadataTask.getByLabel("Task status").selectOption("In progress");
+
+  await page.getByLabel("Filter tasks by status").selectOption("In progress");
+  await expect(metadataTask).toBeVisible();
+  await expect(page.getByRole("article", { name: /Review mobile reader journey/ })).toHaveCount(0);
+
+  await page.getByLabel("Search tasks").fill("Hindi ebook");
+  await expect(metadataTask).toBeVisible();
+  await page.getByLabel("Search tasks").fill("not a matching title");
+  await expect(metadataTask).toHaveCount(0);
+  await expect(page.getByText("No tasks match your search and filters.")).toBeVisible();
+});
