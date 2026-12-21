@@ -405,3 +405,42 @@ test('author can export the complete publishing brief without uploading source f
  const download = await downloadPromise;
  expect(download.suggestedFilename()).toBe('orvania-publishing-brief.txt');
 });
+
+
+test('cover design brief captures print-cover requirements and persists locally', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const brief = page.getByRole('region', { name: 'Cover design brief' });
+ await expect(brief).toBeVisible();
+ await brief.getByLabel('Cover title', { exact: true }).fill('The Salt Pan Letters');
+ await brief.getByLabel('Cover subtitle', { exact: true }).fill('A novel');
+ await brief.getByLabel('Author name on cover', { exact: true }).fill('Mayank K. Gupta');
+ await brief.getByLabel('Trim size', { exact: true }).selectOption('6 × 9 in');
+ await brief.getByLabel('Cover type', { exact: true }).selectOption('Paperback front, spine and back');
+ await brief.getByLabel('Genre and shelf', { exact: true }).fill('Literary fiction');
+ await brief.getByLabel('Back cover description', { exact: true }).fill('A story of memory and belonging.');
+ await brief.getByLabel('Estimated page count', { exact: true }).fill('320');
+ await brief.getByLabel('Target readers', { exact: true }).fill('Adult literary fiction readers');
+ await brief.getByLabel('Visual direction', { exact: true }).fill('Minimal, atmospheric, coastal landscape');
+ await brief.getByRole('button', { name: 'Save cover brief' }).click();
+ await expect(brief.locator('#cover-brief-status')).toContainText('saved in this browser');
+ await page.reload();
+ const restored = page.getByRole('region', { name: 'Cover design brief' });
+ await expect(restored.getByLabel('Cover title', { exact: true })).toHaveValue('The Salt Pan Letters');
+ await expect(restored.getByLabel('Trim size', { exact: true })).toHaveValue('6 × 9 in');
+});
+
+test('author-controlled production milestones persist and calculate completion', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const milestones = page.getByRole('region', { name: 'Production milestones' });
+ await expect(milestones).toBeVisible();
+ await expect(milestones.getByText('0 of 6 milestones complete')).toBeVisible();
+ await milestones.getByLabel('Project brief approved').check();
+ await milestones.getByLabel('Manuscript ready').check();
+ await expect(milestones.getByText('2 of 6 milestones complete')).toBeVisible();
+ await page.reload();
+ const restored = page.getByRole('region', { name: 'Production milestones' });
+ await expect(restored.getByLabel('Project brief approved')).toBeChecked();
+ await expect(restored.getByLabel('Manuscript ready')).toBeChecked();
+ await expect(restored.getByText('2 of 6 milestones complete')).toBeVisible();
+ await expect(restored.getByText(/Owner-updated planning tracker/i)).toBeVisible();
+});
