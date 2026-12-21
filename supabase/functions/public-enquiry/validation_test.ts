@@ -160,3 +160,95 @@ Deno.test("normal valid enquiry retains its rate-limit then insert flow", async 
     "/rest/v1/public_enquiries",
   ]);
 });
+
+
+Deno.test("handler rejects unapproved origins before calling Supabase", async () => {
+  let calls = 0;
+  const handler = createPublicEnquiryHandler(handlerConfig, async () => {
+    calls += 1;
+    return new Response(null, { status: 201 });
+  });
+  const request = makeRequest(valid);
+  const headers = new Headers(request.headers);
+  headers.set("origin", "https://attacker.example");
+  const response = await handler(new Request(request.url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(valid),
+  }));
+  assertEquals(response.status, 403);
+  assertEquals(calls, 0);
+});
+
+Deno.test("handler rejects unsupported methods and content types", async () => {
+  let calls = 0;
+  const handler = createPublicEnquiryHandler(handlerConfig, async () => {
+    calls += 1;
+    return new Response(null, { status: 201 });
+  });
+  const base = makeRequest(valid);
+  const getRequest = new Request(base.url, { method: "GET", headers: base.headers });
+  assertEquals((await handler(getRequest)).status, 405);
+
+  const headers = new Headers(base.headers);
+  headers.set("content-type", "text/plain");
+  const wrongType = new Request(base.url, { method: "POST", headers, body: JSON.stringify(valid) });
+  assertEquals((await handler(wrongType)).status, 415);
+  assertEquals(calls, 0);
+});
+
+Deno.test("handler enforces the declared request-body limit", async () => {
+  const handler = createPublicEnquiryHandler(handlerConfig, async () => {
+    throw new Error("Supabase must not be called for an oversized request");
+  });
+  const base = makeRequest(valid);
+  const headers = new Headers(base.headers);
+  headers.set("content-length", "8193");
+  const response = await handler(new Request(base, { headers }));
+  assertEquals(response.status, 413);
+});
+
+Deno.test("handler rejects malformed JSON without contacting Supabase", async () => {
+  let calls = 0;
+  const handler = createPublicEnquiryHandler(handlerConfig, async () => {
+    calls += 1;
+    return new Response(null, { status: 201 });
+  });
+  const base = makeRequest(valid);
+  const request = new Request(base.url, {
+    method: "POST",
+    headers: base.headers,
+    body: "{not-json",
+  });
+  const response = await handler(request);
+  assertEquals(response.status, 400);
+  assertEquals(calls, 0);
+});
+
+Deno.test("handler fails closed when client-IP trust has not been confirmed", async () => {
+  let calls = 0;
+  const handler = createPublicEnquiryHandler({
+    ...handlerConfig,
+    clientIpTrustConfirmed: false,
+  }, async () => {
+    calls += 1;
+    return new Response(null, { status: 201 });
+  });
+  const response = await handler(makeRequest(valid));
+  assertEquals(response.status, 503);
+  assertEquals(calls, 0);
+});
+
+Deno.test("handler fails closed when trusted client-IP context is missing", async () => {
+  let calls = 0;
+  const handler = createPublicEnquiryHandler(handlerConfig, async () => {
+    calls += 1;
+    return new Response(null, { status: 201 });
+  });
+  const base = makeRequest(valid);
+  const headers = new Headers(base.headers);
+  headers.delete("cf-connecting-ip");
+  const response = await handler(new Request(base, { headers }));
+  assertEquals(response.status, 503);
+  assertEquals(calls, 0);
+});
