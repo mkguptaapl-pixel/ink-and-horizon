@@ -176,6 +176,10 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await expect(page.locator('#performanceList')).toContainText('3 executions');
     await expect(page.locator('#performanceList')).toContainText('66.7%');
     await expect(page.locator('#performanceList')).toContainText('1 failed');
+    await expect(page.locator('#performanceSummary')).toContainText('3 executions');
+    await expect(page.locator('#performanceSummary')).toContainText('2 successful');
+    await expect(page.locator('#performanceSummary')).toContainText('1 failed');
+    await expect(page.locator('#performanceSummary')).toContainText('66.7% success rate');
     page.on('dialog',dialog=>dialog.accept('Synthetic Owner confirmation'));
     await expect(page.locator('#incidentList')).toContainText('Synthetic task failure');
     await expect(page.locator('#incidentList')).toContainText('2 occurrences');
