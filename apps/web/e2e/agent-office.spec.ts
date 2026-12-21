@@ -64,7 +64,7 @@ test("Agent Office routes work to approval queue and records decisions in activi
   await expect(approvals.getByText("Approve final reader release checklist")).toBeVisible();
   await approvals.getByRole("button", { name: "Approve" }).click();
   await expect(approvals.getByText("No approvals waiting.", { exact: true })).toBeVisible();
-  await expect(task.getByText("Approved", { exact: true })).toBeVisible();
+  await expect(task.getByText("Approval: Approved", { exact: true })).toBeVisible();
   const history = page.getByRole("region", { name: "Activity history" });
   await expect(history.getByText(/Task created/)).toBeVisible();
   await expect(history.getByText(/Approval requested/)).toBeVisible();
@@ -79,6 +79,6 @@ test("Agent Office lets the owner request changes on a pending approval", async 
   await task.getByRole("button", { name: "Request approval" }).click();
   const approvals = page.getByRole("region", { name: "Approval queue" });
   await approvals.getByRole("button", { name: "Request changes" }).click();
-  await expect(task.getByText("Changes requested", { exact: true })).toBeVisible();
+  await expect(task.getByText("Approval: Changes requested", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Changes requested/)).toBeVisible();
 });
