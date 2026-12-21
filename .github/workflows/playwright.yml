@@ -70,6 +70,10 @@ jobs:
         if: steps.detect.outputs.present == 'true'
         working-directory: apps/web
         run: npm run typecheck
+      - name: Razorpay sandbox adapter unit tests
+        if: steps.detect.outputs.present == 'true'
+        working-directory: apps/web
+        run: npm run test:payments
       - name: Lint
         if: steps.detect.outputs.present == 'true'
         working-directory: apps/web

@@ -39,7 +39,7 @@ Required payment controls:
 - Record provider fees, settlements and unmatched reconciliation exceptions separately.
 - Keep live mode disabled until the owner approves the provider, fees, merchant account, legal/tax terms and release evidence.
 
-## Provider candidate — Razorpay (not yet selected)
+## Sandbox implementation — Razorpay (test-mode adapter only)
 
 Razorpay is a practical candidate for an India-first launch because its published standard pricing currently states:
 - ₹0 setup fee and ₹0 annual maintenance charge.
@@ -51,7 +51,7 @@ Official references (re-check before account approval):
 - Standard Checkout integration: https://razorpay.com/docs/payments/payment-gateway/quick-integration/integration-steps/
 - Webhooks: https://razorpay.com/docs/webhooks
 
-This is a candidate only. No provider has been selected or connected, and no fee is being accepted on the owner's behalf. Compare the current merchant terms and account eligibility before approval. International collection pricing and availability must be reviewed separately.
+Razorpay is the selected sandbox implementation target for the next engineering step, based on the owner's instruction to proceed. This does not approve its live merchant terms, current fees, settlement cycle, or production use. No provider account has been connected. Live mode remains disabled and must require separate explicit approval. International collection pricing and availability must be reviewed separately.
 
 ## Release gates
 
@@ -82,7 +82,7 @@ The owner must explicitly approve:
 - The Next.js public site is being refocused on eBook and audiobook publishing.
 - Checkout page copy explains the intended secure payment journey and clearly states that preview mode does not collect money.
 - Existing payment/invoicing architecture PR #89 and issue #67 define provider-neutral controls; this launch branch must reuse those controls rather than create a weaker parallel payment flow.
-- No live payment gateway, merchant credentials, live charges, refunds, production migrations or deployment are active.
+- A server-only Razorpay test-mode adapter now creates INR orders from a server-approved quote snapshot, checks the provider response against the exact amount/currency, and verifies Checkout and raw-body webhook HMAC signatures. Automated unit tests are included.\n- No customer checkout route, quote/order database workflow, webhook receiver, merchant account connection, live payment gateway, merchant credentials, live charges, refunds, production migrations or deployment are active.
 
 ## Phase 2 — explicitly deferred
 
