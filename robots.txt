@@ -1,9 +1,44 @@
-# robots.txt is a crawl hint, not an access-control mechanism.
-# Private pages also enforce noindex and require authentication where applicable.
+# ORVANIA PUBLISHING crawl policy proposal.
+# Robots rules are public crawl preferences, NOT access control.
+# Private author/admin routes remain protected by authentication and server-side policy.
+
 User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /author-account.html
 Disallow: /author-dashboard.html
+Disallow: /admin/
+Disallow: /author/
+Disallow: /api/
+Disallow: /supabase/
+
+# Allow AI answer/search discovery of public pages; do not grant access to private records.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: meta-externalfetcher
+User-agent: MistralAI-User
+User-agent: DuckAssistBot
+Disallow: /admin.html
+Disallow: /author-account.html
+Disallow: /author-dashboard.html
+Disallow: /admin/
+Disallow: /author/
+Disallow: /api/
+Disallow: /supabase/
+
+# Proposed default: permit AI search, block AI model-training crawlers.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Amazonbot
+User-agent: Bytespider
+User-agent: CCBot
+Disallow: /
 
 Sitemap: https://orvaniaglobal.com/sitemap.xml

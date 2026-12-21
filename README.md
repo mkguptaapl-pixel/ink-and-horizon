@@ -44,6 +44,7 @@ The public website is built with HTML, CSS, and JavaScript. Supabase is used for
 - [Master development roadmap](docs/ORVANIA-MASTER-DEVELOPMENT-ROADMAP.md)
 - [Opportunity register and execution plan](docs/ORVANIA-OPPORTUNITY-REGISTER-AND-PLAN.md)
 - [Legal and policy review checklist](docs/ORVANIA-LEGAL-REVIEW-CHECKLIST.md)
+- [SEO, AI discovery and accessibility audit](docs/ORVANIA-SEO-AI-DISCOVERY-AUDIT.md)
 
 ## Branding
 
