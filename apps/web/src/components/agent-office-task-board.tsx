@@ -145,8 +145,10 @@ export function AgentOfficeTaskBoard() {
   function prepareWorkBrief(task: OfficeTask) {
     const playbook = teamPlaybooks[task.team];
     if (!playbook) return;
+    let stageSaved = true;
     if (!task.executionStage || task.executionStage === "Not prepared") {
-      if (!saveTasks(tasks.map((item) => item.id === task.id ? { ...item, executionStage: "Brief prepared" } : item))) {
+      stageSaved = saveTasks(tasks.map((item) => item.id === task.id ? { ...item, executionStage: "Brief prepared" } : item));
+      if (!stageSaved) {
         setTaskMessage("The brief can be downloaded, but its prepared status could not be saved in this browser.");
       }
     }
@@ -197,7 +199,12 @@ export function AgentOfficeTaskBoard() {
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setBriefMessage("Local work brief prepared for " + task.team + ". No agent was started automatically.");
-    recordActivity(task.title, "Local specialist work brief prepared");
+    const activitySaved = recordActivity(task.title, "Local specialist work brief prepared");
+    if (!activitySaved) {
+      setTaskMessage(stageSaved
+        ? "The work brief was downloaded, but its activity entry could not be saved because browser storage is unavailable."
+        : "The work brief was downloaded, but its prepared status and activity entry could not be saved because browser storage is unavailable.");
+    }
   }
 
   function markHandedOff(id: string) {
