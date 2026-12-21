@@ -1,0 +1,252 @@
+-- Synthetic integration tests for the Phase 1 commercial workflow.
+-- Run after the bootstrap, migration and security assertion scripts in isolated CI.
+
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-8000-000000000001', 'admin@example.test'),
+  ('00000000-0000-4000-8000-000000000002', 'editor@example.test'),
+  ('00000000-0000-4000-8000-000000000011', 'author-a@example.test'),
+  ('00000000-0000-4000-8000-000000000012', 'author-b@example.test'),
+  ('00000000-0000-4000-8000-000000000013', 'suspended@example.test');
+
+insert into public.admin_users (user_id, role) values
+  ('00000000-0000-4000-8000-000000000001', 'admin'),
+  ('00000000-0000-4000-8000-000000000002', 'editor');
+
+insert into public.authors (id, name) values
+  ('10000000-0000-4000-8000-000000000011', 'Synthetic Author A'),
+  ('10000000-0000-4000-8000-000000000012', 'Synthetic Author B'),
+  ('10000000-0000-4000-8000-000000000013', 'Synthetic Suspended Author');
+
+insert into public.author_accounts (auth_user_id, author_id, account_status) values
+  ('00000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000011', 'active'),
+  ('00000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000012', 'active'),
+  ('00000000-0000-4000-8000-000000000013', '10000000-0000-4000-8000-000000000013', 'suspended');
+
+insert into public.publishing_quote_requests
+  (id, author_id, author_name, author_email, book_title, publishing_format, privacy_consented_at)
+values
+  ('20000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000011', 'Synthetic Author A', 'author-a@example.test', 'Synthetic eBook', 'ebook', now()),
+  ('20000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000012', 'Synthetic Author B', 'author-b@example.test', 'Synthetic Audiobook', 'audiobook', now());
+
+insert into public.publishing_quotes
+  (id, request_id, author_id, quote_number, subtotal_paise, tax_paise, scope, terms, status, sent_at, accepted_at)
+values
+  ('30000000-0000-4000-8000-000000000011', '20000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000011', 'ORV-Q-0001', 10000, 1800, '[{"item":"eBook formatting"}]', 'Synthetic test terms', 'accepted', now(), now()),
+  ('30000000-0000-4000-8000-000000000012', '20000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000012', 'ORV-Q-0002', 20000, 3600, '[{"item":"Audiobook production"}]', 'Synthetic test terms', 'accepted', now(), now());
+
+insert into public.publishing_orders
+  (id, quote_id, author_id, order_number, subtotal_paise, tax_paise, accepted_quote_snapshot)
+values
+  ('40000000-0000-4000-8000-000000000011',
+   '30000000-0000-4000-8000-000000000011',
+   '10000000-0000-4000-8000-000000000011',
+   'ORV-O-0001', 10000, 1800,
+   '{"quote_id":"30000000-0000-4000-8000-000000000011","quote_number":"ORV-Q-0001","currency":"INR","subtotal_paise":10000,"tax_paise":1800,"total_paise":11800,"scope":[{"item":"eBook formatting"}],"terms":"Synthetic test terms"}');
+
+insert into public.publishing_invoices
+  (id, order_id, invoice_number, subtotal_paise, tax_paise, recipient_snapshot, status, issued_at)
+values
+  ('50000000-0000-4000-8000-000000000011',
+   '40000000-0000-4000-8000-000000000011',
+   'ORV-I-0001', 10000, 1800,
+   '{"name":"Synthetic Author A","email":"author-a@example.test"}',
+   'issued', now());
+
+insert into public.publishing_payment_attempts
+  (id, order_id, invoice_id, provider_order_id, amount_paise)
+values
+  ('60000000-0000-4000-8000-000000000011',
+   '40000000-0000-4000-8000-000000000011',
+   '50000000-0000-4000-8000-000000000011',
+   'order_test_orvania_0001', 11800);
+
+-- Cross-row checks: bad order/invoice/payment snapshots must fail closed.
+do $$
+begin
+  begin
+    insert into public.publishing_orders
+      (quote_id, author_id, order_number, subtotal_paise, tax_paise, accepted_quote_snapshot)
+    values
+      ('30000000-0000-4000-8000-000000000012',
+       '10000000-0000-4000-8000-000000000012',
+       'ORV-O-BAD1', 19999, 3600,
+       '{"quote_id":"30000000-0000-4000-8000-000000000012","quote_number":"ORV-Q-0002","currency":"INR","subtotal_paise":19999,"tax_paise":3600,"total_paise":23599,"scope":[{"item":"Audiobook production"}],"terms":"Synthetic test terms"}');
+    raise exception 'Expected mismatched order amount to be rejected';
+  exception when others then
+    if sqlerrm = 'Expected mismatched order amount to be rejected' then raise; end if;
+  end;
+
+  begin
+    insert into public.publishing_invoices
+      (order_id, invoice_number, subtotal_paise, tax_paise, recipient_snapshot)
+    values
+      ('40000000-0000-4000-8000-000000000011',
+       'ORV-I-BAD1', 9999, 1800, '{"name":"Synthetic Author A"}');
+    raise exception 'Expected mismatched invoice amount to be rejected';
+  exception when others then
+    if sqlerrm = 'Expected mismatched invoice amount to be rejected' then raise; end if;
+  end;
+
+  begin
+    insert into public.publishing_payment_attempts
+      (order_id, invoice_id, provider_order_id, amount_paise)
+    values
+      ('40000000-0000-4000-8000-000000000011',
+       '50000000-0000-4000-8000-000000000011',
+       'order_test_orvania_bad_amount', 11799);
+    raise exception 'Expected mismatched payment amount to be rejected';
+  exception when others then
+    if sqlerrm = 'Expected mismatched payment amount to be rejected' then raise; end if;
+  end;
+
+  begin
+    update public.publishing_quotes
+    set subtotal_paise = subtotal_paise + 1
+    where id = '30000000-0000-4000-8000-000000000011';
+    raise exception 'Expected accepted quote snapshot to be immutable';
+  exception when others then
+    if sqlerrm = 'Expected accepted quote snapshot to be immutable' then raise; end if;
+  end;
+
+  begin
+    update public.publishing_orders
+    set status = 'delivered'
+    where id = '40000000-0000-4000-8000-000000000011';
+    raise exception 'Expected invalid order status transition to be rejected';
+  exception when others then
+    if sqlerrm = 'Expected invalid order status transition to be rejected' then raise; end if;
+  end;
+end;
+$$;
+
+-- Valid payment and fulfilment state transitions.
+update public.publishing_payment_attempts
+set status = 'authorized'
+where id = '60000000-0000-4000-8000-000000000011';
+
+update public.publishing_payment_attempts
+set status = 'captured',
+    provider_payment_id = 'pay_test_orvania_0001',
+    captured_at = now()
+where id = '60000000-0000-4000-8000-000000000011';
+
+update public.publishing_invoices
+set status = 'paid', paid_at = now()
+where id = '50000000-0000-4000-8000-000000000011';
+
+update public.publishing_orders
+set status = 'paid'
+where id = '40000000-0000-4000-8000-000000000011';
+
+update public.publishing_orders set status = 'in_production'
+where id = '40000000-0000-4000-8000-000000000011';
+update public.publishing_orders set status = 'quality_review'
+where id = '40000000-0000-4000-8000-000000000011';
+update public.publishing_orders set status = 'delivered'
+where id = '40000000-0000-4000-8000-000000000011';
+
+insert into public.publishing_payment_webhook_events
+  (provider_event_id, payload_sha256, signature_verified_at)
+values ('event_test_orvania_0001', repeat('a', 64), now());
+
+do $$
+begin
+  begin
+    insert into public.publishing_payment_webhook_events
+      (provider_event_id, payload_sha256, signature_verified_at)
+    values ('event_test_orvania_0001', repeat('a', 64), now());
+    raise exception 'Expected duplicate webhook event to be rejected';
+  exception when unique_violation then
+    null;
+  end;
+end;
+$$;
+
+-- Active author A sees only A's own commercial rows.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.publishing_quotes;
+  if n <> 1 then raise exception 'Author A expected 1 quote, saw %', n; end if;
+  select count(*) into n from public.publishing_orders;
+  if n <> 1 then raise exception 'Author A expected 1 order, saw %', n; end if;
+  select count(*) into n from public.publishing_invoices;
+  if n <> 1 then raise exception 'Author A expected 1 invoice, saw %', n; end if;
+  select count(*) into n from public.publishing_payment_attempts;
+  if n <> 1 then raise exception 'Author A expected 1 payment attempt, saw %', n; end if;
+  select count(*) into n from public.author_accounts;
+  if n <> 1 then raise exception 'Author A expected only own account mapping, saw %', n; end if;
+end;
+$$;
+rollback;
+
+-- Active author B sees only B's quote and no A order/invoice/payment.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000012', true);
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.publishing_quotes;
+  if n <> 1 then raise exception 'Author B expected 1 quote, saw %', n; end if;
+  select count(*) into n from public.publishing_orders;
+  if n <> 0 then raise exception 'Author B must not see Author A orders'; end if;
+  select count(*) into n from public.publishing_invoices;
+  if n <> 0 then raise exception 'Author B must not see Author A invoices'; end if;
+  select count(*) into n from public.publishing_payment_attempts;
+  if n <> 0 then raise exception 'Author B must not see Author A payment attempts'; end if;
+end;
+$$;
+rollback;
+
+-- Suspended author has no private commercial access.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000013', true);
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.publishing_quotes;
+  if n <> 0 then raise exception 'Suspended author must not see private quotes'; end if;
+  select count(*) into n from public.publishing_orders;
+  if n <> 0 then raise exception 'Suspended author must not see private orders'; end if;
+end;
+$$;
+rollback;
+
+-- Editor can read commercial records but cannot enumerate/provision author mappings.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.publishing_quotes;
+  if n <> 2 then raise exception 'Editor expected all 2 quotes, saw %', n; end if;
+  select count(*) into n from public.author_accounts;
+  if n <> 0 then raise exception 'Editor must not enumerate author mappings'; end if;
+end;
+$$;
+rollback;
+
+-- Admin can read all commercial records and manage account mapping visibility.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.publishing_quotes;
+  if n <> 2 then raise exception 'Admin expected all 2 quotes, saw %', n; end if;
+  select count(*) into n from public.author_accounts;
+  if n <> 3 then raise exception 'Admin expected 3 author mappings, saw %', n; end if;
+  select count(*) into n from public.publishing_quote_requests;
+  if n <> 2 then raise exception 'Admin expected 2 quote requests, saw %', n; end if;
+end;
+$$;
+rollback;
+
+reset role;
