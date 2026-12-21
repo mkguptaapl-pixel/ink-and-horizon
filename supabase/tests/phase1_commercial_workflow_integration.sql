@@ -37,6 +37,15 @@ insert into public.publishing_quotes
   (id, request_id, author_id, quote_number, subtotal_paise, tax_paise, scope, terms, status, sent_at)
 values
   ('30000000-0000-4000-8000-000000000013', '20000000-0000-4000-8000-000000000014', '10000000-0000-4000-8000-000000000011', 'ORV-Q-0003', 30000, 5400, '[{"item":"eBook conversion"}]', 'Acceptance test terms', 'sent', now());
+insert into public.publishing_quote_requests
+  (id, author_id, author_name, author_email, book_title, publishing_format, privacy_consented_at)
+values
+  ('20000000-0000-4000-8000-000000000015', '10000000-0000-4000-8000-000000000011', 'Synthetic Author A', 'author-a@example.test', 'Synthetic Draft To Send', 'ebook', now());
+
+insert into public.publishing_quotes
+  (id, request_id, author_id, quote_number, subtotal_paise, tax_paise, scope, terms, status, expires_at, created_by)
+values
+  ('30000000-0000-4000-8000-000000000014', '20000000-0000-4000-8000-000000000015', '10000000-0000-4000-8000-000000000011', 'ORV-Q-0004', 40000, 7200, '[{"item":"eBook conversion"}]', 'Manual send workflow terms', 'draft', now() + interval '20 days', '00000000-0000-4000-8000-000000000001');
 
 insert into public.publishing_quotes
   (id, request_id, author_id, quote_number, subtotal_paise, tax_paise, scope, terms, status, sent_at, accepted_at)
@@ -118,6 +127,42 @@ begin
   end;
 end;
 $quote_draft_denial$;
+rollback;
+
+
+-- Admin/editor can mark an existing draft as formally sent after external email delivery.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
+do $admin_send_quote_test$
+declare v_sent_at timestamptz; v_count integer;
+begin
+  v_sent_at := public.admin_mark_publishing_quote_sent('30000000-0000-4000-8000-000000000014');
+  if v_sent_at is null then raise exception 'Admin send RPC did not return sent_at'; end if;
+  select count(*) into v_count from public.publishing_quotes
+    where id = '30000000-0000-4000-8000-000000000014' and status = 'sent' and sent_at = v_sent_at;
+  if v_count <> 1 then raise exception 'Quote was not marked sent'; end if;
+  select count(*) into v_count from public.publishing_quote_requests
+    where id = '20000000-0000-4000-8000-000000000015' and status = 'quoted';
+  if v_count <> 1 then raise exception 'Quote request status was not advanced to quoted'; end if;
+end;
+$admin_send_quote_test$;
+commit;
+
+-- Ordinary authors cannot invoke the admin send RPC.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000011', true);
+do $author_send_denial$
+begin
+  begin
+    perform public.admin_mark_publishing_quote_sent('30000000-0000-4000-8000-000000000014');
+    raise exception 'Expected author quotation-send attempt to be denied';
+  exception when others then
+    if sqlerrm <> 'forbidden' then raise; end if;
+  end;
+end;
+$author_send_denial$;
 rollback;
 
 -- Author A can accept a formally sent quote; acceptance creates an order snapshot, not an invoice/payment.
@@ -284,7 +329,7 @@ do $$
 declare n integer;
 begin
   select count(*) into n from public.publishing_quotes;
-  if n <> 2 then raise exception 'Author A expected 2 quotes, saw %', n; end if;
+  if n <> 3 then raise exception 'Author A expected 3 quotes, saw %', n; end if;
   select count(*) into n from public.publishing_orders;
   if n <> 2 then raise exception 'Author A expected 2 orders, saw %', n; end if;
   select count(*) into n from public.publishing_invoices;
@@ -339,7 +384,7 @@ do $$
 declare n integer;
 begin
   select count(*) into n from public.publishing_quotes;
-  if n <> 3 then raise exception 'Editor expected all 3 quotes, saw %', n; end if;
+  if n <> 4 then raise exception 'Editor expected all 4 quotes, saw %', n; end if;
   select count(*) into n from public.author_accounts;
   if n <> 0 then raise exception 'Editor must not enumerate author mappings'; end if;
 end;
@@ -354,11 +399,11 @@ do $$
 declare n integer;
 begin
   select count(*) into n from public.publishing_quotes;
-  if n <> 3 then raise exception 'Admin expected all 3 quotes, saw %', n; end if;
+  if n <> 4 then raise exception 'Admin expected all 4 quotes, saw %', n; end if;
   select count(*) into n from public.author_accounts;
   if n <> 3 then raise exception 'Admin expected 3 author mappings, saw %', n; end if;
   select count(*) into n from public.publishing_quote_requests;
-  if n <> 4 then raise exception 'Admin expected 4 quote requests, saw %', n; end if;
+  if n <> 5 then raise exception 'Admin expected 5 quote requests, saw %', n; end if;
 end;
 $$;
 rollback;
