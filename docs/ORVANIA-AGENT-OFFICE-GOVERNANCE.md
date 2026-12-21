@@ -225,3 +225,15 @@ If this isolated-only feature is deployed under a separately approved rollout, r
 - Manager responses are limited to accept, decline or request information. They append handoff and audit records but do not create Agent tasks, change Agent permissions, assign manager profiles, issue credentials, activate runtimes or execute tools. The Agent profile assigned as a department's organizational manager remains separate from a human user's L4 authorization.
 - CI adds a disposable PostgreSQL test for L4-only access, Technology/Finance cross-department isolation, L3 denial and company-objective non-disclosure, plus Playwright tests for manager response and denied access. No hosted Supabase migration/function deployment or live account assignment is performed by this PR.
 - Rollback before merge: close Draft PR #161. If a future isolated rollout is explicitly approved, disable the manager UI/API path and drop the manager inbox RPC; preserve the underlying coordination records and existing response RPC unless a separately reviewed data-retention plan authorizes otherwise.
+
+
+## Owner Operations Overview — Draft PR #170
+
+- Adds a read-only Operations Overview to the existing Owner Agent Office, reusing the canonical Owner-authorized GET snapshot; no new tables, RPCs, credentials or write actions are introduced.
+- Shows queued/assigned, running, failed and unassigned task counts, open incidents and pending department handoffs.
+- Shows per-department Agent counts, verified profiles, healthy/stale runtime-health records, open tasks and pending handoffs.
+- Surfaces only evidence-backed operational exceptions: stale runtime-health rows, open incidents, unassigned open tasks, failed tasks and pending handoffs. No synthetic/live status is inferred.
+- The Department Manager view is unchanged and remains restricted to its L4 department inbox; the new overview is rendered only in the Owner dashboard.
+- Empty states explicitly say when no operational exceptions or department data are present. The feature remains behind the existing disabled-by-default Agent Office gate.
+- Automated validation includes synthetic Playwright coverage and a static contract check. CI evidence is tied to the exact PR head; no staging visual review is implied.
+- No hosted Supabase migration/function deployment, feature-flag activation, runtime credential, worker, external tool execution, merge, deployment or production change.
