@@ -14,7 +14,7 @@ const agent = {
   runtime_status:'not_connected',permission_level:0,last_activity_at:null
 };
 
-async function openAgentOffice(page,{owner=true,managerAccess=true}={}) {
+async function openAgentOffice(page,{owner=true,managerAccess=true,operationsFixture=false}={}) {
   await page.addInitScript(value=>{window.__ORVANIA_OWNER__=value;},owner);
   await page.route('**/supabase-config.js',route=>route.fulfill({
     status:200,contentType:'application/javascript',
@@ -38,12 +38,7 @@ async function openAgentOffice(page,{owner=true,managerAccess=true}={}) {
   }));
   let current = {
     userId:'synthetic-owner-id',departments,agents:[agent],skills:[],
-    tasks:[
-      {id:'task-queued-unassigned',department_id:'dept-1',agent_id:null,title:'Unassigned queue item',status:'queued',priority:'high',description:'Synthetic unassigned task.'},
-      {id:'task-assigned',department_id:'dept-1',agent_id:agent.id,title:'Assigned queue item',status:'assigned',priority:'normal',description:'Synthetic assigned task.'},
-      {id:'task-running',department_id:'dept-1',agent_id:agent.id,title:'Running task',status:'running',priority:'normal',description:'Synthetic running task.'},
-      {id:'task-failed',department_id:'dept-1',agent_id:agent.id,title:'Failed task',status:'failed',priority:'high',description:'Synthetic failed task.'}
-    ],executions:[],performance:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,execution_count_7d:3,success_count_7d:2,failure_count_7d:1,success_rate_percent:66.7,average_duration_seconds:12.4,last_execution_at:'2026-12-19T12:00:00Z'}],incidents:[{id:'incident-synthetic-1',agent_id:agent.id,incident_key:'TASK_FAILED',severity:'high',status:'open',title:'Synthetic task failure',summary:'A synthetic runtime task failed.',error_code:'TEST_FAILURE',occurrence_count:2,first_seen_at:'2026-12-19T11:00:00Z',last_seen_at:'2026-12-19T12:00:00Z'}],incidentEvents:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],drafts:[{id:'draft-synthetic-1',agent_id:agent.id,department_id:agent.department_id,task_id:'task-synthetic-1',draft_type:'qa_report',title:'Synthetic QA draft',body:'Synthetic draft content for Owner review.',status:'draft',created_at:'2026-12-19T12:00:00Z'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
+    tasks:[],executions:[],performance:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,execution_count_7d:3,success_count_7d:2,failure_count_7d:1,success_rate_percent:66.7,average_duration_seconds:12.4,last_execution_at:'2026-12-19T12:00:00Z'}],incidents:[{id:'incident-synthetic-1',agent_id:agent.id,incident_key:'TASK_FAILED',severity:'high',status:'open',title:'Synthetic task failure',summary:'A synthetic runtime task failed.',error_code:'TEST_FAILURE',occurrence_count:2,first_seen_at:'2026-12-19T11:00:00Z',last_seen_at:'2026-12-19T12:00:00Z'}],incidentEvents:[],runtimeEvents:[],runtimeCredentials:[],runtimeHealth:[{agent_id:agent.id,agent_key:agent.agent_key,display_name:agent.display_name,department_id:agent.department_id,agent_status:'idle',verification_status:'unverified',runtime_status:'healthy',last_activity_at:'2026-12-19T11:00:00Z',heartbeat_age_seconds:900,health_state:'stale'}],drafts:[{id:'draft-synthetic-1',agent_id:agent.id,department_id:agent.department_id,task_id:'task-synthetic-1',draft_type:'qa_report',title:'Synthetic QA draft',body:'Synthetic draft content for Owner review.',status:'draft',created_at:'2026-12-19T12:00:00Z'}],toolGrants:[{id:'grant-1',agent_id:agent.id,tool_key:'github.read',resource_scope:'repository:synthetic/repo',permission_level:1,expires_at:null,revoked_at:null}],approvals:[{
       id:'approval-1',agent_id:agent.id,department_id:'dept-1',requested_action:'external_publish',
       resource_type:'publishing_asset',request_summary:'Synthetic approval request',status:'pending'
     }],auditEvents:[],
@@ -53,6 +48,12 @@ async function openAgentOffice(page,{owner=true,managerAccess=true}={}) {
     handoffEvents:[{id:'handoff-existing',work_package_id:'package-existing',department_id:'dept-1',action:'proposed',note:'Owner issued this work package.',created_at:'2026-12-19T11:00:00Z'}],
     coordinationSnapshot:{plans_total:1,packages_total:1,departments:[{department_id:'dept-1',code:'technology',name:'Technology Department',manager_agent_id:null,work_packages_proposed:1,work_packages_accepted:0,work_packages_blocked:0}]}
   };
+  if(operationsFixture) current.tasks.push(
+    {id:'task-queued-unassigned',department_id:'dept-1',agent_id:null,title:'Unassigned queue item',status:'queued',priority:'high',description:'Synthetic unassigned task.'},
+    {id:'task-assigned',department_id:'dept-1',agent_id:agent.id,title:'Assigned queue item',status:'assigned',priority:'normal',description:'Synthetic assigned task.'},
+    {id:'task-running',department_id:'dept-1',agent_id:agent.id,title:'Running task',status:'running',priority:'normal',description:'Synthetic running task.'},
+    {id:'task-failed',department_id:'dept-1',agent_id:agent.id,title:'Failed task',status:'failed',priority:'high',description:'Synthetic failed task.'}
+  );
   const actions=[];
   let managerInbox={
     accessMode:'department_manager',
@@ -162,7 +163,7 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
   });
 
   test('Owner can view directory, create tasks and decide approvals through the API',async({page})=>{
-    const {actions}=await openAgentOffice(page,{owner:true});
+    const {actions}=await openAgentOffice(page,{owner:true,operationsFixture:true});
     await page.locator('#email').fill('owner@example.test');
     await page.locator('#password').fill('synthetic-password');
     await page.getByRole('button',{name:'Sign in securely'}).click();
