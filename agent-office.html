@@ -141,7 +141,7 @@
    <div id="runtimeTokenPanel" class="notice hidden"><strong>One-time credential — copy it now</strong><p class="muted">It will not be shown again after this page is refreshed.</p><input id="runtimeToken" type="password" readonly autocomplete="off" aria-label="One-time Agent Runtime credential"><div class="toolbar"><button class="btn secondary" id="revealRuntimeToken" type="button">Reveal token</button><button class="btn" id="copyRuntimeToken" type="button">Copy token</button></div></div>
    <h3>Issued credentials</h3><div id="runtimeCredentialList" class="records"><div class="empty">No runtime credentials.</div></div>
    <h3>Runtime health</h3><div id="runtimeHealthList" class="records"><div class="empty">No runtime health data.</div></div>
-   <h3>Agent performance · last 7 days</h3><div id="performanceList" class="records"><div class="empty">No execution performance data yet.</div></div>
+   <h3>Agent performance · last 7 days</h3><div id="performanceSummary" class="notice" aria-live="polite">No completed execution data yet.</div><div id="performanceList" class="records"><div class="empty">No execution performance data yet.</div></div>
    <h3>Recent runtime events</h3><div id="runtimeEventList" class="records"><div class="empty">No runtime events recorded.</div></div>
    <h3>Runtime incidents &amp; alerts</h3>
    <p class="muted">In-app incident queue. Repeated failures are grouped; no email, messaging or external notification is sent.</p>
@@ -363,7 +363,24 @@ function renderRuntimeHealth(){
  }).join('')||'<div class="empty">No runtime health data.</div>';
 }
 function renderPerformance(){
- $('performanceList').innerHTML=(data.performance||[]).map(p=>{
+ const rows=(data.performance||[]);
+ const totals=rows.reduce((sum,p)=>{
+  const executions=Number(p.execution_count_7d),successes=Number(p.success_count_7d),failures=Number(p.failure_count_7d);
+  if(Number.isFinite(executions)&&executions>=0)sum.executions+=executions;
+  if(Number.isFinite(successes)&&successes>=0)sum.successes+=successes;
+  if(Number.isFinite(failures)&&failures>=0)sum.failures+=failures;
+  return sum;
+ },{executions:0,successes:0,failures:0});
+ const hasCounts=rows.some(p=>p.execution_count_7d!=null||p.success_count_7d!=null||p.failure_count_7d!=null);
+ if(!rows.length||!hasCounts){
+  $('performanceSummary').textContent='No completed execution data yet.';
+ }else if(totals.executions<=0){
+  $('performanceSummary').textContent='No completed executions in the last 7 days.';
+ }else{
+  const rate=(totals.successes/totals.executions)*100;
+  $('performanceSummary').textContent=totals.executions+' executions · '+totals.successes+' successful · '+totals.failures+' failed · '+rate.toFixed(1)+'% success rate';
+ }
+ $('performanceList').innerHTML=rows.map(p=>{
   const avg=p.average_duration_seconds==null?'Not available':Number(p.average_duration_seconds).toFixed(1)+'s';
   const rate=p.success_rate_percent==null?'No completed tasks':Number(p.success_rate_percent).toFixed(1)+'% success';
   return '<div class="record"><div><strong>'+esc(p.display_name)+' · '+esc(rate)+'</strong><small>'+esc(p.execution_count_7d)+' executions · '+esc(p.success_count_7d)+' successful · '+esc(p.failure_count_7d)+' failed<br>Average duration: '+esc(avg)+' · Last execution: '+esc(p.last_execution_at||'Never')+'</small></div></div>';
