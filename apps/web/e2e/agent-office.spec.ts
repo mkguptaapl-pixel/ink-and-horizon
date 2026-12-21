@@ -415,3 +415,26 @@ test("Agent Office warns when a prepared work brief cannot be recorded in activi
   await expect(page.getByRole("status").filter({ hasText: /activity entry could not be saved/i })).toBeVisible();
   await expect(page.getByRole("region", { name: "Activity history" }).getByText(/Local specialist work brief prepared/)).toHaveCount(0);
 });
+
+
+test("Agent Office rejects imported tasks with blank IDs or titles and oversized titles", async ({ page }) => {
+  await page.goto("/office");
+  await page.getByLabel("Task title").fill("Keep queue when task fields are invalid");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await page.locator("#office-backup-file").setInputFiles({
+    name: "invalid-task-fields.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      tasks: [
+        { id: "", title: "Missing ID", team: "Quality & Release", status: "Queued", createdAt: "2026-12-21T08:00:00.000Z" },
+        { id: "blank-title", title: "   ", team: "Reader Experience", status: "Queued", createdAt: "2026-12-21T08:01:00.000Z" },
+        { id: "long-title", title: "x".repeat(141), team: "Publishing Operations", status: "Queued", createdAt: "2026-12-21T08:02:00.000Z" }
+      ],
+      activity: []
+    }))
+  });
+  await expect(page.getByRole("article", { name: /Keep queue when task fields are invalid/ })).toBeVisible();
+  await expect(page.getByRole("article", { name: /Missing ID|blank-title|long-title/ })).toHaveCount(0);
+  await expect(page.getByText(/Backup could not be restored/)).toBeVisible();
+});
