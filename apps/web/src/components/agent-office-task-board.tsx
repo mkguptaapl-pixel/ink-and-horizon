@@ -116,7 +116,9 @@ export function AgentOfficeTaskBoard() {
   function prepareWorkBrief(task: OfficeTask) {
     const playbook = teamPlaybooks[task.team];
     if (!playbook) return;
-    saveTasks(tasks.map((item) => item.id === task.id ? { ...item, executionStage: "Brief prepared" } : item));
+    if (!task.executionStage || task.executionStage === "Not prepared") {
+      saveTasks(tasks.map((item) => item.id === task.id ? { ...item, executionStage: "Brief prepared" } : item));
+    }
     const cleanTitle = task.title.replaceAll(String.fromCharCode(10), " ").replaceAll(String.fromCharCode(13), " ").trim();
     const lines = [
       "# ORVANIA Specialist Work Brief",
