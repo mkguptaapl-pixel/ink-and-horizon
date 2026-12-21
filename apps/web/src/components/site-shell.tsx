@@ -3,6 +3,7 @@ import Link from "next/link";
 const navigation = [
   { href: "/bookstore", label: "Discover books" },
   { href: "/moodverse", label: "By mood" },
+  { href: "/services", label: "Services" },
   { href: "/packages", label: "Publishing" },
   { href: "/media", label: "Audio & video" },
   { href: "/author", label: "For authors" },
@@ -32,6 +33,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="footer-links">
           <Link href="/bookstore">Discover</Link>
+          <Link href="/services">Paid services</Link>
           <Link href="/moodverse">By mood</Link>
           <Link href="/packages">Publishing</Link>
           <Link href="/academy">Author Academy</Link>
