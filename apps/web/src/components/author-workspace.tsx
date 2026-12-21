@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { acceptQuoteAction, createProjectAction, type AcceptQuoteState } from "@/app/author/actions";
 import { signOutAction } from "@/app/auth/actions";
+import { AuthorPaymentCheckout } from "./author-payment-checkout";
 
 type BookProject = {
   id: string;
@@ -173,7 +174,11 @@ export function AuthorWorkspace({
                 <div><dt>Total</dt><dd>₹{(Number(invoice.total_paise) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div>
               </dl>
               <p className="author-quote-expiry">{invoice.issued_at ? "Issued " + new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(new Date(invoice.issued_at)) : "Issued date unavailable"}{invoice.due_at ? " · Due " + new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(new Date(invoice.due_at)) : ""}</p>
-              <p className="local-storage-notice">Invoice record available in your ORVANIA workspace. Downloadable PDF and online payment are not enabled yet; do not treat this screen as a payment receipt.</p>
+              {invoice.status === "issued" ? (
+                <AuthorPaymentCheckout invoiceId={invoice.id} invoiceNumber={invoice.invoice_number} />
+              ) : (
+                <p className="local-storage-notice">This invoice is marked paid in ORVANIA. Downloadable PDF receipt is not enabled yet.</p>
+              )}
             </article>
           ))}</div>
         )}
