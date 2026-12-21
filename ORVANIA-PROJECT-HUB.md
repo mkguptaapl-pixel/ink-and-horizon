@@ -1068,3 +1068,11 @@ When finishing a task, append or update a concise row and include:
 - Fix commits: test isolation `a7d7028de64dc837601345c815112e7aaaceb439`; unresolved incident KPI `03ff13ec02f6873406464e107b59281d85ad4361`.
 - New exact-head workflow [#50732027973](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50732027973) queued at Hub update; result pending.
 - PR #170 remains Draft/open/unmerged. No merge, deployment, hosted Supabase change, runtime activation, credential issuance or external action.
+
+## 134. PR #171 Agent workload distribution — 21 Dec 2026
+
+- Created Draft PR [#171](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/171), stacked on Draft PR #170; branch `feat/orvania-agent-capacity-workload`.
+- Test-first commit `454456daeddafae1835f14107188bf9a76127a61` adds Owner dashboard Playwright assertions for per-Agent open task counts, priority breakdown, unassigned open work and explicit disclosure that configured capacity limits are unavailable.
+- The first CI run for this test-only head is [#50732261326](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50732261326); queued at the time of this update. No RED result is claimed until the test job actually executes and fails for the expected missing UI.
+- Planned implementation is read-only and evidence-derived from the existing Owner snapshot. It will not infer runtime availability, capacity limits, utilization percentages or workload scores.
+- PR #171 remains Draft/open/unmerged. No API/database changes, credentials, worker activation, hosted deployment or production change.
