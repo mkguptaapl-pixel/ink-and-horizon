@@ -370,3 +370,5 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .author-payment-checkout { display: grid; gap: .6rem; margin-top: 1rem; }
 .author-payment-checkout .button { justify-self: start; }
 .author-payment-checkout .button:disabled { opacity: .55; cursor: not-allowed; }
+
+.admin-detail-nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
