@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { hasSupabaseEnvironment } from "@/lib/supabase/env";
 import { createServerClient } from "@/lib/supabase/server";
 import { QuoteDraftForm } from "../quote-draft-form";
+import { QuoteSendControls } from "../quote-send-controls";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Enquiry Details", description: "Private ORVANIA author enquiry details." };
@@ -60,7 +61,26 @@ export default async function AdminEnquiryDetailPage({ params }: { params: Promi
   <ul className="admin-quote-scope">{(Array.isArray(quote.scope) ? quote.scope : []).map((entry: { item?: string }, index: number) => <li key={index}>{typeof entry?.item === "string" ? entry.item : "Service item"}</li>)}</ul>
   <h2>Terms and conditions</h2>
   <p className="admin-enquiry-brief">{quote.terms || "No additional terms supplied."}</p>
-  <p className="admin-detail-notice">Internal preview only. This quotation has not been emailed, accepted, invoiced or converted into an order.</p>
+  {quote.status === "draft" ? (
+    <QuoteSendControls
+      quoteId={quote.id}
+      authorEmail={enquiry.author_email}
+      bookTitle={enquiry.book_title}
+      quoteNumber={quote.quote_number}
+      totalPaise={Number(quote.total_paise)}
+      scope={(Array.isArray(quote.scope) ? quote.scope : []).map((entry: { item?: string }) => typeof entry?.item === "string" ? entry.item : "Service item")}
+      terms={quote.terms || ""}
+      expiresAt={quote.expires_at}
+    />
+  ) : (
+    <p className="admin-detail-notice">
+      {quote.status === "sent"
+        ? "Marked as sent. The author can review this quotation in their workspace. Email delivery was performed manually outside ORVANIA."
+        : quote.status === "accepted"
+          ? "The author accepted this quotation. The linked order and payment/invoice workflow are separate."
+          : "This quotation is no longer in draft status. No further send action is available."}
+    </p>
+  )}
 </section>
       ) : <QuoteDraftForm requestId={enquiry.id} suggestedNumber={suggestedNumber} />}
     </div></main>
