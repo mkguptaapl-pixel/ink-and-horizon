@@ -61,6 +61,10 @@ This file defines agent roles and hand-off rules. These are reusable agent instr
 | Local-first AI-assisted workflows | AI Platform | Backend contracts and zero-cost policy |
 | Printing, orders and royalties domain model | Publishing Operations | Product requirements and backend contracts |
 
+## Zero-cost local execution
+
+Follow `docs/LOCAL-AGENT-WORKFLOW.md` for task assignment, specialist brief export, evidence return and owner approval. Agent Office currently provides a local task board and downloadable work briefs; it does not start independent background workers. Every specialist must report only work actually performed and evidence actually observed.
+
 ## Required delivery contract for every task
 Each agent must return:
 1. Files changed and purpose.
