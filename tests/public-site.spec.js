@@ -376,6 +376,9 @@ test('publishing metadata prevents saving more than five keywords', async ({ pag
  await diy.getByLabel('Author Name (English)', { exact: true }).fill('Test Author');
  await diy.getByLabel('Book Genre', { exact: true }).selectOption('Fiction');
  await diy.getByRole('button', { name: /Blurb and Metadata/i }).click();
+ await diy.getByLabel('Book Description', { exact: true }).fill('A compelling test description.');
+ await diy.getByLabel('Author Biography', { exact: true }).fill('A short test biography.');
+ await diy.getByLabel('Book Category', { exact: true }).fill('Fiction');
  await diy.getByLabel('Keywords (up to 5, comma separated)', { exact: true }).fill('one, two, three, four, five, six');
  await diy.getByRole('button', { name: 'Save stage' }).click();
  await expect(diy.locator('#diy-status')).toContainText('no more than five keywords');
