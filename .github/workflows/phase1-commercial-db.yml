@@ -48,3 +48,9 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/phase1_commercial_workflow_security.sql
       - name: Exercise quote, order, invoice, payment and ownership rules
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/phase1_commercial_workflow_integration.sql
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test quote enquiry validation and origin allowlist
+        run: deno test supabase/functions/phase1-quote-enquiry/validation_test.ts
