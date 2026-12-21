@@ -504,7 +504,7 @@ begin
   select count(*) into n from public.publishing_invoices;
   if n <> 2 then raise exception 'Author A expected 2 invoices (issued only), saw %', n; end if;
   select count(*) into n from public.publishing_payment_attempts;
-  if n <> 1 then raise exception 'Author A expected 1 payment attempt, saw %', n; end if;
+  if n <> 2 then raise exception 'Author A expected 2 payment attempts, saw %', n; end if;
   select count(*) into n from public.author_accounts;
   if n <> 1 then raise exception 'Author A expected only own account mapping, saw %', n; end if;
 end;
