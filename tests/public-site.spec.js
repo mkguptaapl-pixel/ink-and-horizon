@@ -87,24 +87,29 @@ test.describe('ORVANIA public website - safe read-only checks', () => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
  });
 
- test('local page links work', async ({ page, baseURL }) => {
-  await page.goto('./');
-  const links = await page.locator('a[href]').evaluateAll(nodes =>
-   nodes.map(a => a.getAttribute('href')).filter(h =>
-    h && !h.startsWith('#') && !h.startsWith('mailto:') &&
-    !h.startsWith('tel:') && !h.startsWith('http')
-   )
-  );
-  expect(links.length).toBeGreaterThan(0);
-  for (const href of [...new Set(links)]) {
-   // GitHub Pages project sites live below /<repository>/; a leading slash
-   // in an internal link should remain inside that project path.
-   const relativeHref = href.replace(/^\/+/, '');
-   const response = await page.request.get(new URL(relativeHref, baseURL).toString());
-   expect(response.ok(), 'Broken local link: ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
+ test('local page links work across every public page', async ({ page }) => {
+  const pages = [
+   './','books.html','authors.html','publishing-services.html',
+   'mood-discovery.html','audio-books.html','video-books.html',
+   'author-workspace.html','reader-portal.html'
+  ];
+  for (const path of pages) {
+   await page.goto(path);
+   const links = await page.locator('a[href]').evaluateAll(nodes =>
+    nodes.map(a => a.getAttribute('href')).filter(h =>
+     h && !h.startsWith('#') && !h.startsWith('mailto:') &&
+     !h.startsWith('tel:') && !h.startsWith('http') &&
+     !h.startsWith('javascript:') && !h.startsWith('data:')
+    )
+   );
+   expect(links.length, 'No local links found on ' + path).toBeGreaterThan(0);
+   for (const href of [...new Set(links)]) {
+    const target = new URL(href, page.url());
+    const response = await page.request.get(target.toString());
+    expect(response.ok(), 'Broken local link on ' + path + ': ' + href + ' (HTTP ' + response.status() + ')').toBeTruthy();
+   }
   }
  });
-
 
  test('books catalogue page loads with honest availability labels', async ({ page }) => {
   const response = await page.goto('books.html');
