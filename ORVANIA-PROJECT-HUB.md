@@ -1045,3 +1045,16 @@ When finishing a task, append or update a concise row and include:
 - Product/security decisions remain open: permanent one-shot action fingerprint versus Owner-controlled retry after rejection, and server-owned rate-limit thresholds/window. No defaults invented.
 - No migration, RPC, Edge Function, runtime, hosted Supabase or production behavior changes. PR #142 remains green, Draft/open/unmerged, default-off by code, with an empty-by-default catalog.
 
+
+
+## 132. Agent Office Operations Overview — Draft PR #170 — 21 Dec 2026
+
+- Opened Draft PR [#170](https://github.com/mkguptaapl-pixel/ink-and-horizon/pull/170), branch `feat/orvania-office-operations-overview`, stacked on PR #162 / `feat/orvania-runtime-task-claim-leases`.
+- Adds an Owner-only, read-only Operations Overview to the existing Agent Office UI. It reuses the existing Owner-authorized GET snapshot and canonical Agent/department/task/runtime-health/incident/work-package data.
+- KPI snapshot: queued/assigned tasks, running tasks, failed tasks, unassigned open tasks, open incidents and pending department handoffs.
+- Department view: registered Agents, verified profiles, healthy/stale runtime-health rows, open tasks and pending handoffs.
+- Operational exception list: stale runtimes, open incidents, unassigned open tasks, failed tasks and pending handoffs. It is evidence-derived; it does not fabricate connected workers or activity.
+- L4 Department Manager access is unchanged. The Owner overview is not returned to or rendered for department managers.
+- Test-first Playwright fixtures/assertions were committed first in `7395e36ae665d9d4af95e2fdb1f45e773b20daa6`. Implementation is in `32a5b7ba8e608184fc20cee4d3c565a4f46e7e22`; static contract test, workflow wiring and documentation followed in `8b0894724e590111457bc925e759a66c72dcf05d`, `665b9c2ceeb664a42e89757aadeae0e7130d6d8d` and `9d30ff71181a1e5a2966a29c12d724649e0caf5b`.
+- Initial test-only CI run [#50731616761](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50731616761) and current implementation exact-head CI run [#50731671587](https://github.com/mkguptaapl-pixel/ink-and-horizon/actions/runs/50731671587) were still in progress at this Hub update; no RED or GREEN conclusion is asserted.
+- PR remains Draft/open/unmerged. No hosted Supabase migration/function deployment, feature-flag activation, runtime credential, worker, external tool execution, merge, deployment, DNS or production change.
