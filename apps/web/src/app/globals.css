@@ -347,3 +347,11 @@ h1 em, h2 em { color: var(--crimson); font-weight: 400; }
 .author-quote-accept-form label { display: flex; align-items: flex-start; gap: .65rem; color: var(--charcoal); font-size: .8rem; line-height: 1.6; }
 .author-quote-accept-form input[type="checkbox"] { margin-top: .25rem; flex: 0 0 auto; }
 @media(max-width:620px) { .author-quote-amounts { grid-template-columns: 1fr; } }
+
+.admin-quote-send-controls { margin-top: 1.5rem; padding: 1.25rem; background: #f8f6f0; border: 1px solid var(--line); }
+.admin-quote-send-controls h2 { margin: .55rem 0; color: var(--ink-navy); font: 1.35rem Georgia,serif; }
+.admin-quote-send-controls > p:not(.eyebrow) { color: var(--muted); font-size: .82rem; line-height: 1.65; }
+.admin-quote-email-link { display: inline-flex; margin: .65rem 0 1.2rem; padding: .75rem 1rem; background: var(--ink-navy); color: white; text-decoration: none; font-size: .82rem; }
+.admin-quote-send-controls form { display: grid; gap: 1rem; }
+.admin-quote-confirm-label { display: flex; align-items: flex-start; gap: .65rem; color: var(--charcoal); font-size: .82rem; line-height: 1.6; }
+.admin-quote-confirm-label input { margin-top: .25rem; flex: 0 0 auto; }
