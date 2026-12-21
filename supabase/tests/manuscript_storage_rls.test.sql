@@ -3,7 +3,7 @@
 -- or the trusted upload-finalization service (neither exists yet).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 insert into auth.users (id, email)
 values
