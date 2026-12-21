@@ -6,6 +6,8 @@ on:
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "supabase/rollback/**"
+      - "supabase/functions/phase1-quote-enquiry/**"
+      - "supabase/config.toml"
       - ".github/workflows/phase1-commercial-db.yml"
   workflow_dispatch:
 
