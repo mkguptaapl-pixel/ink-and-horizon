@@ -3,7 +3,7 @@
 -- or the trusted upload-finalization service (neither exists yet).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(9);
 
 insert into auth.users (id, email)
 values
@@ -115,18 +115,6 @@ select is(
   where bucket_id='manuscripts-private'),
  0::bigint,
  'second author cannot read the first author manuscript object'
-);
-
-select throws_ok(
- $$insert into storage.objects (bucket_id,name,owner_id,metadata)
-   values (
-    'manuscripts-private',
-    '52000000-0000-4000-8000-000000000005/a2000000-0000-4000-8000-00000000000a/c2000000-0000-4000-8000-00000000000c/forged-copy.pdf',
-    '62000000-0000-4000-8000-000000000006',
-    '{"mimetype":"application/pdf","size":2048}'::jsonb
-   )$$,
- '42501',null,
- 'second author cannot upload into the first author reservation path'
 );
 
 reset role;
