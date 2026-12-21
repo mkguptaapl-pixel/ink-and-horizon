@@ -51,6 +51,22 @@
    <div class="metric"><span>Unverified</span><strong id="metricUnverified">—</strong><small>Runtime attestation still required</small></div>
    <div class="metric"><span>Pending approvals</span><strong id="metricApprovals">—</strong><small>Owner decision queue</small></div>
   </div>
+  <section class="panel" id="operationsOverview">
+   <h2>Operations Overview</h2>
+   <p class="muted">Read-only snapshot of the current task queue, department workload and recorded operational exceptions. Counts reflect the data returned by the Agent Office API.</p>
+   <div class="metrics">
+    <div class="metric"><span>Queued / Assigned</span><strong id="opsQueuedAssigned">—</strong><small>Tasks awaiting or holding a runtime claim</small></div>
+    <div class="metric"><span>Running tasks</span><strong id="opsRunning">—</strong><small>Recorded active executions</small></div>
+    <div class="metric"><span>Failed tasks</span><strong id="opsFailed">—</strong><small>Tasks with failed status</small></div>
+    <div class="metric"><span>Unassigned tasks</span><strong id="opsUnassigned">—</strong><small>Open tasks without an Agent</small></div>
+    <div class="metric"><span>Open incidents</span><strong id="opsOpenIncidents">—</strong><small>Incidents requiring triage</small></div>
+    <div class="metric"><span>Pending handoffs</span><strong id="opsPendingHandoffs">—</strong><small>Department responses outstanding</small></div>
+   </div>
+   <h3>Department workload and runtime health</h3>
+   <div id="opsDepartmentGrid" class="departments"><div class="empty">Loading department operations…</div></div>
+   <h3>Operational exceptions</h3>
+   <div id="opsRiskList" class="records"><div class="empty">Loading operational exceptions…</div></div>
+  </section>
   <section class="panel"><h2>Departments</h2><div id="departmentGrid" class="departments"><div class="empty">Loading departments…</div></div></section>
   <section class="panel"><h2>Agent Permission Levels</h2>
    <p class="muted">Only the Owner can set an Agent's maximum capability. L5 remains department-scoped and never grants Owner authority. Changing this level does not connect or verify the Agent.</p>
@@ -384,8 +400,49 @@ function renderExecutions(){
 function renderAudit(){
  $('auditList').innerHTML=data.auditEvents.slice(0,40).map(e=>'<div class="record"><div><strong>'+esc(e.action)+' · '+esc(e.outcome)+'</strong><small>'+esc(e.summary)+'<br>'+esc(e.created_at)+'</small></div></div>').join('')||'<div class="empty">No audit events yet.</div>';
 }
+function renderOperationsOverview(){
+ const tasks=Array.isArray(data.tasks)?data.tasks:[];
+ const agents=Array.isArray(data.agents)?data.agents:[];
+ const departments=Array.isArray(data.departments)?data.departments:[];
+ const health=Array.isArray(data.runtimeHealth)?data.runtimeHealth:[];
+ const incidents=Array.isArray(data.incidents)?data.incidents:[];
+ const packages=Array.isArray(data.workPackages)?data.workPackages:[];
+ const openTask=t=>!['completed','failed','cancelled'].includes(String(t.status||'').toLowerCase());
+ const queuedAssigned=tasks.filter(t=>t.status==='queued'||t.status==='assigned').length;
+ const running=tasks.filter(t=>t.status==='running').length;
+ const failed=tasks.filter(t=>t.status==='failed').length;
+ const unassigned=tasks.filter(t=>!t.agent_id&&openTask(t)).length;
+ const openIncidents=incidents.filter(i=>i.status==='open'||i.status==='acknowledged').length;
+ const pendingHandoffs=packages.filter(p=>p.status==='proposed'||p.status==='needs_information').length;
+ $('opsQueuedAssigned').textContent=String(queuedAssigned);
+ $('opsRunning').textContent=String(running);
+ $('opsFailed').textContent=String(failed);
+ $('opsUnassigned').textContent=String(unassigned);
+ $('opsOpenIncidents').textContent=String(openIncidents);
+ $('opsPendingHandoffs').textContent=String(pendingHandoffs);
+ $('opsDepartmentGrid').innerHTML=departments.map(d=>{
+  const members=agents.filter(a=>a.department_id===d.id);
+  const memberIds=new Set(members.map(a=>a.id));
+  const verified=members.filter(a=>a.verification_status==='verified').length;
+  const healthy=health.filter(h=>memberIds.has(h.agent_id)&&h.health_state==='healthy').length;
+  const stale=health.filter(h=>memberIds.has(h.agent_id)&&h.health_state==='stale').length;
+  const openTasks=tasks.filter(t=>t.department_id===d.id&&openTask(t)).length;
+  const handoffs=packages.filter(p=>p.department_id===d.id&&(p.status==='proposed'||p.status==='needs_information')).length;
+  return '<div class="dept"><strong>'+esc(d.name)+'</strong><small>'+members.length+' Agents · '+verified+' verified</small><small>'+healthy+' healthy runtimes · '+stale+' stale runtimes</small><small>'+openTasks+' open tasks · '+handoffs+' pending handoffs</small></div>';
+ }).join('')||'<div class="empty">No department workload data is available.</div>';
+ const stale=health.filter(h=>h.health_state==='stale').length;
+ const risks=[
+  [stale,'stale runtime', 'A recent heartbeat is not available; verify runtime connectivity before assigning new work.'],
+  [openIncidents,'open incident','Review the incident queue and record an Owner triage decision.'],
+  [unassigned,'unassigned task','Assign an accountable Agent or leave the item queued intentionally.'],
+  [failed,'failed task','Review the execution record and decide whether a new task is appropriate.'],
+  [pendingHandoffs,'pending department handoff','Follow up with the department manager for a response.']
+ ].filter(item=>item[0]>0);
+ $('opsRiskList').innerHTML=risks.map(([count,label,detail])=>'<div class="record"><div><strong>'+count+' '+label+(count===1?'':'s')+'</strong><small>'+detail+'</small></div><span class="pill amber">Review</span></div>').join('')
+  ||'<div class="empty">No current operational exceptions in the loaded snapshot.</div>';
+}
 function renderAll(){
- renderDepartments();renderAgentSelects();renderCoordination();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderPerformance();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
+ renderOperationsOverview();renderDepartments();renderAgentSelects();renderCoordination();renderAgents();renderApprovals();renderGrants();renderRuntimeCredentials();renderRuntimeHealth();renderPerformance();renderRuntimeEvents();renderIncidents();renderDraftReviews();renderTasks();renderExecutions();renderAudit();
  $('metricAgents').textContent=data.agents.length;
  $('metricActive').textContent=data.agents.filter(a=>a.status==='active'||a.status==='busy').length;
  $('metricUnverified').textContent=data.agents.filter(a=>a.verification_status!=='verified').length;

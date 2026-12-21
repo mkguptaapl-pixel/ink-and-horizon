@@ -14,7 +14,7 @@ const agent = {
   runtime_status:'not_connected',permission_level:0,last_activity_at:null
 };
 
-async function openAgentOffice(page,{owner=true,managerAccess=true}={}) {
+async function openAgentOffice(page,{owner=true,managerAccess=true,operationsFixture=false}={}) {
   await page.addInitScript(value=>{window.__ORVANIA_OWNER__=value;},owner);
   await page.route('**/supabase-config.js',route=>route.fulfill({
     status:200,contentType:'application/javascript',
@@ -48,6 +48,12 @@ async function openAgentOffice(page,{owner=true,managerAccess=true}={}) {
     handoffEvents:[{id:'handoff-existing',work_package_id:'package-existing',department_id:'dept-1',action:'proposed',note:'Owner issued this work package.',created_at:'2026-12-19T11:00:00Z'}],
     coordinationSnapshot:{plans_total:1,packages_total:1,departments:[{department_id:'dept-1',code:'technology',name:'Technology Department',manager_agent_id:null,work_packages_proposed:1,work_packages_accepted:0,work_packages_blocked:0}]}
   };
+  if(operationsFixture) current.tasks.push(
+    {id:'task-queued-unassigned',department_id:'dept-1',agent_id:null,title:'Unassigned queue item',status:'queued',priority:'high',description:'Synthetic unassigned task.'},
+    {id:'task-assigned',department_id:'dept-1',agent_id:agent.id,title:'Assigned queue item',status:'assigned',priority:'normal',description:'Synthetic assigned task.'},
+    {id:'task-running',department_id:'dept-1',agent_id:agent.id,title:'Running task',status:'running',priority:'normal',description:'Synthetic running task.'},
+    {id:'task-failed',department_id:'dept-1',agent_id:agent.id,title:'Failed task',status:'failed',priority:'high',description:'Synthetic failed task.'}
+  );
   const actions=[];
   let managerInbox={
     accessMode:'department_manager',
@@ -157,7 +163,7 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
   });
 
   test('Owner can view directory, create tasks and decide approvals through the API',async({page})=>{
-    const {actions}=await openAgentOffice(page,{owner:true});
+    const {actions}=await openAgentOffice(page,{owner:true,operationsFixture:true});
     await page.locator('#email').fill('owner@example.test');
     await page.locator('#password').fill('synthetic-password');
     await page.getByRole('button',{name:'Sign in securely'}).click();
@@ -179,6 +185,18 @@ test.describe('ORVANIA Agent Office — isolated synthetic UI tests',()=>{
     await page.getByRole('button',{name:'Scan stale runtimes'}).click();
     await expect(page.locator('#incidentScanMessage')).toContainText('1 new stale-runtime incident');
     expect(actions.some(a=>a.action==='scan_stale_runtimes')).toBe(true);
+    await expect(page.locator('#operationsOverview')).toBeVisible();
+    await expect(page.locator('#opsQueuedAssigned')).toHaveText('2');
+    await expect(page.locator('#opsRunning')).toHaveText('1');
+    await expect(page.locator('#opsFailed')).toHaveText('1');
+    await expect(page.locator('#opsUnassigned')).toHaveText('1');
+    await expect(page.locator('#opsOpenIncidents')).toHaveText('1');
+    await expect(page.locator('#opsPendingHandoffs')).toHaveText('1');
+    await expect(page.locator('#opsDepartmentGrid')).toContainText('Technology Department');
+    await expect(page.locator('#opsDepartmentGrid')).toContainText('3 open tasks');
+    await expect(page.locator('#opsRiskList')).toContainText('1 stale runtime');
+    await expect(page.locator('#opsRiskList')).toContainText('1 unassigned task');
+
     await expect(page.locator('#departmentGrid')).toContainText('Technology Department');
 
     await page.locator('#permissionAgent').selectOption('agent-synthetic-1');
