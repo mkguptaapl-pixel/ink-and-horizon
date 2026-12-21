@@ -57,9 +57,10 @@ test("Homepage exposes the Reader Portal navigation link", async ({ page }) => {
 
 test("Reader Portal can resume a saved reading position after reopening the same local file", async ({ page }) => {
   await page.goto("/reader-portal.html");
-  const longText = Array.from({ length: 90 }, (_, index) => `Paragraph ${index + 1}: A saved reading position should take the reader back to this part of the manuscript.`).join("\\n\\n");
+  const longText = Array.from({ length: 90 }, (_, index) => `Paragraph ${index + 1}: A saved reading position should take the reader back to this part of the manuscript.`).join("\n\n");
   const file = { name: "long-chapter.txt", mimeType: "text/plain", buffer: Buffer.from(longText) };
   await page.locator("#readerFile").setInputFiles(file);
+  await expect(page.locator("#readingContent")).toContainText("Paragraph 90");
   const shell = page.locator("#readingShell");
   await shell.evaluate((element) => { element.scrollTop = element.scrollHeight - element.clientHeight; });
   await page.getByRole("button", { name: "Save reading position" }).click();
