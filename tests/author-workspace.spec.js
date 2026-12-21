@@ -83,3 +83,10 @@ test("Author Workspace rejects malformed checklist backups without changing prog
   await expect(structural).toBeChecked();
   await expect(page.locator("#backupStatus")).toContainText("could not be restored");
 });
+
+
+test("Author Workspace links the published title to the Reader Portal", async ({ page }) => {
+  await page.goto("/author-workspace.html");
+  const published = page.getByRole("region", { name: "Published work" });
+  await expect(published.getByRole("link", { name: "View in Reader Portal" })).toHaveAttribute("href", "reader-portal.html");
+});
