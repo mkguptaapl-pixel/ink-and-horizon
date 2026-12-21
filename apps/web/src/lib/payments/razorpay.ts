@@ -69,6 +69,17 @@ export async function createRazorpayOrder(
   const { config } = options;
   const fetchImpl = options.fetchImpl ?? fetch;
 
+  if (!config.keyId.startsWith("rzp_test_")) {
+    throw new Error("Razorpay test mode requires a test key");
+  }
+  if (
+    config.apiBaseUrl !== "https://api.razorpay.com" ||
+    !config.keySecret ||
+    !config.webhookSecret
+  ) {
+    throw new Error("Razorpay configuration must use the approved Razorpay API host and complete test secrets");
+  }
+
   if (!Number.isSafeInteger(snapshot.amountMinor) || snapshot.amountMinor <= 0) {
     throw new Error("Payment amount must be a positive integer in paise");
   }
