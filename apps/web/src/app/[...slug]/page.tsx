@@ -5,6 +5,7 @@ import { routeContent, type RouteKey } from "@/lib/routes";
 import { MoodDiscovery } from "@/components/mood-discovery";
 import { MediaFormats } from "@/components/media-formats";
 import { PublishingBriefBuilder } from "@/components/publishing-brief-builder";
+import { PaidServices } from "@/components/paid-services";
 
 export function generateStaticParams() {
   return Object.keys(routeContent).map((slug) => ({ slug: [slug] }));
@@ -31,6 +32,8 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
       </section>
       {slug[0] === "media" ? (
         <MediaFormats />
+      ) : slug[0] === "services" ? (
+        <PaidServices />
       ) : slug[0] === "bookstore" ? (
         <section className="catalogue-empty-state" aria-labelledby="catalogue-status-heading">
           <div className="catalogue-empty-copy">
