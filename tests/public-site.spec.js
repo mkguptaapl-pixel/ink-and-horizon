@@ -617,7 +617,7 @@ test('author workspace captures audiobook format and production preference in a 
  for await (const chunk of stream) output += chunk.toString();
  expect(output).toContain('formats: eBook and audiobook');
  expect(output).toContain('audiobookService: Free AI tools — author self-service');
- await expect(page.getByText(/Files themselves are not uploaded/i)).toBeVisible();
+ await expect(page.locator('#diy-workflow')).toContainText(/file is not uploaded or stored/i);
 });
 
 test('author workspace links audiobook choices to the matching service information', async ({ page }) => {
