@@ -251,7 +251,6 @@
  var b=document.createElement('button');
  b.type='button';
  b.textContent='हिन्दी';
- b.setAttribute('aria-label','Switch language to Hindi');
  b.setAttribute('aria-pressed','false');
  b.style='position:fixed;right:16px;bottom:16px;padding:10px 14px;border:1px solid #bd965c;background:#172b35;color:white;cursor:pointer;z-index:20';
  document.body.appendChild(b);
@@ -280,7 +279,6 @@
   var nav=document.querySelector('header nav[aria-label]');
   if(nav) nav.setAttribute('aria-label',lang==='hi'?'मुख्य नेविगेशन':'Main navigation');
   b.textContent=lang==='en'?'हिन्दी':'English';
-  b.setAttribute('aria-label',lang==='en'?'Switch language to Hindi':'Switch language to English');
   b.setAttribute('aria-pressed',lang==='hi'?'true':'false');
  }
  b.addEventListener('click',function(){applyLanguage(lang==='en'?'hi':'en');});
