@@ -572,7 +572,7 @@ test('audiobook services separate free author tools from optional paid ORVANIA p
   await expect(link).toHaveAttribute('rel', /noopener/);
  }
  await expect(tools.getByText(/2,000 characters per conversion/i)).toBeVisible();
- await expect(tools.getByText(/Apache-2.0/i)).toBeVisible();
+ await expect(tools.locator('strong').filter({ hasText: 'Apache-2.0' })).toBeVisible();
  await expect(tools.getByText(/commercial-use rights to generated audio/i)).toBeVisible();
  await expect(paid.getByRole('heading', { name: 'Professional Audiobook Production' })).toBeVisible();
  await expect(paid.getByText(/₹999/i)).toBeVisible();
@@ -600,6 +600,7 @@ test('author workspace captures audiobook format and production preference in a 
  const formatOptions = await formats.locator('option').allTextContents();
  expect(formatOptions).toContain('Audiobook');
  expect(formatOptions).toContain('eBook and audiobook');
+ await page.locator('.diy-step[data-step="2"]').click();
  await page.locator('#diy-formats').selectOption('eBook and audiobook');
  const service = page.locator('#diy-audiobook-service');
  await expect(service).toBeVisible();
@@ -627,4 +628,35 @@ test('author workspace links audiobook choices to the matching service informati
  await expect(page.locator('#diy-workflow a[href="publishing-services.html#free-ai-audiobook-tools"]')).toHaveText('Review free AI audiobook tools');
  await expect(page.locator('#diy-workflow a[href="publishing-services.html#professional-audiobook-services"]')).toHaveText('View ORVANIA audiobook production options');
  await expect(page.locator('#diy-workflow')).toContainText('Your manuscript is not sent from this workspace');
+});
+
+
+test('publishing and cover brief downloads use real line breaks between fields', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ await page.locator('#diy-language').selectOption('English');
+ await page.locator('#diy-genre').selectOption('Fiction');
+ await page.locator('#diy-title-english').fill('Line Break Test Book');
+ await page.locator('#diy-author-english').fill('Test Author');
+ await page.locator('.diy-step[data-step="2"]').click();
+ await page.locator('#diy-formats').selectOption('eBook and audiobook');
+
+ const publishingDownloadPromise = page.waitForEvent('download');
+ await page.locator('#diy-export').click();
+ const publishingDownload = await publishingDownloadPromise;
+ const publishingStream = await publishingDownload.createReadStream();
+ let publishingText = '';
+ for await (const chunk of publishingStream) publishingText += chunk.toString();
+ expect(publishingText.split(/\\r?\\n/)).toContain('titleEnglish: Line Break Test Book');
+ expect(publishingText.split(/\\r?\\n/)).toContain('formats: eBook and audiobook');
+
+ await page.locator('#cover-title').fill('Cover Line Break Test');
+ await page.locator('#cover-author').fill('Test Author');
+ const coverDownloadPromise = page.waitForEvent('download');
+ await page.locator('#cover-brief-export').click();
+ const coverDownload = await coverDownloadPromise;
+ const coverStream = await coverDownload.createReadStream();
+ let coverText = '';
+ for await (const chunk of coverStream) coverText += chunk.toString();
+ expect(coverText.split(/\\r?\\n/)).toContain('Cover title: Cover Line Break Test');
+ expect(coverText.split(/\\r?\\n/)).toContain('Author name on cover: Test Author');
 });
