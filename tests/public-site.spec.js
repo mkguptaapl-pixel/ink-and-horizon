@@ -540,3 +540,22 @@ test('paid author and reader services switch between English and Hindi', async (
  await expect(authors.getByRole('heading', { name: 'Author services' })).toBeVisible();
  await expect(readers.getByRole('heading', { name: 'Reader services' })).toBeVisible();
 });
+
+
+test('publishing services Hindi mode translates navigation, routes, plans, workflow, FAQ and footer', async ({ page }) => {
+ await page.goto('publishing-services.html');
+ await page.getByRole('button', { name: 'हिन्दी' }).click();
+ await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+ await expect(page.locator('header nav a[href="book-design-studio.html"]')).toHaveText('पुस्तक डिज़ाइन स्टूडियो');
+ await expect(page.getByRole('heading', { name: 'प्रकाशन का तरीका चुनें।' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'पारंपरिक प्रकाशन' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'बेसिक योजना' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'लेखक सेवाएँ' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'पाठकों के लिए सेवाएँ' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'पांडुलिपि की तैयारी' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'क्या हर पांडुलिपि स्वीकार की जाएगी?' })).toBeVisible();
+ await expect(page.locator('footer a[href="index.html"]')).toHaveText('मुख्य पृष्ठ');
+ await page.getByRole('button', { name: 'English' }).click();
+ await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+ await expect(page.getByRole('heading', { name: 'Choose how to publish.' })).toBeVisible();
+});
