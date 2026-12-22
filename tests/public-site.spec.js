@@ -597,7 +597,9 @@ test('audiobook tools and professional service content translate into Hindi', as
 test('author workspace captures audiobook format and production preference in a local brief', async ({ page }) => {
  await page.goto('author-workspace.html');
  const formats = page.locator('#diy-formats');
- await expect(formats.locator('option')).toContainText(['Audiobook', 'eBook and audiobook']);
+ const formatOptions = await formats.locator('option').allTextContents();
+ expect(formatOptions).toContain('Audiobook');
+ expect(formatOptions).toContain('eBook and audiobook');
  await page.locator('#diy-formats').selectOption('eBook and audiobook');
  const service = page.locator('#diy-audiobook-service');
  await expect(service).toBeVisible();
