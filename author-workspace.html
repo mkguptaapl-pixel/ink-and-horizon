@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Prepare and save your ORVANIA book project brief in your browser.">
+<meta name="theme-color" content="#172b35">
+<title>Author Workspace | ORVANIA PUBLISHING</title>
+<style>
+:root{--ink:#172b35;--paper:#f7f4ed;--gold:#bd965c;--muted:#647276;--line:#ddd6c9;--serif:Georgia,serif;--sans:Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans)}.wrap{width:min(900px,92%);margin:auto}header{padding:20px 0;border-bottom:1px solid var(--line)}header a{color:var(--ink);text-decoration:none;font-weight:bold;letter-spacing:2px}.hero{background:var(--ink);color:white;padding:54px 0}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:bold}.hero h1{font:48px/1.1 var(--serif);margin:12px 0}.hero p{color:#d0d8d8;max-width:650px}.panel{background:#fffdfa;border:1px solid var(--line);padding:28px;margin:30px 0}.panel h2{font:30px var(--serif);margin:0 0 8px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cfc8bc;border-radius:3px;background:white;color:var(--ink);font:14px var(--sans)}textarea{min-height:120px;resize:vertical}.field{margin:14px 0}button,.button{display:inline-block;border:0;background:var(--gold);color:var(--ink);padding:13px 18px;font-weight:bold;cursor:pointer;text-decoration:none}.secondary{background:#e9e3d8}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.notice{background:#eee8dc;padding:16px 18px;font-size:13px;margin-top:20px}.status{min-height:25px;color:#236342;font-size:13px;font-weight:bold}.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:white;padding:10px;z-index:5}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}footer{background:#10232b;color:#c4cece;padding:25px 0;font-size:12px}footer a{color:#e4c99e}@media(max-width:650px){.grid{grid-template-columns:1fr}.hero h1{font-size:38px}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a href="index.html">ORVANIA PUBLISHING</a><span style="float:right"><a href="publishing-services.html">Publishing plans</a> · <a href="index.html">Home</a></span></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">Author workspace · लेखक कार्यक्षेत्र</div><h1>Your book project, organised.</h1><p>Create a simple project brief before requesting publishing support. Your draft stays in this browser so you can return and update it.</p></div></section>
+<main id="main" class="wrap">
+<section class="panel" aria-labelledby="project-title">
+<h2 id="project-title">Your book project</h2>
+<p class="muted">Start with the basics. You can change this brief at any time before submitting a separate enquiry.</p>
+<form id="project-form">
+<div class="grid">
+<div class="field"><label for="book-title">Book title</label><input id="book-title" name="title" required maxlength="160" autocomplete="off"></div>
+<div class="field"><label for="author-name">Author name</label><input id="author-name" name="author" required maxlength="120" autocomplete="name"></div>
+<div class="field"><label for="language">Primary language</label><select id="language" name="language"><option value="">Select language</option><option>English</option><option>Hindi</option><option>Marathi</option><option>Other</option></select></div>
+<div class="field"><label for="genre">Genre</label><input id="genre" name="genre" maxlength="100" placeholder="e.g. Literary fiction"></div>
+<div class="field"><label for="format">Planned format</label><select id="format" name="format"><option value="">Select format</option><option>Paperback</option><option>Hardcover</option><option>Ebook</option><option>Audiobook</option><option>Ebook and audiobook</option><option>Paperback and ebook</option><option>Multiple formats / unsure</option></select></div>
+<div class="field"><label for="word-count">Approximate word count</label><input id="word-count" name="wordCount" type="number" min="0" max="1000000" step="1" inputmode="numeric"></div>
+</div>
+<div class="field"><label for="synopsis">Short project description</label><textarea id="synopsis" name="synopsis" maxlength="3000" placeholder="Briefly describe your book, intended readers and what support you may need."></textarea></div>
+<div class="actions"><button type="submit">Save project brief</button><button class="secondary" type="button" id="export-brief">Download brief</button><button class="secondary" type="button" id="clear-brief">Clear saved brief</button></div>
+<p id="save-status" class="status" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section class="panel" id="diy-workflow" role="region" aria-label="Guided publishing workflow">
+<h2>Guided publishing workflow</h2>
+<p class="muted">Four stages take your book from basic information to a reviewed publishing brief. Save your progress in this browser and return later. This is a planning workflow—not a live publishing, printing or distribution platform.</p>
+<nav class="step-nav" aria-label="Publishing stages" style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0">
+<button type="button" class="secondary diy-step" data-step="0" aria-current="step">1. Book Information</button>
+<button type="button" class="secondary diy-step" data-step="1">2. Book Content & Design</button>
+<button type="button" class="secondary diy-step" data-step="2">3. Distribution & Pricing</button>
+<button type="button" class="secondary diy-step" data-step="3">4. Blurb and Metadata</button>
+</nav>
+<p id="diy-progress" class="muted" role="status" aria-live="polite">Stage 1 of 4 · Book Information</p>
+<div class="diy-panel" data-panel="0">
+<h3>Book Information</h3>
+<p class="muted">For multilingual books, choose the language used most in the manuscript.</p>
+<div class="grid">
+<div class="field"><label for="diy-language">Book Language *</label><select id="diy-language" data-field="language" required><option value="">Select primary language</option><option>English</option><option>தமிழ்</option><option>हिंदी</option><option>മലയാളം</option><option>বাংলা</option><option>मराठी</option><option>ಕನ್ನಡ</option><option>ગુજરાતી</option><option>Other</option></select></div>
+<div class="field"><label for="diy-genre">Book Genre *</label><select id="diy-genre" data-field="genre" required><option value="">Select genre</option><option>Fiction</option><option>Non-Fiction</option><option>Academic</option><option>Poetry</option><option>Cookbook</option><option>Children Book</option><option>Others</option></select></div>
+<div class="field"><label for="diy-title-hindi">Book Title (Hindi)</label><input id="diy-title-hindi" data-field="titleHindi" maxlength="180" placeholder="हिंदी शीर्षक"></div>
+<div class="field"><label for="diy-title-english">Book Title (English) *</label><input id="diy-title-english" data-field="titleEnglish" maxlength="180" required></div>
+<div class="field"><label for="diy-subtitle">Book Subtitle (optional)</label><input id="diy-subtitle" data-field="subtitle" maxlength="220"></div>
+<div class="field"><label for="diy-author-hindi">Author Name (Hindi)</label><input id="diy-author-hindi" data-field="authorHindi" maxlength="120"></div>
+<div class="field"><label for="diy-author-english">Author Name (English) *</label><input id="diy-author-english" data-field="authorEnglish" maxlength="120" required></div>
+<div class="field"><label for="diy-contributors">Enter Contributors (optional)</label><textarea id="diy-contributors" data-field="contributors" maxlength="800" placeholder="Co-authors, illustrators, editors, translators, etc."></textarea></div>
+</div>
+<p class="muted">Enter Hindi names in Devanagari where applicable. English transliteration can be supplied separately.</p>
+</div>
+<div class="diy-panel" data-panel="1" hidden>
+<h3>Book Content & Design</h3>
+<p class="muted">Choose preferred specifications. Final compatibility, page limits and production requirements must be confirmed with the selected production provider.</p>
+<div class="grid">
+<div class="field"><label for="diy-size">Book size</label><select id="diy-size" data-field="bookSize"><option value="">Select size</option><option>5 × 8 in</option><option>5.5 × 8.5 in</option><option>6 × 9 in</option><option>8.5 × 8.5 in</option><option>8.5 × 11 in</option><option>Custom size</option></select><p class="muted">Common uses: 5 × 8 and 5.5 × 8.5 for fiction/poetry; 6 × 9 for business and academic; larger sizes for illustrated books. Confirm limits before production.</p></div>
+<div class="field"><label for="diy-binding">Binding type</label><select id="diy-binding" data-field="binding"><option value="">Select binding</option><option>Paperback</option><option>Hardcase</option><option>Paperback and Hardcase</option><option>Ebook only</option></select></div>
+<div class="field"><label for="diy-interior">Book interior</label><select id="diy-interior" data-field="interior"><option value="">Select interior</option><option>Black & White</option><option>Color</option><option>Mixed / illustrated</option></select></div>
+<div class="field"><label for="diy-paper">Paper type</label><select id="diy-paper" data-field="paper"><option value="">Select paper</option><option>Cream paper</option><option>White paper</option><option>Art paper Matte</option><option>Digital only</option></select></div>
+<div class="field"><label for="diy-lamination">Book cover lamination</label><select id="diy-lamination" data-field="lamination"><option value="">Select finish</option><option>Gloss Finish</option><option>Matte Finish</option><option>Not applicable / ebook</option></select></div>
+<div class="field"><label for="diy-pages">Estimated final page count</label><input id="diy-pages" data-field="pageCount" type="number" min="1" max="2000" step="1"></div>
+</div>
+<div class="field"><label for="diy-interior-method">Interior Design</label><select id="diy-interior-method" data-field="interiorMethod"><option value="">Choose a preparation route</option><option>Interior formatting tool (planned—not yet available)</option><option>Upload print-ready PDF (selection only—not uploaded)</option><option>Need ORVANIA formatting assistance (subject to quotation)</option></select></div>
+<div class="field"><label for="diy-interior-file">Select interior PDF (optional)</label><input id="diy-interior-file" type="file" accept="application/pdf,.pdf"><p id="interior-file-note" class="muted" role="status">No file selected. File selection is a local planning record only: its name and size are saved in this browser; the file is not uploaded or stored.</p></div>
+<div class="field"><label for="diy-cover-method">Cover Design</label><select id="diy-cover-method" data-field="coverMethod"><option value="">Choose a preparation route</option><option>Cover creator (planned—not yet available)</option><option>Upload print-ready PDF (selection only—not uploaded)</option><option>Need ORVANIA cover design assistance (subject to quotation)</option></select></div>
+<div class="field"><label for="diy-cover-file">Select cover PDF (optional)</label><input id="diy-cover-file" type="file" accept="application/pdf,.pdf"><p id="cover-file-note" class="muted" role="status">No file selected. Selecting a file records its name and size in this browser only; it does not upload or store the document.</p></div>
+<div class="field"><label for="diy-design-notes">Interior and cover requirements</label><textarea id="diy-design-notes" data-field="designNotes" maxlength="2000" placeholder="Images, tables, bleed, spine, cover direction, special layout, etc."></textarea></div>
+<p class="notice">PDF selection is not an upload. The current workspace does not accept or transfer manuscript or cover files. Reference limits for planning only: interior PDF up to 250 MB and 18–750 pages; cover PDF up to 40 MB. Page count and print-readiness are not automatically verified.</p>
+</div>
+<div class="diy-panel" data-panel="2" hidden>
+<h3>Distribution & Pricing</h3>
+<p class="muted">Record preferred formats, markets and budget. This stage does not activate distribution, ISBN, printing, fulfilment, payment or sales reporting.</p>
+<div class="grid">
+<div class="field"><label for="diy-plan">Publishing support preference</label><select id="diy-plan" data-field="plan"><option value="">Select preference</option><option>Self-service guidance</option><option>Guided publishing support</option><option>End-to-end assistance (quote required)</option><option>Custom / multiple books</option></select></div>
+<div class="field"><label for="diy-formats">Book formats</label><select id="diy-formats" data-field="formats"><option value="">Select formats</option><option>Paperback</option><option>Hardcase</option><option>eBook</option><option>Audiobook</option><option>eBook and audiobook</option><option>Paperback and eBook</option><option>Paperback, Hardcase and eBook</option></select></div>
+<div class="field"><label for="diy-audiobook-service">Audiobook production preference</label><select id="diy-audiobook-service" data-field="audiobookService"><option value="">Select audiobook preference</option><option>Free AI tools — author self-service</option><option>ORVANIA AI audiobook production — quotation required</option><option>Professional human narration — quotation required</option><option>Not decided</option></select><p class="muted">Free tools are external services selected and used by the author. ORVANIA does not receive your manuscript through this planning form. Professional production is subject to availability, written quotation and author approval. Your manuscript is not sent from this workspace.</p><p class="actions"><a class="button secondary" href="publishing-services.html#free-ai-audiobook-tools">Review free AI audiobook tools</a><a class="button secondary" href="publishing-services.html#professional-audiobook-services">View ORVANIA audiobook production options</a></p></div>
+<div class="field"><label for="diy-market">Preferred market</label><select id="diy-market" data-field="market"><option value="">Select market</option><option>India</option><option>International</option><option>India and international</option><option>Direct author sales</option><option>To be discussed</option></select></div>
+<div class="field"><label for="diy-currency">Preferred price currency</label><select id="diy-currency" data-field="currency"><option value="">Select currency</option><option>INR</option><option>USD</option><option>GBP</option><option>Other / undecided</option></select></div>
+<div class="field"><label for="diy-retail-price">Target retail price (optional)</label><input id="diy-retail-price" data-field="retailPrice" type="number" min="0" max="1000000" step="0.01"></div>
+<div class="field"><label for="diy-budget">Indicative publishing budget (optional)</label><input id="diy-budget" data-field="budget" type="number" min="0" max="10000000" step="0.01"></div>
+<div class="field"><label for="diy-author-copies">Author copies requested (optional)</label><input id="diy-author-copies" data-field="authorCopies" type="number" min="0" max="10000" step="1"></div>
+</div>
+<div class="field"><label for="diy-pricing-notes">Distribution and pricing notes</label><textarea id="diy-pricing-notes" data-field="pricingNotes" maxlength="1500" placeholder="Preferred stores, territories, questions about printing, shipping or royalties."></textarea></div>
+<div class="notice"><strong>Pricing transparency:</strong> ORVANIA will show production cost, retail price and author-earning estimates only after verified supplier costs, channel fees, taxes and royalty terms are available. No royalty percentage or distribution reach is promised here. Services remain subject to availability and a written quotation.</div>
+</div>
+<div class="diy-panel" data-panel="3" hidden>
+<h3>Blurb and Metadata</h3>
+<p class="muted">Prepare the book description and author details that may appear on the back cover and future retailer listings.</p>
+<div class="field"><label for="diy-description">Book Description *</label><textarea id="diy-description" data-field="description" maxlength="1500" required placeholder="Write a short, compelling description without revealing every plot detail."></textarea><p class="muted"><span id="description-count">0</span>/1,500 characters.</p></div>
+<div class="field"><label for="diy-bio">Author Biography *</label><textarea id="diy-bio" data-field="authorBio" maxlength="2500" required placeholder="Write a short author biography."></textarea><p class="muted"><span id="bio-count">0</span>/2,500 characters.</p></div>
+<div class="field"><label for="diy-keywords">Keywords (up to 5, comma separated)</label><input id="diy-keywords" data-field="keywords" maxlength="500" placeholder="keyword one, keyword two, keyword three"><p class="muted">Enter up to 5 keywords separated by commas.</p><p id="keyword-count" class="muted">0 of 5 keywords used.</p></div>
+<div class="field"><label for="diy-category">Book Category *</label><input id="diy-category" data-field="category" maxlength="180" required placeholder="e.g. Fiction → Literary Fiction → General"></div>
+<div class="field"><label><input type="checkbox" data-field="rightsConfirmed" style="width:auto;margin-right:9px">I have checked rights and permissions for the manuscript, images and other included material.</label></div>
+<div class="field"><label><input type="checkbox" data-field="metadataReviewed" style="width:auto;margin-right:9px">I have reviewed the title, author details, description, biography and keywords.</label></div>
+<div class="field"><label for="diy-final-notes">Review notes (optional)</label><textarea id="diy-final-notes" data-field="finalNotes" maxlength="1500"></textarea></div>
+<p class="notice">Saving this stage is not submission for review and does not publish your book. A submission process will require secure file handling, service terms and explicit author approval.</p>
+</div>
+<div class="actions"><button type="button" class="secondary" id="diy-previous">Previous</button><button type="button" id="diy-save">Save stage</button><button type="button" class="secondary" id="diy-next">Next stage</button><button type="button" class="secondary" id="diy-export">Download publishing brief</button></div>
+<p id="diy-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">Your publishing progress and selected file names are stored only in this browser. Files themselves are not uploaded. Do not enter confidential information.</p>
+</section>
+<section class="panel" id="cover-design-brief" role="region" aria-label="Cover design brief">
+<h2>Cover Design Brief</h2>
+<p class="muted">Prepare a clear brief for a future cover designer. This does not create artwork, calculate a print spine or approve a print-ready cover.</p>
+<div class="grid">
+<div class="field"><label for="cover-title">Cover title</label><input id="cover-title" maxlength="180"></div>
+<div class="field"><label for="cover-subtitle">Cover subtitle</label><input id="cover-subtitle" maxlength="220"></div>
+<div class="field"><label for="cover-author">Author name on cover</label><input id="cover-author" maxlength="120"></div>
+<div class="field"><label for="cover-trim">Trim size</label><select id="cover-trim"><option value="">Select trim size</option><option>5 × 8 in</option><option>5.5 × 8.5 in</option><option>6 × 9 in</option><option>8.5 × 8.5 in</option><option>8.5 × 11 in</option><option>Custom size</option></select></div>
+<div class="field"><label for="cover-type">Cover type</label><select id="cover-type"><option value="">Select cover type</option><option>Paperback front, spine and back</option><option>Hardcase full wrap</option><option>Front cover only (ebook)</option><option>Multiple editions</option></select></div>
+<div class="field"><label for="cover-genre">Genre and shelf</label><input id="cover-genre" maxlength="160" placeholder="e.g. Literary fiction"></div>
+<div class="field"><label for="cover-pages">Estimated page count</label><input id="cover-pages" type="number" min="1" max="2000" step="1"></div>
+<div class="field"><label for="cover-audience">Target readers</label><input id="cover-audience" maxlength="300" placeholder="Who should notice this book?"></div>
+<div class="field"><label for="cover-direction">Visual direction</label><textarea id="cover-direction" maxlength="1600" placeholder="Mood, imagery, composition, typography, and what to avoid."></textarea></div>
+<div class="field"><label for="cover-back-copy">Back cover description</label><textarea id="cover-back-copy" maxlength="1500" placeholder="Proposed back-cover copy, up to 1,500 characters."></textarea><p class="muted"><span id="cover-copy-count">0</span>/1,500 characters.</p></div>
+<div class="field"><label for="cover-colours">Preferred colours and finish</label><input id="cover-colours" maxlength="300" placeholder="e.g. muted earth tones, matte finish"></div>
+<div class="field"><label for="cover-notes">Other design notes</label><textarea id="cover-notes" maxlength="1200"></textarea></div>
+</div>
+<div class="actions"><button type="button" id="cover-brief-save">Save cover brief</button><button type="button" class="secondary" id="cover-brief-export">Download cover brief</button></div>
+<p id="cover-brief-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">The final spine width and full-wrap dimensions depend on confirmed page count, paper stock, binding and printer specifications. No print template or final artwork is generated here.</p>
+</section>
+
+<section class="panel" id="manuscript-readiness-brief" role="region" aria-label="Manuscript readiness brief">
+<h2>Manuscript Readiness Brief</h2>
+<p class="muted">Record the manuscript's current editorial state before requesting production support. This is a self-declared planning record, not an editorial assessment.</p>
+<div class="grid">
+<div class="field"><label for="mr-status">Manuscript status</label><select id="mr-status"><option value="">Select status</option><option>Complete draft</option><option>Draft in progress</option><option>Outline only</option><option>Not started</option></select></div>
+<div class="field"><label for="mr-language">Manuscript language</label><select id="mr-language"><option value="">Select language</option><option>English</option><option>Hindi</option><option>Marathi</option><option>Tamil</option><option>Malayalam</option><option>Bengali</option><option>Kannada</option><option>Gujarati</option><option>Other</option></select></div>
+<div class="field"><label for="mr-word-count">Approximate word count</label><input id="mr-word-count" type="number" min="1" max="1000000" step="1" inputmode="numeric"></div>
+<div class="field"><label for="mr-file-format">Manuscript file format</label><select id="mr-file-format"><option value="">Select format</option><option>DOCX</option><option>DOC</option><option>ODT</option><option>RTF</option><option>PDF</option><option>TXT</option><option>Other</option></select></div>
+<div class="field"><label for="mr-editing-status">Editing status</label><select id="mr-editing-status"><option value="">Select editing status</option><option>Not edited</option><option>Developmental edit complete</option><option>Copyedited</option><option>Proofread</option><option>Multiple review rounds complete</option></select></div>
+</div>
+<div class="field"><label for="mr-rights"><input id="mr-rights" type="checkbox" style="width:auto;margin-right:9px">Rights and permissions reviewed</label></div>
+<div class="field"><label for="mr-notes">Readiness notes</label><textarea id="mr-notes" maxlength="2000" placeholder="Mention pending edits, illustrations, permissions or other preparation notes."></textarea></div>
+<div class="actions"><button type="button" id="save-manuscript-brief">Save manuscript brief</button></div>
+<p id="manuscript-brief-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">No manuscript file is uploaded or transmitted. This brief stores only the details entered above in this browser. Do not enter confidential manuscript content here.</p>
+</section>
+<section class="panel" id="interior-formatting-brief" role="region" aria-label="Interior formatting brief">
+<h2>Interior Formatting Brief</h2>
+<p class="muted">Specify a preferred print interior layout. These are planning inputs only and do not generate a print-ready file.</p>
+<div class="grid">
+<div class="field"><label for="if-trim">Trim size</label><select id="if-trim"><option value="">Select trim size</option><option>5 × 8 in</option><option>5.5 × 8.5 in</option><option>6 × 9 in</option><option>8.5 × 8.5 in</option><option>8.5 × 11 in</option><option>Custom</option></select></div>
+<div class="field"><label for="if-binding">Binding type</label><select id="if-binding"><option value="">Select binding</option><option>Paperback</option><option>Hardcase</option><option>Not decided</option></select></div>
+<div class="field"><label for="if-pages">Estimated page count</label><input id="if-pages" type="number" min="1" max="2000" step="1"></div>
+<div class="field"><label for="if-paper">Paper stock</label><select id="if-paper"><option value="">Select paper</option><option>Cream</option><option>White</option><option>Art paper</option><option>Printer to confirm</option></select></div>
+<div class="field"><label for="if-inside">Inside margin (inches)</label><input id="if-inside" type="number" min="0.01" max="3" step="0.01"></div>
+<div class="field"><label for="if-outside">Outside margin (inches)</label><input id="if-outside" type="number" min="0.01" max="3" step="0.01"></div>
+<div class="field"><label for="if-top">Top margin (inches)</label><input id="if-top" type="number" min="0.01" max="3" step="0.01"></div>
+<div class="field"><label for="if-bottom">Bottom margin (inches)</label><input id="if-bottom" type="number" min="0.01" max="3" step="0.01"></div>
+<div class="field"><label for="if-font">Body font</label><select id="if-font"><option value="">Select font</option><option>Garamond</option><option>Georgia</option><option>Times New Roman</option><option>Arial</option><option>Other / printer to confirm</option></select></div>
+<div class="field"><label for="if-font-size">Body font size (pt)</label><input id="if-font-size" type="number" min="6" max="24" step="0.5"></div>
+<div class="field"><label for="if-line-spacing">Line spacing</label><select id="if-line-spacing"><option value="">Select spacing</option><option>1.0</option><option>1.15</option><option>1.2</option><option>1.5</option><option>Double</option></select></div>
+<div class="field"><label for="if-chapter">Chapter opening</label><select id="if-chapter"><option value="">Select preference</option><option>New page</option><option>New right-hand page</option><option>Continuous</option></select></div>
+<div class="field"><label for="if-numbering">Page numbering</label><select id="if-numbering"><option value="">Select numbering</option><option>Front matter Roman, main text Arabic</option><option>Arabic throughout</option><option>No preference</option></select></div>
+</div>
+<div class="actions"><button type="button" id="save-interior-brief">Save interior brief</button></div>
+<p id="interior-brief-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">Planning specification only; printer requirements must be confirmed. Final margins, gutter, bleed, fonts and page count depend on the selected printer, binding, paper and production template.</p>
+</section>
+<section class="panel" id="production-milestones" role="region" aria-label="Production milestones">
+<h2>Production Milestones</h2>
+<p class="muted">Track the project stages that the author or project owner has actually reviewed and marked complete.</p>
+<p id="milestone-progress" role="status" aria-live="polite">0 of 6 milestones complete</p>
+<progress id="milestone-bar" max="6" value="0" style="width:100%;height:12px"></progress>
+<div class="grid" style="margin-top:18px">
+<div class="field"><label><input type="checkbox" data-milestone="brief" style="width:auto;margin-right:9px">Project brief approved</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="manuscript" style="width:auto;margin-right:9px">Manuscript ready</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="cover" style="width:auto;margin-right:9px">Cover design approved</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="interior" style="width:auto;margin-right:9px">Interior layout approved</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="proof" style="width:auto;margin-right:9px">Final proof approved</label></div>
+<div class="field"><label><input type="checkbox" data-milestone="release" style="width:auto;margin-right:9px">Release authorised</label></div>
+</div>
+<p id="milestone-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">Owner-updated planning tracker only. Completion is self-reported; it is not independent verification, a production status feed, a compliance certificate or a publication approval.</p>
+</section>
+<section class="panel" role="region" aria-label="Production readiness checklist"><h2>Production readiness checklist</h2><p class="muted">Track your own preparation. Ticking an item records your progress only in this browser; it does not verify or approve the work.</p><p id="checklist-progress" role="status" aria-live="polite"><strong>0 of 6 complete</strong></p><progress id="checklist-meter" max="6" value="0" aria-label="Production readiness progress" style="width:100%;height:12px;accent-color:var(--gold)"></progress><div class="field"><label><input type="checkbox" name="readiness" value="manuscript" style="width:auto;margin-right:9px">Manuscript reviewed and finalised</label></div><div class="field"><label><input type="checkbox" name="readiness" value="edit" style="width:auto;margin-right:9px">Editing or proofreading scope confirmed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="rights" style="width:auto;margin-right:9px">Author rights and permissions checked</label></div><div class="field"><label><input type="checkbox" name="readiness" value="cover" style="width:auto;margin-right:9px">Cover and interior requirements agreed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="metadata" style="width:auto;margin-right:9px">Book metadata and formats reviewed</label></div><div class="field"><label><input type="checkbox" name="readiness" value="proof" style="width:auto;margin-right:9px">Final proof and release checklist reviewed</label></div><p class="muted">This is a personal planning checklist, not a compliance certificate, editorial verification or publication approval.</p></section>
+<section class="panel"><h2>What happens next?</h2><ol><li>Review the project details you entered.</li><li>Compare Basic, Standard, Premium or Custom publishing support.</li><li>Request a written quote with confirmed deliverables, fees and timeline.</li><li>Approve rights, pricing and the production plan before work begins.</li></ol><a class="button" href="publishing-services.html#publishing-plans">Compare publishing plans</a></section>
+<div class="notice"><strong>Privacy and current limitations:</strong> This workspace saves data only in this browser using local storage. It is not a cloud account and is not shared with ORVANIA or other devices. Do not enter confidential or sensitive information. No manuscript upload, payment, ISBN assignment or distribution action is performed here. Download your brief if you need a separate backup.</div>
+</main>
+<footer><div class="wrap">© 2026 ORVANIA PUBLISHING · <a href="publishing-services.html">Publishing services</a></div></footer>
+<script>
+(function(){
+'use strict';
+var key='orvania.authorProjectBrief.v1';
+var form=document.getElementById('project-form');
+var status=document.getElementById('save-status');
+var fields=['title','author','language','genre','format','wordCount','synopsis'];
+function values(){var data={};fields.forEach(function(name){data[name]=form.elements[name].value.trim();});return data;}
+function fill(data){fields.forEach(function(name){form.elements[name].value=data[name]||'';});}
+function updateChecklist(){var boxes=Array.prototype.slice.call(document.querySelectorAll('input[name="readiness"]'));var count=boxes.filter(function(box){return box.checked;}).length;document.getElementById('checklist-progress').innerHTML='<strong>'+count+' of 6 complete</strong>';document.getElementById('checklist-meter').value=count;}
+function saveChecklist(){try{var data=values();var raw=localStorage.getItem(key);if(raw){var previous=JSON.parse(raw);if(previous&&typeof previous==='object')data=Object.assign({},previous,data);}data.readiness=Array.prototype.slice.call(document.querySelectorAll('input[name="readiness"]:checked')).map(function(box){return box.value;});localStorage.setItem(key,JSON.stringify(data));updateChecklist();}catch(e){status.textContent='Checklist could not be saved in this browser.';}}
+function read(){try{var raw=localStorage.getItem(key);if(!raw){updateChecklist();return;}var data=JSON.parse(raw);if(data&&typeof data==='object'){fill(data);(Array.isArray(data.readiness)?data.readiness:[]).forEach(function(value){var box=document.querySelector('input[name="readiness"][value="'+value+'"]');if(box)box.checked=true;});}updateChecklist();}catch(e){status.textContent='Saved data could not be read in this browser.';updateChecklist();}}
+form.addEventListener('submit',function(event){event.preventDefault();if(!form.reportValidity())return;try{var data=values();var raw=localStorage.getItem(key);if(raw){var previous=JSON.parse(raw);if(previous&&typeof previous==='object')data=Object.assign({},previous,data);}data.readiness=Array.prototype.slice.call(document.querySelectorAll('input[name="readiness"]:checked')).map(function(box){return box.value;});localStorage.setItem(key,JSON.stringify(data));updateChecklist();status.textContent='Project brief saved in this browser.';}catch(e){status.textContent='Could not save in this browser. Use Download brief to keep a copy.';}});
+document.querySelectorAll('input[name="readiness"]').forEach(function(box){box.addEventListener('change',saveChecklist);});
+document.getElementById('export-brief').addEventListener('click',function(){var d=values();var text=['ORVANIA PUBLISHING — AUTHOR PROJECT BRIEF','', 'Book title: '+d.title,'Author: '+d.author,'Language: '+d.language,'Genre: '+d.genre,'Planned format: '+d.format,'Approximate word count: '+d.wordCount,'','Project description:',d.synopsis,'','This is an author-prepared brief, not a publishing agreement or confirmation of services.'].join('\n');var blob=new Blob([text],{type:'text/plain;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='orvania-author-project-brief.txt';a.click();URL.revokeObjectURL(url);status.textContent='Brief download prepared.';});
+document.getElementById('clear-brief').addEventListener('click',function(){try{localStorage.removeItem(key);form.reset();document.querySelectorAll('input[name="readiness"]').forEach(function(box){box.checked=false;});updateChecklist();status.textContent='Saved project brief cleared from this browser.';}catch(e){status.textContent='Could not clear saved data in this browser.';}});
+var diyKey='publishingWorkflow';
+var diySteps=['Book Information','Book Content & Design','Distribution & Pricing','Blurb and Metadata'];
+var diyPanels=Array.prototype.slice.call(document.querySelectorAll('.diy-panel'));
+var diyButtons=Array.prototype.slice.call(document.querySelectorAll('.diy-step'));
+var diyCurrent=0,diyCompleted=[],diyFileNames={interior:'',cover:''};
+function diyFields(){var data={};document.querySelectorAll('#diy-workflow [data-field]').forEach(function(el){data[el.getAttribute('data-field')]=el.type==='checkbox'?el.checked:el.value;});return data;}
+function updateCounts(){var d=document.getElementById('diy-description'),b=document.getElementById('diy-bio'),k=document.getElementById('diy-keywords');document.getElementById('description-count').textContent=d.value.length;document.getElementById('bio-count').textContent=b.value.length;var words=k.value.split(',').map(function(x){return x.trim();}).filter(Boolean);document.getElementById('keyword-count').textContent=words.length+' of 5 keywords used.';document.getElementById('keyword-count').style.color=words.length>5?'#b42318':'';}
+function diyShow(){diyPanels.forEach(function(panel,index){panel.hidden=index!==diyCurrent;});diyButtons.forEach(function(button,index){button.setAttribute('aria-current',index===diyCurrent?'step':'false');var label=button.textContent.replace(/ ✓$/,'');button.textContent=label+(diyCompleted.indexOf(index)!==-1?' ✓':'');});document.getElementById('diy-progress').textContent='Stage '+(diyCurrent+1)+' of 4 · '+diySteps[diyCurrent];document.getElementById('diy-previous').disabled=diyCurrent===0;document.getElementById('diy-next').disabled=diyCurrent===3;updateCounts();}
+function diyRead(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{},state=base&&base[diyKey]&&typeof base[diyKey]==='object'?base[diyKey]:{},old=base&&base.diyWorkflow&&typeof base.diyWorkflow==='object'?base.diyWorkflow.fields||{}:{},fields=state.fields||{};if(!fields.titleEnglish&&old.title)fields.titleEnglish=old.title;if(!fields.authorEnglish&&old.author)fields.authorEnglish=old.author;if(!fields.subtitle&&old.subtitle)fields.subtitle=old.subtitle;if(!fields.language&&old.language)fields.language=old.language;if(!fields.genre&&old.genre)fields.genre=old.genre;document.querySelectorAll('#diy-workflow [data-field]').forEach(function(el){var v=fields[el.getAttribute('data-field')];if(el.type==='checkbox')el.checked=Boolean(v);else el.value=v||'';});diyCurrent=Number.isInteger(state.currentStep)&&state.currentStep>=0&&state.currentStep<4?state.currentStep:0;diyCompleted=Array.isArray(state.completedStages)?state.completedStages.filter(function(n){return Number.isInteger(n)&&n>=0&&n<4;}):[];diyFileNames=state.fileNames||diyFileNames;['interior','cover'].forEach(function(kind){var note=document.getElementById(kind+'-file-note');if(note&&diyFileNames[kind])note.textContent='Previously selected: '+diyFileNames[kind]+' (name only; file not uploaded).'});diyShow();}catch(e){document.getElementById('diy-status').textContent='Saved publishing progress could not be read.';diyShow();}}
+function diySave(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object')base={};var fields=diyFields(),keywords=(fields.keywords||'').split(',').map(function(x){return x.trim();}).filter(Boolean);if(diyCurrent===0&&(!fields.language||!fields.titleEnglish||!fields.authorEnglish||!fields.genre)){document.getElementById('diy-status').textContent='Complete Book Language, Book Title (English), Author Name (English), and Book Genre before saving.';return false;}if(diyCurrent===3&&(!fields.description||!fields.authorBio||!fields.category)){document.getElementById('diy-status').textContent='Please complete Book Description, Author Biography and Book Category before saving.';return false;}if(diyCurrent===3&&keywords.length>5){document.getElementById('diy-status').textContent='Please enter no more than five keywords.';return false;}if(diyCompleted.indexOf(diyCurrent)===-1)diyCompleted.push(diyCurrent);base[diyKey]={fields:fields,currentStep:diyCurrent,completedStages:diyCompleted.slice(),fileNames:diyFileNames};localStorage.setItem(key,JSON.stringify(base));document.getElementById('diy-status').textContent='Stage saved in this browser.';diyShow();return true;}catch(e){document.getElementById('diy-status').textContent='Could not save publishing progress in this browser.';return false;}}
+diyButtons.forEach(function(button){button.addEventListener('click',function(){if(!diySave())return;diyCurrent=Number(button.getAttribute('data-step'));try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};base[diyKey]=base[diyKey]||{};base[diyKey].currentStep=diyCurrent;localStorage.setItem(key,JSON.stringify(base));}catch(e){}diyShow();});});
+document.getElementById('diy-save').addEventListener('click',diySave);
+document.getElementById('diy-export').addEventListener('click',function(){var fields=diyFields(),lines=['ORVANIA — BOOK PUBLISHING BRIEF','', 'Prepared locally by the author. This is not a publishing agreement or a confirmation of services.'];Object.keys(fields).forEach(function(name){var value=fields[name];if(typeof value==='boolean')value=value?'Yes':'No';if(value!==''&&value!==false)lines.push(name+': '+value);});lines.push('','Selected file names (not uploaded):','Interior: '+(diyFileNames.interior||'None'),'Cover: '+(diyFileNames.cover||'None'));var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='orvania-publishing-brief.txt';a.click();URL.revokeObjectURL(url);document.getElementById('diy-status').textContent='Publishing brief download prepared.';});
+document.getElementById('diy-previous').addEventListener('click',function(){if(diySave()){diyCurrent=Math.max(0,diyCurrent-1);diyShow();}});
+document.getElementById('diy-next').addEventListener('click',function(){if(diySave()){diyCurrent=Math.min(3,diyCurrent+1);try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};base[diyKey]=base[diyKey]||{};base[diyKey].currentStep=diyCurrent;localStorage.setItem(key,JSON.stringify(base));}catch(e){}diyShow();}});
+['diy-description','diy-bio','diy-keywords'].forEach(function(id){document.getElementById(id).addEventListener('input',updateCounts);});
+[['interior','diy-interior-file',250],['cover','diy-cover-file',40]].forEach(function(spec){var input=document.getElementById(spec[1]);input.addEventListener('change',function(){var file=input.files&&input.files[0],note=document.getElementById(spec[0]+'-file-note');if(!file){diyFileNames[spec[0]]='';note.textContent='No file selected. Selecting a file records its name and size in this browser only; it does not upload or store the document.';return;}if(file.type!=='application/pdf'&&!/[.]pdf$/i.test(file.name)){input.value='';note.textContent='Please select a PDF file.';return;}if(file.size>spec[2]*1024*1024){input.value='';note.textContent='File exceeds the '+spec[2]+' MB planning limit.';return;}diyFileNames[spec[0]]=file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)';note.textContent='Selected: '+diyFileNames[spec[0]]+'. This file remains on your device and is not uploaded.';});});
+
+var coverBriefFields=['cover-title','cover-subtitle','cover-author','cover-trim','cover-type','cover-genre','cover-pages','cover-audience','cover-direction','cover-back-copy','cover-colours','cover-notes'];
+function readCoverBrief(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{},fields=base&&base.coverDesignBrief&&typeof base.coverDesignBrief==='object'?base.coverDesignBrief:{};coverBriefFields.forEach(function(id){var el=document.getElementById(id);if(el)el.value=fields[id]||'';});document.getElementById('cover-copy-count').textContent=(document.getElementById('cover-back-copy').value||'').length;}catch(e){document.getElementById('cover-brief-status').textContent='Saved cover brief could not be read.';}}
+function saveCoverBrief(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object')base={};var fields={};coverBriefFields.forEach(function(id){fields[id]=document.getElementById(id).value;});base.coverDesignBrief=fields;localStorage.setItem(key,JSON.stringify(base));document.getElementById('cover-brief-status').textContent='Cover brief saved in this browser.';return true;}catch(e){document.getElementById('cover-brief-status').textContent='Could not save the cover brief in this browser.';return false;}}
+document.getElementById('cover-brief-save').addEventListener('click',saveCoverBrief);
+document.getElementById('cover-back-copy').addEventListener('input',function(){document.getElementById('cover-copy-count').textContent=this.value.length;});
+document.getElementById('cover-brief-export').addEventListener('click',function(){var lines=['ORVANIA — COVER DESIGN BRIEF',''];coverBriefFields.forEach(function(id){var el=document.getElementById(id);if(el.value)lines.push(el.labels[0].textContent+': '+el.value);});lines.push('','Planning brief only; final dimensions must be confirmed with the printer.');var blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='orvania-cover-design-brief.txt';a.click();URL.revokeObjectURL(url);document.getElementById('cover-brief-status').textContent='Cover brief download prepared.';});
+function updateMilestones(){var boxes=Array.prototype.slice.call(document.querySelectorAll('[data-milestone]')),done=boxes.filter(function(x){return x.checked;}).length;document.getElementById('milestone-progress').textContent=done+' of 6 milestones complete';document.getElementById('milestone-bar').value=done;}
+function saveMilestones(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object')base={};var milestones={};document.querySelectorAll('[data-milestone]').forEach(function(el){milestones[el.getAttribute('data-milestone')]=el.checked;});base.productionMilestones=milestones;localStorage.setItem(key,JSON.stringify(base));document.getElementById('milestone-status').textContent='Milestone progress saved in this browser.';updateMilestones();}catch(e){document.getElementById('milestone-status').textContent='Could not save milestone progress in this browser.';}}
+function readMilestones(){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{},milestones=base&&base.productionMilestones&&typeof base.productionMilestones==='object'?base.productionMilestones:{};document.querySelectorAll('[data-milestone]').forEach(function(el){el.checked=Boolean(milestones[el.getAttribute('data-milestone')]);});}catch(e){document.getElementById('milestone-status').textContent='Saved milestone progress could not be read.';}updateMilestones();}
+document.querySelectorAll('[data-milestone]').forEach(function(el){el.addEventListener('change',saveMilestones);});
+
+var manuscriptBriefFields=['mr-status','mr-language','mr-word-count','mr-file-format','mr-editing-status','mr-rights','mr-notes'];
+var interiorBriefFields=['if-trim','if-binding','if-pages','if-paper','if-inside','if-outside','if-top','if-bottom','if-font','if-font-size','if-line-spacing','if-chapter','if-numbering'];
+function loadLocalBrief(storageName,fieldIds){try{var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{},saved=base&&base[storageName]&&typeof base[storageName]==='object'?base[storageName]:{};fieldIds.forEach(function(id){var el=document.getElementById(id);if(!el)return;var value=saved[id];if(el.type==='checkbox')el.checked=Boolean(value);else el.value=value===undefined?'':String(value);});}catch(e){document.getElementById(storageName==='manuscriptReadinessBrief'?'manuscript-brief-status':'interior-brief-status').textContent='Saved brief could not be read in this browser.';}}
+function saveLocalBrief(storageName,fieldIds,statusId,validator){var statusEl=document.getElementById(statusId);try{var values={};fieldIds.forEach(function(id){var el=document.getElementById(id);values[id]=el.type==='checkbox'?el.checked:el.value.trim();});var error=validator(values);if(error){statusEl.textContent=error;return;}var raw=localStorage.getItem(key),base=raw?JSON.parse(raw):{};if(!base||typeof base!=='object'||Array.isArray(base))base={};base[storageName]=values;localStorage.setItem(key,JSON.stringify(base));statusEl.textContent='Brief saved in this browser.';}catch(e){statusEl.textContent='Could not save this brief in this browser. Existing project data has not been intentionally cleared.';}}
+document.getElementById('save-manuscript-brief').addEventListener('click',function(){saveLocalBrief('manuscriptReadinessBrief',manuscriptBriefFields,'manuscript-brief-status',function(v){if(!v['mr-status']||!v['mr-language']||!v['mr-word-count']||!Number.isInteger(Number(v['mr-word-count']))||Number(v['mr-word-count'])<1)return 'Complete the manuscript status, language and word count before saving.';if(!v['mr-rights'])return 'Complete the manuscript status, language and word count, and review rights and permissions before saving.';return '';});});
+document.getElementById('save-interior-brief').addEventListener('click',function(){saveLocalBrief('interiorFormattingBrief',interiorBriefFields,'interior-brief-status',function(v){var pages=Number(v['if-pages']),margins=['if-inside','if-outside','if-top','if-bottom'];if(!Number.isInteger(pages)||pages<1||pages>2000||margins.some(function(id){return !v[id]||!Number.isFinite(Number(v[id]))||Number(v[id])<=0;}))return 'Please enter a valid page count and positive margin values for all four margins.';return '';});});
+loadLocalBrief('manuscriptReadinessBrief',manuscriptBriefFields);
+loadLocalBrief('interiorFormattingBrief',interiorBriefFields);
+read();
+diyRead();
+readCoverBrief();
+readMilestones();
+})();
+</script>
+</body></html>
