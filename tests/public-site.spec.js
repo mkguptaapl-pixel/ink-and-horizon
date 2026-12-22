@@ -573,7 +573,7 @@ test('audiobook services separate free author tools from optional paid ORVANIA p
  }
  await expect(tools.getByText(/2,000 characters per conversion/i)).toBeVisible();
  await expect(tools.getByText(/Apache-2.0/i)).toBeVisible();
- await expect(tools.getByText(/commercial use is subject to the tool's published terms/i)).toBeVisible();
+ await expect(tools.getByText(/commercial-use rights to generated audio/i)).toBeVisible();
  await expect(paid.getByRole('heading', { name: 'Professional Audiobook Production' })).toBeVisible();
  await expect(paid.getByText(/₹999/i)).toBeVisible();
  await expect(paid.getByText(/₹1,999/i)).toBeVisible();
@@ -589,7 +589,7 @@ test('audiobook tools and professional service content translate into Hindi', as
  const paid = page.locator('#professional-audiobook-services');
  await expect(tools.getByRole('heading', { name: 'मुफ़्त AI ऑडियोबुक टूल' })).toBeVisible();
  await expect(paid.getByRole('heading', { name: 'प्रोफेशनल ऑडियोबुक निर्माण' })).toBeVisible();
- await expect(tools.getByText(/व्यावसायिक उपयोग से पहले लाइसेंस और शर्तें जाँचें/i)).toBeVisible();
+ await expect(tools.getByText(/ऑडियोबुक बेचने या वितरित करने से पहले व्यावसायिक अधिकार/i)).toBeVisible();
  await page.getByRole('button', { name: 'English' }).click();
  await expect(tools.getByRole('heading', { name: 'Free AI Audiobook Tools' })).toBeVisible();
 });
