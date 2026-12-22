@@ -73,5 +73,216 @@
 </main>
 <footer><div class="wrap">© 2026 ORVANIA PUBLISHING · <a href="index.html">Home</a> · Publishing terms are confirmed individually in writing.</div></footer>
 <script>
-(function(){var lang='en';var b=document.createElement('button');b.textContent='हिन्दी';b.style='position:fixed;right:16px;bottom:16px;padding:10px 14px;border:1px solid #bd965c;background:#172b35;color:white;cursor:pointer';document.body.appendChild(b);b.onclick=function(){lang=lang==='en'?'hi':'en';document.documentElement.lang=lang;document.querySelectorAll('[data-en][data-hi]').forEach(function(el){el.innerHTML=el.getAttribute('data-'+lang)});b.textContent=lang==='en'?'हिन्दी':'English'};})();
+(function(){
+ var lang='en';
+ var originalText=new WeakMap();
+ var translations={
+  "Skip to main content":"मुख्य सामग्री पर जाएँ",
+  "Book Design Studio":"पुस्तक डिज़ाइन स्टूडियो",
+  "Interior Formatter":"आंतरिक फ़ॉर्मेटिंग टूल",
+  "Home / मुख्य पृष्ठ":"मुख्य पृष्ठ",
+  "Choose how to publish.":"प्रकाशन का तरीका चुनें।",
+  "The right route depends on your manuscript, goals, budget and the publishing agreement.":"सही विकल्प आपकी पांडुलिपि, लक्ष्यों, बजट और प्रकाशन समझौते पर निर्भर करता है।",
+  "Route 01 · Selective":"विकल्प 01 · चयन आधारित",
+  "Traditional Publishing":"पारंपरिक प्रकाशन",
+  "For manuscripts selected by our editorial team.":"हमारी संपादकीय टीम द्वारा चुनी गई पांडुलिपियों के लिए।",
+  "Editorial evaluation and selection":"संपादकीय मूल्यांकन और चयन",
+  "Publishing proposal and written agreement":"प्रकाशन प्रस्ताव और लिखित समझौता",
+  "Production and distribution plan as agreed":"सहमति के अनुसार प्रोडक्शन और वितरण योजना",
+  "Author royalty and rights defined in contract":"लेखक की रॉयल्टी और अधिकार अनुबंध में तय होंगे",
+  "No promise of acceptance or sales":"स्वीकृति या बिक्री की कोई गारंटी नहीं",
+  "Submission review:":"पांडुलिपि समीक्षा:",
+  "No submission fee is promised or charged through this page. Any future terms will be disclosed before agreement.":"इस पेज के माध्यम से कोई सबमिशन शुल्क तय या वसूल नहीं किया जाता। भविष्य की कोई भी शर्त समझौते से पहले स्पष्ट की जाएगी।",
+  "Route 02 · Author-funded":"विकल्प 02 · लेखक द्वारा वित्तपोषित",
+  "Paid Self-Publishing":"सशुल्क सेल्फ-पब्लिशिंग",
+  "For authors who want to fund and guide their own book production.":"उन लेखकों के लिए जो अपनी पुस्तक के निर्माण का खर्च उठाना और प्रक्रिया का मार्गदर्शन करना चाहते हैं।",
+  "Optional editing and proofreading":"वैकल्पिक संपादन और प्रूफरीडिंग",
+  "Cover and interior layout coordination":"कवर और आंतरिक लेआउट का समन्वय",
+  "Print-ready and ebook files":"प्रिंट-रेडी और ईबुक फ़ाइलें",
+  "ISBN / platform guidance where applicable":"जहाँ लागू हो, ISBN और प्लेटफ़ॉर्म संबंधी मार्गदर्शन",
+  "Optional audiobook and video-book planning":"वैकल्पिक ऑडियोबुक और वीडियो-बुक योजना",
+  "Custom quotation:":"कस्टम कोटेशन:",
+  "Scope, deliverables, timelines and fees will be shared in writing before payment.":"कार्य-क्षेत्र, डिलिवरेबल, समय-सीमा और शुल्क भुगतान से पहले लिखित रूप में साझा किए जाएँगे।",
+  "Important:":"महत्वपूर्ण:",
+  "Self-publishing fees do not guarantee sales, bestseller status, reviews or retail placement. Authors retain or license rights only as stated in the signed agreement. Never send your only manuscript copy.":"सेल्फ-पब्लिशिंग शुल्क से बिक्री, बेस्टसेलर स्थिति, समीक्षाओं या रिटेल उपलब्धता की गारंटी नहीं मिलती। लेखक के अधिकार केवल हस्ताक्षरित समझौते के अनुसार सुरक्षित या लाइसेंस किए जाएँगे। अपनी पांडुलिपि की एकमात्र कॉपी कभी न भेजें।",
+  "Choose the support your book needs.":"अपनी पुस्तक के लिए आवश्यक सहायता चुनें।",
+  "Start with a clear service level, then add only what your manuscript needs. Every plan is a quotation-led scope, not a one-size-fits-all promise. Page count, language, format, print quantity and delivery timeline are reviewed before a written quote.":"स्पष्ट सेवा स्तर से शुरुआत करें और केवल वही सेवाएँ जोड़ें जिनकी आपकी पांडुलिपि को ज़रूरत है। हर योजना लिखित कोटेशन और तय कार्य-क्षेत्र पर आधारित है। कोटेशन से पहले पृष्ठ संख्या, भाषा, फ़ॉर्मेट, प्रिंट मात्रा और डिलिवरी समय-सीमा की समीक्षा होगी।",
+  "01 · Start simple":"01 · सरल शुरुआत",
+  "Basic plan":"बेसिक योजना",
+  "For authors who have a finished manuscript and need essential publishing preparation.":"उन लेखकों के लिए जिनकी पांडुलिपि तैयार है और जिन्हें प्रकाशन की बुनियादी तैयारी चाहिए।",
+  "Initial project and file-readiness review":"प्रोजेक्ट और फ़ाइल की प्रारंभिक तैयारी समीक्षा",
+  "Interior formatting scope":"आंतरिक फ़ॉर्मेटिंग का कार्य-क्षेत्र",
+  "Print or ebook preparation assessment":"प्रिंट या ईबुक तैयारी का आकलन",
+  "Written deliverables and timeline":"लिखित डिलिवरेबल और समय-सीमा",
+  "Price provided after project review":"प्रोजेक्ट की समीक्षा के बाद कीमत बताई जाएगी",
+  "02 · Build confidently":"02 · भरोसे के साथ आगे बढ़ें",
+  "Standard plan":"स्टैंडर्ड योजना",
+  "For authors who need design and production support in addition to preparation.":"उन लेखकों के लिए जिन्हें तैयारी के साथ डिज़ाइन और प्रोडक्शन सहायता भी चाहिए।",
+  "Basic plan scope":"बेसिक योजना का कार्य-क्षेत्र",
+  "Cover design brief and agreed concepts":"कवर डिज़ाइन ब्रीफ़ और सहमत कॉन्सेप्ट",
+  "Interior layout and proof review":"आंतरिक लेआउट और प्रूफ की समीक्षा",
+  "ISBN and distribution guidance, subject to eligibility":"पात्रता के अधीन ISBN और वितरण मार्गदर्शन",
+  "03 · Extended support":"03 · विस्तृत सहायता",
+  "Premium plan":"प्रीमियम योजना",
+  "For authors seeking a broader production and launch-support package.":"उन लेखकों के लिए जो व्यापक प्रोडक्शन और लॉन्च सहायता चाहते हैं।",
+  "Standard plan scope":"स्टैंडर्ड योजना का कार्य-क्षेत्र",
+  "Editing or proofreading as a scoped add-on":"तय कार्य-क्षेत्र के अनुसार संपादन या प्रूफरीडिंग अतिरिक्त सेवा के रूप में",
+  "Print and ebook production coordination":"प्रिंट और ईबुक प्रोडक्शन का समन्वय",
+  "Launch assets and promotion planning":"लॉन्च सामग्री और प्रचार योजना",
+  "Project progress and handover record":"प्रोजेक्ट प्रगति और हस्तांतरण रिकॉर्ड",
+  "04 · Made to fit":"04 · आपकी ज़रूरत के अनुसार",
+  "Custom plan":"कस्टम योजना",
+  "For illustrated books, poetry, academic works, anthologies, long manuscripts and multi-format projects.":"चित्रयुक्त पुस्तकों, कविता, अकादमिक रचनाओं, संकलनों, लंबी पांडुलिपियों और कई फ़ॉर्मेट वाले प्रोजेक्ट के लिए।",
+  "Modular services selected by the author":"लेखक द्वारा चुनी गई मॉड्यूलर सेवाएँ",
+  "Special trim, paper or binding assessment":"विशेष ट्रिम साइज़, कागज़ या बाइंडिंग का आकलन",
+  "Illustration, audio or video scope if available":"उपलब्धता के अनुसार चित्रांकन, ऑडियो या वीडियो का कार्य-क्षेत्र",
+  "Milestones and deliverables agreed in writing":"माइलस्टोन और डिलिवरेबल लिखित रूप में तय होंगे",
+  "Compare plan features.":"योजनाओं की सुविधाओं की तुलना करें।",
+  "The comparison is a planning guide. A check mark means the service can be scoped for that tier; it does not mean it is automatically included or currently available. Your signed quote is the final source of truth.":"यह तुलना केवल योजना बनाने के लिए है। चेक का अर्थ है कि उस स्तर पर सेवा का कार्य-क्षेत्र तय किया जा सकता है; इसका अर्थ यह नहीं कि सेवा स्वतः शामिल है या अभी उपलब्ध है। हस्ताक्षरित कोटेशन ही अंतिम आधार होगा।",
+  "Service area":"सेवा क्षेत्र",
+  "Basic":"बेसिक",
+  "Standard":"स्टैंडर्ड",
+  "Premium":"प्रीमियम",
+  "Custom":"कस्टम",
+  "Manuscript and file-readiness review":"पांडुलिपि और फ़ाइल तैयारी की समीक्षा",
+  "Interior formatting":"पुस्तक का आंतरिक फ़ॉर्मेटिंग",
+  "Optional":"वैकल्पिक",
+  "Scoped":"तय कार्य-क्षेत्र के अनुसार",
+  "Cover design":"कवर डिज़ाइन",
+  "Add-on":"अतिरिक्त सेवा",
+  "Editing and proofreading":"संपादन और प्रूफरीडिंग",
+  "Ebook and print preparation":"ईबुक और प्रिंट की तैयारी",
+  "One format":"एक फ़ॉर्मेट",
+  "As quoted":"कोटेशन के अनुसार",
+  "ISBN and distribution guidance":"ISBN और वितरण संबंधी मार्गदर्शन",
+  "Guidance":"मार्गदर्शन",
+  "Launch and promotion support":"लॉन्च और प्रचार सहायता",
+  "Audio, video and special formats":"ऑडियो, वीडियो और विशेष फ़ॉर्मेट",
+  "Transparent pricing:":"पारदर्शी मूल्य:",
+  "We do not publish unverified fixed prices. ISBN and distribution availability are confirmed per project. No plan guarantees sales, reviews or bestseller status. Printing, shipping, taxes, third-party platform charges and optional add-ons are itemised in the quote where applicable.":"हम बिना पुष्टि की निश्चित कीमतें प्रकाशित नहीं करते। ISBN और वितरण की उपलब्धता हर प्रोजेक्ट के लिए जाँची जाएगी। कोई योजना बिक्री, समीक्षा या बेस्टसेलर स्थिति की गारंटी नहीं देती। जहाँ लागू हो, प्रिंटिंग, शिपिंग, टैक्स, थर्ड-पार्टी प्लेटफ़ॉर्म शुल्क और वैकल्पिक सेवाएँ कोटेशन में अलग दिखाई जाएँगी।",
+  "Request a scoped quote →":"निर्धारित कार्य-क्षेत्र के लिए कोटेशन माँगें →",
+  "Choose only the support your book needs. Every project begins with a written scope, quote, timeline and your approval.":"केवल वही सहायता चुनें जिसकी आपकी पुस्तक को ज़रूरत है। हर प्रोजेक्ट की शुरुआत लिखित कार्य-क्षेत्र, कोटेशन, समय-सीमा और आपकी स्वीकृति से होगी।",
+  "Editorial":"संपादकीय",
+  "Editing & proofreading":"संपादन और प्रूफरीडिंग",
+  "Language polishing, consistency checks and proofreading, scoped to your manuscript and language.":"आपकी पांडुलिपि और भाषा के अनुसार भाषा-सुधार, एकरूपता जाँच और प्रूफरीडिंग।",
+  "Quote required:":"कोटेशन आवश्यक:",
+  "Request a written quote.":"लिखित कोटेशन माँगें।",
+  "Design":"डिज़ाइन",
+  "Cover & interior design":"कवर और आंतरिक डिज़ाइन",
+  "Book-cover concepts, typography, interior layout and print-ready file preparation.":"बुक-कवर कॉन्सेप्ट, टाइपोग्राफी, आंतरिक लेआउट और प्रिंट-रेडी फ़ाइल की तैयारी।",
+  "Production":"प्रोडक्शन",
+  "Ebook & print preparation":"ईबुक और प्रिंट की तैयारी",
+  "Formatting, export checks and production coordination for the formats agreed in your quote.":"कोटेशन में तय फ़ॉर्मेट के लिए फ़ॉर्मेटिंग, एक्सपोर्ट जाँच और प्रोडक्शन समन्वय।",
+  "Growth":"प्रचार",
+  "Book launch & promotion":"पुस्तक लॉन्च और प्रचार",
+  "Optional campaign planning and promotional assets, with deliverables and reach limits stated up front.":"वैकल्पिक अभियान योजना और प्रचार सामग्री; डिलिवरेबल और पहुँच की सीमाएँ पहले स्पष्ट की जाएँगी।",
+  "Request an author service quote →":"लेखक सेवा के लिए कोटेशन माँगें →",
+  "Readers can purchase only editions explicitly listed as available. Each listing will show its format, final price and applicable charges before purchase.":"पाठक केवल वही संस्करण खरीद सकेंगे जिन्हें स्पष्ट रूप से उपलब्ध बताया गया हो। हर लिस्टिंग में खरीद से पहले फ़ॉर्मेट, अंतिम कीमत और लागू शुल्क दिखाए जाएँगे।",
+  "Per-title purchase":"प्रति-पुस्तक खरीद",
+  "Print & ebook editions":"प्रिंट और ईबुक संस्करण",
+  "Purchase options will appear only for titles with confirmed edition and fulfilment availability.":"खरीद विकल्प केवल उन्हीं पुस्तकों के लिए दिखेंगे जिनके संस्करण और डिलिवरी की उपलब्धता की पुष्टि होगी।",
+  "Digital listening":"डिजिटल श्रवण",
+  "Audiobooks & audio series":"ऑडियोबुक और ऑडियो सीरीज़",
+  "Paid listening access can be offered title-by-title after the audio edition is released and listed.":"ऑडियो संस्करण जारी और सूचीबद्ध होने के बाद प्रत्येक शीर्षक के लिए सशुल्क सुनने की सुविधा दी जा सकती है।",
+  "Visual editions":"दृश्य संस्करण",
+  "Video books":"वीडियो बुक्स",
+  "A paid video edition may be listed when a title has a completed, approved video release.":"किसी पुस्तक का स्वीकृत वीडियो संस्करण पूरा होने पर ही उसे सशुल्क सूची में रखा जा सकता है।",
+  "Future membership":"भविष्य की सदस्यता",
+  "Reader membership":"रीडर सदस्यता",
+  "A membership option is planned, but no recurring plan or automatic renewal is active.":"सदस्यता विकल्प की योजना है, लेकिन अभी कोई आवर्ती योजना या ऑटो-रिन्यूअल सक्रिय नहीं है।",
+  "Checkout is not active yet. No payment details are collected on this page.":"चेकआउट अभी सक्रिय नहीं है। इस पेज पर भुगतान विवरण एकत्र नहीं किए जाते।",
+  "Ask about reader editions":"रीडर संस्करणों के बारे में पूछें",
+  "Build your book, step by step.":"अपनी पुस्तक चरण-दर-चरण तैयार करें।",
+  "A guided route for authors who want to prepare their own book, understand each decision and request help only where needed. Save your progress in the Author Workspace as tools become available.":"उन लेखकों के लिए मार्गदर्शित प्रक्रिया जो अपनी पुस्तक स्वयं तैयार करना, हर निर्णय समझना और ज़रूरत के अनुसार सहायता लेना चाहते हैं। टूल उपलब्ध होने पर अपनी प्रगति लेखक कार्यक्षेत्र में सुरक्षित रखें।",
+  "Step 01":"चरण 01",
+  "Book setup":"पुस्तक की जानकारी",
+  "Enter title, subtitle, author name, language, genre, synopsis and intended audience. Keep a project brief that can be updated before submission.":"शीर्षक, उपशीर्षक, लेखक का नाम, भाषा, विधा, सारांश और लक्षित पाठक दर्ज करें। सबमिशन से पहले अपडेट किया जा सकने वाला प्रोजेक्ट ब्रीफ़ रखें।",
+  "Step 02":"चरण 02",
+  "Manuscript preparation":"पांडुलिपि की तैयारी",
+  "Review file readiness, chapter order, front matter, back matter, spelling and formatting requirements. Editing remains a separate, explicitly scoped service.":"फ़ाइल की तैयारी, अध्याय क्रम, प्रारंभिक और अंतिम पृष्ठ, वर्तनी तथा फ़ॉर्मेटिंग आवश्यकताओं की समीक्षा करें। संपादन अलग और स्पष्ट कार्य-क्षेत्र वाली सेवा है।",
+  "Step 03":"चरण 03",
+  "Cover and interior":"कवर और आंतरिक डिज़ाइन",
+  "Choose trim size and layout requirements, prepare the cover brief and review print and ebook files. Use available ORVANIA design tools where supported.":"ट्रिम साइज़ और लेआउट आवश्यकताएँ चुनें, कवर ब्रीफ़ तैयार करें और प्रिंट तथा ईबुक फ़ाइलों की समीक्षा करें। जहाँ उपलब्ध हों, ORVANIA के डिज़ाइन टूल इस्तेमाल करें।",
+  "Step 04":"चरण 04",
+  "Formats and distribution":"फ़ॉर्मेट और वितरण",
+  "Plan paperback, hardcover and ebook editions separately. Marketplace eligibility, ISBN requirements, printing and fulfilment must be verified before any distribution commitment.":"पेपरबैक, हार्डकवर और ईबुक संस्करणों की अलग-अलग योजना बनाएँ। वितरण का वादा करने से पहले मार्केटप्लेस पात्रता, ISBN आवश्यकताओं, प्रिंटिंग और डिलिवरी की पुष्टि आवश्यक है।",
+  "Step 05":"चरण 05",
+  "Price and royalty review":"कीमत और रॉयल्टी की समीक्षा",
+  "Review estimated production costs, proposed list price, applicable taxes, channel deductions and the written royalty formula before approving a release.":"रिलीज़ स्वीकृत करने से पहले अनुमानित प्रोडक्शन लागत, प्रस्तावित सूची मूल्य, लागू टैक्स, चैनल कटौतियों और लिखित रॉयल्टी फ़ॉर्मूले की समीक्षा करें।",
+  "Step 06":"चरण 06",
+  "Proof and release":"प्रूफ और रिलीज़",
+  "Approve the final proof, metadata, rights and release checklist. Publication proceeds only after the author and ORVANIA approve the agreed scope.":"अंतिम प्रूफ, मेटाडेटा, अधिकार और रिलीज़ चेकलिस्ट को स्वीकृत करें। प्रकाशन तभी आगे बढ़ेगा जब लेखक और ORVANIA सहमत कार्य-क्षेत्र को मंज़ूरी देंगे।",
+  "Author control and transparency:":"लेखक का नियंत्रण और पारदर्शिता:",
+  "Sales and royalty reports appear only when verified sales data is connected. ORVANIA does not currently promise print-on-demand fulfilment or third-party marketplace distribution. No live sales, payment or royalty integrations are active on this preview.":"बिक्री और रॉयल्टी रिपोर्ट तभी दिखाई जाएँगी जब सत्यापित बिक्री डेटा जुड़ा होगा। ORVANIA अभी प्रिंट-ऑन-डिमांड डिलिवरी या थर्ड-पार्टी मार्केटप्लेस वितरण का वादा नहीं करता। इस प्रीव्यू में बिक्री, भुगतान या रॉयल्टी का कोई लाइव इंटीग्रेशन सक्रिय नहीं है।",
+  "Open author workspace →":"लेखक कार्यक्षेत्र खोलें →",
+  "From manuscript to readers.":"पांडुलिपि से पाठकों तक।",
+  "Submit":"जमा करें",
+  "Share your synopsis, sample and project details.":"अपना सारांश, नमूना और प्रोजेक्ट विवरण साझा करें।",
+  "Review":"समीक्षा",
+  "We assess fit, readiness, scope and route.":"हम उपयुक्तता, तैयारी, कार्य-क्षेत्र और प्रकाशन मार्ग का आकलन करते हैं।",
+  "Agreement":"समझौता",
+  "Confirm rights, costs, royalties and deliverables in writing.":"अधिकार, लागत, रॉयल्टी और डिलिवरेबल लिखित रूप में तय करें।",
+  "Publish":"प्रकाशित करें",
+  "Prepare approved formats and agreed distribution.":"स्वीकृत फ़ॉर्मेट और सहमत वितरण की तैयारी करें।",
+  "Formats & markets":"फ़ॉर्मेट और बाज़ार",
+  "One story, multiple formats.":"एक कहानी, कई फ़ॉर्मेट।",
+  "Print & Ebook":"प्रिंट और ईबुक",
+  "Paperback, hardcover and digital editions, depending on title readiness and distribution availability.":"पुस्तक की तैयारी और वितरण उपलब्धता के अनुसार पेपरबैक, हार्डकवर और डिजिटल संस्करण।",
+  "Audiobook & Video Book":"ऑडियोबुक और वीडियो बुक",
+  "Narration, audio mastering, visual adaptation and platform delivery can be scoped as separate services.":"नरेशन, ऑडियो मास्टरिंग, दृश्य रूपांतरण और प्लेटफ़ॉर्म डिलिवरी को अलग सेवाओं के रूप में तय किया जा सकता है।",
+  "India":"भारत",
+  "Indian distribution, INR pricing, applicable taxes and local fulfilment to be confirmed for each title.":"भारतीय वितरण, रुपये में कीमत, लागू टैक्स और स्थानीय डिलिवरी की पुष्टि हर पुस्तक के लिए की जाएगी।",
+  "International":"अंतरराष्ट्रीय",
+  "Global availability, currency, shipping, platform fees and tax treatment depend on the selected sales channels.":"वैश्विक उपलब्धता, मुद्रा, शिपिंग, प्लेटफ़ॉर्म शुल्क और टैक्स चयनित बिक्री चैनलों पर निर्भर करेंगे।",
+  "Frequently asked questions":"अक्सर पूछे जाने वाले प्रश्न",
+  "Before you submit.":"पांडुलिपि भेजने से पहले।",
+  "Will every manuscript be accepted?":"क्या हर पांडुलिपि स्वीकार की जाएगी?",
+  "No. Traditional publishing is selective. Self-publishing projects are subject to scope, quality and agreement review.":"नहीं। पारंपरिक प्रकाशन चयन आधारित है। सेल्फ-पब्लिशिंग प्रोजेक्ट कार्य-क्षेत्र, गुणवत्ता और समझौते की समीक्षा के अधीन हैं।",
+  "Do you guarantee book sales?":"क्या आप पुस्तक की बिक्री की गारंटी देते हैं?",
+  "No. Publishing services cannot guarantee sales, rankings, reviews or income.":"नहीं। प्रकाशन सेवाएँ बिक्री, रैंकिंग, समीक्षाओं या आय की गारंटी नहीं दे सकतीं।",
+  "Who owns the copyright?":"कॉपीराइट का स्वामित्व किसके पास रहेगा?",
+  "Ownership and any licence or rights granted must be clearly stated in the signed agreement before production begins.":"प्रोडक्शन शुरू होने से पहले स्वामित्व, लाइसेंस या दिए गए अधिकारों का स्पष्ट उल्लेख हस्ताक्षरित समझौते में होना चाहिए।",
+  "Can I publish in Hindi and English?":"क्या मैं हिंदी और अंग्रेज़ी में प्रकाशित कर सकता हूँ?",
+  "Yes, submissions in both languages can be considered. Editing and production capability will be confirmed per project.":"हाँ, दोनों भाषाओं की पांडुलिपियों पर विचार किया जा सकता है। संपादन और प्रोडक्शन की क्षमता की पुष्टि हर प्रोजेक्ट के लिए होगी।",
+  "Send a publishing enquiry →":"प्रकाशन संबंधी पूछताछ भेजें →",
+  "Home":"मुख्य पृष्ठ",
+  "· Publishing terms are confirmed individually in writing.":"· प्रकाशन की शर्तें प्रत्येक प्रोजेक्ट के लिए लिखित रूप में तय की जाती हैं।"
+ };
+ var b=document.createElement('button');
+ b.type='button';
+ b.textContent='हिन्दी';
+ b.setAttribute('aria-label','Switch language to Hindi');
+ b.setAttribute('aria-pressed','false');
+ b.style='position:fixed;right:16px;bottom:16px;padding:10px 14px;border:1px solid #bd965c;background:#172b35;color:white;cursor:pointer;z-index:20';
+ document.body.appendChild(b);
+ function applyLanguage(next){
+  lang=next;
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-en][data-hi]').forEach(function(el){
+   el.innerHTML=el.getAttribute('data-'+lang);
+  });
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  var node;
+  while((node=walker.nextNode())){
+   if(node.parentElement&&node.parentElement.closest('[data-en][data-hi]')) continue;
+   if(!originalText.has(node)) originalText.set(node,node.nodeValue);
+   var original=originalText.get(node);
+   var trimmed=original.trim();
+   if(lang==='hi'&&translations[trimmed]){
+    node.nodeValue=original.replace(trimmed,translations[trimmed]);
+   }else{
+    node.nodeValue=original;
+   }
+  }
+  document.title=lang==='hi'?'प्रकाशन सेवाएँ | ORVANIA PUBLISHING':'Publishing Services | ORVANIA PUBLISHING';
+  var description=document.querySelector('meta[name="description"]');
+  if(description) description.content=lang==='hi'?'ORVANIA PUBLISHING की पारंपरिक और सेल्फ-पब्लिशिंग सेवाएँ।':'Traditional and self-publishing services from ORVANIA PUBLISHING.';
+  var nav=document.querySelector('header nav[aria-label]');
+  if(nav) nav.setAttribute('aria-label',lang==='hi'?'मुख्य नेविगेशन':'Main navigation');
+  b.textContent=lang==='en'?'हिन्दी':'English';
+  b.setAttribute('aria-label',lang==='en'?'Switch language to Hindi':'Switch language to English');
+  b.setAttribute('aria-pressed',lang==='hi'?'true':'false');
+ }
+ b.addEventListener('click',function(){applyLanguage(lang==='en'?'hi':'en');});
+})();
 </script></body></html>
