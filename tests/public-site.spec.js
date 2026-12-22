@@ -559,3 +559,37 @@ test('publishing services Hindi mode translates navigation, routes, plans, workf
  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
  await expect(page.getByRole('heading', { name: 'Choose how to publish.' })).toBeVisible();
 });
+
+test('audiobook services separate free author tools from optional paid ORVANIA production', async ({ page }) => {
+ await page.goto('publishing-services.html');
+ const tools = page.locator('#free-ai-audiobook-tools');
+ const paid = page.locator('#professional-audiobook-services');
+ await expect(tools.getByRole('heading', { name: 'Free AI Audiobook Tools' })).toBeVisible();
+ await expect(tools.getByRole('link', { name: /Mithi Tiny/i })).toHaveAttribute('href', 'https://huggingface.co/Oomni/mithi-tiny');
+ await expect(tools.getByRole('link', { name: /Speechma/i })).toHaveAttribute('href', 'https://speechma.com/');
+ await expect(tools.getByRole('link', { name: /TTSMaker/i })).toHaveAttribute('href', 'https://ttsmaker.com/');
+ for (const link of await tools.locator('a[target="_blank"]').all()) {
+  await expect(link).toHaveAttribute('rel', /noopener/);
+ }
+ await expect(tools.getByText(/2,000 characters per conversion/i)).toBeVisible();
+ await expect(tools.getByText(/Apache-2.0/i)).toBeVisible();
+ await expect(tools.getByText(/commercial use is subject to the tool's published terms/i)).toBeVisible();
+ await expect(paid.getByRole('heading', { name: 'Professional Audiobook Production' })).toBeVisible();
+ await expect(paid.getByText(/₹999/i)).toBeVisible();
+ await expect(paid.getByText(/₹1,999/i)).toBeVisible();
+ await expect(paid.getByText(/₹9,999/i)).toBeVisible();
+ await expect(paid.getByText(/written quotation and author approval/i)).toBeVisible();
+ await expect(paid.getByText(/No payment is collected on this page/i)).toBeVisible();
+});
+
+test('audiobook tools and professional service content translate into Hindi', async ({ page }) => {
+ await page.goto('publishing-services.html');
+ await page.getByRole('button', { name: 'हिन्दी' }).click();
+ const tools = page.locator('#free-ai-audiobook-tools');
+ const paid = page.locator('#professional-audiobook-services');
+ await expect(tools.getByRole('heading', { name: 'मुफ़्त AI ऑडियोबुक टूल' })).toBeVisible();
+ await expect(paid.getByRole('heading', { name: 'प्रोफेशनल ऑडियोबुक निर्माण' })).toBeVisible();
+ await expect(tools.getByText(/व्यावसायिक उपयोग से पहले लाइसेंस और शर्तें जाँचें/i)).toBeVisible();
+ await page.getByRole('button', { name: 'English' }).click();
+ await expect(tools.getByRole('heading', { name: 'Free AI Audiobook Tools' })).toBeVisible();
+});
