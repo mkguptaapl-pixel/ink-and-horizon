@@ -670,3 +670,35 @@ test('publishing and cover brief downloads use real line breaks between fields',
  expect(coverText.split(/\r?\n/)).toContain('Cover title: Cover Line Break Test');
  expect(coverText.split(/\r?\n/)).toContain('Author name on cover: Test Author');
 });
+
+
+test('author workspace keeps selected PDF files local and never sends them to external services', async ({ page }) => {
+ const requests = [];
+ page.on('request', request => requests.push(request.url()));
+ await page.goto('author-workspace.html');
+ await page.locator('#diy-language').selectOption('English');
+ await page.locator('#diy-genre').selectOption('Fiction');
+ await page.locator('#diy-title-english').fill('Private Manuscript Test');
+ await page.locator('#diy-author-english').fill('Test Author');
+ await page.locator('.diy-step[data-step="1"]').click();
+ await page.locator('#diy-interior-file').setInputFiles({
+  name: 'private-manuscript.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from('%PDF-1.4 private test content')
+ });
+ await page.locator('#diy-cover-file').setInputFiles({
+  name: 'private-cover.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from('%PDF-1.4 private cover test')
+ });
+ await page.locator('#diy-save').click();
+ const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('orvania.authorProjectBrief.v1')));
+ expect(saved.publishingWorkflow.fileNames.interior).toContain('private-manuscript.pdf');
+ expect(saved.publishingWorkflow.fileNames.cover).toContain('private-cover.pdf');
+ expect(JSON.stringify(saved)).not.toContain('private test content');
+ expect(JSON.stringify(saved)).not.toContain('private cover test');
+ const origin = new URL(page.url()).origin;
+ expect(requests.every(url => new URL(url).origin === origin)).toBeTruthy();
+ await expect(page.locator('#interior-file-note')).toContainText('not uploaded');
+ await expect(page.locator('#cover-file-note')).toContainText('not uploaded');
+});
