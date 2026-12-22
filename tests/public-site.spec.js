@@ -550,7 +550,7 @@ test('publishing services Hindi mode translates navigation, routes, plans, workf
  await expect(page.getByRole('heading', { name: 'प्रकाशन का तरीका चुनें।' })).toBeVisible();
  await expect(page.getByRole('heading', { name: 'पारंपरिक प्रकाशन' })).toBeVisible();
  await expect(page.getByRole('heading', { name: 'बेसिक योजना' })).toBeVisible();
- await expect(page.getByRole('heading', { name: 'लेखक सेवाएँ' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'लेखकों के लिए सेवाएँ' })).toBeVisible();
  await expect(page.getByRole('heading', { name: 'पाठकों के लिए सेवाएँ' })).toBeVisible();
  await expect(page.getByRole('heading', { name: 'पांडुलिपि की तैयारी' })).toBeVisible();
  await expect(page.getByRole('heading', { name: 'क्या हर पांडुलिपि स्वीकार की जाएगी?' })).toBeVisible();
