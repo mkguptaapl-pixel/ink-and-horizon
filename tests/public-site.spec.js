@@ -702,3 +702,33 @@ test('author workspace keeps selected PDF files local and never sends them to ex
  await expect(page.locator('#interior-file-note')).toContainText('not uploaded');
  await expect(page.locator('#cover-file-note')).toContainText('not uploaded');
 });
+
+
+test('ORVANIA main publishing pages keep local links and fragment targets valid', async ({ page, request }) => {
+ const sourcePages = ['index.html', 'publishing-services.html', 'author-workspace.html'];
+ const destinations = new Map();
+ for (const source of sourcePages) {
+  await page.goto(source);
+  const hrefs = await page.locator('a[href]').evaluateAll(links =>
+   links.map(link => link.getAttribute('href')).filter(Boolean)
+  );
+  for (const href of hrefs) {
+   const target = new URL(href, page.url());
+   if (target.origin !== new URL(page.url()).origin) continue;
+   if (target.protocol !== 'http:' && target.protocol !== 'https:') continue;
+   destinations.set(target.href, target);
+  }
+ }
+ for (const target of destinations.values()) {
+  const response = await request.get(target.origin + target.pathname + target.search);
+  expect(response.ok(), 'local destination should load: ' + target.pathname).toBeTruthy();
+  if (target.hash) {
+   await page.goto(target.href);
+   const fragment = decodeURIComponent(target.hash.slice(1));
+   const found = await page.locator('[id]').evaluateAll((elements, expected) =>
+    elements.some(element => element.id === expected), fragment
+   );
+   expect(found, 'fragment should exist: ' + target.pathname + target.hash).toBeTruthy();
+  }
+ }
+});
