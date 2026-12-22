@@ -593,3 +593,29 @@ test('audiobook tools and professional service content translate into Hindi', as
  await page.getByRole('button', { name: 'English' }).click();
  await expect(tools.getByRole('heading', { name: 'Free AI Audiobook Tools' })).toBeVisible();
 });
+
+test('author workspace captures audiobook format and production preference in a local brief', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ const formats = page.locator('#diy-formats');
+ await expect(formats.locator('option')).toContainText(['Audiobook', 'eBook and audiobook']);
+ await page.locator('#diy-formats').selectOption('eBook and audiobook');
+ const service = page.locator('#diy-audiobook-service');
+ await expect(service).toBeVisible();
+ await service.selectOption('Free AI tools — author self-service');
+ await page.locator('#diy-language').selectOption('English');
+ await page.locator('#diy-genre').selectOption('Fiction');
+ await page.locator('#diy-title-english').fill('Test Audio Title');
+ await page.locator('#diy-author-english').fill('Test Author');
+ await page.locator('#diy-save').click();
+ await expect(page.locator('#diy-status')).toContainText('Stage saved');
+ const downloadPromise = page.waitForEvent('download');
+ await page.locator('#diy-export').click();
+ const download = await downloadPromise;
+ expect(download.suggestedFilename()).toBe('orvania-publishing-brief.txt');
+ const stream = await download.createReadStream();
+ let output = '';
+ for await (const chunk of stream) output += chunk.toString();
+ expect(output).toContain('formats: eBook and audiobook');
+ expect(output).toContain('audiobookService: Free AI tools — author self-service');
+ await expect(page.getByText(/Files themselves are not uploaded/i)).toBeVisible();
+});
