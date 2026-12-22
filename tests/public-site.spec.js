@@ -633,6 +633,16 @@ test('author workspace links audiobook choices to the matching service informati
 
 test('publishing and cover brief downloads use real line breaks between fields', async ({ page }) => {
  await page.goto('author-workspace.html');
+ await page.locator('#book-title').fill('Project Line Break Test');
+ await page.locator('#author-name').fill('Test Author');
+ const projectDownloadPromise = page.waitForEvent('download');
+ await page.locator('#export-brief').click();
+ const projectDownload = await projectDownloadPromise;
+ const projectStream = await projectDownload.createReadStream();
+ let projectText = '';
+ for await (const chunk of projectStream) projectText += chunk.toString();
+ expect(projectText.split(/\r?\n/)).toContain('Book title: Project Line Break Test');
+ expect(projectText.split(/\r?\n/)).toContain('Author: Test Author');
  await page.locator('#diy-language').selectOption('English');
  await page.locator('#diy-genre').selectOption('Fiction');
  await page.locator('#diy-title-english').fill('Line Break Test Book');
