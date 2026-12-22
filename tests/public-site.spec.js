@@ -646,8 +646,8 @@ test('publishing and cover brief downloads use real line breaks between fields',
  const publishingStream = await publishingDownload.createReadStream();
  let publishingText = '';
  for await (const chunk of publishingStream) publishingText += chunk.toString();
- expect(publishingText.split(/\\r?\\n/)).toContain('titleEnglish: Line Break Test Book');
- expect(publishingText.split(/\\r?\\n/)).toContain('formats: eBook and audiobook');
+ expect(publishingText.split(/\r?\n/)).toContain('titleEnglish: Line Break Test Book');
+ expect(publishingText.split(/\r?\n/)).toContain('formats: eBook and audiobook');
 
  await page.locator('#cover-title').fill('Cover Line Break Test');
  await page.locator('#cover-author').fill('Test Author');
@@ -657,6 +657,6 @@ test('publishing and cover brief downloads use real line breaks between fields',
  const coverStream = await coverDownload.createReadStream();
  let coverText = '';
  for await (const chunk of coverStream) coverText += chunk.toString();
- expect(coverText.split(/\\r?\\n/)).toContain('Cover title: Cover Line Break Test');
- expect(coverText.split(/\\r?\\n/)).toContain('Author name on cover: Test Author');
+ expect(coverText.split(/\r?\n/)).toContain('Cover title: Cover Line Break Test');
+ expect(coverText.split(/\r?\n/)).toContain('Author name on cover: Test Author');
 });
