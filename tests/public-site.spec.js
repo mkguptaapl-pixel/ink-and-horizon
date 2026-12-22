@@ -619,3 +619,10 @@ test('author workspace captures audiobook format and production preference in a 
  expect(output).toContain('audiobookService: Free AI tools — author self-service');
  await expect(page.getByText(/Files themselves are not uploaded/i)).toBeVisible();
 });
+
+test('author workspace links audiobook choices to the matching service information', async ({ page }) => {
+ await page.goto('author-workspace.html');
+ await expect(page.locator('#diy-workflow a[href="publishing-services.html#free-ai-audiobook-tools"]')).toHaveText('Review free AI audiobook tools');
+ await expect(page.locator('#diy-workflow a[href="publishing-services.html#professional-audiobook-services"]')).toHaveText('View ORVANIA audiobook production options');
+ await expect(page.locator('#diy-workflow')).toContainText('Your manuscript is not sent from this workspace');
+});
